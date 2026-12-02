@@ -144,7 +144,9 @@ Also confirm `MemoryMax=7800M` in `setup/cybercraft.service` if you use systemd.
 | "Outdated client" | Via chain missing or out of order | Install ViaVersion → ViaBackwards → ViaRewind, **in that order**, then restart. |
 | "Outdated server" | ViaVersion too old for the client | Update ViaVersion. |
 | 1.8 clients disconnect immediately | ViaRewind missing | Install ViaRewind. Check `logs/latest.log` for a protocol error. |
-| Everyone is prompted to `/register` even premium accounts | FastLogin not installed, or `autoLogin: false` | Install FastLogin. Check `FastLogin/config.yml → autoLogin: true`. |
+| "Your username contains illegal characters. Allowed chars: A-Za-z0-9_" | AuthMe `allowedNicknameCharacters` missing regex brackets/quantifier | `plugins/AuthMe/config.yml → settings.restrictions.allowedNicknameCharacters: '[a-zA-Z0-9_]*'` (then `authme reload`). |
+| Cracked player using a Mojang-owned username gets "Invalid session" on 1st join | FastLogin tried Mojang auth first | Keep `FastLogin/config.yml → secondAttemptCracked: true` so the 2nd join connects as cracked. |
+| Everyone is prompted to `/register` even premium accounts | FastLogin not installed, or `autoLogin: false` | Install FastLogin (requires ProtocolLib on standalone servers). Check `FastLogin/config.yml → autoLogin: true`. |
 | Premium players lose their skin | `premiumUuid: false` | `FastLogin/config.yml → premiumUuid: true`. |
 | Anyone can log in as anyone | **AuthMe not installed** | Install AuthMeReloaded **immediately**. With `online-mode=false` this is a full account takeover. |
 | "You are not whitelisted" | `white-list=true` | `server.properties → white-list=false`. |

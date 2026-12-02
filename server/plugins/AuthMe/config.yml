@@ -8,6 +8,8 @@
 #  players can join. That is SECURITY-CRITICAL: without AuthMe anyone can log
 #  in as anyone - including as your Owner account. AuthMe + FastLogin must be
 #  installed BEFORE you open the port to the internet.
+#
+#  Keys verified against AuthMe/AuthMeReloaded 6.x Settings property classes.
 # ============================================================================
 
 DataSource:
@@ -22,14 +24,13 @@ DataSource:
 
   # Only used if you switch backend to mysql.
   mySQLHost: 127.0.0.1
-  mySQLPort: 3306
+  mySQLPort: '3306'
   mySQLDatabase: cybercraft_authme
   mySQLTablename: authme
   mySQLColumnName: username
-  mySQLColumnPassword: realpass
+  mySQLColumnPassword: password
   mySQLColumnIp: ip
   mySQLColumnLastLogin: lastlogin
-  mySQLmaxConnections: 10
   mySQLUseSSL: true
 
 settings:
@@ -38,6 +39,8 @@ settings:
     # screen. Cuts login-prompt chat spam and password-hash cost on reconnect.
     enabled: true
     timeout: 10
+
+  messagesLanguage: en
 
   registration:
     enabled: true
@@ -48,9 +51,7 @@ settings:
     # Players must register before doing anything else.
     force: true
     # /register <pw> <pw> confirmation style - prevents typos locking players out.
-    forceConfirmation: true
-    # Seconds before an unregistered player is kicked.
-    timeout: 60
+    secondArg: CONFIRMATION
 
   restrictions:
     # Chat is OFF until logged in. Non-negotiable - this is what stops an
@@ -59,11 +60,17 @@ settings:
     allowMovement: false
     # Cap registrations per IP. Cracked servers get registration-bot floods.
     maxRegPerIp: 3
-    enablePasswordVerifier: true
-    protectInventoryBeforeLogIn: true
-    minNameLength: 3
-    maxNameLength: 16
-    allowedNicknameCharacters: 'A-Za-z0-9_'
+    ProtectInventoryBeforeLogIn: true
+    minNicknameLength: 3
+    maxNicknameLength: 16
+    # Regex pattern of allowed characters in the player name (MUST include [...]*).
+    allowedNicknameCharacters: '[a-zA-Z0-9_]*'
+    # Seconds before an unregistered or unauthenticated player is kicked.
+    registerTimeout: 60
+    loginTimeout: 60
+    # Players already spawn in Cyber-Lobby (`world`), so ForceSpawnLocOnJoin stays false.
+    ForceSpawnLocOnJoin:
+      enabled: false
 
   security:
     # SHA256 is AuthMe's default and is CHEAP. BCrypt resists offline cracking
@@ -73,11 +80,8 @@ settings:
     passwordHash: SHA256
     minPasswordLength: 6
     passwordMaxLength: 30
-    # Minimum seconds between login attempts (brute-force protection).
-    loginTimeout: 60
-    # Kick after N failed logins.
-    maxLoginTries: 5
     unsafePasswords:
+      - 'help'
       - '123456'
       - 'password'
       - '12345678'
@@ -158,45 +162,31 @@ settings:
       - 'taylor'
       - 'matrix'
 
-  # Purging DELETES accounts. CyberCraft ships with it fully disabled.
-  purge:
+Security:
+  tempban:
+    enableTempban: false
+    maxLoginTries: 5
+
+# Purging DELETES accounts. CyberCraft ships with it fully disabled.
+Purge:
+  useAutoPurge: false
+
+# AuthMe's own backup on stop.
+BackupSystem:
+  ActivateBackup: true
+  OnServerStop: true
+
+Hooks:
+  multiverse: true
+  bungeecord: false
+
+Protection:
+  # CyberCraft uses world borders + GriefPrevention, not AuthMe's radius.
+  enableProtection: false
+  enableProtectionRegistered: true
+  geoIpDatabase:
     enabled: false
-    autoPurgeEnabled: false
-
-  # AuthMe's own account backup. ON - it is cheap (SQLite file copy) and it is
-  # your only recovery if a player loses a password.
-  backup:
-    activate: true
-    Interval: 10
-
-  veryGames: false
-  messagesLanguage: en
-
-  # AuthMe's built-in mail system: OFF. It needs an SMTP server, writes to
-  # disk, and CyberCraft has no use for it.
-  mail:
-    enabled: false
-
-  hooks:
-    multiverse: true
-    bungeecord: false
-    chestshop: true
-    notifications: true
-    disableTeleport: false
-
-  protection:
-    # CyberCraft uses world borders + GriefPrevention, not AuthMe's radius.
-    enableProtection: false
-    enableProtectionRegister: true
-    countries: []
-    countriesBlacklist: []
-    # AntiBot: ON. A cracked server will get join floods.
-    enableAntiBot: true
-    antibotDuration: 10
-    antibotSensibility: 10
-
-  # Players spawn in the lobby, which IS the default world, so AuthMe's
-  # force-spawn feature is unnecessary.
-  ForceSpawn:
-    Enabled: false
-    Worlds: []
+  # AntiBot: ON. A cracked server will get join floods.
+  enableAntiBot: true
+  antiBotDuration: 10
+  antiBotSensibility: 10
