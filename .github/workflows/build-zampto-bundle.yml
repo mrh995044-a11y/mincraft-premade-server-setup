@@ -24,7 +24,18 @@ jobs:
           cache: maven
 
       - name: Build CyberElementalSMP plugin
-        run: mvn -B clean package -f plugins-src/CyberElementalSMP/pom.xml
+        run: |
+          for attempt in 1 2; do
+            if mvn -B clean package -f plugins-src/CyberElementalSMP/pom.xml > /tmp/mvn-elemental.log 2>&1; then
+              exit 0
+            fi
+            sleep 3
+          done
+          cat /tmp/mvn-elemental.log
+          grep -E '^\[ERROR\]' /tmp/mvn-elemental.log | head -n 20 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+          exit 1
 
       - name: Build CyberBootstrap plugin
         run: |
