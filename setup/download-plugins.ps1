@@ -131,13 +131,13 @@ $Jobs = @(
     @{ Label = "BedWars2023"; Get = { Get-GitHubAsset "tomkeuper/BedWars2023" "BedWars-[\d.]+\.jar" } },
     @{ Label = "RealSkywars"; Get = { Get-ModrinthJar "realskywars" } },
     @{ Label = "Duels-Optimised"; Get = { Get-ModrinthJar "duels-optimised" } },
-    @{ Label = "OldCombatMechanics"; Get = { Get-GitHubAsset "kernitus/BukkitOldCombatMechanics" "OldCombatMechanics\.jar" } }
+    @{ Label = "OldCombatMechanics"; Get = { Get-GitHubAsset "kernitus/BukkitOldCombatMechanics" "OldCombatMechanics\.jar" } },
+    @{ Label = "FastAsyncWorldEdit"; Get = { Get-GitHubAsset "IntellectualSites/FastAsyncWorldEdit" "FastAsyncWorldEdit-Paper-[\d.]+\.jar" } }
 )
 
 if (-not $NoTemp) {
     $Jobs += @(
-        @{ Label = "Chunky (temp)"; Get = { Get-ModrinthJar "chunky" } },
-        @{ Label = "FAWE (temp)"; Get = { Get-GitHubAsset "IntellectualSites/FastAsyncWorldEdit" "FastAsyncWorldEdit-Paper-[\d.]+\.jar" } }
+        @{ Label = "Chunky (temp)"; Get = { Get-ModrinthJar "chunky" } }
     )
 }
 

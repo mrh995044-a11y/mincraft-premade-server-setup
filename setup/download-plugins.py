@@ -137,8 +137,9 @@ def build_maven_plugin(repo_root: Path, plugins_dir: Path, name: str) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Download Purpur + official CyberCraft plugin jars")
     parser.add_argument("target", nargs="?", default="./cybercraft-server", help="Server directory (default: ./cybercraft-server)")
-    parser.add_argument("--no-temp", action="store_true", help="Skip temporary tools (Chunky, FastAsyncWorldEdit)")
+    parser.add_argument("--no-temp", action="store_true", help="Skip temporary tools (Chunky)")
     parser.add_argument("--skip-purpur", action="store_true", help="Skip downloading purpur.jar")
+    parser.add_argument("--skip-build", action="store_true", help="Skip local Maven build of custom plugins")
     parser.add_argument("--allow-partial", action="store_true", help="Exit 0 even if an external mirror fails")
     args = parser.parse_args()
 
@@ -149,24 +150,29 @@ def main() -> int:
 
     failures: list[str] = []
 
+    def report_failure(msg: str) -> None:
+        failures.append(msg)
+        print(f"  FAIL {msg}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error::{msg}", file=sys.stderr)
+
     if not args.skip_purpur:
         try:
             print("[GET ] purpur.jar (Purpur 1.21.11)")
             download_file("https://api.purpurmc.org/v2/purpur/1.21.11/latest/download", target_dir / "purpur.jar")
             print("  OK   purpur.jar")
         except Exception as exc:
-            failures.append(f"purpur.jar: {exc}")
-            print(f"  FAIL purpur.jar: {exc}", file=sys.stderr)
+            report_failure(f"purpur.jar: {exc}")
 
     # Custom Java 21 plugins (build locally if Maven + JDK 21 are installed)
-    for custom_name in ("CyberElementalSMP", "CyberBootstrap"):
-        try:
-            built = build_maven_plugin(repo_root, plugins_dir, custom_name)
-            if not built:
-                print(f"[SKIP] {custom_name}-1.0.0.jar (mvn not found — grab from GitHub Actions bundle or run 'mvn clean package')")
-        except Exception as exc:
-            failures.append(f"{custom_name}: {exc}")
-            print(f"  FAIL {custom_name}: {exc}", file=sys.stderr)
+    if not args.skip_build:
+        for custom_name in ("CyberElementalSMP", "CyberBootstrap"):
+            try:
+                built = build_maven_plugin(repo_root, plugins_dir, custom_name)
+                if not built:
+                    print(f"[SKIP] {custom_name}-1.0.0.jar (mvn not found — grab from GitHub Actions bundle or run 'mvn clean package')")
+            except Exception as exc:
+                report_failure(f"{custom_name}: {exc}")
 
     # Define download tasks: (label, resolver_callable)
     tasks: list[tuple[str, callable]] = [
@@ -203,10 +209,9 @@ def main() -> int:
     ]
 
     if not args.no_temp:
-        tasks.extend([
-            ("Chunky (temp)", lambda: pick_modrinth_jar("chunky")),
-            ("FAWE (temp)", lambda: pick_github_asset("IntellectualSites/FastAsyncWorldEdit", r"FastAsyncWorldEdit-Paper-[\d.]+\.jar")),
-        ])
+        tasks.append(("Chunky (temp)", lambda: pick_modrinth_jar("chunky")))
+    # FAWE is required at runtime by RealSkywars (depend: [WorldEdit])
+    tasks.append(("FastAsyncWorldEdit", lambda: pick_github_asset("IntellectualSites/FastAsyncWorldEdit", r"FastAsyncWorldEdit-Paper-[\d.]+\.jar")))
 
     for label, resolver in tasks:
         try:
@@ -236,8 +241,7 @@ def main() -> int:
                     continue
                 except Exception:
                     pass
-            failures.append(f"{label}: {exc}")
-            print(f"  FAIL {label}: {exc}", file=sys.stderr)
+            report_failure(f"{label}: {exc}")
 
     print("\n" + "=" * 70)
     print(f"Finished into: {plugins_dir}")

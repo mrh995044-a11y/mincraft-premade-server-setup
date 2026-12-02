@@ -235,16 +235,17 @@ on every hit for no benefit.
 
 ---
 
-## Tier 8 — Temporary tooling
+## Tier 8 — Tooling & WorldEdit
 
 | Plugin | Job | **Remove after use** |
 |---|---|---|
 | **Chunky** | Pre-generates every world out to its border. | ✅ Yes |
-| **FAWE** (FastAsyncWorldEdit) | Paste arena schematics into the void worlds. | ✅ Yes |
+| **FAWE** (FastAsyncWorldEdit) | Async WorldEdit backend (required by **RealSkywars** + arena pasting). | ❌ Keep (required by RealSkywars) |
 
-Both are maintenance tools. Leaving them installed leaves their listeners
-registered for nothing. `setup/pregenerate.sh` and `docs/06-INSTALL-GUIDE.md`
-both end with an explicit uninstall step.
+Chunky is purely a maintenance tool: once pre-generation completes, removing
+Chunky leaves zero extra chunk/task listeners active. `setup/pregenerate.sh`
+ends with the Chunky uninstall step. **Keep FAWE installed**, because
+`RealSkywars` declares `depend: [WorldEdit]` in its `plugin.yml`.
 
 ---
 

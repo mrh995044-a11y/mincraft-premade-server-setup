@@ -172,7 +172,7 @@ chunky start
 
 Also shrink your Multiverse borders in console to match if desired (`mvb cyber_survival set 2200`, `mvb elemental_smp set 1800`).
 
-Once pre-generation and arena building finish:
-1. **Delete `Chunky*.jar` and `FastAsyncWorldEdit*.jar`** from `/home/container/plugins/`.
+Once pre-generation finishes:
+1. **Delete `Chunky*.jar`** from `/home/container/plugins/` (keep `FastAsyncWorldEdit*.jar` installed — **RealSkywars** requires FAWE/WorldEdit).
 2. Delete any leftover `.zip` archives in `/home/container/`.
 3. Restart the server and check `/spark tps`!

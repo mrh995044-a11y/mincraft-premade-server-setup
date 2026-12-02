@@ -23,12 +23,22 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Assemble Zampto-ready server bundle
+      - name: Build CyberElementalSMP plugin
+        run: mvn -B clean package -f plugins-src/CyberElementalSMP/pom.xml
+
+      - name: Build CyberBootstrap plugin
+        run: mvn -B clean package -f plugins-src/CyberBootstrap/pom.xml
+
+      - name: Download Purpur and external official plugins
         run: |
           mkdir -p zampto-bundle
           cp -a server/. zampto-bundle/
-          python3 setup/download-plugins.py zampto-bundle
+          cp -f plugins-src/CyberElementalSMP/target/CyberElementalSMP-1.0.0.jar zampto-bundle/plugins/
+          cp -f plugins-src/CyberBootstrap/target/CyberBootstrap-1.0.0.jar zampto-bundle/plugins/
+          python3 setup/download-plugins.py zampto-bundle --skip-build
 
+      - name: Stage per-world configs and start guide
+        run: |
           # Pre-place per-world Paper configs into the 13 world folders (no SSH needed on Zampto)
           for wdir in zampto-bundle/per-world/*; do
             wname="$(basename "$wdir")"
