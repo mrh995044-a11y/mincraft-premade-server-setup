@@ -350,11 +350,12 @@ world-settings:
                 powered-rail:
                     boost-modifier: 1.0
             elytra:
-                damage-multiplied-by-speed: false
+                damage-multiplied-by-speed: 0.0
                 damage-per-boost:
-                    firework: 0.0
-                    trident: 0.0
-                damage-per-second: 0.0
+                    firework: 0
+                    trident: 0
+                # Purpur default is 1 (half a heart / second of gliding).
+                damage-per-second: 0
                 kinetic-damage: true
             drowning:
                 air-ticks: 300
@@ -662,3 +663,112 @@ world-settings:
         blocks:
             leaves:
                 instant-decay: true
+
+    # =======================================================================
+    #  PvP MODE WORLDS  (added by docs/09-PVP-MODES.md)
+    #  These worlds exist only to be fought in. Every periodic gameplay system
+    #  Purpur runs is switched off - there is nothing here for them to act on,
+    #  and every one of them is a scheduled main-thread task.
+    # =======================================================================
+
+    # --- Cyber-Mace: NEON COLOSSEUM -----------------------------------------
+    pvp_mace:
+        gameplay-mechanics:
+            tick-fluids: false
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+            armorstand:
+                can-movement-tick: false
+            # AFK players in an FFA arena should not keep the arena ticking.
+            player:
+                idle-timeout:
+                    tick-nearby-entities: false
+                    mobs-target: false
+                    update-tab-list: false
+            # Mace knockback + Wind Burst launches pile players into corners;
+            # a cramming death there should still drop the kit so the fight
+            # can be looted, not vanish into the void.
+            disable-drops-on-cramming-death: true
+
+    # --- Cyber-Spear: ABYSSAL TRENCH ----------------------------------------
+    pvp_spear:
+        gameplay-mechanics:
+            # tick-fluids stays TRUE here. The arena is water and Riptide needs
+            # the player to be in a real fluid. (The pools are all source
+            # blocks so nothing actually flows, but Purpur's fluid tick is what
+            # keeps the "in water" state authoritative.)
+            tick-fluids: true
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+            armorstand:
+                can-movement-tick: false
+            player:
+                idle-timeout:
+                    tick-nearby-entities: false
+                    mobs-target: false
+                    update-tab-list: false
+            # Loyalty tridents that fall into the void come back once they drop
+            # below this Y. 0.0 is the vanilla floor - the abyss basin sits at
+            # y=59-62 so nothing here is ever low enough to trigger it anyway;
+            # it is pinned only so nobody "fixes" it to a positive number and
+            # makes tridents vanish mid-match.
+            trident-loyalty-void-return-height: 0.0
+
+    # --- Cyber-Elytra: SKYFORGE ---------------------------------------------
+    pvp_elytra:
+        gameplay-mechanics:
+            tick-fluids: false
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+            armorstand:
+                can-movement-tick: false
+            player:
+                idle-timeout:
+                    tick-nearby-entities: false
+                    mobs-target: false
+                    update-tab-list: false
+            # -----------------------------------------------------------------
+            # ELYTRA SETTINGS - these ARE the mode.
+            #
+            # kinetic-damage: true
+            #   Flying into a block at speed deals damage. This is what makes
+            #   a mid-air mace duel risky: a bad dive into an island edge hurts
+            #   you, not just your opponent. CyberCraft keeps it ON.
+            #
+            # damage-per-second: 0.0
+            #   No passive damage just for gliding. The mode is about wind-burst
+            #   mace duels, not about attrition.
+            #
+            # damage-per-boost.firework / .trident: 0.0
+            #   Boosting with a firework or a trident does not cost health.
+            #   Players should be free to spend boosters without being punished.
+            #
+            # damage-multiplied-by-speed: false
+            #   If true, kinetic damage scales with how fast you were going.
+            #   Sounds good, plays badly: it makes the fastest (best) players
+            #   die most often, which inverts the skill reward.
+            # -----------------------------------------------------------------
+            elytra:
+                damage-multiplied-by-speed: 0.0
+                damage-per-boost:
+                    firework: 0
+                    trident: 0
+                # Purpur default is 1 (half a heart / second of gliding).
+                damage-per-second: 0
+                kinetic-damage: true
+            # Wind Burst launches you on hit. Do not let Purpur's projectile
+            # offset randomise it - the mode needs predictable boost vectors.
+            projectile-offset:
+                wind-charge: 0.0

@@ -1,0 +1,264 @@
+# ============================================================================
+#  SKYFORGE  -  Cyber-Elytra arena  (world: pvp_elytra)
+#
+#  Nine floating neon islands spread across three altitude bands, open sky,
+#  NO WALLS. Fall off and the void kills you, then you respawn on the central
+#  island. That is the whole point: this arena is 3D and every height is
+#  playable.
+#
+#  Footprint:  ~140 x 140 x 40 blocks, centred on (0, 64, 0)
+#
+#  Layout (looking down):
+#
+#        [F3]                    [F4]        y=90  far islands 15x15
+#
+#              [M2]                        y=76  mid islands 21x21
+#                    +------+                        (cardinal)
+#              [M4] | CORE | [M1]
+#                    +------+
+#              [M3]
+#
+#        [F1]                    [F2]
+#
+#  Elytra / Wind Burst notes:
+#    * Wind Burst on the mace launches you upward on every hit - that is the
+#      engine of this mode. Land a smash, get flung, dive again.
+#    * Wind charges (in the kit) give a controlled burst for repositioning.
+#    * Slime blocks on every island bounce you up for a free launch.
+#    * Set the world border to 120 so a runaway boost cannot escape.
+#
+#  RUN FROM THE SERVER CONSOLE with nobody online.
+# ============================================================================
+
+# ===========================================================================
+# BAND 1 - CENTRAL ISLAND (y=64), 41 x 41
+# ===========================================================================
+execute in pvp_elytra run fill -20 64 -20 20 64 20 minecraft:black_concrete
+# Neon trim
+execute in pvp_elytra run fill -20 64 -20 20 64 -20 minecraft:cyan_concrete
+execute in pvp_elytra run fill -20 64 20 20 64 20 minecraft:cyan_concrete
+execute in pvp_elytra run fill -20 64 -19 -20 64 19 minecraft:cyan_concrete
+execute in pvp_elytra run fill 20 64 -19 20 64 19 minecraft:cyan_concrete
+# Inner magenta ring
+execute in pvp_elytra run fill -14 64 -14 14 64 -14 minecraft:magenta_concrete
+execute in pvp_elytra run fill -14 64 14 14 64 14 minecraft:magenta_concrete
+execute in pvp_elytra run fill -14 64 -13 -14 64 13 minecraft:magenta_concrete
+execute in pvp_elytra run fill 14 64 -13 14 64 13 minecraft:magenta_concrete
+# Glowing underside (magenta glass) + solid core
+execute in pvp_elytra run fill -20 63 -20 20 63 20 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill -16 62 -16 16 62 16 minecraft:black_concrete
+execute in pvp_elytra run fill -10 61 -10 10 61 10 minecraft:black_concrete
+execute in pvp_elytra run fill -5 60 -5 5 60 5 minecraft:black_concrete
+# Centre pad
+execute in pvp_elytra run fill -5 65 -5 5 65 5 minecraft:polished_blackstone
+execute in pvp_elytra run fill -5 65 -5 5 65 -5 minecraft:sea_lantern
+execute in pvp_elytra run fill -5 65 5 5 65 5 minecraft:sea_lantern
+execute in pvp_elytra run fill -5 65 -4 -5 65 4 minecraft:sea_lantern
+execute in pvp_elytra run fill 5 65 -4 5 65 4 minecraft:sea_lantern
+# Four corner beacon spires framing the centre pad (leaves (0,66,0) open sky)
+execute in pvp_elytra run fill -5 66 -5 -5 84 -5 minecraft:purple_concrete
+execute in pvp_elytra run setblock -5 85 -5 minecraft:sea_lantern
+execute in pvp_elytra run fill 5 66 -5 5 84 -5 minecraft:purple_concrete
+execute in pvp_elytra run setblock 5 85 -5 minecraft:sea_lantern
+execute in pvp_elytra run fill -5 66 5 -5 84 5 minecraft:purple_concrete
+execute in pvp_elytra run setblock -5 85 5 minecraft:sea_lantern
+execute in pvp_elytra run fill 5 66 5 5 84 5 minecraft:purple_concrete
+execute in pvp_elytra run setblock 5 85 5 minecraft:sea_lantern
+
+# Slime launch pads on the central island (4, at the diagonals)
+execute in pvp_elytra run fill -17 65 -17 -15 65 -15 minecraft:slime_block
+execute in pvp_elytra run fill 15 65 -17 17 65 -15 minecraft:slime_block
+execute in pvp_elytra run fill -17 65 15 -15 65 17 minecraft:slime_block
+execute in pvp_elytra run fill 15 65 15 17 65 17 minecraft:slime_block
+
+# ===========================================================================
+# BAND 2 - FOUR MID ISLANDS (y=76), 21 x 21, on the cardinals
+# ===========================================================================
+# M1 - East (48, 76, 0)
+execute in pvp_elytra run fill 38 76 -10 58 76 10 minecraft:black_concrete
+execute in pvp_elytra run fill 38 76 -10 58 76 -10 minecraft:cyan_concrete
+execute in pvp_elytra run fill 38 76 10 58 76 10 minecraft:cyan_concrete
+execute in pvp_elytra run fill 38 76 -9 38 76 9 minecraft:cyan_concrete
+execute in pvp_elytra run fill 58 76 -9 58 76 9 minecraft:cyan_concrete
+execute in pvp_elytra run fill 38 75 -10 58 75 10 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill 42 74 -6 54 74 6 minecraft:black_concrete
+execute in pvp_elytra run fill 46 77 -2 50 77 2 minecraft:slime_block
+execute in pvp_elytra run setblock 48 77 0 minecraft:sea_lantern
+# M2 - West (-48, 76, 0)
+execute in pvp_elytra run fill -58 76 -10 -38 76 10 minecraft:black_concrete
+execute in pvp_elytra run fill -58 76 -10 -38 76 -10 minecraft:magenta_concrete
+execute in pvp_elytra run fill -58 76 10 -38 76 10 minecraft:magenta_concrete
+execute in pvp_elytra run fill -58 76 -9 -58 76 9 minecraft:magenta_concrete
+execute in pvp_elytra run fill -38 76 -9 -38 76 9 minecraft:magenta_concrete
+execute in pvp_elytra run fill -58 75 -10 -38 75 10 minecraft:cyan_stained_glass
+execute in pvp_elytra run fill -54 74 -6 -42 74 6 minecraft:black_concrete
+execute in pvp_elytra run fill -50 77 -2 -46 77 2 minecraft:slime_block
+execute in pvp_elytra run setblock -48 77 0 minecraft:sea_lantern
+# M3 - South (0, 76, 48)
+execute in pvp_elytra run fill -10 76 38 10 76 58 minecraft:black_concrete
+execute in pvp_elytra run fill -10 76 38 10 76 38 minecraft:cyan_concrete
+execute in pvp_elytra run fill -10 76 58 10 76 58 minecraft:cyan_concrete
+execute in pvp_elytra run fill -10 76 39 -10 76 57 minecraft:cyan_concrete
+execute in pvp_elytra run fill 10 76 39 10 76 57 minecraft:cyan_concrete
+execute in pvp_elytra run fill -10 75 38 10 75 58 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill -6 74 42 6 74 54 minecraft:black_concrete
+execute in pvp_elytra run fill -2 77 46 2 77 50 minecraft:slime_block
+execute in pvp_elytra run setblock 0 77 48 minecraft:sea_lantern
+# M4 - North (0, 76, -48)
+execute in pvp_elytra run fill -10 76 -58 10 76 -38 minecraft:black_concrete
+execute in pvp_elytra run fill -10 76 -58 10 76 -58 minecraft:magenta_concrete
+execute in pvp_elytra run fill -10 76 -38 10 76 -38 minecraft:magenta_concrete
+execute in pvp_elytra run fill -10 76 -57 -10 76 -39 minecraft:magenta_concrete
+execute in pvp_elytra run fill 10 76 -57 10 76 -39 minecraft:magenta_concrete
+execute in pvp_elytra run fill -10 75 -58 10 75 -38 minecraft:cyan_stained_glass
+execute in pvp_elytra run fill -6 74 -54 6 74 -42 minecraft:black_concrete
+execute in pvp_elytra run fill -2 77 -50 2 77 -46 minecraft:slime_block
+execute in pvp_elytra run setblock 0 77 -48 minecraft:sea_lantern
+
+# ===========================================================================
+# BAND 3 - FOUR FAR ISLANDS (y=90), 15 x 15, on the diagonals
+# ===========================================================================
+# F1 - South-west (-62, 90, 62)
+execute in pvp_elytra run fill -69 90 55 -55 90 69 minecraft:black_concrete
+execute in pvp_elytra run fill -69 90 55 -69 90 69 minecraft:cyan_concrete
+execute in pvp_elytra run fill -55 90 55 -55 90 69 minecraft:cyan_concrete
+execute in pvp_elytra run fill -69 90 55 -55 90 55 minecraft:cyan_concrete
+execute in pvp_elytra run fill -69 90 69 -55 90 69 minecraft:cyan_concrete
+execute in pvp_elytra run fill -69 89 55 -55 89 69 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill -65 88 59 -59 88 65 minecraft:black_concrete
+execute in pvp_elytra run fill -64 91 60 -60 91 64 minecraft:slime_block
+execute in pvp_elytra run setblock -62 91 62 minecraft:sea_lantern
+# F2 - South-east (62, 90, 62)
+execute in pvp_elytra run fill 55 90 55 69 90 69 minecraft:black_concrete
+execute in pvp_elytra run fill 55 90 55 55 90 69 minecraft:magenta_concrete
+execute in pvp_elytra run fill 69 90 55 69 90 69 minecraft:magenta_concrete
+execute in pvp_elytra run fill 55 90 55 69 90 55 minecraft:magenta_concrete
+execute in pvp_elytra run fill 55 90 69 69 90 69 minecraft:magenta_concrete
+execute in pvp_elytra run fill 55 89 55 69 89 69 minecraft:cyan_stained_glass
+execute in pvp_elytra run fill 59 88 59 65 88 65 minecraft:black_concrete
+execute in pvp_elytra run fill 60 91 60 64 91 64 minecraft:slime_block
+execute in pvp_elytra run setblock 62 91 62 minecraft:sea_lantern
+# F3 - North-west (-62, 90, -62)
+execute in pvp_elytra run fill -69 90 -69 -55 90 -55 minecraft:black_concrete
+execute in pvp_elytra run fill -69 90 -69 -69 90 -55 minecraft:magenta_concrete
+execute in pvp_elytra run fill -55 90 -69 -55 90 -55 minecraft:magenta_concrete
+execute in pvp_elytra run fill -69 90 -69 -55 90 -69 minecraft:magenta_concrete
+execute in pvp_elytra run fill -69 90 -55 -55 90 -55 minecraft:magenta_concrete
+execute in pvp_elytra run fill -69 89 -69 -55 89 -55 minecraft:cyan_stained_glass
+execute in pvp_elytra run fill -65 88 -65 -59 88 -59 minecraft:black_concrete
+execute in pvp_elytra run fill -64 91 -64 -60 91 -60 minecraft:slime_block
+execute in pvp_elytra run setblock -62 91 -62 minecraft:sea_lantern
+# F4 - North-east (62, 90, -62)
+execute in pvp_elytra run fill 55 90 -69 69 90 -55 minecraft:black_concrete
+execute in pvp_elytra run fill 55 90 -69 55 90 -55 minecraft:cyan_concrete
+execute in pvp_elytra run fill 69 90 -69 69 90 -55 minecraft:cyan_concrete
+execute in pvp_elytra run fill 55 90 -69 69 90 -69 minecraft:cyan_concrete
+execute in pvp_elytra run fill 55 90 -55 69 90 -55 minecraft:cyan_concrete
+execute in pvp_elytra run fill 55 89 -69 69 89 -55 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill 59 88 -65 65 88 -59 minecraft:black_concrete
+execute in pvp_elytra run fill 60 91 -64 64 91 -60 minecraft:slime_block
+execute in pvp_elytra run setblock 62 91 -62 minecraft:sea_lantern
+
+# ===========================================================================
+# NEON BEAMS - thin light strips between islands. Purely visual: they are
+# 1 block wide, not walkable, and give you a sightline to steer by mid-flight.
+# ===========================================================================
+# Core -> each mid island
+execute in pvp_elytra run fill 21 76 0 37 76 0 minecraft:sea_lantern
+execute in pvp_elytra run fill -37 76 0 -21 76 0 minecraft:sea_lantern
+execute in pvp_elytra run fill 0 76 21 0 76 37 minecraft:sea_lantern
+execute in pvp_elytra run fill 0 76 -37 0 76 -21 minecraft:sea_lantern
+# Core -> each far island (stepped 1x1 neon sky-beacons along the diagonals)
+execute in pvp_elytra run setblock 28 80 28 minecraft:sea_lantern
+execute in pvp_elytra run setblock 38 84 38 minecraft:sea_lantern
+execute in pvp_elytra run setblock 48 87 48 minecraft:sea_lantern
+execute in pvp_elytra run setblock -28 80 28 minecraft:sea_lantern
+execute in pvp_elytra run setblock -38 84 38 minecraft:sea_lantern
+execute in pvp_elytra run setblock -48 87 48 minecraft:sea_lantern
+execute in pvp_elytra run setblock -28 80 -28 minecraft:sea_lantern
+execute in pvp_elytra run setblock -38 84 -38 minecraft:sea_lantern
+execute in pvp_elytra run setblock -48 87 -48 minecraft:sea_lantern
+execute in pvp_elytra run setblock 28 80 -28 minecraft:sea_lantern
+execute in pvp_elytra run setblock 38 84 -38 minecraft:sea_lantern
+execute in pvp_elytra run setblock 48 87 -48 minecraft:sea_lantern
+# Vertical light shafts from the far islands up into the sky
+execute in pvp_elytra run fill -62 92 62 -62 110 62 minecraft:sea_lantern
+execute in pvp_elytra run fill 62 92 62 62 110 62 minecraft:sea_lantern
+execute in pvp_elytra run fill -62 92 -62 -62 110 -62 minecraft:sea_lantern
+execute in pvp_elytra run fill 62 92 -62 62 110 -62 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# SPAWN - the central island's centre pad. Stand there and run:  mv setspawn
+# Respawn point is (0, 66, 0), on the polished blackstone pad.
+# ---------------------------------------------------------------------------
+execute in pvp_elytra run setblock 0 66 0 minecraft:light
+
+# ===========================================================================
+# PART 2 - 1v1 ELYTRA DUEL COURT (centred on 240, 64, 0)
+#   Separate aerial skyforge for 1v1 Duels, separated from FFA by an invisible
+#   barrier screen at x=145 so players can never fly between FFA and 1v1,
+#   while keeping open void below every island!
+#   Duels spawns:
+#     Spawn 1 (West launch island): (202, 77, 0)  facing East
+#     Spawn 2 (East launch island): (278, 77, 0)  facing West
+# ===========================================================================
+
+# Barrier divider at x=145 (z=-130..130, y=0..150, split under 32k per fill)
+execute in pvp_elytra run fill 145 0 -130 145 75 130 minecraft:barrier
+execute in pvp_elytra run fill 145 76 -130 145 150 130 minecraft:barrier
+
+# Central clash island (25x25 at 228..252, 64, -12..12)
+execute in pvp_elytra run fill 228 64 -12 252 64 12 minecraft:black_concrete
+execute in pvp_elytra run fill 228 63 -12 252 63 12 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill 233 62 -7 247 62 7 minecraft:black_concrete
+execute in pvp_elytra run fill 228 64 -12 252 64 -12 minecraft:cyan_concrete
+execute in pvp_elytra run fill 228 64 12 252 64 12 minecraft:cyan_concrete
+execute in pvp_elytra run fill 228 64 -11 228 64 11 minecraft:cyan_concrete
+execute in pvp_elytra run fill 252 64 -11 252 64 11 minecraft:cyan_concrete
+execute in pvp_elytra run fill 238 65 -2 242 65 2 minecraft:slime_block
+execute in pvp_elytra run setblock 240 65 0 minecraft:sea_lantern
+
+# West 1v1 launch island (15x15 centred 202, 76, 0) -> Spawn 1: (202, 77, 0)
+execute in pvp_elytra run fill 195 76 -7 209 76 7 minecraft:black_concrete
+execute in pvp_elytra run fill 195 75 -7 209 75 7 minecraft:cyan_stained_glass
+execute in pvp_elytra run fill 195 76 -7 209 76 -7 minecraft:cyan_concrete
+execute in pvp_elytra run fill 195 76 7 209 76 7 minecraft:cyan_concrete
+execute in pvp_elytra run fill 195 76 -6 195 76 6 minecraft:cyan_concrete
+execute in pvp_elytra run fill 209 76 -6 209 76 6 minecraft:cyan_concrete
+execute in pvp_elytra run fill 200 76 -2 204 76 2 minecraft:polished_blackstone
+execute in pvp_elytra run fill 206 77 -2 208 77 2 minecraft:slime_block
+execute in pvp_elytra run setblock 202 77 0 minecraft:light
+
+# East 1v1 launch island (15x15 centred 278, 76, 0) -> Spawn 2: (278, 77, 0)
+execute in pvp_elytra run fill 271 76 -7 285 76 7 minecraft:black_concrete
+execute in pvp_elytra run fill 271 75 -7 285 75 7 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill 271 76 -7 285 76 -7 minecraft:magenta_concrete
+execute in pvp_elytra run fill 271 76 7 285 76 7 minecraft:magenta_concrete
+execute in pvp_elytra run fill 271 76 -6 271 76 6 minecraft:magenta_concrete
+execute in pvp_elytra run fill 285 76 -6 285 76 6 minecraft:magenta_concrete
+execute in pvp_elytra run fill 276 76 -2 280 76 2 minecraft:polished_blackstone
+execute in pvp_elytra run fill 272 77 -2 274 77 2 minecraft:slime_block
+execute in pvp_elytra run setblock 278 77 0 minecraft:light
+
+# Two high flanking sky islands (y=90, 13x13) at (240, 90, -38) & (240, 90, 38)
+execute in pvp_elytra run fill 234 90 -44 246 90 -32 minecraft:black_concrete
+execute in pvp_elytra run fill 234 89 -44 246 89 -32 minecraft:cyan_stained_glass
+execute in pvp_elytra run fill 234 90 -44 246 90 -44 minecraft:cyan_concrete
+execute in pvp_elytra run fill 234 90 -32 246 90 -32 minecraft:cyan_concrete
+execute in pvp_elytra run fill 238 91 -40 242 91 -36 minecraft:slime_block
+execute in pvp_elytra run fill 240 92 -38 240 108 -38 minecraft:sea_lantern
+
+execute in pvp_elytra run fill 234 90 32 246 90 44 minecraft:black_concrete
+execute in pvp_elytra run fill 234 89 32 246 89 44 minecraft:magenta_stained_glass
+execute in pvp_elytra run fill 234 90 32 246 90 32 minecraft:magenta_concrete
+execute in pvp_elytra run fill 234 90 44 246 90 44 minecraft:magenta_concrete
+execute in pvp_elytra run fill 238 91 36 242 91 40 minecraft:slime_block
+execute in pvp_elytra run fill 240 92 38 240 108 38 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# DONE
+#   FFA spawn:  stand on (0, 66, 0)   and run:  mv setspawn
+#   Border:     execute in pvp_elytra run worldborder set 800  (radius 400)
+#   1v1 court:  run Duels arena commands from setup/pvp-modes-setup.txt
+#     (spawn1 = 202, 77, 0 | spawn2 = 278, 77, 0)
+# ---------------------------------------------------------------------------

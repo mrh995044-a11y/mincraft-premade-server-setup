@@ -437,3 +437,120 @@ world-settings:
             flying-monsters: 16
             tick-inactive-villagers: false
             ignore-spectators: true
+
+    # =======================================================================
+    #  PvP MODE WORLDS  (added by docs/09-PVP-MODES.md)
+    #  Void arenas. Nothing spawns, nothing ticks unless a player is present,
+    #  and every entity budget is as small as it can go.
+    # =======================================================================
+
+    # --- Cyber-Mace: NEON COLOSSEUM. Close-quarters, 61x61. -----------------
+    pvp_mace:
+        view-distance: 5
+        simulation-distance: 4
+        mob-spawn-range: 1
+        nerf-spawner-mobs: true
+        item-despawn-rate: 600
+        arrow-despawn-rate: 100
+        trident-despawn-rate: 100
+        merge-radius:
+            item: 4.0
+            exp: 6.0
+        max-tnt-per-tick: 10
+        hopper-can-load-chunks: false
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 16
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+        entity-tracking-range:
+            players: 80
+            animals: 48
+            monsters: 48
+            misc: 32
+            other: 48
+            display: 32
+
+    # --- Cyber-Spear: ABYSSAL TRENCH. Water arena, 73x73. -------------------
+    pvp_spear:
+        view-distance: 5
+        simulation-distance: 4
+        mob-spawn-range: 1
+        nerf-spawner-mobs: true
+        item-despawn-rate: 600
+        # Tridents are expensive entities and a Spear match throws dozens.
+        # 100 ticks = 5 seconds, then they are gone. Players get a fresh
+        # trident from the kit on respawn anyway.
+        trident-despawn-rate: 100
+        arrow-despawn-rate: 100
+        merge-radius:
+            item: 4.0
+            exp: 6.0
+        max-tnt-per-tick: 10
+        hopper-can-load-chunks: false
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 16
+            # 0 = drowned/axolotls never activate. There are none, but this
+            # also means the water-mob spawn scan is skipped entirely.
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+        entity-tracking-range:
+            players: 80
+            animals: 48
+            monsters: 48
+            misc: 32
+            other: 48
+            display: 32
+
+    # --- Cyber-Elytra: SKYFORGE. Aerial, ~140x140, no walls. ---------------
+    # THE ONE WORLD WHERE VIEW DISTANCE GOES UP.
+    # SKYFORGE spans ~140 blocks and play is 3D: you need to see the far
+    # islands and the players diving at you from above. At view-distance 6
+    # (96 blocks) you would lose sight of opponents mid-flight and the mode
+    # falls apart.
+    # The CPU cost is real but bounded: this world is
+    # `disable-world-ticking-when-empty: true` in paper-world.yml, so the cost
+    # only exists while someone is actually fighting here.
+    pvp_elytra:
+        view-distance: 7
+        simulation-distance: 4
+        mob-spawn-range: 1
+        nerf-spawner-mobs: true
+        item-despawn-rate: 600
+        arrow-despawn-rate: 100
+        trident-despawn-rate: 100
+        merge-radius:
+            item: 4.0
+            exp: 6.0
+        max-tnt-per-tick: 10
+        hopper-can-load-chunks: false
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 16
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+        entity-tracking-range:
+            # Must be >= view-distance * 16 (= 112 at view-distance 7), or
+            # players pop into existence at the render edge.
+            players: 112
+            animals: 64
+            monsters: 64
+            misc: 48
+            other: 64
+            display: 48

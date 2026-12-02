@@ -64,33 +64,38 @@ sw reload
 # ---------------------------------------------------------------------------
 # DUELS - Duels (Realized)
 #
-duel createarena <arenaName> duels_arena1
-duel setspawn1 <arenaName> <kitName>     # stand at spawn 1
-duel setspawn2 <arenaName> <kitName>     # stand at spawn 2
-duel setdisplayname <arenaName> <displayName>
-duel setowner <arenaName>
-duel toggle <arenaName>
+# First set the return lobby (stand in Cyber-Lobby):
+duels setlobby
 
-# Kits - the four the brief asks for:
-duel createkit Nodebuff
-duel createkit Sumo
-duel createkit Boxing
-duel createkit BuildUHC
-# Hold the kit's items, then:
-duel setkitloadout <kitName> true        # saves your inventory as the kit
-duel setkitusepermission <kitName> false
-duel setkitdisplayname <kitName> &bNodebuff
+# Create a 1.8 duel arena while standing INSIDE duels_arena1:
+mv tp duels_arena1
+duels create arena1
+duels set arena1 1                       # stand at spawn 1
+duels set arena1 2                       # stand at spawn 2
 
-# Queue signs (stand at the sign):
-duel setqueuessign <kitName>
-duel setsign 1 <arenaName> <kitName>
+# Classic 1.8 kits (hold/equip the kit items in your inventory, then save):
+duels savekit Nodebuff
+duels savekit Sumo
+duels savekit Boxing
+duels savekit BuildUHC
+duels setitem <kitName>                  # hold the GUI icon item in hand
+duels options <kitName>                  # toggle Arena Specific / Sumo / UHC
+duels bind <kitName>                     # bind classic kits -> arena1
+duels createqueue 0 <kitName>            # creates `/queue join <kitName> 0`
+
+# 1.21 PvP Mode 1v1 kits (Mace, Spear, Elytra) live inside pvp_mace /
+# pvp_spear / pvp_elytra so OldCombatMechanics stays OFF for them:
+#   see setup/pvp-modes-setup.txt (§5) for exact coordinates & commands.
+
+# Queue signs (look at the sign and run):
+duels addsign 0 <kitName>
 
 # ---------------------------------------------------------------------------
 # FINAL CHECKS
 # ---------------------------------------------------------------------------
 # 1. /bw list  - every arena shows as enabled
 # 2. /sw list  - arenas enabled, world correct
-# 3. /duel     - queues work
+# 3. /queue    - queues work (1.8 + Mace/Spear/Elytra)
 # 4. Join each one and confirm you can move, the scoreboard is the arena's
 #    (TAB is disabled inside duels/skywars worlds - see TAB/config.yml),
 #    and that leaving returns you to the lobby.

@@ -18,6 +18,7 @@ networks: one server, many worlds, every config pre-tuned.
 | **3. Optimisation configs** | [`server/server.properties`](server/server.properties) · [`bukkit.yml`](server/bukkit.yml) · [`spigot.yml`](server/spigot.yml) · [`config/paper-world-defaults.yml`](server/config/paper-world-defaults.yml) · [`config/paper-global.yml`](server/config/paper-global.yml) · [`purpur.yml`](server/purpur.yml) — reasoning in [`docs/04-PERFORMANCE-TUNING.md`](docs/04-PERFORMANCE-TUNING.md) |
 | **4. Ready-to-use YAML** — DeluxeMenus, TAB, LuckPerms | [`server/plugins/DeluxeMenus/`](server/plugins/DeluxeMenus) · [`server/plugins/TAB/`](server/plugins/TAB) · [`server/plugins/LuckPerms/`](server/plugins/LuckPerms) · [`setup/luckperms-setup.txt`](setup/luckperms-setup.txt) · branding in [`docs/05-RANKS-AND-BRANDING.md`](docs/05-RANKS-AND-BRANDING.md) |
 | **5. World layout + install guide** | [`docs/03-WORLD-LAYOUT.md`](docs/03-WORLD-LAYOUT.md) · [`docs/06-INSTALL-GUIDE.md`](docs/06-INSTALL-GUIDE.md) |
+| **1.21 PvP Modes** — Mace, Spear & Elytra (FFA + 1v1 Duels, custom arenas & kits) | [`docs/09-PVP-MODES.md`](docs/09-PVP-MODES.md) · [`setup/arena-builds/`](setup/arena-builds) · [`setup/pvp-modes-setup.txt`](setup/pvp-modes-setup.txt) |
 | **Bonus** — troubleshooting, version matrix, validator, backup, systemd unit | [`docs/07`](docs/07-TROUBLESHOOTING.md) · [`docs/08`](docs/08-VERSIONS-AND-COMPATIBILITY.md) · [`setup/`](setup) · [`tools/validate-configs.py`](tools/validate-configs.py) |
 
 ---
@@ -38,12 +39,14 @@ cd /opt/cybercraft && ./start.sh
 ./setup/apply-per-world-configs.sh /opt/cybercraft
 
 # 5. Start again and paste these into the CONSOLE, in order:
-#      setup/worlds-setup.txt          (creates the 7 worlds)
+#      setup/worlds-setup.txt          (creates the 10 worlds)
 #      setup/luckperms-setup.txt       (8 ranks, ~180 permission nodes)
 #      setup/placeholderapi-setup.txt
 #      setup/worldguard-setup.txt      (stand in position first)
 #      setup/lobby-npcs.txt            (stand in position first)
-#      setup/minigames-setup.txt       (checklist, done in-game)
+#      setup/arena-builds/*.txt        (builds Mace, Spear & Elytra arenas)
+#      setup/minigames-setup.txt       (BedWars/SkyWars/1.8 Duels checklist)
+#      setup/pvp-modes-setup.txt       (Mace/Spear/Elytra FFA + 1v1 Duels)
 
 # 6. Pre-generate every world WITH NOBODY ONLINE, then uninstall Chunky
 cat setup/pregenerate.sh
@@ -68,7 +71,10 @@ Single Purpur JVM — 6.5 GB heap — 2 vCores
 ├── cyber_survival_the_end   Survival End
 ├── bedwars_arena1           BEDWARS           void, all arenas in one world
 ├── skywars_arena1           SKYWARS           void
-└── duels_arena1             DUELS             void
+├── duels_arena1             DUELS (1.8)       void
+├── pvp_mace                 CYBER-MACE        void, NEON COLOSSEUM (FFA + 1v1)
+├── pvp_spear                CYBER-SPEAR       void, ABYSSAL TRENCH (FFA + 1v1)
+└── pvp_elytra               CYBER-ELYTRA      void, SKYFORGE (FFA + 1v1)
 ```
 
 **No BungeeCord, no Velocity.** Five backend JVMs on 2 cores would give you
@@ -166,7 +172,9 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │
 ├── setup/                        ← console command scripts & shell helpers
 │   ├── install.sh                        lay out a server directory
-│   ├── worlds-setup.txt                  create the 7 worlds
+│   ├── worlds-setup.txt                  create the 10 worlds
+│   ├── pvp-modes-setup.txt               Mace, Spear & Elytra (FFA + 1v1 Duels)
+│   ├── arena-builds/                     vanilla /fill builds for all 3 PvP worlds
 │   ├── luckperms-setup.txt               8 ranks + ~180 permissions
 │   ├── placeholderapi-setup.txt
 │   ├── worldguard-setup.txt
@@ -177,7 +185,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │   ├── backup.sh                         ionice'd, hard-link incremental
 │   └── cybercraft.service                hardened systemd unit
 │
-├── docs/                         ← 01 … 08
+├── docs/                         ← 01 … 09
 └── tools/validate-configs.py     ← lints every YAML in the repo
 ```
 

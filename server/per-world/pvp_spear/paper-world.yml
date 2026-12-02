@@ -1,0 +1,60 @@
+# ============================================================================
+#  CyberCraft - pvp_spear (<server>/pvp_spear/paper-world.yml)
+#  PvP arena world. Exists only to be fought in. Zero idle cost.
+#
+#  Per-world Paper overrides. Installed by: setup/apply-per-world-configs.sh
+# ============================================================================
+
+anticheat:
+    anti-xray:
+        # Nothing to hide in a void arena.
+        enabled: false
+
+environment:
+    disable-thunder: true
+    # MUST be true: ice/snow formation would freeze the riptide pools solid.
+    disable-ice-and-snow: true
+    generate-flat-bedrock: false
+    fire-tick-delay: 0
+
+entities:
+    spawning:
+        # Never let a stray mob-cap calculation run in an arena.
+        count-all-mobs-for-spawning: false
+    armor-stands:
+        tick: false
+        do-collision-entity-lookups: false
+
+unsupported-settings:
+    # THE key for arena worlds. With no players in this world there is NO
+    # chunk ticking and NO block-entity ticking at all.
+    disable-world-ticking-when-empty: true
+    ticking:
+        chunks: true
+        block-entities: true
+
+chunks:
+    # Arenas unload fast; nothing here needs to persist in memory.
+    delay-chunk-unloads-by: 5s
+    min-chunk-unload-count: 20
+
+misc:
+    # Already the global default, restated because a redstone lag machine in a
+    # PvP arena is the worst possible place for one.
+    redstone-implementation: ALTERNATE_CURRENT
+
+# ---------------------------------------------------------------------------
+# SPEAR arena specifics
+#
+# The whole arena is water. Two settings matter:
+#
+#   disable-ice-and-snow: true   (above) - otherwise the pools freeze over and
+#                                 Riptide stops working.
+#
+#   Water flow: every pool is a solid block of water SOURCE blocks enclosed by
+#   prismarine, so nothing flows. Do not place a single water bucket on the
+#   deck - it will run everywhere and is a pain to clean up.
+#
+# Falling into the central basin is not lethal (it is 3 blocks deep). The
+# barrier ring at radius 36 stops anyone leaving the deck.
+# ---------------------------------------------------------------------------

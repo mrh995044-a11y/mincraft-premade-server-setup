@@ -72,6 +72,9 @@ mv create cyber_survival_the_end end
 mv create bedwars_arena1 normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 mv create skywars_arena1 normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 mv create duels_arena1   normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
+mv create pvp_mace       normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
+mv create pvp_spear      normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
+mv create pvp_elytra     normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 
 # ---------------------------------------------------------------------------
 # 5. PER-WORLD MULTIVERSE SETTINGS
@@ -107,6 +110,22 @@ mv modify duels_arena1 set monsters false
 mv modify duels_arena1 set pvp true
 mv modify duels_arena1 set hunger false
 
+# 1.21 PvP mode arenas: void worlds, no mobs, PvP on, no hunger drain.
+mv modify pvp_mace set animals false
+mv modify pvp_mace set monsters false
+mv modify pvp_mace set pvp true
+mv modify pvp_mace set hunger false
+
+mv modify pvp_spear set animals false
+mv modify pvp_spear set monsters false
+mv modify pvp_spear set pvp true
+mv modify pvp_spear set hunger false
+
+mv modify pvp_elytra set animals false
+mv modify pvp_elytra set monsters false
+mv modify pvp_elytra set pvp true
+mv modify pvp_elytra set hunger false
+
 # ---------------------------------------------------------------------------
 # 6. WORLD BORDERS
 #    CRITICAL on 8 GB. An unbounded world means an unbounded region-file
@@ -127,11 +146,18 @@ mvb set world 300
 mvb set bedwars_arena1 300
 mvb set skywars_arena1 300
 mvb set duels_arena1 300
+mvb set pvp_mace 300
+mvb set pvp_spear 300
+mvb set pvp_elytra 400
 
-# If you do not have Multiverse-Border installed, use the vanilla command:
-#   wb world set 5000
-#   execute in minecraft:overworld run worldborder set 5000
-# ...per world. Install Multiverse-Border - it is tiny and handles all worlds.
+# Purpur/Paper supports native per-world vanilla world borders WITHOUT any
+# extra border plugin. Notice vanilla `worldborder set <diameter>` takes
+# DIAMETER (= 2 x radius), centred at (0, 0):
+#   execute in minecraft:overworld         run worldborder set 600
+#   execute in minecraft:cyber_survival    run worldborder set 10000
+#   execute in minecraft:pvp_mace          run worldborder set 600
+#   execute in minecraft:pvp_spear         run worldborder set 600
+#   execute in minecraft:pvp_elytra        run worldborder set 800
 
 # ---------------------------------------------------------------------------
 # 7. SPAWNS

@@ -83,6 +83,18 @@ chunky world duels_arena1
 chunky radius ${ARENA_RADIUS}
 chunky start
 
+chunky world pvp_mace
+chunky radius ${ARENA_RADIUS}
+chunky start
+
+chunky world pvp_spear
+chunky radius ${ARENA_RADIUS}
+chunky start
+
+chunky world pvp_elytra
+chunky radius 400
+chunky start
+
 # --- 6. VERIFY -------------------------------------------------------------
 chunky progress          # every world should read 100%
 chunky list              # confirm the worlds

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -69,7 +70,7 @@ except ImportError:  # pragma: no cover
     HAVE_YAML = False
 
 # ---------------------------------------------------------------------------
-# The seven CyberCraft worlds. Everything cross-references this list.
+# The ten CyberCraft worlds. Everything cross-references this list.
 # ---------------------------------------------------------------------------
 WORLDS = [
     "world",
@@ -79,6 +80,9 @@ WORLDS = [
     "bedwars_arena1",
     "skywars_arena1",
     "duels_arena1",
+    "pvp_mace",
+    "pvp_spear",
+    "pvp_elytra",
 ]
 
 SERVER_PROPERTIES_REQUIRED = {
@@ -284,6 +288,7 @@ def check_world_consistency(root: Path) -> None:
 # main
 # ---------------------------------------------------------------------------
 def main() -> int:
+    global checked
     ap = argparse.ArgumentParser(description="Validate CyberCraft config files")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     ap.add_argument("--verbose", action="store_true")
@@ -331,6 +336,11 @@ def main() -> int:
         "server/plugins/EssentialsChat/config.yml",
         "setup/luckperms-setup.txt",
         "setup/worlds-setup.txt",
+        "setup/pvp-modes-setup.txt",
+        "setup/arena-builds/README.md",
+        "setup/arena-builds/mace-colosseum.txt",
+        "setup/arena-builds/spear-abyss.txt",
+        "setup/arena-builds/elytra-skyforge.txt",
         "setup/install.sh",
         "setup/apply-per-world-configs.sh",
         "setup/pregenerate.sh",
@@ -344,6 +354,7 @@ def main() -> int:
         "docs/06-INSTALL-GUIDE.md",
         "docs/07-TROUBLESHOOTING.md",
         "docs/08-VERSIONS-AND-COMPATIBILITY.md",
+        "docs/09-PVP-MODES.md",
         "README.md",
     ]
     for rel in must_exist:
@@ -397,6 +408,48 @@ def main() -> int:
                         f"CyberCraft ladder {expected}")
         except Exception as exc:
             err(tab_groups, f"could not analyse: {exc}")
+
+    # 8. 1.21 PvP arena scripts: verify every /fill is <= 32768 vanilla blocks
+    fill_re = re.compile(
+        r"\bfill\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\b"
+    )
+    arena_dir = root / "setup" / "arena-builds"
+    if arena_dir.exists():
+        for script in sorted(arena_dir.glob("*.txt")):
+            checked += 1
+            for lineno, line in enumerate(script.read_text(encoding="utf-8").splitlines(), start=1):
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                m = fill_re.search(stripped)
+                if m:
+                    x1, y1, z1, x2, y2, z2 = (int(v) for v in m.groups())
+                    vol = (abs(x2 - x1) + 1) * (abs(y2 - y1) + 1) * (abs(z2 - z1) + 1)
+                    if vol > 32768:
+                        err(script, f"line {lineno}: /fill volume {vol} exceeds vanilla 32768 limit")
+
+    # 9. OldCombatMechanics must stay OFF in 1.21 PvP worlds (Mace/Spear/Elytra)
+    ocm_cfg = root / "server" / "plugins" / "OldCombatMechanics" / "config.yml"
+    if ocm_cfg.exists() and HAVE_YAML:
+        try:
+            ocm_data = yaml.safe_load(ocm_cfg.read_text(encoding="utf-8")) or {}
+            ocm_worlds = set(ocm_data.get("worlds") or [])
+            for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra"):
+                if modern_world in ocm_worlds:
+                    err(ocm_cfg, f"{modern_world!r} must NOT be in OCM worlds (breaks 1.21 mechanics)")
+        except Exception as exc:
+            err(ocm_cfg, f"could not analyse: {exc}")
+
+    # 10. Essentials kits must include the three 1.21 PvP FFA kits
+    kits_cfg = root / "server" / "plugins" / "Essentials" / "kits.yml"
+    if kits_cfg.exists() and HAVE_YAML:
+        try:
+            kits_data = (yaml.safe_load(kits_cfg.read_text(encoding="utf-8")) or {}).get("kits") or {}
+            for k in ("mace", "spear", "elytra"):
+                if k not in kits_data:
+                    err(kits_cfg, f"missing required 1.21 PvP FFA kit {k!r}")
+        except Exception as exc:
+            err(kits_cfg, f"could not analyse: {exc}")
 
     # ---------------------------------------------------------------------
     print(f"Checked {checked} config file(s) under {root}")

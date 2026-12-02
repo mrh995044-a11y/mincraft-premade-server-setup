@@ -1,0 +1,238 @@
+# ============================================================================
+#  ABYSSAL TRENCH  -  Cyber-Spear arena  (world: pvp_spear)
+#
+#  A sunken neon waterworks built for trident PvP. One large flooded basin in
+#  the centre, four corner pools, and four riptide launch columns that fire you
+#  20 blocks into the air.
+#
+#  Footprint:  73 x 73 blocks, centred on (0, 62, 0)
+#  Water:      y=59..61 in the main basin, y=60..61 in the corner pools
+#
+#  Trident notes:
+#    * Riptide only works while you are IN water or in rain. Every pool here is
+#      deep enough (2-3 blocks) to trigger it.
+#    * The launch columns are 3x3 glass tubes with a water core 20 blocks tall -
+#      swim in, riptide, and you come out the top with huge upward momentum.
+#    * Impaling V is the damage enchant; Channeling needs a storm, so this
+#      arena has no roof.
+#
+#  RUN FROM THE SERVER CONSOLE with nobody online.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# 1. DECK - the walkable surface everything else is cut into
+# ---------------------------------------------------------------------------
+execute in pvp_spear run fill -35 62 -35 35 62 35 minecraft:dark_prismarine
+
+# Neon trim around the deck edge
+execute in pvp_spear run fill -35 62 -35 35 62 -35 minecraft:cyan_concrete
+execute in pvp_spear run fill -35 62 35 35 62 35 minecraft:cyan_concrete
+execute in pvp_spear run fill -35 62 -34 -35 62 34 minecraft:cyan_concrete
+execute in pvp_spear run fill 35 62 -34 35 62 34 minecraft:cyan_concrete
+
+# ---------------------------------------------------------------------------
+# 2. CENTRAL BASIN - 27x27 outer, 25x25 water, 3 blocks deep
+# ---------------------------------------------------------------------------
+# Solid shell, floor at y=58, walls up to y=62
+execute in pvp_spear run fill -13 58 -13 13 62 13 minecraft:prismarine_bricks
+# Hollow the interior (leaves a 1-block rim at y=62 and the floor at y=58)
+execute in pvp_spear run fill -12 59 -12 12 62 12 minecraft:air
+# Flood it - 25 x 3 x 25 = 1875 water source blocks
+execute in pvp_spear run fill -12 59 -12 12 61 12 minecraft:water
+# Magenta rim so the waterline glows
+execute in pvp_spear run fill -13 62 -13 13 62 -13 minecraft:magenta_concrete
+execute in pvp_spear run fill -13 62 13 13 62 13 minecraft:magenta_concrete
+execute in pvp_spear run fill -13 62 -12 -13 62 12 minecraft:magenta_concrete
+execute in pvp_spear run fill 13 62 -12 13 62 12 minecraft:magenta_concrete
+# Glow strip on the basin floor so you can see underwater
+execute in pvp_spear run fill -4 58 -4 4 58 4 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# 3. FOUR CORNER POOLS - 15x15 outer, 13x13 water, 2 blocks deep
+# ---------------------------------------------------------------------------
+# North-west pool, centre (-25, 62, -25)
+execute in pvp_spear run fill -32 58 -32 -18 62 -18 minecraft:prismarine_bricks
+execute in pvp_spear run fill -31 59 -31 -19 62 -19 minecraft:air
+execute in pvp_spear run fill -31 59 -31 -19 61 -19 minecraft:water
+execute in pvp_spear run fill -32 62 -32 -18 62 -32 minecraft:cyan_concrete
+execute in pvp_spear run fill -32 62 -18 -18 62 -18 minecraft:cyan_concrete
+execute in pvp_spear run fill -32 62 -31 -32 62 -19 minecraft:cyan_concrete
+execute in pvp_spear run fill -18 62 -31 -18 62 -19 minecraft:cyan_concrete
+# North-east pool, centre (25, 62, -25)
+execute in pvp_spear run fill 18 58 -32 32 62 -18 minecraft:prismarine_bricks
+execute in pvp_spear run fill 19 59 -31 31 62 -19 minecraft:air
+execute in pvp_spear run fill 19 59 -31 31 61 -19 minecraft:water
+execute in pvp_spear run fill 18 62 -32 32 62 -32 minecraft:magenta_concrete
+execute in pvp_spear run fill 18 62 -18 32 62 -18 minecraft:magenta_concrete
+execute in pvp_spear run fill 18 62 -31 18 62 -19 minecraft:magenta_concrete
+execute in pvp_spear run fill 32 62 -31 32 62 -19 minecraft:magenta_concrete
+# South-west pool, centre (-25, 62, 25)
+execute in pvp_spear run fill -32 58 18 -18 62 32 minecraft:prismarine_bricks
+execute in pvp_spear run fill -31 59 19 -19 62 31 minecraft:air
+execute in pvp_spear run fill -31 59 19 -19 61 31 minecraft:water
+execute in pvp_spear run fill -32 62 18 -18 62 18 minecraft:magenta_concrete
+execute in pvp_spear run fill -32 62 32 -18 62 32 minecraft:magenta_concrete
+execute in pvp_spear run fill -32 62 19 -32 62 31 minecraft:magenta_concrete
+execute in pvp_spear run fill -18 62 19 -18 62 31 minecraft:magenta_concrete
+# South-east pool, centre (25, 62, 25)
+execute in pvp_spear run fill 18 58 18 32 62 32 minecraft:prismarine_bricks
+execute in pvp_spear run fill 19 59 19 31 62 31 minecraft:air
+execute in pvp_spear run fill 19 59 19 31 61 31 minecraft:water
+execute in pvp_spear run fill 18 62 18 32 62 18 minecraft:cyan_concrete
+execute in pvp_spear run fill 18 62 32 32 62 32 minecraft:cyan_concrete
+execute in pvp_spear run fill 18 62 19 18 62 31 minecraft:cyan_concrete
+execute in pvp_spear run fill 32 62 19 32 62 31 minecraft:cyan_concrete
+
+# ---------------------------------------------------------------------------
+# 4. FOUR RIPTIDE LAUNCH COLUMNS - 3x3 glass tube with water-tight entry pool
+#    Each column has a 3x3 sunken entry pool (y=59..61) facing the arena, a
+#    submerged swim-under doorway at y=59..61, a 24-block water shaft up to
+#    y=82, and an OPEN sky exit at y=83 so Riptide shoots you out the top
+#    without spilling water onto the deck.
+# ---------------------------------------------------------------------------
+# North column (0, 62, -30) + entry pool (z=-28..-26)
+execute in pvp_spear run fill -2 58 -31 2 61 -25 minecraft:prismarine_bricks
+execute in pvp_spear run fill -1 59 -28 1 62 -26 minecraft:air
+execute in pvp_spear run fill -1 59 -28 1 61 -26 minecraft:water
+execute in pvp_spear run fill -1 62 -31 1 82 -29 minecraft:cyan_stained_glass
+execute in pvp_spear run fill 0 59 -30 0 82 -30 minecraft:water
+execute in pvp_spear run fill 0 59 -29 0 61 -29 minecraft:water
+execute in pvp_spear run fill -1 83 -31 1 83 -29 minecraft:sea_lantern
+execute in pvp_spear run setblock 0 83 -30 minecraft:air
+# South column (0, 62, 30) + entry pool (z=26..28)
+execute in pvp_spear run fill -2 58 25 2 61 31 minecraft:prismarine_bricks
+execute in pvp_spear run fill -1 59 26 1 62 28 minecraft:air
+execute in pvp_spear run fill -1 59 26 1 61 28 minecraft:water
+execute in pvp_spear run fill -1 62 29 1 82 31 minecraft:magenta_stained_glass
+execute in pvp_spear run fill 0 59 30 0 82 30 minecraft:water
+execute in pvp_spear run fill 0 59 29 0 61 29 minecraft:water
+execute in pvp_spear run fill -1 83 29 1 83 31 minecraft:sea_lantern
+execute in pvp_spear run setblock 0 83 30 minecraft:air
+# West column (-30, 62, 0) + entry pool (x=-28..-26)
+execute in pvp_spear run fill -31 58 -2 -25 61 2 minecraft:prismarine_bricks
+execute in pvp_spear run fill -28 59 -1 -26 62 1 minecraft:air
+execute in pvp_spear run fill -28 59 -1 -26 61 1 minecraft:water
+execute in pvp_spear run fill -31 62 -1 -29 82 1 minecraft:magenta_stained_glass
+execute in pvp_spear run fill -30 59 0 -30 82 0 minecraft:water
+execute in pvp_spear run fill -29 59 0 -29 61 0 minecraft:water
+execute in pvp_spear run fill -31 83 -1 -29 83 1 minecraft:sea_lantern
+execute in pvp_spear run setblock -30 83 0 minecraft:air
+# East column (30, 62, 0) + entry pool (x=26..28)
+execute in pvp_spear run fill 25 58 -2 31 61 2 minecraft:prismarine_bricks
+execute in pvp_spear run fill 26 59 -1 28 62 1 minecraft:air
+execute in pvp_spear run fill 26 59 -1 28 61 1 minecraft:water
+execute in pvp_spear run fill 29 62 -1 31 82 1 minecraft:cyan_stained_glass
+execute in pvp_spear run fill 30 59 0 30 82 0 minecraft:water
+execute in pvp_spear run fill 29 59 0 29 61 0 minecraft:water
+execute in pvp_spear run fill 29 83 -1 31 83 1 minecraft:sea_lantern
+execute in pvp_spear run setblock 30 83 0 minecraft:air
+
+# ---------------------------------------------------------------------------
+# 5. CORAL PILLARS - decorative prismarine spires between the pools
+# ---------------------------------------------------------------------------
+execute in pvp_spear run fill -20 63 -6 -19 69 -5 minecraft:prismarine_bricks
+execute in pvp_spear run fill -20 70 -6 -19 70 -5 minecraft:sea_lantern
+execute in pvp_spear run fill 19 63 -6 20 69 -5 minecraft:prismarine_bricks
+execute in pvp_spear run fill 19 70 -6 20 70 -5 minecraft:sea_lantern
+execute in pvp_spear run fill -20 63 5 -19 69 6 minecraft:prismarine_bricks
+execute in pvp_spear run fill -20 70 5 -19 70 6 minecraft:sea_lantern
+execute in pvp_spear run fill 19 63 5 20 69 6 minecraft:prismarine_bricks
+execute in pvp_spear run fill 19 70 5 20 70 6 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# 6. LIGHTING - the deck must stay above light level 7 or mobs spawn
+# ---------------------------------------------------------------------------
+execute in pvp_spear run fill -34 63 -34 -33 63 -33 minecraft:sea_lantern
+execute in pvp_spear run fill 33 63 -34 34 63 -33 minecraft:sea_lantern
+execute in pvp_spear run fill -34 63 33 -33 63 34 minecraft:sea_lantern
+execute in pvp_spear run fill 33 63 33 34 63 34 minecraft:sea_lantern
+execute in pvp_spear run fill -16 63 -16 -15 63 -15 minecraft:sea_lantern
+execute in pvp_spear run fill 15 63 -16 16 63 -15 minecraft:sea_lantern
+execute in pvp_spear run fill -16 63 15 -15 63 16 minecraft:sea_lantern
+execute in pvp_spear run fill 15 63 15 16 63 16 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# 7. INVISIBLE WALLS - 38 blocks tall (y=58..95) at radius 36 so Riptide
+#    launches stay inside. 4 commands, each 73 x 38 x 1 = 2774 blocks.
+# ---------------------------------------------------------------------------
+execute in pvp_spear run fill -36 58 -36 36 95 -36 minecraft:barrier
+execute in pvp_spear run fill -36 58 36 36 95 36 minecraft:barrier
+execute in pvp_spear run fill -36 58 -35 -36 95 35 minecraft:barrier
+execute in pvp_spear run fill 36 58 -35 36 95 35 minecraft:barrier
+
+# ---------------------------------------------------------------------------
+# 8. SPAWN PAD - a dry platform just north of the central basin.
+#    Stand on it afterwards and run:  mv setspawn
+# ---------------------------------------------------------------------------
+execute in pvp_spear run fill -3 62 -20 3 62 -16 minecraft:polished_blackstone
+execute in pvp_spear run fill -3 62 -20 3 62 -20 minecraft:cyan_concrete
+execute in pvp_spear run fill -3 62 -16 3 62 -16 minecraft:cyan_concrete
+execute in pvp_spear run fill -3 62 -19 -3 62 -17 minecraft:cyan_concrete
+execute in pvp_spear run fill 3 62 -19 3 62 -17 minecraft:cyan_concrete
+execute in pvp_spear run setblock 0 63 -18 minecraft:light
+
+# ===========================================================================
+# PART 2 - 1v1 SPEAR DUEL COURT (centred on 200, 62, 0)
+#   41x41 aquatic arena, 17x17 central water basin, 2 opposing Riptide launch
+#   columns, dry duel spawn plinths at West (184, 63, 0) & East (216, 63, 0).
+# ===========================================================================
+
+# Deck + underside
+execute in pvp_spear run fill 180 62 -20 220 62 20 minecraft:dark_prismarine
+execute in pvp_spear run fill 180 62 -20 220 62 -20 minecraft:cyan_concrete
+execute in pvp_spear run fill 180 62 20 220 62 20 minecraft:cyan_concrete
+execute in pvp_spear run fill 180 62 -19 180 62 19 minecraft:cyan_concrete
+execute in pvp_spear run fill 220 62 -19 220 62 19 minecraft:cyan_concrete
+
+# Central 17x17 basin (192..208, -8..8)
+execute in pvp_spear run fill 191 58 -9 209 62 9 minecraft:prismarine_bricks
+execute in pvp_spear run fill 192 59 -8 208 62 8 minecraft:air
+execute in pvp_spear run fill 192 59 -8 208 61 8 minecraft:water
+execute in pvp_spear run fill 191 62 -9 209 62 -9 minecraft:magenta_concrete
+execute in pvp_spear run fill 191 62 9 209 62 9 minecraft:magenta_concrete
+execute in pvp_spear run fill 191 62 -8 191 62 8 minecraft:magenta_concrete
+execute in pvp_spear run fill 209 62 -8 209 62 8 minecraft:magenta_concrete
+execute in pvp_spear run fill 197 58 -3 203 58 3 minecraft:sea_lantern
+
+# 2 opposing Riptide launch columns (North/South) with sunken entry pools
+# North (200, 62, -16) + entry pool (z=-14..-12)
+execute in pvp_spear run fill 198 58 -17 202 61 -11 minecraft:prismarine_bricks
+execute in pvp_spear run fill 199 59 -14 201 62 -12 minecraft:air
+execute in pvp_spear run fill 199 59 -14 201 61 -12 minecraft:water
+execute in pvp_spear run fill 199 62 -17 201 80 -15 minecraft:cyan_stained_glass
+execute in pvp_spear run fill 200 59 -16 200 80 -16 minecraft:water
+execute in pvp_spear run fill 200 59 -15 200 61 -15 minecraft:water
+execute in pvp_spear run fill 199 81 -17 201 81 -15 minecraft:sea_lantern
+execute in pvp_spear run setblock 200 81 -16 minecraft:air
+# South (200, 62, 16) + entry pool (z=12..14)
+execute in pvp_spear run fill 198 58 11 202 61 17 minecraft:prismarine_bricks
+execute in pvp_spear run fill 199 59 12 201 62 14 minecraft:air
+execute in pvp_spear run fill 199 59 12 201 61 14 minecraft:water
+execute in pvp_spear run fill 199 62 15 201 80 17 minecraft:magenta_stained_glass
+execute in pvp_spear run fill 200 59 16 200 80 16 minecraft:water
+execute in pvp_spear run fill 200 59 15 200 61 15 minecraft:water
+execute in pvp_spear run fill 199 81 15 201 81 17 minecraft:sea_lantern
+execute in pvp_spear run setblock 200 81 16 minecraft:air
+
+# Dry spawn pads (184, 63, 0) & (216, 63, 0) + lighting
+execute in pvp_spear run fill 182 62 -2 186 62 2 minecraft:polished_blackstone
+execute in pvp_spear run setblock 184 62 0 minecraft:sea_lantern
+execute in pvp_spear run fill 214 62 -2 218 62 2 minecraft:polished_blackstone
+execute in pvp_spear run setblock 216 62 0 minecraft:sea_lantern
+execute in pvp_spear run fill 181 63 -19 182 63 -18 minecraft:sea_lantern
+execute in pvp_spear run fill 218 63 -19 219 63 -18 minecraft:sea_lantern
+execute in pvp_spear run fill 181 63 18 182 63 19 minecraft:sea_lantern
+execute in pvp_spear run fill 218 63 18 219 63 19 minecraft:sea_lantern
+
+# Invisible barrier walls around 1v1 court (y=58..95)
+execute in pvp_spear run fill 179 58 -21 221 95 -21 minecraft:barrier
+execute in pvp_spear run fill 179 58 21 221 95 21 minecraft:barrier
+execute in pvp_spear run fill 179 58 -20 179 95 20 minecraft:barrier
+execute in pvp_spear run fill 221 58 -20 221 95 20 minecraft:barrier
+
+# ---------------------------------------------------------------------------
+# DONE
+#   FFA spawn:  stand at (0, 63, -18) and run:  mv setspawn
+#   1v1 court:  run Duels arena commands from setup/pvp-modes-setup.txt
+#     (spawn1 = 184, 63, 0 | spawn2 = 216, 63, 0)
+# ---------------------------------------------------------------------------

@@ -44,10 +44,25 @@
 /npc command add mv tp %player% cyber_survival
 /npc lookclose --range 4
 
-# --- 5. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
+# --- 5. CYBER-MACE (FFA arena; /queue join Mace 0 for 1v1) ------------------
+/npc create &5&lCYBER-MACE --type PLAYER --at 6,64,-4,world
+/npc command add mv tp %player% pvp_mace
+/npc lookclose --range 4
+
+# --- 6. CYBER-SPEAR (FFA arena; /queue join Spear 0 for 1v1) ----------------
+/npc create &3&lCYBER-SPEAR --type PLAYER --at 0,64,-6,world
+/npc command add mv tp %player% pvp_spear
+/npc lookclose --range 4
+
+# --- 7. CYBER-ELYTRA (FFA arena; /queue join Elytra 0 for 1v1) --------------
+/npc create &b&lCYBER-ELYTRA --type PLAYER --at -6,64,-4,world
+/npc command add mv tp %player% pvp_elytra
+/npc lookclose --range 4
+
+# --- 8. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
 /npc create &b&lSELECT &8&lGAME --type PLAYER --at -8,64,4,world
 /npc command add dm open gameselector
 /npc lookclose --range 4
 
-# --- 6. Verify --------------------------------------------------------------
+# --- 9. Verify --------------------------------------------------------------
 /npc list

@@ -38,7 +38,7 @@ HashMap hit, not a disk read), and its world contexts replace an entire plugin
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 7 | **Multiverse-Core** | 5.x | Creates and manages the 7 worlds. | ~15 MB |
+| 7 | **Multiverse-Core** | 5.x | Creates and manages the 10 worlds. | ~15 MB |
 | 8 | **Multiverse-Inventories** | 5.x | Per-world inventory/XP/health separation. | ~8 MB |
 | 9 | **WorldGuard** | 7.0.x | Lobby + spawn + arena-boundary regions. | ~30 MB |
 | 10 | **GriefPrevention** | 16.x | Player land claims in Cyber-Survival. | ~10 MB |
@@ -218,8 +218,10 @@ size and does per-tick scoreboard work you do not need.
 |---|---|---|---|---|
 | 25 | **OldCombatMechanics** | 1.20.x | Restores 1.8 combat: no attack cooldown, no sword sweep, 1.8 tool damage. | ~4 MB |
 
-OCM is enabled **only in the arena worlds** (`server/plugins/OldCombatMechanics/config.yml`
-→ `worlds:`). Survival keeps modern combat, because the attack cooldown is part
+OCM is enabled **only in the 1.8 arena worlds** (`bedwars_arena1`, `skywars_arena1`,
+`duels_arena1` in `server/plugins/OldCombatMechanics/config.yml → worlds:`).
+The three 1.21 PvP worlds (`pvp_mace`, `pvp_spear`, `pvp_elytra`) stay excluded so
+Mace smashes, Wind Burst, Trident Riptide, and Elytra offhand mechanics work. Survival keeps modern combat, because the attack cooldown is part
 of the 1.9+ survival balance and running OCM there costs a listener invocation
 on every hit for no benefit.
 

@@ -142,7 +142,7 @@ Expected output:
   APPLY skywars_arena1        -> ...
   APPLY duels_arena1          -> ...
 
-Applied: 7   Skipped: 0
+Applied: 10  Skipped: 0
 ```
 
 > The arena worlds will report `SKIP` at this point — they do not exist until
@@ -151,7 +151,7 @@ Applied: 7   Skipped: 0
 ### Step 7 — Create the worlds
 
 Start the server again, then paste **`setup/worlds-setup.txt`** into the
-console. That creates all six missing worlds, imports the lobby, sets per-world
+console. That creates all nine missing worlds, imports the lobby, sets per-world
 properties, and sets world borders (the `mvb` lines need Multiverse-Border).
 
 Then `stop`, re-run `apply-per-world-configs.sh`, and start again.
@@ -208,7 +208,9 @@ an **admin claim** around spawn so it cannot be claimed by players:
 
 ### Step 12 — Minigame arenas
 
-Work through **`setup/minigames-setup.txt`**. It is a checklist rather than a
+Work through **`setup/minigames-setup.txt`** (BedWars, SkyWars, 1.8 Duels),
+then run **`setup/arena-builds/*.txt`** + **`setup/pvp-modes-setup.txt`** for
+Cyber-Mace, Cyber-Spear, and Cyber-Elytra (see `docs/09-PVP-MODES.md`). It is a checklist rather than a
 paste-in script, because arena setup is positional.
 
 Brief version:
@@ -301,7 +303,7 @@ Point an SRV record or an A record at the box:
 |---|---|---|---|
 | 1 | Java 21 | `java -version` | 21.x |
 | 2 | Heap 6.5 GB | `spark health` | max 6500 MB |
-| 3 | 7 worlds loaded | `mv list` | all seven |
+| 3 | 10 worlds loaded | `mv list` | all ten |
 | 4 | 8 ranks | `lp listgroups` | 8 groups |
 | 5 | Rank tags render | look at Tab | prefixes visible |
 | 6 | Scoreboard shows | join the lobby | CyberCraft sidebar |

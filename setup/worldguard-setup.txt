@@ -82,3 +82,7 @@ rg addmember duels_boundary g:owner
 
 # --- 4. Verify --------------------------------------------------------------
 rg list
+
+# --- 5. 1.21 PVP MODE ARENAS (pvp_mace, pvp_spear, pvp_elytra) --------------
+# Regions and __global__ flags for Mace, Spear, and Elytra arenas live in:
+#   setup/pvp-modes-setup.txt

@@ -48,6 +48,33 @@ header-footer:
         - "&8&m                                                "
         - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
         - "&b&lCYBER&d&lCRAFT &8\u00BB &7play.cybercraft.gg"
+    pvp-mace:
+      display-condition: "%world%=pvp_mace"
+      header:
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &5&lCYBER-MACE"
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
+        - "&7FFA Kit: &b/kit mace   &8|   &71v1: &d/queue join Mace 0"
+    pvp-spear:
+      display-condition: "%world%=pvp_spear"
+      header:
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &3&lCYBER-SPEAR"
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
+        - "&7FFA Kit: &b/kit spear  &8|   &71v1: &d/queue join Spear 0"
+    pvp-elytra:
+      display-condition: "%world%=pvp_elytra"
+      header:
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &b&lCYBER-ELYTRA"
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
+        - "&7FFA Kit: &b/kit elytra &8|   &71v1: &d/queue join Elytra 0"
 
     default:
       header:
@@ -196,8 +223,41 @@ scoreboard:
         - ""
         - "&d&lSTORE &8\u00BB &7store.cybercraft.gg"
         - "&8&m                         "
+    pvp-mace:
+      title: "&5&lCYBER-MACE"
+      display-condition: "%world%=pvp_mace"
+      lines:
+        - "&8&m                         "
+        - "&d&lNEON COLOSSEUM"
+        - "&7Kit &8\u00BB &b/kit mace"
+        - ""
+        - "&b&lKILLS &8\u00BB &f%statistic_player_kills%"
+        - "&7Online &8\u00BB &f%online%"
+        - "&8&m                         "
+    pvp-spear:
+      title: "&3&lCYBER-SPEAR"
+      display-condition: "%world%=pvp_spear"
+      lines:
+        - "&8&m                         "
+        - "&b&lABYSSAL TRENCH"
+        - "&7Kit &8\u00BB &b/kit spear"
+        - ""
+        - "&b&lKILLS &8\u00BB &f%statistic_player_kills%"
+        - "&7Online &8\u00BB &f%online%"
+        - "&8&m                         "
+    pvp-elytra:
+      title: "&b&lCYBER-ELYTRA"
+      display-condition: "%world%=pvp_elytra"
+      lines:
+        - "&8&m                         "
+        - "&d&lSKYFORGE"
+        - "&7Kit &8\u00BB &b/kit elytra"
+        - ""
+        - "&b&lKILLS &8\u00BB &f%statistic_player_kills%"
+        - "&7Online &8\u00BB &f%online%"
+        - "&8&m                         "
     arena:
-      # Catches every world not matched above, i.e. the three arena worlds.
+      # Catches every world not matched above (BedWars, SkyWars, 1.8 Duels).
       # Static label for the same reason as the header designs.
       title: "&b&lCYBER&d&lCRAFT"
       lines:
@@ -286,6 +346,12 @@ per-world-playerlist:
       - skywars_arena1
     duels:
       - duels_arena1
+    pvp_mace:
+      - pvp_mace
+    pvp_spear:
+      - pvp_spear
+    pvp_elytra:
+      - pvp_elytra
 
 # ---------------------------------------------------------------------------
 # PLACEHOLDER OUTPUT REPLACEMENTS

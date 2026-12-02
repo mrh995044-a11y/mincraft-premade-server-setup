@@ -61,3 +61,12 @@ chat:
 
   duels_arena1:
     format: '&9&lDUEL &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  pvp_mace:
+    format: '&5&lMACE &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  pvp_spear:
+    format: '&3&lSPEAR &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  pvp_elytra:
+    format: '&b&lELYTRA &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'

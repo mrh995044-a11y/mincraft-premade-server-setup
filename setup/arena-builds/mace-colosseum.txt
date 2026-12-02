@@ -1,0 +1,225 @@
+# ============================================================================
+#  NEON COLOSSEUM  -  Cyber-Mace arena  (world: pvp_mace)
+#
+#  A tiered octagonal fight pit floating in the void. Four raised duelling
+#  platforms at the diagonals, a neon-lit centre ring, and invisible barrier
+#  walls so nobody falls out mid-fight.
+#
+#  Footprint:  61 x 61 blocks, centred on (0, 64, 0)
+#  Two courts in one world:
+#    * Part 1 (0, 64, 0)   : FFA NEON COLOSSEUM (61x61)
+#    * Part 2 (200, 64, 0) : 1v1 Mace Duel Court (35x35)
+#
+#  RUN FROM THE SERVER CONSOLE with nobody online.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# 1. FOUNDATION - the floating underside
+# ---------------------------------------------------------------------------
+# A tapered underside so the platform reads as "hanging in the void" from below.
+execute in pvp_mace run fill -30 59 -30 30 59 30 minecraft:black_concrete
+execute in pvp_mace run fill -26 58 -26 26 58 26 minecraft:black_concrete
+execute in pvp_mace run fill -22 57 -22 22 57 22 minecraft:black_concrete
+execute in pvp_mace run fill -16 56 -16 16 56 16 minecraft:black_concrete
+execute in pvp_mace run fill -9 55 -9 9 55 9 minecraft:black_concrete
+
+# ---------------------------------------------------------------------------
+# 2. NEON UNDERGLOW - magenta/cyan strips under each tier edge.
+#    This is what makes it read as cyberpunk from a distance.
+# ---------------------------------------------------------------------------
+execute in pvp_mace run fill -30 59 -30 30 59 -30 minecraft:magenta_stained_glass
+execute in pvp_mace run fill -30 59 30 30 59 30 minecraft:magenta_stained_glass
+execute in pvp_mace run fill -30 59 -29 -30 59 29 minecraft:magenta_stained_glass
+execute in pvp_mace run fill 30 59 -29 30 59 29 minecraft:magenta_stained_glass
+execute in pvp_mace run fill -26 58 -26 26 58 -26 minecraft:cyan_stained_glass
+execute in pvp_mace run fill -26 58 26 26 58 26 minecraft:cyan_stained_glass
+execute in pvp_mace run fill -26 58 -25 -26 58 25 minecraft:cyan_stained_glass
+execute in pvp_mace run fill 26 58 -25 26 58 25 minecraft:cyan_stained_glass
+
+# ---------------------------------------------------------------------------
+# 3. FOUR TIERS - each one smaller and one block higher than the last
+# ---------------------------------------------------------------------------
+# Tier 1 (outer walkway): 61x61
+execute in pvp_mace run fill -30 63 -30 30 63 30 minecraft:black_concrete
+# Tier 2: 49x49
+execute in pvp_mace run fill -24 64 -24 24 64 24 minecraft:gray_concrete
+# Tier 3: 37x37
+execute in pvp_mace run fill -18 65 -18 18 65 18 minecraft:polished_blackstone_bricks
+# Tier 4 (centre ring): 25x25
+execute in pvp_mace run fill -12 66 -12 12 66 12 minecraft:deepslate_tiles
+# Centre pad: 13x13
+execute in pvp_mace run fill -6 67 -6 6 67 6 minecraft:polished_blackstone
+
+# ---------------------------------------------------------------------------
+# 4. NEON TRIM - a one-block glowing outline on every tier edge.
+#    Alternating cyan / magenta per tier.
+# ---------------------------------------------------------------------------
+# Tier 1 edge -> cyan
+execute in pvp_mace run fill -30 63 -30 30 63 -30 minecraft:cyan_concrete
+execute in pvp_mace run fill -30 63 30 30 63 30 minecraft:cyan_concrete
+execute in pvp_mace run fill -30 63 -29 -30 63 29 minecraft:cyan_concrete
+execute in pvp_mace run fill 30 63 -29 30 63 29 minecraft:cyan_concrete
+# Tier 2 edge -> magenta
+execute in pvp_mace run fill -24 64 -24 24 64 -24 minecraft:magenta_concrete
+execute in pvp_mace run fill -24 64 24 24 64 24 minecraft:magenta_concrete
+execute in pvp_mace run fill -24 64 -23 -24 64 23 minecraft:magenta_concrete
+execute in pvp_mace run fill 24 64 -23 24 64 23 minecraft:magenta_concrete
+# Tier 3 edge -> cyan
+execute in pvp_mace run fill -18 65 -18 18 65 -18 minecraft:cyan_concrete
+execute in pvp_mace run fill -18 65 18 18 65 18 minecraft:cyan_concrete
+execute in pvp_mace run fill -18 65 -17 -18 65 17 minecraft:cyan_concrete
+execute in pvp_mace run fill 18 65 -17 18 65 17 minecraft:cyan_concrete
+# Tier 4 edge -> magenta
+execute in pvp_mace run fill -12 66 -12 12 66 -12 minecraft:magenta_concrete
+execute in pvp_mace run fill -12 66 12 12 66 12 minecraft:magenta_concrete
+execute in pvp_mace run fill -12 66 -11 -12 66 11 minecraft:magenta_concrete
+execute in pvp_mace run fill 12 66 -11 12 66 11 minecraft:magenta_concrete
+# Centre pad edge -> cyan
+execute in pvp_mace run fill -6 67 -6 6 67 -6 minecraft:cyan_concrete
+execute in pvp_mace run fill -6 67 6 6 67 6 minecraft:cyan_concrete
+execute in pvp_mace run fill -6 67 -5 -6 67 5 minecraft:cyan_concrete
+execute in pvp_mace run fill 6 67 -5 6 67 5 minecraft:cyan_concrete
+
+# ---------------------------------------------------------------------------
+# 5. LIGHTING - sea lanterns set into the tier faces so the pit is never dark
+#    (a dark arena is an unplayable arena; also mobs would spawn otherwise)
+# ---------------------------------------------------------------------------
+execute in pvp_mace run fill -27 63 -27 -25 63 -25 minecraft:sea_lantern
+execute in pvp_mace run fill 25 63 -27 27 63 -25 minecraft:sea_lantern
+execute in pvp_mace run fill -27 63 25 -25 63 27 minecraft:sea_lantern
+execute in pvp_mace run fill 25 63 25 27 63 27 minecraft:sea_lantern
+execute in pvp_mace run fill -21 64 -21 -19 64 -19 minecraft:sea_lantern
+execute in pvp_mace run fill 19 64 -21 21 64 -19 minecraft:sea_lantern
+execute in pvp_mace run fill -21 64 19 -19 64 21 minecraft:sea_lantern
+execute in pvp_mace run fill 19 64 19 21 64 21 minecraft:sea_lantern
+execute in pvp_mace run fill -3 67 -3 3 67 3 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# 6. FOUR DUELLING PLATFORMS - raised pads on the diagonals, for 1v1s.
+#    Each is a 9x9 pad at y=71 with a light column down to the arena floor.
+# ---------------------------------------------------------------------------
+# North-west pad (centre -21, 71, -21)
+execute in pvp_mace run fill -25 71 -25 -17 71 -17 minecraft:polished_blackstone
+execute in pvp_mace run fill -25 71 -25 -25 71 -17 minecraft:cyan_concrete
+execute in pvp_mace run fill -17 71 -25 -17 71 -17 minecraft:cyan_concrete
+execute in pvp_mace run fill -25 71 -25 -17 71 -25 minecraft:cyan_concrete
+execute in pvp_mace run fill -25 71 -17 -17 71 -17 minecraft:cyan_concrete
+execute in pvp_mace run fill -21 64 -21 -21 70 -21 minecraft:purple_concrete
+# North-east pad (centre 21, 71, -21)
+execute in pvp_mace run fill 17 71 -25 25 71 -17 minecraft:polished_blackstone
+execute in pvp_mace run fill 17 71 -25 17 71 -17 minecraft:magenta_concrete
+execute in pvp_mace run fill 25 71 -25 25 71 -17 minecraft:magenta_concrete
+execute in pvp_mace run fill 17 71 -25 25 71 -25 minecraft:magenta_concrete
+execute in pvp_mace run fill 17 71 -17 25 71 -17 minecraft:magenta_concrete
+execute in pvp_mace run fill 21 64 -21 21 70 -21 minecraft:purple_concrete
+# South-west pad (centre -21, 71, 21)
+execute in pvp_mace run fill -25 71 17 -17 71 25 minecraft:polished_blackstone
+execute in pvp_mace run fill -25 71 17 -25 71 25 minecraft:magenta_concrete
+execute in pvp_mace run fill -17 71 17 -17 71 25 minecraft:magenta_concrete
+execute in pvp_mace run fill -25 71 17 -17 71 17 minecraft:magenta_concrete
+execute in pvp_mace run fill -25 71 25 -17 71 25 minecraft:magenta_concrete
+execute in pvp_mace run fill -21 64 21 -21 70 21 minecraft:purple_concrete
+# South-east pad (centre 21, 71, 21)
+execute in pvp_mace run fill 17 71 17 25 71 25 minecraft:polished_blackstone
+execute in pvp_mace run fill 17 71 17 17 71 25 minecraft:cyan_concrete
+execute in pvp_mace run fill 25 71 17 25 71 25 minecraft:cyan_concrete
+execute in pvp_mace run fill 17 71 17 25 71 17 minecraft:cyan_concrete
+execute in pvp_mace run fill 17 71 25 25 71 25 minecraft:cyan_concrete
+execute in pvp_mace run fill 21 64 21 21 70 21 minecraft:purple_concrete
+
+# ---------------------------------------------------------------------------
+# 7. EIGHT MEGAPILLARS around the rim - tall light columns with lantern caps
+# ---------------------------------------------------------------------------
+execute in pvp_mace run fill -28 64 -28 -27 76 -27 minecraft:purple_concrete
+execute in pvp_mace run fill -28 77 -28 -27 77 -27 minecraft:sea_lantern
+execute in pvp_mace run fill 27 64 -28 28 76 -27 minecraft:purple_concrete
+execute in pvp_mace run fill 27 77 -28 28 77 -27 minecraft:sea_lantern
+execute in pvp_mace run fill -28 64 27 -27 76 28 minecraft:purple_concrete
+execute in pvp_mace run fill -28 77 27 -27 77 28 minecraft:sea_lantern
+execute in pvp_mace run fill 27 64 27 28 76 28 minecraft:purple_concrete
+execute in pvp_mace run fill 27 77 27 28 77 28 minecraft:sea_lantern
+execute in pvp_mace run fill -1 64 -29 0 76 -28 minecraft:purple_concrete
+execute in pvp_mace run fill -1 77 -29 0 77 -28 minecraft:sea_lantern
+execute in pvp_mace run fill -1 64 28 0 76 29 minecraft:purple_concrete
+execute in pvp_mace run fill -1 77 28 0 77 29 minecraft:sea_lantern
+execute in pvp_mace run fill -29 64 -1 -28 76 0 minecraft:purple_concrete
+execute in pvp_mace run fill -29 77 -1 -28 77 0 minecraft:sea_lantern
+execute in pvp_mace run fill 28 64 -1 29 76 0 minecraft:purple_concrete
+execute in pvp_mace run fill 28 77 -1 29 77 0 minecraft:sea_lantern
+
+# ---------------------------------------------------------------------------
+# 8. INVISIBLE WALLS - a 22-block-tall barrier ring (y=63..84) at radius 31.
+#    Barrier blocks are invisible, unbreakable and impassable. Players cannot
+#    fall into the void, but the arena looks completely open.
+#    4 commands (each 63 x 22 x 1 = 1386 blocks).
+# ---------------------------------------------------------------------------
+execute in pvp_mace run fill -31 63 -31 31 84 -31 minecraft:barrier
+execute in pvp_mace run fill -31 63 31 31 84 31 minecraft:barrier
+execute in pvp_mace run fill -31 63 -30 -31 84 30 minecraft:barrier
+execute in pvp_mace run fill 31 63 -30 31 84 30 minecraft:barrier
+
+# ---------------------------------------------------------------------------
+# 9. SPAWN PAD - where players land when they join, and where they respawn.
+#    Stand here afterwards and run:  mv setspawn
+#    (0, 67, 0) is the sea-lantern centre pad.
+# ---------------------------------------------------------------------------
+execute in pvp_mace run setblock 0 68 0 minecraft:light
+execute in pvp_mace run setblock 0 69 0 minecraft:air
+
+# ===========================================================================
+# PART 2 - 1v1 MACE DUEL COURT (centred on 200, 64, 0)
+#   200 blocks away from FFA so FFA fighters and 1v1 duelists never collide,
+#   while still sharing pvp_mace's 1.21 combat rules and chunk cache.
+#   Duels spawns:
+#     Spawn 1 (West): (188, 67, 0)   facing East
+#     Spawn 2 (East): (212, 67, 0)   facing West
+# ===========================================================================
+
+# Base + underside
+execute in pvp_mace run fill 183 60 -17 217 60 17 minecraft:black_concrete
+execute in pvp_mace run fill 187 59 -13 213 59 13 minecraft:black_concrete
+execute in pvp_mace run fill 183 63 -17 217 63 17 minecraft:black_concrete
+execute in pvp_mace run fill 188 64 -12 212 64 12 minecraft:gray_concrete
+execute in pvp_mace run fill 193 65 -7 207 65 7 minecraft:polished_blackstone_bricks
+execute in pvp_mace run fill 197 66 -3 203 66 3 minecraft:sea_lantern
+
+# Neon edge trim
+execute in pvp_mace run fill 183 63 -17 217 63 -17 minecraft:cyan_concrete
+execute in pvp_mace run fill 183 63 17 217 63 17 minecraft:cyan_concrete
+execute in pvp_mace run fill 183 63 -16 183 63 16 minecraft:cyan_concrete
+execute in pvp_mace run fill 217 63 -16 217 63 16 minecraft:cyan_concrete
+execute in pvp_mace run fill 188 64 -12 212 64 -12 minecraft:magenta_concrete
+execute in pvp_mace run fill 188 64 12 212 64 12 minecraft:magenta_concrete
+execute in pvp_mace run fill 188 64 -11 188 64 11 minecraft:magenta_concrete
+execute in pvp_mace run fill 212 64 -11 212 64 11 minecraft:magenta_concrete
+
+# Two opposing elevated Wind-Charge / Smash start plinths (y=66)
+execute in pvp_mace run fill 186 64 -2 190 66 2 minecraft:polished_blackstone
+execute in pvp_mace run fill 187 66 -1 189 66 1 minecraft:cyan_concrete
+execute in pvp_mace run setblock 188 66 0 minecraft:sea_lantern
+execute in pvp_mace run fill 210 64 -2 214 66 2 minecraft:polished_blackstone
+execute in pvp_mace run fill 211 66 -1 213 66 1 minecraft:magenta_concrete
+execute in pvp_mace run setblock 212 66 0 minecraft:sea_lantern
+
+# Four corner neon pillars
+execute in pvp_mace run fill 184 64 -16 185 75 -15 minecraft:purple_concrete
+execute in pvp_mace run fill 184 76 -16 185 76 -15 minecraft:sea_lantern
+execute in pvp_mace run fill 215 64 -16 216 75 -15 minecraft:purple_concrete
+execute in pvp_mace run fill 215 76 -16 216 76 -15 minecraft:sea_lantern
+execute in pvp_mace run fill 184 64 15 185 75 16 minecraft:purple_concrete
+execute in pvp_mace run fill 184 76 15 185 76 16 minecraft:sea_lantern
+execute in pvp_mace run fill 215 64 15 216 75 16 minecraft:purple_concrete
+execute in pvp_mace run fill 215 76 15 216 76 16 minecraft:sea_lantern
+
+# Invisible barrier ring around the 1v1 court (y=63..84)
+execute in pvp_mace run fill 182 63 -18 218 84 -18 minecraft:barrier
+execute in pvp_mace run fill 182 63 18 218 84 18 minecraft:barrier
+execute in pvp_mace run fill 182 63 -17 182 84 17 minecraft:barrier
+execute in pvp_mace run fill 218 63 -17 218 84 17 minecraft:barrier
+
+# ---------------------------------------------------------------------------
+# DONE
+#   FFA spawn:  stand at (0, 68, 0)   and run:  mv setspawn
+#   1v1 court:  run Duels arena commands from setup/pvp-modes-setup.txt
+#     (spawn1 = 188, 67, 0 | spawn2 = 212, 67, 0)
+# ---------------------------------------------------------------------------

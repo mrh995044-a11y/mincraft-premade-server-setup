@@ -1,0 +1,251 @@
+# ============================================================================
+#  CyberCraft - 1.21 PvP Modes Setup (Mace, Spear, Elytra)
+#  Supports BOTH formats for all three modes:
+#    * FFA Arenas  (drop-in free-for-all via /menu, lobby NPCs, or /mv tp)
+#    * 1v1 Duels   (queued 1v1s via /queue or /menu right-click, powered by
+#                   Realized Duels in isolated courts inside each world)
+#
+#  PREREQUISITES (run first):
+#    1. setup/worlds-setup.txt          (creates pvp_mace, pvp_spear, pvp_elytra)
+#    2. setup/apply-per-world-configs.sh (copies per-world paper-world.yml)
+#    3. setup/luckperms-setup.txt       (grants world-scoped /kit + mv access)
+#    4. setup/arena-builds/*.txt        (builds both FFA + 1v1 courts)
+#
+#  NOTE ON 1.8 vs 1.21 COMBAT:
+#    OldCombatMechanics is intentionally OFF in pvp_mace, pvp_spear and
+#    pvp_elytra (see server/plugins/OldCombatMechanics/config.yml). All three
+#    modes rely on 1.21 native combat: Mace smash/Wind Burst, Trident Riptide/
+#    Loyalty, and Elytra + offhand.
+# ============================================================================
+
+# ============================================================================
+# 1. WORLDGUARD __global__ RULES  (PASTE INTO CONSOLE - uses -w <world>)
+#    Locks down block breaking/placing, disables mobs, keeps PvP + fall
+#    damage enabled across each arena world.
+# ============================================================================
+
+# --- pvp_mace (NEON COLOSSEUM) ---
+rg flag -w pvp_mace __global__ pvp allow
+rg flag -w pvp_mace __global__ build deny
+rg flag -w pvp_mace __global__ block-break deny
+rg flag -w pvp_mace __global__ block-place deny
+rg flag -w pvp_mace __global__ mob-spawning deny
+rg flag -w pvp_mace __global__ fall-damage allow
+rg flag -w pvp_mace __global__ tnt deny
+rg flag -w pvp_mace __global__ item-drop allow
+rg flag -w pvp_mace __global__ item-pickup allow
+rg flag -w pvp_mace __global__ hunger allow
+
+# --- pvp_spear (ABYSSAL TRENCH) ---
+rg flag -w pvp_spear __global__ pvp allow
+rg flag -w pvp_spear __global__ build deny
+rg flag -w pvp_spear __global__ block-break deny
+rg flag -w pvp_spear __global__ block-place deny
+rg flag -w pvp_spear __global__ mob-spawning deny
+rg flag -w pvp_spear __global__ fall-damage allow
+rg flag -w pvp_spear __global__ tnt deny
+rg flag -w pvp_spear __global__ item-drop allow
+rg flag -w pvp_spear __global__ item-pickup allow
+rg flag -w pvp_spear __global__ water-flow allow
+
+# --- pvp_elytra (SKYFORGE) ---
+rg flag -w pvp_elytra __global__ pvp allow
+rg flag -w pvp_elytra __global__ build deny
+rg flag -w pvp_elytra __global__ block-break deny
+rg flag -w pvp_elytra __global__ block-place deny
+rg flag -w pvp_elytra __global__ mob-spawning deny
+rg flag -w pvp_elytra __global__ fall-damage allow
+rg flag -w pvp_elytra __global__ tnt deny
+rg flag -w pvp_elytra __global__ item-drop allow
+rg flag -w pvp_elytra __global__ item-pickup allow
+
+# ============================================================================
+# 2. FFA SPAWN SAFEZONES & RESPAWN POINTS  (RUN IN-GAME AS OP)
+#    Gives players a tiny spawn-protected pad so they are not spawn-killed
+#    while claiming /kit <mode>. Stepping off the pad enters FFA PvP.
+#
+#    If you use Multiverse-Core v4, replace `respawn-world` with `respawnworld`.
+# ============================================================================
+
+# --- pvp_mace FFA spawn at (0, 68, 0) ---
+mv tp pvp_mace
+tp @s 0 68 0
+mv setspawn
+mv modify pvp_mace set respawn-world pvp_mace
+//pos1 -3,67,-3
+//pos2 3,73,3
+rg define mace_spawn
+rg setpriority mace_spawn 15
+rg flag mace_spawn pvp deny
+rg flag mace_spawn invincible allow
+rg flag mace_spawn feed-delay 3
+rg flag mace_spawn feed-amount 20
+
+# --- pvp_spear FFA spawn at (0, 63, -18) ---
+mv tp pvp_spear
+tp @s 0 63 -18
+mv setspawn
+mv modify pvp_spear set respawn-world pvp_spear
+//pos1 -3,62,-20
+//pos2 3,68,-16
+rg define spear_spawn
+rg setpriority spear_spawn 15
+rg flag spear_spawn pvp deny
+rg flag spear_spawn invincible allow
+rg flag spear_spawn feed-delay 3
+rg flag spear_spawn feed-amount 20
+
+# --- pvp_elytra FFA spawn at (0, 66, 0) ---
+# IMPORTANT: Do NOT set `exit deny` around pvp_elytra with a floor above void!
+# Falling off islands into the void IS how you die and respawn in SKYFORGE.
+mv tp pvp_elytra
+tp @s 0 66 0
+mv setspawn
+mv modify pvp_elytra set respawn-world pvp_elytra
+//pos1 -4,65,-4
+//pos2 4,72,4
+rg define elytra_spawn
+rg setpriority elytra_spawn 15
+rg flag elytra_spawn pvp deny
+rg flag elytra_spawn invincible allow
+rg flag elytra_spawn feed-delay 3
+rg flag elytra_spawn feed-amount 20
+
+# ============================================================================
+# 3. MULTIVERSE-INVENTORIES ISOLATION  (RUN IN-GAME OR EDIT groups.yml)
+#    CRITICAL: Keep PvP mode inventories separate from Cyber-Survival and
+#    Cyber-Lobby so Mace/Elytra kits can never be smuggled into Survival.
+#
+#    In plugins/Multiverse-Inventories/groups.yml, create one group per world:
+#      mace_ffa:    worlds: [pvp_mace]     shares: [all]
+#      spear_ffa:   worlds: [pvp_spear]    shares: [all]
+#      elytra_ffa:  worlds: [pvp_elytra]   shares: [all]
+#    Or interactively in-game:
+# ============================================================================
+mvinv addworld pvp_mace mace_ffa
+mvinv addworld pvp_spear spear_ffa
+mvinv addworld pvp_elytra elytra_ffa
+
+# ============================================================================
+# 4. OPTIONAL FFA SPAWN KIT & RETURN NPCs (Citizens)
+#    Players can already type `/kit mace`, `/kit spear`, `/kit elytra`
+#    (permission is granted per world in setup/luckperms-setup.txt with a
+#    15-second cooldown). Placing an NPC on each spawn pad makes claiming
+#    one-click and wipes leftovers first so kits do not duplicate.
+# ============================================================================
+/npc create &5&lGET MACE KIT --type PLAYER --at 2,68,2,pvp_mace
+/npc command add clear %player%
+/npc command add kit mace %player% --cooldown 15
+/npc create &c&lBACK TO LOBBY --type PLAYER --at -2,68,2,pvp_mace
+/npc command add mv tp %player% world
+
+/npc create &3&lGET SPEAR KIT --type PLAYER --at 2,63,-18,pvp_spear
+/npc command add clear %player%
+/npc command add kit spear %player% --cooldown 15
+/npc create &c&lBACK TO LOBBY --type PLAYER --at -2,63,-18,pvp_spear
+/npc command add mv tp %player% world
+
+/npc create &b&lGET ELYTRA KIT --type PLAYER --at 2,66,2,pvp_elytra
+/npc command add clear %player%
+/npc command add kit elytra %player% --cooldown 15
+/npc create &c&lBACK TO LOBBY --type PLAYER --at -2,66,2,pvp_elytra
+/npc command add mv tp %player% world
+
+# ============================================================================
+# 5. 1v1 DUELS ARENAS & KITS (Realized Duels)
+#    Each mode gets its own isolated 1v1 court (at x=200/240 inside its
+#    world) AND an arena-specific Duels kit bound exclusively to that court.
+#
+#    Run these IN-GAME as OP (Duels /duels create/set/savekit are positional
+#    and read your inventory).
+# ============================================================================
+
+# --- 5A. Set Duels return lobby (stand at Cyber-Lobby spawn first) ----------
+mv tp world
+/duels setlobby
+
+# --- 5B. MACE 1v1 (court inside pvp_mace at x=200) --------------------------
+mv tp pvp_mace
+/duels create mace1
+tp @s 188 67 0 -90 0
+/duels set mace1 1
+tp @s 212 67 0 90 0
+/duels set mace1 2
+
+# Clear inventory, equip the exact Mace kit, save it into Duels:
+clear @s
+kit mace @s
+/duels savekit Mace
+# Hold the Wind Burst Mace in your main hand for the queue GUI icon:
+/duels setitem Mace
+# Open Options GUI -> click "Arena Specific" (Empty Map) ON so Mace 1v1s
+# ONLY ever match onto mace1 (and never into 1.8 duels_arena1):
+/duels options Mace
+# Open Bind GUI -> select `mace1`:
+/duels bind Mace
+# Create the unbetted 1v1 queue (matches `/queue join Mace 0` in gameselector):
+/duels createqueue 0 Mace
+
+# --- 5C. SPEAR 1v1 (court inside pvp_spear at x=200) ------------------------
+mv tp pvp_spear
+/duels create spear1
+tp @s 184 63 0 -90 0
+/duels set spear1 1
+tp @s 216 63 0 90 0
+/duels set spear1 2
+
+clear @s
+kit spear @s
+/duels savekit Spear
+# Hold the Abyssal Spear trident in your main hand:
+/duels setitem Spear
+# Enable "Arena Specific" ON, then bind `spear1`:
+/duels options Spear
+/duels bind Spear
+/duels createqueue 0 Spear
+
+# --- 5D. ELYTRA 1v1 (court inside pvp_elytra at x=240) ----------------------
+mv tp pvp_elytra
+/duels create elytra1
+tp @s 202 77 0 -90 0
+/duels set elytra1 1
+tp @s 278 77 0 90 0
+/duels set elytra1 2
+
+clear @s
+kit elytra @s
+/duels savekit Elytra
+# Hold the Skysmash Mace (or Elytra) in your main hand:
+/duels setitem Elytra
+# Enable "Arena Specific" ON, then bind `elytra1`:
+/duels options Elytra
+/duels bind Elytra
+/duels createqueue 0 Elytra
+
+# Return to lobby and clear your admin inventory:
+clear @s
+mv tp world
+
+# ============================================================================
+# 6. RECOMMENDED plugins/Duels/config.yml ADDITION
+#    After Duels generates plugins/Duels/config.yml on first boot, add the
+#    survival and minigame worlds to `duel.blacklisted-worlds` so players
+#    cannot get pulled out of Survival/BedWars/SkyWars mid-fight:
+#
+#      duel:
+#        blacklisted-worlds:
+#          - 'cyber_survival'
+#          - 'cyber_survival_nether'
+#          - 'cyber_survival_the_end'
+#          - 'bedwars_arena1'
+#          - 'skywars_arena1'
+# ============================================================================
+
+# ============================================================================
+# 7. VERIFY
+# ============================================================================
+/duels list
+/queue
+# Test FFA:  /menu -> Left-click Mace / Spear / Elytra -> /kit <mode>
+# Test 1v1:  /menu -> Right-click Mace / Spear / Elytra (joins /queue join <Kit> 0)
+# Check TPS: /spark tps

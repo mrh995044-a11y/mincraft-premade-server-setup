@@ -93,6 +93,9 @@ lp group default permission set multiverse.access.cyber_survival_the_end true
 lp group default permission set multiverse.access.bedwars_arena1 true
 lp group default permission set multiverse.access.skywars_arena1 true
 lp group default permission set multiverse.access.duels_arena1 true
+lp group default permission set multiverse.access.pvp_mace true
+lp group default permission set multiverse.access.pvp_spear true
+lp group default permission set multiverse.access.pvp_elytra true
 
 # --- EssentialsX basics -----------------------------------------------------
 lp group default permission set essentials.spawn true
@@ -108,6 +111,7 @@ lp group default permission set essentials.msg true
 lp group default permission set essentials.reply true
 lp group default permission set essentials.ignore true
 lp group default permission set essentials.list true
+lp group default permission set essentials.kit true
 lp group default permission set essentials.motd true
 lp group default permission set essentials.rules true
 lp group default permission set essentials.help true
@@ -154,11 +158,14 @@ lp group default permission set sw.play true
 lp group default permission set sw.join true
 lp group default permission set sw.leave true
 lp group default permission set sw.stats true
-lp group default permission set duels.use true
+lp group default permission set duels.use.* true
 lp group default permission set duels.duel true
 lp group default permission set duels.queue true
 lp group default permission set duels.stats true
-lp group default permission set duels.kit true
+lp group default permission set duels.spectate true
+lp group default permission set duels.toggle true
+lp group default permission set duels.top true
+lp group default permission set duels.kits.* true
 
 # --- AuthMe / login ---------------------------------------------------------
 lp group default permission set authme.player.* true
@@ -185,6 +192,13 @@ lp group neon     permission set essentials.fly.silent true world=world
 lp group default permission set griefprevention.claims true world=cyber_survival
 lp group default permission set griefprevention.claims true world=cyber_survival_nether
 lp group default permission set griefprevention.claims true world=cyber_survival_the_end
+
+# --- World-context example 3: 1.21 PvP kits ONLY in their arena worlds -----
+# Players can claim /kit mace, /kit spear, /kit elytra freely inside each
+# mode's FFA arena, and nowhere else (never inside Cyber-Survival or Lobby).
+lp group default permission set essentials.kits.mace true world=pvp_mace
+lp group default permission set essentials.kits.spear true world=pvp_spear
+lp group default permission set essentials.kits.elytra true world=pvp_elytra
 
 
 # ============================================================================

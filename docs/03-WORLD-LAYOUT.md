@@ -42,7 +42,10 @@ Single Purpur JVM (6.5 GB heap)
  ├── cyber_survival_the_end   Survival End
  ├── bedwars_arena1           BedWars          (void)
  ├── skywars_arena1           SkyWars          (void)
- └── duels_arena1             Duels            (void)
+ ├── duels_arena1             Duels (1.8)      (void)
+ ├── pvp_mace                 Cyber-Mace       (void, FFA + 1v1)
+ ├── pvp_spear                Cyber-Spear      (void, FFA + 1v1)
+ └── pvp_elytra               Cyber-Elytra     (void, FFA + 1v1)
 ```
 
 - **One heap, one GC.** No cross-JVM contention.
@@ -57,7 +60,7 @@ have more machines. You have two cores.
 
 ---
 
-## 2. The seven worlds
+## 2. The ten worlds
 
 | # | Folder | Display name | Type | Generator | Purpose |
 |---|---|---|---|---|---|
@@ -67,7 +70,10 @@ have more machines. You have two cores.
 | 4 | `cyber_survival_the_end` | Cyber-Survival (End) | End | Default | End for world #2 |
 | 5 | `bedwars_arena1` | **BEDWARS** | Overworld | **Void** | All BedWars arenas |
 | 6 | `skywars_arena1` | **SKYWARS** | Overworld | **Void** | All SkyWars arenas |
-| 7 | `duels_arena1` | **DUELS** | Overworld | **Void** | All Duels arenas |
+| 7 | `duels_arena1` | **DUELS** | Overworld | **Void** | Classic 1.8 Duels arenas |
+| 8 | `pvp_mace` | **CYBER-MACE** | Overworld | **Void** | NEON COLOSSEUM — 1.21 Mace FFA + 1v1 court |
+| 9 | `pvp_spear` | **CYBER-SPEAR** | Overworld | **Void** | ABYSSAL TRENCH — 1.21 Trident FFA + 1v1 court |
+| 10 | `pvp_elytra` | **CYBER-ELYTRA** | Overworld | **Void** | SKYFORGE — 1.21 Aerial Mace/Elytra FFA + 1v1 court |
 
 ### Why `world` is the lobby
 
@@ -132,6 +138,9 @@ mv create cyber_survival_the_end end
 mv create bedwars_arena1 normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 mv create skywars_arena1 normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 mv create duels_arena1   normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
+mv create pvp_mace       normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
+mv create pvp_spear      normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
+mv create pvp_elytra     normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 ```
 
 > If `/mv create` rejects a flag, run `/mv create` alone — it prints the exact
@@ -149,6 +158,9 @@ mv create duels_arena1   normal -t FLAT --generator-settings '{"layers":[],"biom
 | `bedwars_arena1` | 300 | Arenas are ~120 blocks. |
 | `skywars_arena1` | 300 | Islands are ~80 blocks. |
 | `duels_arena1` | 300 | Duels arenas are ~40 blocks. |
+| `pvp_mace` | 300 | Holds both FFA NEON COLOSSEUM `(0,64,0)` and 1v1 court `(200,64,0)`. |
+| `pvp_spear` | 300 | Holds both FFA ABYSSAL TRENCH `(0,62,0)` and 1v1 court `(200,62,0)`. |
+| `pvp_elytra` | 400 | Holds both FFA SKYFORGE `(0,64,0)` and 1v1 court `(240,64,0)` with wide glide room. |
 
 Borders are **mandatory** on 8 GB. An unbounded world means an unbounded
 region-file footprint and unbounded generation cost the moment a player flies
@@ -168,6 +180,9 @@ Group "lobby":     world
 Group "bedwars":   bedwars_arena1  → own inventory
 Group "skywars":   skywars_arena1  → own inventory
 Group "duels":     duels_arena1    → own inventory
+Group "mace_ffa":  pvp_mace        → own inventory (kit /kit mace)
+Group "spear_ffa": pvp_spear       → own inventory (kit /kit spear)
+Group "elytra_ffa":pvp_elytra      → own inventory (kit /kit elytra)
 ```
 
 Configure it in-game with `/mvinv` (Multiverse-Inventories' own command set),

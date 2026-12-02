@@ -1,21 +1,25 @@
 # ============================================================================
 #  CyberCraft - EssentialsX kits.yml
 #
-#  Kits are the main perk that differentiates the paid ranks. Each kit below is
-#  gated by a permission granted in setup/luckperms-setup.txt:
+#  Rank kits (Survival / global) + FFA PvP Mode kits (world-scoped via
+#  LuckPerms world contexts in setup/luckperms-setup.txt):
 #
 #     essentials.kits.lobby     -> default      (the lobby compass)
-#     essentials.kits.cyber     -> cyber+      (24h cooldown)
-#     essentials.kits.neon      -> neon+       (12h cooldown)
-#     essentials.kits.overlord  -> overlord+   (6h cooldown)
+#     essentials.kits.cyber     -> cyber+       (24h cooldown)
+#     essentials.kits.neon      -> neon+        (12h cooldown)
+#     essentials.kits.overlord  -> overlord+    (6h cooldown)
+#     essentials.kits.mace      -> default ONLY in world=pvp_mace   (15s)
+#     essentials.kits.spear     -> default ONLY in world=pvp_spear  (15s)
+#     essentials.kits.elytra    -> default ONLY in world=pvp_elytra (15s)
 #
 #  `delay` is in SECONDS. 86400 = 24h, 43200 = 12h, 21600 = 6h.
 #
 #  ECONOMY BALANCE NOTE
-#  Kit contents are deliberately modest. On a cracked server a generous kit is
-#  a money printer: it floods the auction house, crashes prices and makes the
-#  Jobs/QuickShop/rank-shop loop pointless. These kits are "a nice head start",
-#  never "income".
+#  Rank kit contents are modest so they never flood the survival economy.
+#  PvP mode kits (mace/spear/elytra) use modern 1.21 material names and slot
+#  assignments (`slot:39` helm .. `slot:36` boots, `slot:40` offhand), and
+#  their permissions are locked to their arena worlds in LuckPerms so PvP gear
+#  can never be claimed inside Cyber-Survival.
 # ============================================================================
 
 kits:
@@ -80,6 +84,62 @@ kits:
       - 384 16
       - 368 16
       - 399 1
+
+  # -------------------------------------------------------------------------
+  # 1.21 PvP MODE KITS (FFA arenas - permission scoped by LuckPerms world)
+  # -------------------------------------------------------------------------
+  mace:
+    delay: 15
+    one-time: false
+    items:
+      - slot:39 netherite_helmet 1 protection:4 unbreaking:3 name:&b&lCYBER_Mace_Helm
+      - slot:38 netherite_chestplate 1 protection:4 unbreaking:3 name:&b&lCYBER_Mace_Chest
+      - slot:37 netherite_leggings 1 protection:4 unbreaking:3 name:&b&lCYBER_Mace_Legs
+      - slot:36 netherite_boots 1 protection:4 featherfalling:4 unbreaking:3 name:&b&lCYBER_Mace_Boots
+      - slot:40 totem_of_undying 1
+      - slot:0 mace 1 density:5 windburst:2 unbreaking:3 name:&d&lWIND_BREAKER_MACE lore:&7Density_V_+_Wind_Burst_II|&8Cyber-Mace_FFA
+      - slot:1 mace 1 breach:4 windburst:1 unbreaking:3 name:&b&lARMOR_CRUSHER_MACE lore:&7Breach_IV_+_Wind_Burst_I
+      - slot:2 netherite_sword 1 sharpness:5 unbreaking:3 name:&b&lCYBER_Blade
+      - slot:3 wind_charge 64
+      - slot:4 golden_apple 12
+      - slot:5 shield 1 unbreaking:3
+      - slot:6 cooked_beef 16
+      - slot:7 totem_of_undying 1
+      - slot:8 wind_charge 64
+
+  spear:
+    delay: 15
+    one-time: false
+    items:
+      - slot:39 diamond_helmet 1 protection:4 respiration:3 aquaaffinity:1 unbreaking:3 name:&3&lABYSS_Helm
+      - slot:38 diamond_chestplate 1 protection:4 unbreaking:3 name:&3&lABYSS_Chest
+      - slot:37 diamond_leggings 1 protection:4 unbreaking:3 name:&3&lABYSS_Legs
+      - slot:36 diamond_boots 1 protection:4 depthstrider:3 featherfalling:4 unbreaking:3 name:&3&lABYSS_Boots
+      - slot:40 shield 1 unbreaking:3
+      - slot:0 trident 1 impaling:5 loyalty:3 unbreaking:3 name:&b&lABYSSAL_SPEAR lore:&7Impaling_V_+_Loyalty_III|&8Cyber-Spear_FFA
+      - slot:1 trident 1 riptide:3 impaling:5 unbreaking:3 name:&d&lRIPTIDE_LANCE lore:&7Riptide_III_launch_&_dash
+      - slot:2 golden_apple 12
+      - slot:3 cooked_beef 16
+      - slot:4 totem_of_undying 1
+
+  elytra:
+    delay: 15
+    one-time: false
+    items:
+      - slot:39 netherite_helmet 1 protection:4 unbreaking:3 name:&d&lSKYFORGE_Helm
+      - slot:38 elytra 1 unbreaking:3 mending:1 name:&b&lSKYFORGE_WINGS lore:&7Aerial_Mace_&_Wind_Burst_PvP
+      - slot:37 netherite_leggings 1 protection:4 unbreaking:3 name:&d&lSKYFORGE_Legs
+      - slot:36 netherite_boots 1 protection:4 featherfalling:4 unbreaking:3 name:&d&lSKYFORGE_Boots
+      - slot:40 totem_of_undying 1
+      - slot:0 mace 1 windburst:2 density:5 unbreaking:3 name:&b&lSKYSMASH_MACE lore:&7Wind_Burst_II_+_Density_V|&8Cyber-Elytra_FFA
+      - slot:1 mace 1 breach:4 windburst:1 unbreaking:3 name:&d&lDIVE_BREAKER_MACE lore:&7Breach_IV_+_Wind_Burst_I
+      - slot:2 firework_rocket 64 power:1
+      - slot:3 wind_charge 64
+      - slot:4 golden_apple 12
+      - slot:5 enchanted_golden_apple 1
+      - slot:6 cooked_beef 16
+      - slot:7 totem_of_undying 1
+      - slot:8 firework_rocket 64 power:1
 
   # Staff-only convenience kits (not in any rank's kits list).
   staff:

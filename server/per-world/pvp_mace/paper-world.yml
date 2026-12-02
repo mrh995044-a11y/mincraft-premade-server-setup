@@ -1,0 +1,43 @@
+# ============================================================================
+#  CyberCraft - pvp_mace (<server>/pvp_mace/paper-world.yml)
+#  PvP arena world. Exists only to be fought in. Zero idle cost.
+#
+#  Per-world Paper overrides. Installed by: setup/apply-per-world-configs.sh
+# ============================================================================
+
+anticheat:
+    anti-xray:
+        # Nothing to hide in a void arena.
+        enabled: false
+
+environment:
+    disable-thunder: true
+    disable-ice-and-snow: false
+    generate-flat-bedrock: false
+    fire-tick-delay: 0
+
+entities:
+    spawning:
+        # Never let a stray mob-cap calculation run in an arena.
+        count-all-mobs-for-spawning: false
+    armor-stands:
+        tick: false
+        do-collision-entity-lookups: false
+
+unsupported-settings:
+    # THE key for arena worlds. With no players in this world there is NO
+    # chunk ticking and NO block-entity ticking at all.
+    disable-world-ticking-when-empty: true
+    ticking:
+        chunks: true
+        block-entities: true
+
+chunks:
+    # Arenas unload fast; nothing here needs to persist in memory.
+    delay-chunk-unloads-by: 5s
+    min-chunk-unload-count: 20
+
+misc:
+    # Already the global default, restated because a redstone lag machine in a
+    # PvP arena is the worst possible place for one.
+    redstone-implementation: ALTERNATE_CURRENT

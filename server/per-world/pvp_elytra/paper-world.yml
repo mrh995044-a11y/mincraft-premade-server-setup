@@ -1,0 +1,64 @@
+# ============================================================================
+#  CyberCraft - pvp_elytra (<server>/pvp_elytra/paper-world.yml)
+#  PvP arena world. Exists only to be fought in. Zero idle cost.
+#
+#  Per-world Paper overrides. Installed by: setup/apply-per-world-configs.sh
+# ============================================================================
+
+anticheat:
+    anti-xray:
+        # Nothing to hide in a void arena.
+        enabled: false
+
+environment:
+    # Rain would trigger Riptide and make every trident in the kit a launcher.
+    # Cyber-Elytra is a mace/wind-burst mode - rain would break its balance.
+    disable-thunder: true
+    disable-ice-and-snow: true
+    generate-flat-bedrock: false
+    fire-tick-delay: 0
+
+entities:
+    spawning:
+        # Never let a stray mob-cap calculation run in an arena.
+        count-all-mobs-for-spawning: false
+    armor-stands:
+        tick: false
+        do-collision-entity-lookups: false
+
+unsupported-settings:
+    # THE key for arena worlds. With no players in this world there is NO
+    # chunk ticking and NO block-entity ticking at all.
+    disable-world-ticking-when-empty: true
+    ticking:
+        chunks: true
+        block-entities: true
+
+chunks:
+    # Arenas unload fast; nothing here needs to persist in memory.
+    delay-chunk-unloads-by: 5s
+    min-chunk-unload-count: 20
+
+misc:
+    # Already the global default, restated because a redstone lag machine in a
+    # PvP arena is the worst possible place for one.
+    redstone-implementation: ALTERNATE_CURRENT
+
+# ---------------------------------------------------------------------------
+# Elytra arena specifics
+#
+# There are NO barrier walls in SKYFORGE. The void is the boundary: fall off
+# and you die, then respawn on the central island. That is deliberate - it is
+# what makes the arena 3D instead of a flat box.
+#
+# void-damage-amount is inherited from paper-world-defaults.yml (4.0 damage
+# every tick below build height). If you want falls to be instantly lethal so
+# a knocked-off player is out of the fight faster, raise it here:
+#
+#   environment:
+#     void-damage-amount: 1000.0
+#
+# CyberCraft leaves it at 4.0 because a slow void death gives the attacker a
+# satisfying kill confirmation and gives the victim a chance to fire a wind
+# charge back up - which is the fun part.
+# ---------------------------------------------------------------------------
