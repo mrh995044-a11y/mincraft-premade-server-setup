@@ -1,0 +1,55 @@
+# ============================================================================
+#  CyberCraft - ViaRewind config.yml
+#  The LAST link in the chain: lets 1.7.x and 1.8.x clients join a 1.21.11
+#  server. Chain order in the protocol pipeline is
+#  ViaVersion -> ViaBackwards -> ViaRewind (newest to oldest).
+#
+#  PERFORMANCE WARNING - read before enabling.
+#  1.8 is 13 years of protocol behind 1.21. ViaRewind must rewrite world
+#  heights (1.8 has no -64..320 range), block IDs, entity IDs, sound IDs and
+#  particle IDs for every single packet, and it EMULATES 1.9+ features
+#  (offhand, elytra, shields) on a client that has no concept of them.
+#  This is genuinely expensive per-packet.
+#
+#  CyberCraft supports 1.8 because "1.8 PvP feel" is a headline feature
+#  (OldCombatMechanics + Duels). But if your 1.8 population is tiny and your
+#  CPU is saturated, REMOVING ViaRewind is the single cheapest optimisation
+#  available to you - it drops an entire translation layer.
+#
+#  Check with:  /viaversion list  (see which protocol each player is on)
+# ============================================================================
+
+checkforupdates: false
+
+# Ignore 1.9+ "velocity" packets for 1.8 clients - they have no such packet,
+# so dropping them is free.
+ignore-velocity-packets: false
+
+# Translate 1.9+ "use item" semantics into 1.8 block placement.
+use-new-deathmessages: true
+
+# Send 1.9+ "spawn particle" as 1.8-compatible effects.
+handle-pings: false
+
+# Always translate 1.9+ item names for 1.8 clients (otherwise items show as
+# "minecraft:xxx").
+translate-items: true
+
+# Rewrite 1.9+ "entity status" packets into 1.8's world-event packets.
+rewrite-entity-status: false
+
+# Show 1.9+ achievement toasts to 1.8 clients. Off - pure packet cost.
+show-achievement-toasts: false
+
+# Replace 1.9+ "shield blocking" with a held-item visual for 1.8 clients.
+replace-shield-blocking: true
+
+# Force 1.8 clients to see the correct hand for offhand items.
+use-offhand-slot: false
+
+# Keep 1.8's shorter tab-complete delay to avoid packet floods.
+tab-complete-delay: 5
+
+# Velocity/Bungee - OFF.
+velocity: false
+bungee-proxy: false

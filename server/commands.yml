@@ -1,0 +1,8 @@
+# ============================================================================
+#  CyberCraft - commands.yml
+#  Command aliases. Deliberately minimal: every alias is a lookup the command
+#  dispatcher performs on every single command execution.
+# ============================================================================
+aliases:
+    icanhasbukkit:
+    - "version $1-"

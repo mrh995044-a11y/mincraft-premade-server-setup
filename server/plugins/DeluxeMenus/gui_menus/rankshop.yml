@@ -1,0 +1,186 @@
+# ============================================================================
+#  CyberCraft - Rank Shop (gui_menus/rankshop.yml)
+#
+#  Opened by:   /ranks   /rankshop   /store
+#
+#  Sells the three donator tiers for IN-GAME money via Vault. On a cracked
+#  (offline-mode) network this is how CyberCraft monetises without a web store:
+#  players grind Jobs Reborn + auctions, then buy a rank here.
+#
+#  How a purchase is gated, in order:
+#    1. `click_requirement -> has money` checks the balance. If the player
+#       cannot afford it, NOTHING runs and they get a deny message.
+#    2. `[takemoney]` runs FIRST among the click commands, so money is taken
+#       before the rank is granted. (If the LuckPerms command ever failed, the
+#       player would be out of pocket rather than getting a free rank - staff
+#       can refund, but they cannot un-grant a rank a player should not have.)
+#    3. `[console] lp user %player_name% parent set <rank>` promotes them. The
+#       player needs no LuckPerms permission because the console has it.
+# ============================================================================
+
+menu_title: '<bold><gradient:#00FFFF:#FF00FF>CyberCraft Ranks</gradient></bold>'
+size: 45
+open_command:
+  - ranks
+  - rankshop
+register_command: true
+
+open_requirement:
+  requirements:
+    permission:
+      type: has permission
+      permission: cybercraft.menu.rankshop
+
+items:
+  # --- FILLER -------------------------------------------------------------
+  'filler':
+    material: GRAY_STAINED_GLASS_PANE
+    slots:
+      - 0-8
+      - 36-44
+      - 9
+      - 17
+      - 18
+      - 26
+      - 27
+      - 35
+    display_name: ' '
+    priority: 3
+
+  # --- YOUR CURRENT RANK --------------------------------------------------
+  'current_rank':
+    material: NETHER_STAR
+    slot: 4
+    priority: 1
+    display_name: '&b&lYOUR RANK &8» %vault_prefix%'
+    lore:
+      - '&7Balance &8» &a$%vault_eco_balance_formatted%'
+      - ''
+      - '&7Buy a rank below to unlock perks,'
+      - '&7kits and cosmetic prefixes.'
+    left_click_commands:
+      - '[close]'
+    right_click_commands:
+      - '[close]'
+
+  # --- CYBER --------------------------------------------------------------
+  'buy_cyber':
+    material: EMERALD
+    slot: 20
+    priority: 1
+    display_name: '&a&lCYBER'
+    lore:
+      - '&7The entry tier.'
+      - ''
+      - '&b&lPERKS'
+      - ' &8• &a&lCYBER &7prefix in chat and Tab'
+      - ' &8• &7Access to &f/kit cyber &7(every 24h)'
+      - ' &8• &73 set homes &8(&f/sethome&8)'
+      - ' &8• &7Coloured chat with &f& &7codes'
+      - ' &8• &7Bypass the 2s chat cooldown'
+      - ''
+      - '&a&lPRICE &8» &a$250,000'
+    left_click_commands:
+      - '[close]'
+      - '[takemoney] 250000'
+      - '[console] lp user %player_name% parent set cyber'
+      - '[console] minecraft:tellraw %player_name% {"text":"[CYBERCRAFT] You are now CYBER rank!","color":"green"}'
+    right_click_commands:
+      - '[close]'
+    click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 250000
+          deny_commands:
+            - '[message] &b&lCYBER&d&lCRAFT &8» &cYou need &a$250,000 &cto buy this rank.'
+        # NOTE: do NOT use `type: javascript` requirements. Java 15+ removed
+        # the built-in JavaScript engine, so Nashorn-based requirements silently
+        # fail on a Java 21 server. To stop a player re-buying a rank, grant the
+        # rank's own kit permission as the gate instead:
+        #   type: has permission / permission: essentials.kits.cyber / deny ...
+
+  # --- NEON ---------------------------------------------------------------
+  'buy_neon':
+    material: DIAMOND
+    slot: 22
+    priority: 1
+    display_name: '&b&lNEON'
+    lore:
+      - '&7The popular tier.'
+      - ''
+      - '&b&lPERKS'
+      - ' &8• &b&lNEON &7prefix'
+      - ' &8• &7Everything in &a&lCYBER'
+      - ' &8• &75 set homes'
+      - ' &8• &7Access to &f/kit neon &7(every 12h)'
+      - ' &8• &7/fly in the lobby and your claims'
+      - ' &8• &7Coloured & bold chat'
+      - ''
+      - '&b&lPRICE &8» &a$750,000'
+    left_click_commands:
+      - '[close]'
+      - '[takemoney] 750000'
+      - '[console] lp user %player_name% parent set neon'
+      - '[console] minecraft:tellraw %player_name% {"text":"[CYBERCRAFT] You are now NEON rank!","color":"aqua"}'
+    right_click_commands:
+      - '[close]'
+    click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 750000
+          deny_commands:
+            - '[message] &b&lCYBER&d&lCRAFT &8» &cYou need &a$750,000 &cto buy this rank.'
+
+  # --- OVERLORD -----------------------------------------------------------
+  'buy_overlord':
+    material: NETHERITE_INGOT
+    slot: 24
+    priority: 1
+    display_name: '&d&lOVERLORD'
+    lore:
+      - '&7The top tier. No higher.'
+      - ''
+      - '&b&lPERKS'
+      - ' &8• &d&lOVERLORD &7prefix'
+      - ' &8• &7Everything in &b&lNEON'
+      - ' &8• &7Unlimited set homes'
+      - ' &8• &7Access to &f/kit overlord &7(every 6h)'
+      - ' &8• &7Enderchest anywhere with &f/ec'
+      - ' &8• &7/workbench anywhere'
+      - ' &8• &7Join when the server is full'
+      - ''
+      - '&d&lPRICE &8» &a$2,000,000'
+    left_click_commands:
+      - '[close]'
+      - '[takemoney] 2000000'
+      - '[console] lp user %player_name% parent set overlord'
+      - '[console] minecraft:tellraw %player_name% {"text":"[CYBERCRAFT] You are now OVERLORD rank!","color":"light_purple"}'
+    right_click_commands:
+      - '[close]'
+    click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 2000000
+          deny_commands:
+            - '[message] &b&lCYBER&d&lCRAFT &8» &cYou need &a$2,000,000 &cto buy this rank.'
+
+  # --- HELP ---------------------------------------------------------------
+  'help':
+    material: BOOK
+    slot: 40
+    priority: 1
+    display_name: '&e&lHOW TO EARN'
+    lore:
+      - '&71. Pick a job &8» &f/jobs join miner'
+      - '&72. Sell to the &f/shop &7or list on the &f/ah'
+      - '&73. Claim land and build a &f/qs &7player shop'
+      - '&74. Come back here and buy your rank!'
+      - ''
+      - '&7Ranks are permanent and carry across all worlds.'
+    left_click_commands:
+      - '[close]'
+    right_click_commands:
+      - '[close]'

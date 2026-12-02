@@ -1,0 +1,53 @@
+# ============================================================================
+#  CyberCraft - FastLogin config.yml   (PARTIAL OVERRIDE)
+#
+#  FastLogin sits on top of AuthMe and does ONE job: when a player with a
+#  PREMIUM (paid) Minecraft account joins, it asks Mojang's session server to
+#  verify their identity automatically, then logs them straight in - no
+#  /login, no password. Cracked players fall through to AuthMe as normal.
+#
+#  THIS IS WHY CyberCraft CAN SUPPORT BOTH cracked AND premium players.
+#
+#  Requires: online-mode=false in server.properties (already set) and
+#  AuthMeReloaded installed (already in the list).
+# ============================================================================
+
+# Ask Mojang for the premium UUID and use it for premium players. This is what
+# makes premium players keep their skins and their identity.
+premiumUuid: true
+
+# Auto-register premium players into AuthMe's database with an unguessable
+# password, so their data (inventory, claims, economy) is stored consistently
+# whether they are premium or cracked.
+autoRegister: true
+
+# Auto-login premium players on join - the whole point of FastLogin.
+autoLogin: true
+
+# Resolve the premium UUID at login time (ONLINE) rather than assuming it.
+# Keep ONLINE: assuming produces wrong UUIDs for name-swap accounts.
+nameToUuid: ONLINE
+
+# Do NOT auto-register unknown players - unknown = possibly a cracked account
+# trying to claim a premium name. Falls back to the normal AuthMe flow.
+autoRegisterUnknown: false
+
+# Seconds a player has to register (premium path) before the request expires.
+secondsToRegister: 30
+
+# Never run in debug mode in production - it logs every auth packet.
+alwaysDebug: false
+
+# Warn premium players that someone may be impersonating them. ON.
+premiumWarning: true
+
+# Only these names are allowed to use the premium path. Empty = everyone.
+whitelist: []
+
+# No proxy on CyberCraft.
+bungeeCord: false
+
+# FastLogin's own connection pool to Mojang. Default is fine; do not raise -
+# Mojang rate-limits by IP and a raised pool just gets you throttled.
+mysql:
+  enabled: false

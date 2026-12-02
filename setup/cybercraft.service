@@ -1,0 +1,63 @@
+# ============================================================================
+#  CyberCraft - systemd unit
+#
+#  Install (as root, adjust paths first):
+#     sudo cp setup/cybercraft.service /etc/systemd/system/cybercraft.service
+#     sudo systemctl daemon-reload
+#     sudo systemctl enable --now cybercraft
+#
+#  Then:   journalctl -u cybercraft -f        (follow the console)
+#          systemctl restart cybercraft
+#
+#  If you use systemd, you can safely set
+#  spigot.yml -> settings.restart-on-crash: false, because systemd's
+#  Restart=always does the same job without forking a second JVM.
+# ============================================================================
+[Unit]
+Description=CyberCraft Minecraft Server (Purpur)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=minecraft
+Group=minecraft
+WorkingDirectory=/opt/cybercraft
+ExecStart=/opt/cybercraft/start.sh
+Restart=always
+RestartSec=15
+TimeoutStopSec=120
+
+# --- hard memory ceiling ----------------------------------------------------
+# The JVM heap is capped at 6500M by start.sh. This limit is the *whole
+# process* ceiling including metaspace, code cache, thread stacks and netty
+# buffers. 7800M leaves ~400 MB of headroom below your 8192 MB box so the
+# kernel OOM-killer fires on this unit (a clean, logged kill + auto-restart)
+# instead of silently eating the machine.
+MemoryMax=7800M
+MemoryHigh=7500M
+
+# --- CPU --------------------------------------------------------------------
+# 2 vCores. Do not set CPUQuota - Minecraft's main thread is single-threaded
+# and must never be throttled mid-tick. If you share the host, use CPUWeight.
+# CPUWeight=900
+
+# --- security hardening (safe for a Paper server) ---------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/cybercraft
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+# --- log to journald with a bounded size ------------------------------------
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cybercraft
+
+[Install]
+WantedBy=multi-user.target

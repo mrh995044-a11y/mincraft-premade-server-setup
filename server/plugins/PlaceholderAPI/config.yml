@@ -1,0 +1,57 @@
+# ============================================================================
+#  CyberCraft - PlaceholderAPI config.yml
+#
+#  PlaceholderAPI itself is a tiny registry. The COST is in the *expansions*
+#  you install: every expansion is a class that runs whenever one of its
+#  placeholders is requested, and every placeholder in a TAB scoreboard is
+#  requested on a timer for every player.
+#
+#  On a 2-core box the rule is: install the MINIMUM set of expansions, and
+#  never put an expensive placeholder on a fast refresh interval.
+# ============================================================================
+
+# Do not let PlaceholderAPI check for expansion updates on boot.
+check_updates: false
+cloud_enabled: true
+cloud_sorting: "popularity"
+cloud_allow_unverified_expansions: false
+
+# ---------------------------------------------------------------------------
+# REQUIRED EXPANSIONS
+#
+# CyberCraft's configs reference these placeholders. Install them ONCE with:
+#
+#   /papi ecloud download Vault
+#   /papi ecloud download Player
+#   /papi ecloud download Server
+#   /papi ecloud download Statistic
+#   /papi ecloud download Essentials
+#   /papi ecloud download Multiverse-Core
+#   /papi reload
+#
+# Plugin-bundled expansions (no download needed):
+#   LuckPerms  -> %luckperms_prefix%, %luckperms_suffix%, %vault_prefix%
+#   TAB        -> %online%, %maxplayers%, %staffonline%, %ping%,
+#                 %server_tps_1_colored%, %player-version-id%, %world%,
+#                 %animation:<name>%
+#   BedWars1058-> %bw1058_wins%, %bw1058_kills%, %bw1058_playing_arena_count%
+#   SkyWarsReloaded -> %swr_player_count%, %swr_wins%
+#   Duels      -> %duels_wins%, %duels_losses%
+#
+# Total: 6 downloaded expansions. That is deliberately few.
+#
+# ---------------------------------------------------------------------------
+# EXPANSIONS TO AVOID ON 2 vCORES
+#
+#   Leaderboards        - does a full table scan on every request
+#   PlaceholderAPI-"PAPI"-style JSON expansions - re-parse JSON per call
+#   Any expansion that hits a database - each call is a blocking query
+#   Animations via PAPI - use TAB's animations.yml instead (it batches)
+#
+# If a placeholder ever shows up hot in `/spark profiler --timeout 60`, remove
+# it from the scoreboard rather than tuning around it.
+# ---------------------------------------------------------------------------
+
+# Expansions that are allowed to be loaded. Empty = all installed.
+# (Leave empty; PlaceholderAPI only loads what is in /plugins/PlaceholderAPI/expansions/)
+expansions: []

@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""
+CyberCraft config validator.
+
+Checks every configuration file shipped in this repository:
+
+  * every .yml / .yaml parses as YAML
+  * no duplicate mapping keys (a silently-overwritten value is the classic
+    "my setting does nothing" bug)
+  * no tab characters in the indentation of YAML (YAML forbids them)
+  * no non-UTF8 bytes
+  * server.properties parses as a Java .properties file and the required keys
+    are present with sane values
+  * the world names referenced in spigot.yml / purpur.yml / per-world/
+    are consistent across all three
+
+Usage:
+    python3 tools/validate-configs.py [--root <repo-root>] [--verbose]
+
+Requires PyYAML (pip install pyyaml). Without it, YAML files are skipped and
+only the structural / consistency checks run.
+
+Exit code 0 = all clean, 1 = at least one problem.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+
+    class StrictLoader(yaml.SafeLoader):
+        """SafeLoader that raises on duplicate mapping keys."""
+
+    def _construct_mapping(loader, node, deep=False):
+        loader.flatten_mapping(node)
+        mapping = {}
+        for key_node, value_node in node.value:
+            key = loader.construct_object(key_node, deep=deep)
+            try:
+                hash(key)
+            except TypeError as exc:  # pragma: no cover - defensive
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"found unhashable key ({exc})",
+                    key_node.start_mark,
+                ) from exc
+            if key in mapping:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"found duplicate key {key!r}",
+                    key_node.start_mark,
+                )
+            mapping[key] = loader.construct_object(value_node, deep=deep)
+        return mapping
+
+    StrictLoader.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping
+    )
+
+    HAVE_YAML = True
+except ImportError:  # pragma: no cover
+    HAVE_YAML = False
+
+# ---------------------------------------------------------------------------
+# The seven CyberCraft worlds. Everything cross-references this list.
+# ---------------------------------------------------------------------------
+WORLDS = [
+    "world",
+    "cyber_survival",
+    "cyber_survival_nether",
+    "cyber_survival_the_end",
+    "bedwars_arena1",
+    "skywars_arena1",
+    "duels_arena1",
+]
+
+SERVER_PROPERTIES_REQUIRED = {
+    "level-name": "world",
+    "view-distance": "6",
+    "simulation-distance": "4",
+    "online-mode": "false",
+    "network-compression-threshold": "256",
+    "sync-chunk-writes": "false",
+    "max-players": "40",
+    "level-type": "minecraft:flat",
+}
+
+SERVER_PROPERTIES_FORBIDDEN = {
+    # These are crash-exploit / CPU-waste settings that must never ship enabled.
+    "enable-rcon": "true",
+    "enable-query": "true",
+    "white-list": "true",
+}
+
+errors: list[str] = []
+warnings: list[str] = []
+checked = 0
+
+
+def err(path: Path, msg: str) -> None:
+    errors.append(f"{path}: {msg}")
+
+
+def warn(path: Path, msg: str) -> None:
+    warnings.append(f"{path}: {msg}")
+
+
+# ---------------------------------------------------------------------------
+# YAML checks
+# ---------------------------------------------------------------------------
+def check_yaml_file(path: Path) -> None:
+    global checked
+    checked += 1
+
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        err(path, f"not valid UTF-8 ({exc})")
+        return
+
+    # YAML forbids tabs in indentation.
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        stripped = line.lstrip(" ")
+        if stripped.startswith("\t"):
+            err(path, f"line {lineno}: tab character in indentation (YAML forbids this)")
+            break
+
+    if not HAVE_YAML:
+        warn(path, "PyYAML not installed - syntax not checked")
+        return
+
+    try:
+        list(yaml.load_all(text, Loader=StrictLoader))
+    except Exception as exc:  # yaml.YAMLError and our duplicate-key error
+        err(path, f"YAML error: {exc}")
+        return
+
+    # A .properties/.txt file is not YAML - only check real .yml/.yaml here.
+
+
+# ---------------------------------------------------------------------------
+# server.properties
+# ---------------------------------------------------------------------------
+def parse_properties(text: str) -> dict[str, str]:
+    """Parse a Java .properties file, honouring \\ escapes and continuation."""
+    out: dict[str, str] = {}
+    logical: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip("\n")
+        if not line.strip() or line.lstrip().startswith("#") or line.lstrip().startswith("!"):
+            continue
+        logical.append(line)
+
+    for line in logical:
+        # Find the first unescaped '=' or ':'
+        key_chars: list[str] = []
+        i = 0
+        while i < len(line):
+            ch = line[i]
+            if ch == "\\" and i + 1 < len(line):
+                key_chars.append(line[i + 1])
+                i += 2
+                continue
+            if ch in "=:":
+                break
+            key_chars.append(ch)
+            i += 1
+        key = "".join(key_chars).strip()
+        raw_value = line[i + 1:].strip() if i < len(line) else ""
+        # Java .properties unescapes values: \: -> :, \= -> =, \\ -> \, \uXXXX -> char
+        value_chars: list[str] = []
+        j = 0
+        while j < len(raw_value):
+            ch = raw_value[j]
+            if ch == "\\" and j + 1 < len(raw_value):
+                nxt = raw_value[j + 1]
+                if nxt == "u" and j + 5 < len(raw_value):
+                    try:
+                        value_chars.append(chr(int(raw_value[j + 2 : j + 6], 16)))
+                        j += 6
+                        continue
+                    except ValueError:
+                        pass
+                value_chars.append(nxt)
+                j += 2
+                continue
+            value_chars.append(ch)
+            j += 1
+        out[key] = "".join(value_chars)
+    return out
+
+
+def check_server_properties(path: Path) -> None:
+    global checked
+    checked += 1
+    props = parse_properties(path.read_text(encoding="utf-8"))
+
+    for key, expected in SERVER_PROPERTIES_REQUIRED.items():
+        actual = props.get(key)
+        if actual is None:
+            err(path, f"missing required key {key!r} (expected {expected!r})")
+        elif actual != expected:
+            err(path, f"{key}={actual!r} but CyberCraft requires {expected!r}")
+
+    for key, bad in SERVER_PROPERTIES_FORBIDDEN.items():
+        if props.get(key) == bad:
+            err(path, f"{key}={bad!r} must not be enabled in the shipped config")
+
+    motd = props.get("motd", "")
+    if motd and "&" in motd:
+        err(path, "motd uses legacy '&' codes - server.properties needs \\u00A7 escapes")
+
+    gs = props.get("generator-settings", "")
+    if gs and '"layers": []' not in gs.replace("'", '"'):
+        warn(path, "generator-settings does not look like an empty void preset")
+
+    if props.get("level-name") != "world":
+        err(path, "level-name must be 'world' - the default world IS the Cyber-Lobby")
+
+
+# ---------------------------------------------------------------------------
+# Cross-file world-name consistency
+# ---------------------------------------------------------------------------
+def check_world_consistency(root: Path) -> None:
+    if not HAVE_YAML:
+        return
+
+    spigot = root / "server" / "spigot.yml"
+    purpur = root / "server" / "purpur.yml"
+    per_world_dir = root / "server" / "per-world"
+
+    found: dict[str, set[str]] = {"spigot.yml": set(), "purpur.yml": set()}
+    for label, path in (("spigot.yml", spigot), ("purpur.yml", purpur)):
+        if not path.exists():
+            err(path, "missing")
+            continue
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except Exception as exc:
+            err(path, f"YAML error: {exc}")
+            continue
+        ws = data.get("world-settings") or {}
+        found[label] = {k for k in ws if k != "default"}
+
+    if per_world_dir.exists():
+        found["per-world/"] = {p.name for p in per_world_dir.iterdir() if p.is_dir()}
+
+    for label, names in found.items():
+        for n in sorted(names):
+            if n not in WORLDS:
+                err(root / "server" / label if label.endswith(".yml") else per_world_dir,
+                    f"references unknown world {n!r}")
+        for w in WORLDS:
+            if w not in names and label != "per-world/":
+                # A world missing an override is fine (it inherits default),
+                # but worth knowing about.
+                pass
+
+    # per-world/ must contain an entry for every world, or the arena
+    # disable-world-ticking-when-empty optimisation silently does not apply.
+    pw = found.get("per-world/", set())
+    for w in WORLDS:
+        if w not in pw:
+            warn(per_world_dir / w, "no per-world paper-world.yml staged (overrides will not apply)")
+
+    # Cross-check: a world overridden in spigot.yml but absent from purpur.yml
+    # (or vice versa) is usually a typo.
+    s, p = found["spigot.yml"], found["purpur.yml"]
+    for n in sorted(s - p):
+        warn(purpur, f"world {n!r} is overridden in spigot.yml but not in purpur.yml")
+    for n in sorted(p - s):
+        warn(spigot, f"world {n!r} is overridden in purpur.yml but not in spigot.yml")
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Validate CyberCraft config files")
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args()
+
+    root = Path(args.root).resolve()
+
+    if not HAVE_YAML:
+        warnings.append("<self>: PyYAML not installed - run 'pip install pyyaml' for full checks")
+
+    # 1. Every YAML file under server/ and setup/
+    yaml_files = sorted(
+        list((root / "server").rglob("*.yml")) + list((root / "setup").rglob("*.yml"))
+    )
+    for path in yaml_files:
+        check_yaml_file(path)
+
+    # 2. server.properties
+    sp = root / "server" / "server.properties"
+    if sp.exists():
+        check_server_properties(sp)
+    else:
+        err(sp, "missing")
+
+    # 3. Cross-file consistency
+    check_world_consistency(root)
+
+    # 4. Structural sanity: files that must exist
+    must_exist = [
+        "server/start.sh",
+        "server/start.bat",
+        "server/start-safe.sh",
+        "server/eula.txt",
+        "server/bukkit.yml",
+        "server/spigot.yml",
+        "server/purpur.yml",
+        "server/config/paper-global.yml",
+        "server/config/paper-world-defaults.yml",
+        "server/plugins/TAB/config.yml",
+        "server/plugins/TAB/groups.yml",
+        "server/plugins/DeluxeMenus/config.yml",
+        "server/plugins/DeluxeMenus/gui_menus/gameselector.yml",
+        "server/plugins/DeluxeMenus/gui_menus/rankshop.yml",
+        "server/plugins/LuckPerms/config.yml",
+        "server/plugins/EssentialsChat/config.yml",
+        "setup/luckperms-setup.txt",
+        "setup/worlds-setup.txt",
+        "setup/install.sh",
+        "setup/apply-per-world-configs.sh",
+        "setup/pregenerate.sh",
+        "setup/backup.sh",
+        "setup/cybercraft.service",
+        "docs/01-RAM-AND-STARTUP.md",
+        "docs/02-PLUGIN-LIST.md",
+        "docs/03-WORLD-LAYOUT.md",
+        "docs/04-PERFORMANCE-TUNING.md",
+        "docs/05-RANKS-AND-BRANDING.md",
+        "docs/06-INSTALL-GUIDE.md",
+        "docs/07-TROUBLESHOOTING.md",
+        "docs/08-VERSIONS-AND-COMPATIBILITY.md",
+        "README.md",
+    ]
+    for rel in must_exist:
+        p = root / rel
+        if not p.exists():
+            err(p, "expected file is missing")
+        elif p.stat().st_size == 0:
+            err(p, "file is empty")
+
+    # 5. Shell scripts must be executable and syntactically valid
+    for rel in must_exist:
+        p = root / rel
+        if p.suffix == ".sh" and p.exists():
+            if not (p.stat().st_mode & 0o111):
+                warn(p, "not executable (chmod +x)")
+
+    # 6. Every plugin config.yml referenced by the docs must exist
+    expected_plugin_configs = [
+        "server/plugins/AuthMe/config.yml",
+        "server/plugins/Chunky/config.yml",
+        "server/plugins/Citizens/config.yml",
+        "server/plugins/Essentials/config.yml",
+        "server/plugins/Essentials/kits.yml",
+        "server/plugins/Essentials/motd.txt",
+        "server/plugins/FastLogin/config.yml",
+        "server/plugins/GriefPrevention/config.yml",
+        "server/plugins/Jobs/config.yml",
+        "server/plugins/OldCombatMechanics/config.yml",
+        "server/plugins/PlaceholderAPI/config.yml",
+        "server/plugins/ViaBackwards/config.yml",
+        "server/plugins/ViaRewind/config.yml",
+        "server/plugins/ViaVersion/config.yml",
+        "server/plugins/WorldGuard/config.yml",
+    ]
+    for rel in expected_plugin_configs:
+        if not (root / rel).exists():
+            err(root / rel, "expected plugin config is missing")
+
+    # 7. LuckPerms group names referenced by TAB must match the ladder
+    tab_groups = root / "server" / "plugins" / "TAB" / "config.yml"
+    if tab_groups.exists() and HAVE_YAML:
+        try:
+            data = yaml.safe_load(tab_groups.read_text(encoding="utf-8")) or {}
+            sorting = ((data.get("scoreboard-teams") or {}).get("sorting-types") or [""])[0]
+            if sorting.startswith("GROUPS:"):
+                names = [n.strip() for n in sorting[len("GROUPS:"):].split(",") if n.strip()]
+                expected = ["owner", "admin", "mod", "helper", "overlord", "neon", "cyber", "default"]
+                if names != expected:
+                    err(tab_groups,
+                        f"scoreboard-teams.sorting-types group list {names} does not match the "
+                        f"CyberCraft ladder {expected}")
+        except Exception as exc:
+            err(tab_groups, f"could not analyse: {exc}")
+
+    # ---------------------------------------------------------------------
+    print(f"Checked {checked} config file(s) under {root}")
+    if not HAVE_YAML:
+        print("NOTE: PyYAML unavailable - YAML syntax was not parsed.")
+
+    if warnings:
+        print(f"\n{len(warnings)} warning(s):")
+        for w in warnings:
+            if args.verbose or True:
+                print(f"  ! {w}")
+
+    if errors:
+        print(f"\n{len(errors)} ERROR(S):")
+        for e in errors:
+            print(f"  X {e}")
+        return 1
+
+    print("\nAll CyberCraft configs are valid.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

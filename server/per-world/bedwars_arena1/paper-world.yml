@@ -1,0 +1,38 @@
+# ============================================================================
+#  CyberCraft - bedwars_arena1 (<server>/bedwars_arena1/paper-world.yml)
+#  Arena world. These worlds exist only to be loaded, played in and reset by
+#  their minigame plugin. They should contribute ZERO idle ticking cost.
+#
+#  Per-world Paper overrides. Installed by: setup/apply-per-world-configs.sh
+# ============================================================================
+
+anticheat:
+    anti-xray:
+        # Pointless in a void arena - there is nothing to hide.
+        enabled: false
+
+environment:
+    disable-thunder: true
+    disable-ice-and-snow: true
+    generate-flat-bedrock: false
+    fire-tick-delay: 0
+
+entities:
+    spawning:
+        # Never let a stray mob cap calculation run in an arena.
+        count-all-mobs-for-spawning: false
+
+unsupported-settings:
+    # THE key for arena worlds. With this true, a world that has no players in
+    # it performs NO chunk ticking and NO block-entity ticking at all.
+    # CyberCraft runs 3 separate arena worlds; without this they would each
+    # burn CPU 24/7 while empty.
+    disable-world-ticking-when-empty: true
+    ticking:
+        chunks: true
+        block-entities: true
+
+chunks:
+    # Arenas unload fast - the plugin regenerates them anyway.
+    delay-chunk-unloads-by: 5s
+    min-chunk-unload-count: 20

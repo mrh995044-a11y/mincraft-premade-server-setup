@@ -1,0 +1,52 @@
+# ============================================================================
+#  CyberCraft - ViaBackwards config.yml
+#  Lets OLDER clients (1.9 - 1.20.x) join a 1.21.11 server.
+#  Requires ViaVersion. ViaRewind extends this down to 1.7/1.8.
+#
+#  PERFORMANCE NOTE: ViaBackwards does MORE work than ViaVersion, because
+#  downgrading data means rewriting item components, block states, entity
+#  metadata and sound IDs for every packet. Keep the client version range you
+#  actually support as NARROW as you can - every protocol you drop is a
+#  translation path that no longer runs.
+# ============================================================================
+
+checkforupdates: false
+
+# Add custom mappings for blocks/items added in newer versions.
+add-custom-enchants-to-creative: false
+
+# 1.9+ clients see 1.8-style "blocked" state for shields.
+handle-pings: false
+
+# Match 1.8's smaller hitbox for players (OldCombatMechanics compatibility).
+use-1_9-hitbox: false
+
+# Fix 1.13+ painting/armor stand offsets for older clients.
+fix-1_13-face-player: false
+fix-1_19-attachment-pos: false
+
+# Always show the original mob name instead of a translated one. Cheaper and
+# avoids a translation-table lookup per entity spawn.
+always-show-original-mob-name: true
+
+# Translate 1.20.5+ "tooltip display" components. Keep true or items from
+# newer versions render as blank for old clients.
+translate-1_20_5-tooltips: true
+
+# Do not send 1.21+ "item model" data to older clients at all - they cannot
+# use it and stripping it saves per-item packet bytes.
+map-item-model: false
+
+# Keep 1.9+ "cooldown" behaviour disabled for 1.8 clients so OldCombatMechanics
+# attack timings feel right.
+use-attack-cooldown: false
+
+# Save the player's chat session between reconnects. Off - it writes to disk.
+save-player-cache: false
+
+# Ignore 1.19.4+ chat session invalidation for pre-1.19.3 clients.
+use-1_19-chat-session: true
+
+# Velocity/Bungee support - OFF.
+velocity: false
+bungee-proxy: false

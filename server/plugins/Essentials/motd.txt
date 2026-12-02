@@ -1,0 +1,5 @@
+&b&l  C Y B E R &d&l C R A F T
+&7Welcome back, &f{PLAYER}&7!
+&7Online &8» &f{ONLINE}&8/&f{MAX}   &7Rank &8» &r{PREFIX}
+&7Type &f/menu &7to pick a gamemode, &f/ranks &7to see ranks.
+&bdiscord.gg/cybercraft

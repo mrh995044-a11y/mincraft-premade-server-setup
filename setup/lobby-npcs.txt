@@ -1,0 +1,53 @@
+# ============================================================================
+#  CyberCraft - Cyber-Lobby NPCs and portals (Citizens)
+#  Paste into the console. Stand where each NPC should appear first, or edit
+#  the /npc create line to use explicit coordinates.
+#
+#  Citizens is used for the "NPC portals": each NPC is a named character that
+#  teleports the player to a gamemode world. This replaces Multiverse-Portals
+#  (one fewer plugin) and gives you talking, looking NPCs for free.
+#
+#  CONFIG REMINDER: server/plugins/Citizens/config.yml ships with
+#  look-close: false and random-look-controls: false globally. That is
+#  deliberate - head-tracking is a per-tick packet per NPC and it is the
+#  single biggest hidden Citizens cost. Only re-enable look-close for the one
+#  or two NPCs where the effect actually matters.
+# ============================================================================
+
+# HOW TO PLACE THEM
+#   Option A (easiest): stand on the pedestal in-game, then run `/npc create`.
+#   Option B: use --at <x>,<y>,<z>,<world> as shown below and edit the numbers.
+#
+#   `lookclose --range 4` re-enables head tracking for THAT NPC only, at 4
+#   blocks. It is off globally in Citizens/config.yml because it is the
+#   biggest hidden Citizens cost. 4 blocks keeps it to NPCs a player is
+#   actually looking at.
+
+# --- 1. BEDWARS -------------------------------------------------------------
+/npc create &d&lBEDWARS --type PLAYER --at 0,64,0,world
+/npc command add mv tp %player% bedwars_arena1
+/npc lookclose --range 4
+/npc playerlist --add false
+
+# --- 2. SKYWARS -------------------------------------------------------------
+/npc create &e&lSKYWARS --type PLAYER --at 4,64,0,world
+/npc command add mv tp %player% skywars_arena1
+/npc lookclose --range 4
+
+# --- 3. DUELS ---------------------------------------------------------------
+/npc create &9&lDUELS --type PLAYER --at -4,64,0,world
+/npc command add mv tp %player% duels_arena1
+/npc lookclose --range 4
+
+# --- 4. CYBER-SURVIVAL ------------------------------------------------------
+/npc create &a&lCYBER-SURVIVAL --type PLAYER --at 8,64,4,world
+/npc command add mv tp %player% cyber_survival
+/npc lookclose --range 4
+
+# --- 5. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
+/npc create &b&lSELECT &8&lGAME --type PLAYER --at -8,64,4,world
+/npc command add dm open gameselector
+/npc lookclose --range 4
+
+# --- 6. Verify --------------------------------------------------------------
+/npc list

@@ -1,0 +1,73 @@
+# ============================================================================
+#  CyberCraft - Server Info (gui_menus/serverinfo.yml)
+#  Opened by:  /info   /serverinfo   /discord
+#
+#  Static menu - zero placeholders, zero refresh, zero cost. Safe to let any
+#  number of players idle in it.
+# ============================================================================
+
+menu_title: '<bold><gradient:#00FFFF:#FF00FF>CyberCraft</gradient></bold>'
+size: 27
+open_command:
+  - info
+  - serverinfo
+register_command: true
+
+items:
+  'brand':
+    material: NETHER_STAR
+    slot: 13
+    display_name: '&b&lCYBER&d&lCRAFT'
+    lore:
+      - '&7A zero-lag multi-gamemode network.'
+      - ''
+      - '&b&lGAMEMODES'
+      - ' &8• &aCyber-Survival &7- SMP, claims, shops, jobs'
+      - ' &8• &dBEDWARS &7- solo/duo/3v3v3v3/4v4v4v4'
+      - ' &8• &eSKYWARS &7- void island PvP'
+      - ' &8• &9DUELS &7- Nodebuff, Sumo, Boxing, Build UHC'
+      - ''
+      - '&b&lSUPPORTED VERSIONS'
+      - ' &8• &71.8.x &8- &71.21+ &7(via ViaVersion / ViaBackwards / ViaRewind)'
+      - ''
+      - '&b&lRULES'
+      - ' &8• &7No cheating, hacking or x-ray'
+      - ' &8• &7No spam, advertising or toxicity'
+      - ' &8• &7No scamming - use the auction house'
+      - ' &8• &7Respect staff decisions'
+      - ''
+      - '&d&lDISCORD &8» &bdiscord.gg/cybercraft'
+      - '&d&lSTORE &8» &bstore.cybercraft.gg'
+    left_click_commands:
+      - '[close]'
+    right_click_commands:
+      - '[close]'
+
+  'rules_book':
+    material: BOOK
+    slot: 11
+    display_name: '&e&lRULES'
+    lore:
+      - '&71. No hacked clients or unfair advantages'
+      - '&72. No bug abuse or glitching into bases'
+      - '&73. No scamming other players'
+      - '&74. No advertising other servers'
+      - '&75. No racism, sexism or harassment'
+      - '&76. Staff decisions are final'
+    left_click_commands:
+      - '[close]'
+    right_click_commands:
+      - '[close]'
+
+  'help':
+    material: EMERALD
+    slot: 15
+    display_name: '&a&lNEED HELP?'
+    lore:
+      - '&7Type &f/help &7in chat for every command.'
+      - '&7Or ask in &bdiscord.gg/cybercraft'
+    left_click_commands:
+      - '[close]'
+      - '[player] help'
+    right_click_commands:
+      - '[close]'

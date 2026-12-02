@@ -1,0 +1,54 @@
+# Never commit server runtime state or downloaded binaries.
+# The repository ships CONFIGURATION only - jars are downloaded from their
+# official sources (see docs/02-PLUGIN-LIST.md).
+
+# Output of setup/install.sh
+cybercraft-server/
+/server-*/
+
+# Server binaries
+*.jar
+*.jar.*
+*.tar.gz
+*.zip
+
+# Runtime state
+logs/
+backups/
+crash-reports/
+*.log
+*.log.gz
+*.lck
+
+# World folders created at runtime
+/world/
+/world_*/
+/world_nether/
+/world_the_end/
+/cyber_survival/
+/cyber_survival_nether/
+/cyber_survival_the_end/
+/bedwars_arena1/
+/skywars_arena1/
+/duels_arena1/
+
+# Plugin runtime data (keep config.yml, drop the rest)
+plugins/*/datastore/
+plugins/*/storage/
+plugins/*/database/
+plugins/*.db
+plugins/*.db-journal
+plugins/usercache.json
+plugins/usernamecache.json
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python tooling caches
+__pycache__/
+*.pyc
+.venv/

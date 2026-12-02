@@ -1,0 +1,174 @@
+# ============================================================================
+#  CyberCraft - Server Selector (gui_menus/gameselector.yml)
+#
+#  Opened by:   /menu   /servers   /gameselector   /play
+#
+#  The lobby compass (from the EssentialsX "lobby" kit) is a NORMAL compass -
+#  DeluxeMenus cannot bind a click on a plain item by itself. Two supported
+#  ways to make right-click open this menu:
+#
+#    A) ItemJoin (recommended, ~60 KB, world-scoped to the lobby only)
+#         ItemJoin: give the compass on join + right-click -> "/dm open gameselector"
+#    B) Citizens NPC - create an NPC named "aServer Selector" with a
+#         /npc command add mv tp ... --right (or "/menu")
+#
+#  Both are documented in docs/03-WORLD-LAYOUT.md.
+#
+#  World travel uses `[console] mv tp %player_name% <world>` so players need
+#  NO Multiverse permissions at all - the console has them, and the command is
+#  a fixed string that cannot be injected through a placeholder.
+# ============================================================================
+
+menu_title: '<bold><gradient:#00FFFF:#FF00FF>Server Selector</gradient></bold>'
+size: 27
+open_command:
+  - menu
+  - servers
+  - gameselector
+  - play
+register_command: true
+
+# Any player may open the selector.
+open_requirement:
+  requirements:
+    permission:
+      type: has permission
+      permission: cybercraft.menu.gameselector
+      deny_commands:
+        - '[message] &b&lCYBER&d&lCRAFT &8» &cYou cannot open the selector here.'
+
+items:
+  # --- FILLER -------------------------------------------------------------
+  'filler_black':
+    material: BLACK_STAINED_GLASS_PANE
+    slots:
+      - 0-8
+      - 18-26
+    display_name: ' '
+    priority: 2
+
+  'filler_grey':
+    material: GRAY_STAINED_GLASS_PANE
+    slots:
+      - 9
+      - 17
+    display_name: ' '
+    priority: 2
+
+  # --- CYBER-SURVIVAL (SMP) ----------------------------------------------
+  'survival':
+    material: GRASS_BLOCK
+    slot: 10
+    priority: 1
+    display_name: '&a&lCYBER-SURVIVAL'
+    lore:
+      - '&7Classic survival with claims, shops,'
+      - '&7auctions and jobs.'
+      - ''
+      - '&b&lFEATURES'
+      - ' &8• &7Land claiming &8(&aGriefPrevention&8)'
+      - ' &8• &7Player shops &8(&aQuickShop&8)'
+      - ' &8• &7Auction house &8(&aAuctionHouse&8)'
+      - ' &8• &7Jobs &8(&aJobs Reborn&8)'
+      - ''
+      # %online% is TAB's own global placeholder (always available, no
+      # expansion needed). There is no reliable built-in per-world player
+      # count in PlaceholderAPI - a "who is in survival right now" number
+      # would need a custom expansion, and an unresolved placeholder renders
+      # as a raw '%...%' string in the GUI. Not worth it.
+      - '&e&lNETWORK ONLINE &8» &f%online%'
+      - ''
+      - '&a&lCLICK TO PLAY'
+    left_click_commands:
+      - '[close]'
+      - '[console] mv tp %player_name% cyber_survival'
+    right_click_commands:
+      - '[close]'
+      - '[console] mv tp %player_name% cyber_survival'
+
+  # --- BEDWARS ------------------------------------------------------------
+  'bedwars':
+    material: RED_BED
+    slot: 12
+    priority: 1
+    display_name: '&d&lBEDWARS'
+    lore:
+      - '&7Protect your bed, destroy theirs.'
+      - '&7Fast rounds, void arenas, auto map reset.'
+      - ''
+      - '&b&lFEATURES'
+      - ' &8• &7Solo & Duo & 3v3v3v3 & 4v4v4v4'
+      - ' &8• &7Shop, upgrades & generators'
+      - ' &8• &7Automatic arena reset'
+      - ''
+      - '&e&lPLAYERS ONLINE &8» &f%online%'
+      - ''
+      - '&d&lCLICK TO JOIN'
+    left_click_commands:
+      - '[close]'
+      - '[player] bw join'
+    right_click_commands:
+      - '[close]'
+      - '[player] bw join'
+
+  # --- SKYWARS ------------------------------------------------------------
+  'skywars':
+    material: ENDER_EYE
+    slot: 14
+    priority: 1
+    display_name: '&e&lSKYWARS'
+    lore:
+      - '&7Loot your island, bridge across,'
+      - '&7be the last one standing.'
+      - ''
+      - '&b&lFEATURES'
+      - ' &8• &7Void arena worlds'
+      - ' &8• &7Randomised chests'
+      - ' &8• &7Automatic map reset'
+      - ''
+      - '&e&lPLAYERS ONLINE &8» &f%online%'
+      - ''
+      - '&e&lCLICK TO JOIN'
+    left_click_commands:
+      - '[close]'
+      - '[player] sw join'
+    right_click_commands:
+      - '[close]'
+      - '[player] sw join'
+
+  # --- DUELS --------------------------------------------------------------
+  'duels':
+    material: IRON_SWORD
+    slot: 16
+    priority: 1
+    display_name: '&9&lDUELS'
+    lore:
+      - '&71.8-style PvP. No delays, no cooldowns,'
+      - '&7pure mechanics.'
+      - ''
+      - '&b&lMODES'
+      - ' &8• &7Nodebuff   &8• &7Sumo'
+      - ' &8• &7Boxing    &8• &7Build UHC'
+      - ''
+      - '&e&lYOUR KILLS &8» &f%statistic_player_kills%'
+      - ''
+      - '&9&lCLICK TO QUEUE'
+    left_click_commands:
+      - '[close]'
+      - '[player] duel'
+    right_click_commands:
+      - '[close]'
+      - '[player] duel'
+
+  # --- CLOSE --------------------------------------------------------------
+  'close':
+    material: BARRIER
+    slot: 22
+    priority: 1
+    display_name: '&c&lCLOSE'
+    lore:
+      - '&7Close this menu.'
+    left_click_commands:
+      - '[close]'
+    right_click_commands:
+      - '[close]'

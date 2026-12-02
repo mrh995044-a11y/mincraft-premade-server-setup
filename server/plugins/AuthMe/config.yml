@@ -1,0 +1,202 @@
+# ============================================================================
+#  CyberCraft - AuthMeReloaded config.yml   (PARTIAL OVERRIDE)
+#
+#  AuthMe merges this with its own defaults on first boot; any key you do not
+#  see here gets AuthMe's default. Delete this file for a pristine config.
+#
+#  AuthMe exists because CyberCraft runs with online-mode=false so cracked
+#  players can join. That is SECURITY-CRITICAL: without AuthMe anyone can log
+#  in as anyone - including as your Owner account. AuthMe + FastLogin must be
+#  installed BEFORE you open the port to the internet.
+# ============================================================================
+
+DataSource:
+  # sqlite, NOT yaml.
+  #  - YAML rewrites the WHOLE accounts file on every registration and every
+  #    password change. At 5,000 accounts that is a multi-MB synchronous write
+  #    on the main thread, on a 2-core server.
+  #  - SQLite does one indexed row write and is crash-safe.
+  #  - MySQL is unnecessary for a single server (a second process to feed).
+  backend: sqlite
+  caching: true
+
+  # Only used if you switch backend to mysql.
+  mySQLHost: 127.0.0.1
+  mySQLPort: 3306
+  mySQLDatabase: cybercraft_authme
+  mySQLTablename: authme
+  mySQLColumnName: username
+  mySQLColumnPassword: realpass
+  mySQLColumnIp: ip
+  mySQLColumnLastLogin: lastlogin
+  mySQLmaxConnections: 10
+  mySQLUseSSL: true
+
+settings:
+  sessions:
+    # true = a player who reconnects within `timeout` minutes skips the login
+    # screen. Cuts login-prompt chat spam and password-hash cost on reconnect.
+    enabled: true
+    timeout: 10
+
+  registration:
+    enabled: true
+    # Seconds between the "please /register" reminder. Do NOT lower this: the
+    # reminder is a chat/actionbar packet and a lobby full of unregistered
+    # players on a 2-core box is a real cost.
+    messageInterval: 5
+    # Players must register before doing anything else.
+    force: true
+    # /register <pw> <pw> confirmation style - prevents typos locking players out.
+    forceConfirmation: true
+    # Seconds before an unregistered player is kicked.
+    timeout: 60
+
+  restrictions:
+    # Chat is OFF until logged in. Non-negotiable - this is what stops an
+    # attacker phishing your players from an unauthenticated session.
+    allowChat: false
+    allowMovement: false
+    # Cap registrations per IP. Cracked servers get registration-bot floods.
+    maxRegPerIp: 3
+    enablePasswordVerifier: true
+    protectInventoryBeforeLogIn: true
+    minNameLength: 3
+    maxNameLength: 16
+    allowedNicknameCharacters: 'A-Za-z0-9_'
+
+  security:
+    # SHA256 is AuthMe's default and is CHEAP. BCrypt resists offline cracking
+    # better but costs ~10x the CPU per hash, and hashing happens on the main
+    # thread at login. On 2 vCores, SHA256 + a real minimum length is the
+    # correct trade.
+    passwordHash: SHA256
+    minPasswordLength: 6
+    passwordMaxLength: 30
+    # Minimum seconds between login attempts (brute-force protection).
+    loginTimeout: 60
+    # Kick after N failed logins.
+    maxLoginTries: 5
+    unsafePasswords:
+      - '123456'
+      - 'password'
+      - '12345678'
+      - 'qwerty'
+      - '123456789'
+      - '12345'
+      - '1234'
+      - '111111'
+      - '1234567'
+      - 'dragon'
+      - '123123'
+      - 'baseball'
+      - 'abc123'
+      - 'football'
+      - 'monkey'
+      - 'letmein'
+      - 'shadow'
+      - 'master'
+      - '696969'
+      - 'mustang'
+      - '666666'
+      - 'qwertyuiop'
+      - '123321'
+      - '1234567890'
+      - 'superman'
+      - '654321'
+      - '1qaz2wsx'
+      - '7777777'
+      - '121212'
+      - '000000'
+      - 'qazwsx'
+      - '123qwe'
+      - 'killer'
+      - 'trustno1'
+      - 'jordan'
+      - 'hunter'
+      - 'soccer'
+      - 'harley'
+      - 'batman'
+      - 'andrew'
+      - 'sunshine'
+      - 'iloveyou'
+      - 'charlie'
+      - 'thomas'
+      - 'hockey'
+      - 'ranger'
+      - 'daniel'
+      - 'starwars'
+      - '112233'
+      - 'george'
+      - 'computer'
+      - 'michelle'
+      - 'jessica'
+      - '1111'
+      - 'zxcvbn'
+      - '555555'
+      - '11111111'
+      - 'freedom'
+      - '777777'
+      - 'pass'
+      - 'ginger'
+      - 'princess'
+      - 'joshua'
+      - 'cheese'
+      - 'amanda'
+      - 'summer'
+      - 'love'
+      - 'ashley'
+      - 'nicole'
+      - 'chelsea'
+      - 'matthew'
+      - 'access'
+      - 'yankees'
+      - '987654321'
+      - 'dallas'
+      - 'austin'
+      - 'thunder'
+      - 'taylor'
+      - 'matrix'
+
+  # Purging DELETES accounts. CyberCraft ships with it fully disabled.
+  purge:
+    enabled: false
+    autoPurgeEnabled: false
+
+  # AuthMe's own account backup. ON - it is cheap (SQLite file copy) and it is
+  # your only recovery if a player loses a password.
+  backup:
+    activate: true
+    Interval: 10
+
+  veryGames: false
+  messagesLanguage: en
+
+  # AuthMe's built-in mail system: OFF. It needs an SMTP server, writes to
+  # disk, and CyberCraft has no use for it.
+  mail:
+    enabled: false
+
+  hooks:
+    multiverse: true
+    bungeecord: false
+    chestshop: true
+    notifications: true
+    disableTeleport: false
+
+  protection:
+    # CyberCraft uses world borders + GriefPrevention, not AuthMe's radius.
+    enableProtection: false
+    enableProtectionRegister: true
+    countries: []
+    countriesBlacklist: []
+    # AntiBot: ON. A cracked server will get join floods.
+    enableAntiBot: true
+    antibotDuration: 10
+    antibotSensibility: 10
+
+  # Players spawn in the lobby, which IS the default world, so AuthMe's
+  # force-spawn feature is unnecessary.
+  ForceSpawn:
+    Enabled: false
+    Worlds: []

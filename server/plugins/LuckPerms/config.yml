@@ -1,0 +1,102 @@
+# ============================================================================
+#  CyberCraft - LuckPerms config.yml
+#
+#  Storage: H2 (embedded). A single-server network does NOT need MySQL.
+#  MySQL buys you nothing here except a second process to feed, a connection
+#  pool to size, and a network round-trip on every permission lookup.
+#  If you later add a second server behind a proxy, switch to MySQL and set
+#  messaging-service: sql. See setup/luckperms.sql for a pre-seeded database.
+#
+#  Groups, permissions, world contexts and prefixes are created by
+#  setup/luckperms-setup.txt - paste that into the console ONCE.
+# ============================================================================
+
+server: global
+
+storage-method: h2
+
+# ---------------------------------------------------------------------------
+# Database settings (used only when storage-method is mysql/mariadb/postgresql)
+# ---------------------------------------------------------------------------
+data:
+  address: localhost:3306
+  database: cybercraft_luckperms
+  username: cybercraft
+  password: 'CHANGE_ME'
+  # Pool sizing for a SINGLE server. LP's lookups are almost all served from
+  # its in-memory cache, so the pool only sees traffic on login/logout and on
+  # /lp writes. 10 is the default and is generous; do not raise it.
+  pool-size: 10
+  pool-settings:
+    maximum-pool-size: 10
+    minimum-idle: 10
+    maximum-lifetime: 1800000
+    keepalive-time: 0
+    connection-timeout: 5000
+  properties:
+    unicode: true
+    encoding: utf8
+  table-prefix: 'luckperms_'
+  mongodb-collection-prefix: ''
+  mongodb-client-uri: ''
+
+split-storage:
+  enabled: false
+  methods:
+    user: h2
+    group: h2
+    track: h2
+    uuid: h2
+    log: h2
+
+# ---------------------------------------------------------------------------
+# MESSAGING
+# none = correct for a single server. Anything else here adds a polling task
+# that LP runs on a schedule for no benefit.
+# ---------------------------------------------------------------------------
+messaging-service: none
+
+# Do not phone home for translations on every boot.
+auto-install-translations: false
+
+# Resolve UUIDs from the AuthMe/offline-mode source rather than Mojang.
+# CRITICAL for a cracked server: with online-mode=false the server generates
+# offline UUIDs, and if LP tried to look them up at Mojang it would get
+# mismatched (or rate-limited) results.
+use-server-properties-uuids: false
+
+log-notify: true
+log-notify-webhooks: []
+
+# How long a temporary permission/node lasts when added without an expiry.
+temporary-add-behaviour: deny
+
+# all = the player's group set is the union of all inherited groups.
+# This is what makes world-context permissions work correctly with
+# Multiverse-Inventories-style setups.
+primary-group-calculating: all
+
+# ---------------------------------------------------------------------------
+# META FORMATTING - how LuckPerms assembles %luckperms_prefix% for Vault.
+#
+# CyberCraft's rank tags are stored as the FULL prefix string on each group
+# (e.g. "&d&lOVERLORD &8» "), so meta-formatting here just passes them through.
+# Keeping the brackets/spacing here instead of on every group means one place
+# to restyle the whole network.
+#
+#   high  = staff ranks   (Owner/Admin/Mod/Helper)
+#   low   = player ranks  (Overlord/Neon/Cyber)
+# Sorting: sort-priority DESC, then weight DESC.
+# ---------------------------------------------------------------------------
+meta-formatting:
+  # Pass-through only. The brand text lives in EssentialsChat's format string,
+  # so there is exactly ONE place to restyle chat and exactly ONE place to
+  # restyle a rank tag (the LuckPerms group prefix itself).
+  - format:
+      sort-priority: 1
+      element:
+        text: "{prefix}"
+  - format:
+      sort-priority: 2
+      element:
+        text: "{suffix}"

@@ -1,0 +1,48 @@
+# ============================================================================
+#  CyberCraft - Chunky config.yml
+#
+#  Chunky is NOT a runtime plugin. It is a one-off tool: you run it once per
+#  world to pre-generate terrain out to the world border, then you REMOVE IT.
+#
+#  WHY THIS MATTERS MORE THAN ANY OTHER SETTING ON THIS PAGE
+#  ----------------------------------------------------------
+#  Chunk generation is the single most expensive thing a Minecraft server can
+#  do, and it happens synchronously on the main thread. On 2 vCores,
+#  generating ONE chunk can take 30-80ms - that is 1.5 to 4 ticks lost.
+#  A player flying into ungenerated terrain stalls the whole server.
+#
+#  CyberCraft pre-generates every world at boot-time-adjacent hours (see
+#  setup/pregenerate.sh) so that during play the server only ever LOADS chunks
+#  from disk, which is async and cheap.
+# ============================================================================
+
+continue-on-restart: false
+
+# ---------------------------------------------------------------------------
+# THREADS
+#
+# 0 = "use 1/2 of the available processors" -> 1 thread on a 2 vCore box.
+#
+#  DO NOT RAISE THIS. Chunky generation is CPU-saturated work. On 2 vCores:
+#     threads = 1  ->  pregen is slower but the server stays playable
+#     threads = 2  ->  pregen is faster but the server is unplayable
+#  Since you pregen while nobody is online (or during maintenance), 1 is right
+#  if players are on; use `threads: 2` only for a dedicated maintenance window
+#  and change it back afterwards.
+# ---------------------------------------------------------------------------
+threads: 1
+
+# Print progress every N chunks. 5000 = low console spam (console output is a
+# synchronous main-thread write).
+update-interval: 5000
+
+# Write the .json task state this often (seconds). Lower = safer against a
+# crash, higher = less disk I/O. 10s is a good balance.
+flush-interval: 10
+
+# Silent mode suppresses per-chunk logs. Keep true.
+silent: false
+
+# Default world-border padding (blocks) subtracted from the border when
+# selecting a shape for `chunky start`. 0 = generate right up to the border.
+border-writer: false

@@ -1,0 +1,89 @@
+# ============================================================================
+#  CyberCraft - EssentialsX kits.yml
+#
+#  Kits are the main perk that differentiates the paid ranks. Each kit below is
+#  gated by a permission granted in setup/luckperms-setup.txt:
+#
+#     essentials.kits.lobby     -> default      (the lobby compass)
+#     essentials.kits.cyber     -> cyber+      (24h cooldown)
+#     essentials.kits.neon      -> neon+       (12h cooldown)
+#     essentials.kits.overlord  -> overlord+   (6h cooldown)
+#
+#  `delay` is in SECONDS. 86400 = 24h, 43200 = 12h, 21600 = 6h.
+#
+#  ECONOMY BALANCE NOTE
+#  Kit contents are deliberately modest. On a cracked server a generous kit is
+#  a money printer: it floods the auction house, crashes prices and makes the
+#  Jobs/QuickShop/rank-shop loop pointless. These kits are "a nice head start",
+#  never "income".
+# ============================================================================
+
+kits:
+  lobby:
+    delay: 0
+    one-time: true
+    items:
+      - 264 1 name:&b&lSERVER_SELECTOR lore:&7Right-click_me_to_choose|&7a_gamemode!
+      - 345 1 name:&b&lSERVER_SELECTOR lore:&7Right-click_me_to_choose|&7a_gamemode!
+    # NOTE: DeluxeMenus cannot bind a click on a plain item by itself, so the
+    # compass is opened with /menu (or by ItemJoin if you add it - see
+    # docs/03-WORLD-LAYOUT.md). The compass is still worth giving: it is the
+    # visual anchor of the lobby and its lore tells players what to type.
+
+  starter:
+    delay: 86400
+    one-time: false
+    items:
+      - 270 1 name:&7Stone_Pickaxe
+      - 271 1 name:&7Stone_Axe
+      - 297 16
+      - 8 1
+
+  cyber:
+    delay: 86400
+    one-time: false
+    items:
+      - 276 1 name:&a&lCYBER_Sword lore:&7A_decent_start.|&824h_cooldown
+      - 306 1 name:&a&lCYBER_Helmet
+      - 307 1 name:&a&lCYBER_Chestplate
+      - 308 1 name:&a&lCYBER_Leggings
+      - 309 1 name:&a&lCYBER_Boots
+      - 322 16
+      - 297 32
+      - 384 16
+
+  neon:
+    delay: 43200
+    one-time: false
+    items:
+      - 283 1 name:&b&lNEON_Sword lore:&7Sharp_and_shiny.|&812h_cooldown
+      - 310 1 name:&b&lNEON_Helmet
+      - 311 1 name:&b&lNEON_Chestplate
+      - 312 1 name:&b&lNEON_Leggings
+      - 313 1 name:&b&lNEON_Boots
+      - 322 32
+      - 297 32
+      - 384 16
+      - 368 8
+
+  overlord:
+    delay: 21600
+    one-time: false
+    items:
+      - 276 1 name:&d&lOVERLORD_Sword lore:&7For_the_loyal.|&86h_cooldown
+      - 310 1 name:&d&lOVERLORD_Helmet
+      - 311 1 name:&d&lOVERLORD_Chestplate
+      - 312 1 name:&d&lOVERLORD_Leggings
+      - 313 1 name:&d&lOVERLORD_Boots
+      - 322 16
+      - 297 32
+      - 384 16
+      - 368 16
+      - 399 1
+
+  # Staff-only convenience kits (not in any rank's kits list).
+  staff:
+    delay: 0
+    one-time: false
+    items:
+      - 279 1 name:&c&lSTAFF_Inspector lore:&7Break_anything

@@ -1,0 +1,4 @@
+#By changing the setting below to TRUE you are indicating your agreement to our EULA (https://aka.ms/MinecraftEULA).
+#CyberCraft ships with the EULA pre-accepted so the server boots on first run.
+#You are still bound by the Minecraft EULA - read it at the link above.
+eula=true

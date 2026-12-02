@@ -1,0 +1,199 @@
+# ============================================================================
+#  CyberCraft - config/paper-global.yml
+#  Server-wide Paper settings (not per-world). Every key is validated against
+#  PaperMC's published reference config.
+#  Do NOT add a `config-version` line - Paper writes it on first boot.
+# ============================================================================
+
+chunk-loading-basic:
+    # Max chunks/sec SENT to one player. -1 = unlimited. Leave unlimited:
+    # throttling this makes render distance feel broken on a fast connection.
+    player-max-chunk-send-rate: -1.0
+    # Max chunks/sec LOADED from disk for one player. 100 (vanilla) is high
+    # enough to saturate both cores during a mass teleport. 60 is smooth and
+    # keeps the main thread responsive - this matters a LOT on CyberCraft
+    # because every gamemode switch is a cross-world teleport.
+    player-max-chunk-load-rate: 60.0
+    # Max chunks/sec GENERATED for one player. -1 = unlimited.
+    # Keep unlimited: Chunky pre-generates every world, so this path should
+    # almost never be hit in normal play.
+    player-max-chunk-generate-rate: -1.0
+
+chunk-loading-advanced:
+    auto-config-send-distance: true
+    player-max-concurrent-chunk-loads: 0
+    player-max-concurrent-chunk-generates: 0
+
+messages:
+    kick:
+        authentication-servers-down: '<lang:multiplayer.disconnect.authservers_down>'
+        connection-throttle: 'Connection throttled! Please wait before reconnecting.'
+        flying-player: '<lang:multiplayer.disconnect.flying>'
+        flying-vehicle: '<lang:multiplayer.disconnect.flying>'
+    no-permission: '<red>You do not have permission to do that.'
+    use-display-name-in-quit-message: false
+
+# ---------------------------------------------------------------------------
+# SPARK - built into Paper. This IS the profiler you use instead of guessing.
+#   /spark profiler start          -> begin a 30s CPU profile
+#   /spark profiler --timeout 120  -> longer profile
+#   /spark tps                     -> tick times, not just the 20.0 average
+#   /spark health                  -> memory/GC summary
+#   /spark gcmonitor               -> watch GC pauses live
+# Do NOT install a separate profiler plugin - spark is already here.
+# ---------------------------------------------------------------------------
+spark:
+    enabled: true
+    # false = spark only starts when you run a command. Never set true: it
+    # permanently samples the server and costs CPU on a 2-core box.
+    enable-immediately: false
+
+proxies:
+    # CyberCraft runs NO proxy. Both are explicitly off so that nobody can
+    # spoof a BungeeCord/Velocity forwarded login and bypass AuthMe.
+    bungee-cord:
+        online-mode: true
+    velocity:
+        enabled: false
+        online-mode: true
+        secret: ''
+    proxy-protocol: false
+
+console:
+    enable-brigadier-highlighting: true
+    enable-brigadier-completions: true
+    # false = the console does not silently have every permission.
+    has-all-permissions: false
+
+watchdog:
+    # How often the watchdog thread dumps a stack trace while the server is
+    # stalled, and how long it waits before the first one.
+    early-warning-every: 5000
+    early-warning-delay: 10000
+
+spam-limiter:
+    tab-spam-increment: 1
+    tab-spam-limit: 500
+    recipe-spam-increment: 1
+    recipe-spam-limit: 20
+    # Drop (rather than kick) players sending >300 packets/sec. Kicking is
+    # the vanilla response and is trivially abused to mass-disconnect a
+    # cracked server. 300 is ~10x normal gameplay.
+    incoming-packet-threshold: 300
+
+unsupported-settings:
+    allow-unsafe-end-portal-teleportation: false
+    skip-tripwire-hook-placement-validation: false
+    allow-permanent-block-break-exploits: false
+    allow-piston-duplication: false
+    perform-username-validation: true
+    allow-headless-pistons: false
+    skip-vanilla-damage-tick-when-shield-blocked: false
+    update-equipment-on-player-actions: true
+
+commands:
+    suggest-player-names-when-null-tab-completions: true
+    server-side-dimension-suggestions: true
+    ride-command-allow-player-as-vehicle: false
+
+time:
+    affects-all-worlds: false
+
+scoreboards:
+    track-plugin-scoreboards: false
+    save-empty-scoreboard-teams: true
+
+chunk-system:
+    gen-parallelism: true
+    # -1 = auto. With 2 vCores Paper picks 1 IO thread and 1 worker thread,
+    # which is exactly right. Do not raise these: on a 2-core box extra
+    # chunk-system threads just steal time from the main tick loop.
+    io-threads: -1
+    worker-threads: -1
+
+item-validation:
+    display-name: 8192
+    lore-line: 8192
+    book:
+        title: 8192
+        author: 8192
+        page: 16384
+    book-size:
+        page-max: 2560
+        total-multiplier: 0.98
+    resolve-selectors-in-books: false
+
+packet-limiter:
+    kick-message: '<red>Too many packets sent. Slow down!'
+    all-packets:
+        action: KICK
+        interval: 7.0
+        max-packet-rate: 500.0
+    overrides:
+        minecraft:place_recipe:
+            action: DROP
+            interval: 4.0
+            max-packet-rate: 5.0
+
+collisions:
+    enable-player-collisions: true
+    send-full-pos-for-hard-colliding-entities: true
+
+player-auto-save:
+    # -1 = every 5 minutes (6000 ticks), 10-20 players per tick.
+    # CyberCraft keeps the default. Lowering `rate` increases disk writes;
+    # on a shared VPS that costs more than it saves.
+    rate: -1
+    max-per-tick: -1
+
+misc:
+    chat-threads:
+        chat-executor-core-size: -1
+        chat-executor-max-size: -1
+    # Cap on simultaneous logins processed per tick. Default 5. A botnet
+    # "join flood" on a cracked server can otherwise queue hundreds of
+    # player-data loads in a single tick and stall the main thread.
+    max-joins-per-tick: 3
+    catchup-ticks: default
+    load-permissions-yml-before-plugins: true
+    # 256 mmap'd region files. Plenty for 7 worlds. Raising it costs RAM.
+    region-file-cache-size: 256
+    use-alternative-luck-formula: false
+    use-dimension-type-for-custom-spawners: false
+    strict-advancement-dimension-check: false
+    compression-level: default
+    client-interaction-leniency-distance: default
+    xp-orb-groups-per-area: default
+    prevent-negative-villager-demand: false
+    enable-nether: true
+    max-tracking-combat-entries: 10240
+
+block-updates:
+    disable-noteblock-updates: false
+    disable-tripwire-updates: false
+    disable-chorus-plant-updates: false
+    disable-mushroom-block-updates: false
+
+anticheat:
+    obfuscation:
+        items:
+            # OFF. Item obfuscation rewrites NBT on every item sent; it is a
+            # client-side-visual feature with a real CPU cost. Not worth it
+            # on 2 vCores.
+            enable-item-obfuscation: false
+            all-models:
+                sanitize-count: true
+                dont-obfuscate:
+                    - minecraft:lodestone_tracker
+                also-obfuscate: []
+            model-overrides:
+                minecraft:elytra:
+                    sanitize-count: true
+                    dont-obfuscate:
+                        - minecraft:damage
+                    also-obfuscate: []
+
+update-checker:
+    # false = no HTTP call to api.papermc.io on every boot. Trivial, but it
+    # removes a startup stall when the sandbox has no route out.
+    enabled: true

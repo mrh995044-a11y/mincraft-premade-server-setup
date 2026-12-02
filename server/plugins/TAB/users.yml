@@ -1,0 +1,12 @@
+# ============================================================================
+#  CyberCraft - TAB users.yml
+#  Per-PLAYER property overrides. Almost always the wrong tool - use a
+#  LuckPerms group instead (docs/05-RANKS-AND-BRANDING.md).
+#
+#  Left empty on purpose. If you ever need it, the shape is:
+#
+#    Notch:
+#      tabprefix: "&6&lGOD &8\u00BB &6"
+#      customtabname: "&6Notch"
+# ============================================================================
+{}

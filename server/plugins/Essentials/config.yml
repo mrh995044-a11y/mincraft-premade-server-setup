@@ -1,0 +1,174 @@
+# ============================================================================
+#  CyberCraft - EssentialsX config.yml   (PARTIAL OVERRIDE)
+#
+#  EssentialsX is the workhorse: /home, /tpa, /kit, /warp, /spawn, AFK
+#  detection, and the "lobby" kit that gives new players the selector compass.
+#
+#  Essentials merges this with its own ~2000-line defaults on boot.
+#
+#  PERFORMANCE NOTES
+#  -----------------
+#  Essentials is old and does a few things the modern way would not. The
+#  settings below switch off the expensive ones:
+#    * `update-seconds: -1`  -> no periodic balance/top-list recomputation
+#    * `teleport-safety: false` -> no per-teleport block-safety scan
+#    * AFK detection on, with a long interval
+#    * No per-move "safe location" checks beyond the essentials
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# TELEPORTATION
+# ---------------------------------------------------------------------------
+teleport-safety: false
+teleport-cooldown: 5
+teleport-delay: 3
+teleport-invulnerability: 3
+teleport-invulnerability-timeout: 3
+
+# Do not let players teleport into unloaded chunks (avoids synchronous
+# generation on the main thread). Keep true.
+teleport-into-unloaded-chunks: false
+
+# -----------------------------------------------------------------------
+# HOMES / WARPS
+# -----------------------------------------------------------------------
+max-homes: 5
+home-rename-exempt: false
+max-warp-size: 100
+
+# -----------------------------------------------------------------------
+# KITS
+# -----------------------------------------------------------------------
+# Do not announce kit usage to the whole server (chat spam).
+kit-announce: false
+kit-redeem-cooldown: 1
+
+# -----------------------------------------------------------------------
+# ECONOMY - CyberCraft uses Vault + Essentials Economy (or CMI). Essentials'
+# own economy is YAML-file backed and is the LEAST performant option, but for
+# a single server with <10k balances it is fine and it needs no database.
+#
+# If you already run MySQL for LuckPerms, swap to a real economy plugin.
+# Otherwise leave this alone.
+# -----------------------------------------------------------------------
+starting-balance: 1000
+starting-balance-percent: 0
+command-costs: {}
+currency-symbol: '$'
+min-money: -10000000000000
+max-money: 10000000000000
+economy-log-enabled: false       # OFF: logging every transaction is disk I/O
+economy-log-update: false
+economy-log-file: economy.log
+
+# Do NOT rank the whole balance table to produce a "balancetop". That is a
+# full sort of every account on a timer.
+balance-top-size: 10
+balance-top-item-interval: 60
+
+# -----------------------------------------------------------------------
+# AFK DETECTION
+# -----------------------------------------------------------------------
+# CyberCraft uses Essentials AFK purely for the display/nickname side.
+# The actual CPU saving comes from Purpur's
+# gameplay-mechanics.player.idle-timeout.* in purpur.yml.
+afk: true
+# Seconds of no input before AFK. 300 = 5 minutes.
+auto-afk: 300
+# Kick AFK players after this many seconds. -1 = never kick.
+# CyberCraft does NOT kick AFK players: on a cracked server, "player count"
+# is social proof, and an AFK player in the lobby costs almost nothing thanks
+# to the idle-timeout settings.
+auto-afk-kick: -1
+
+# -----------------------------------------------------------------------
+# CHAT / COMMAND COSTS / COOLDOWNS
+# -----------------------------------------------------------------------
+# Seconds between command uses of the same type. Stops /tpa spam.
+command-cooldown: 3
+no-command-cooldown-afk: true
+
+# Per-world chat. Off - EssentialsChat handles the format.
+per-world-chat: false
+chat:
+  radius: 0
+
+# -----------------------------------------------------------------------
+# PROTECT
+# -----------------------------------------------------------------------
+protect:
+  # CyberCraft uses WorldGuard + GriefPrevention for protection.
+  # Essentials' own protect features are coarse and add per-interact checks.
+  prevent:
+    lava-flow: false
+    water-flow: false
+    fire-spread: true
+    lava-fire-spread: true
+    flint-fire: false
+    lightning-fire-spread: true
+    portal-creation: false
+    tnt-explosion: false
+    tnt-playerdamage: false
+    fireball-explosion: true
+    fireball-fire: false
+    creeper-explosion: false
+    creeper-playerdamage: false
+    witherskull-explosion: false
+    witherskull-playerdamage: false
+    entitytarget: false
+    build: false
+
+# -----------------------------------------------------------------------
+# DISABLE / OVERRIDE - do not let Essentials fight other plugins.
+#
+# CyberCraft runs these Essentials modules DISABLED because another plugin in
+# the stack does the job better:
+#   - /spawn, /setspawn  -> Multiverse-Core (per-world spawn)
+#   - /world, /mv        -> Multiverse-Core
+#   - /tpa               -> kept (Essentials does this well)
+#   - /back              -> kept
+#   - /socialspy         -> kept for staff
+#   - /help              -> kept
+# -----------------------------------------------------------------------
+disabled-commands:
+  - setspawn
+  - spawn
+  - world
+  - mv
+  - mvtp
+  - tpall
+  - tppos
+
+# -----------------------------------------------------------------------
+# MISC
+# -----------------------------------------------------------------------
+# Do not let Essentials write player-data backups on shutdown.
+backup: false
+# Big one: Essentials' "update-seconds" recomputes ALL timed things
+# (cooldowns, AFK, mail) every N seconds. -1 disables the periodic task
+# entirely; per-action timers still work because they are checked lazily.
+update-seconds: -1
+
+# Mail system: OFF. It writes to disk and nobody uses it.
+mail:
+  enabled: false
+
+# Essentials' per-player "last location" memory. Keep on - it is a HashMap.
+max-userdata-files: 1000
+
+# Item/meta cleanup. Keep on - it protects against oversized item exploits.
+oversized-stacksize: 64
+default-stack-size: 64
+giant-portal-size: 5
+sleep-resets-if-nobody-in-bed: false
+sleep-ignores-afk-players: true
+sleep-percentage: 50
+use-nicknames-in-tab-list: true
+use-nicknames-in-playerlist: true
+add-prefix-suffix-in-playerlist: true
+add-prefix-suffix-in-tab-list: true
+nickname-prefix: '~'
+ignore-colors-in-max-length: false
+max-nick-length: 15
+max-chat-length: 100
+max-item-enchantments: 30

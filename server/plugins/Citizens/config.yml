@@ -1,0 +1,95 @@
+# ============================================================================
+#  CyberCraft - Citizens config.yml   (PARTIAL OVERRIDE)
+#
+#  Citizens provides the NPC "portals" in the Cyber-Lobby: each NPC is named
+#  after a gamemode and carries a `command` trait that runs the world teleport.
+#  See setup/lobby-npcs.txt for the exact /npc commands.
+#
+#  PERFORMANCE NOTE - this is the part people get wrong.
+#  Every Citizens NPC is a real entity in the world. By default Citizens makes
+#  NPCs:
+#     * pathfind toward players          (expensive AI, every tick)
+#     * do "random look" head tracking   (a packet per NPC per interval)
+#     * keep their chunk loaded          (blocks chunk GC entirely!)
+#  With 8 lobby NPCs and no players, that is 8 entities ticking forever on a
+#  2-core box. The settings below turn all three off globally; enable
+#  look-close per-NPC only where you actually want it (the lobby is fine).
+#
+#  Citizens merges this with its own defaults on boot.
+# ============================================================================
+
+npc:
+  limits:
+    # Cap how many NPCs one player can create. 10 is plenty for staff.
+    default-limit: 10
+    # Absolute server-wide cap. CyberCraft uses ~12 NPCs total.
+    max-limit: 30
+
+  chat:
+    options:
+      # Only show NPC chat to the player talking to it, not bystanders.
+      bystanders-hear-targeted-chat: false
+      # How many NPCs a single player can be "talking to" at once.
+      max-number-of-targets-to-show: 2
+      # Chat range in blocks.
+      range: 25
+
+  # -----------------------------------------------------------------------
+  # DEFAULTS - applied to every newly created NPC.
+  # These are the settings that matter for CPU.
+  # -----------------------------------------------------------------------
+  defaults:
+    # Stops Citizens from rotating the NPC's head to track nearby players.
+    # This is a look packet per NPC per tick - the single biggest Citizens
+    # cost. Off globally.
+    look-close:
+      enabled: false
+      # Only relevant if you enable look-close above.
+      max-range-of-players: 5
+
+    # Random "look around" idle behaviour. Purely cosmetic, real per-tick cost.
+    random-look-controls:
+      enabled: false
+      random-look-close: false
+
+    # NPC pathfinding. Off globally - CyberCraft NPCs are stationary portals.
+    pathfinding:
+      new-finder-open-doors: false
+      new-finder-random-failure-per-tick: 0.01
+
+    # Text/chat interaction.
+    text:
+      # Do not let NPCs talk randomly. Off.
+      random-talker: false
+      # Do not let NPCs talk to nearby players spontaneously.
+      talk-item: ''
+      range: 5
+
+    # Remove NPC entries from the Tab list. On by default and it saves a
+    # player-info packet per NPC per Tab refresh.
+    remove-from-playerlist: true
+
+  # -----------------------------------------------------------------------
+  # PLAYER NPC SETTINGS
+  # -----------------------------------------------------------------------
+  player:
+    # Keep NPCs out of the player list (saves Tab packets).
+    remove-from-playerlist: true
+    # Do not let NPCs swim.
+    swimming: false
+
+  # -----------------------------------------------------------------------
+  # SENSORS / MOUNTS
+  # -----------------------------------------------------------------------
+  controllable:
+    # Let staff ride NPCs for debugging. Off for players.
+    enabled: false
+    max-distance: 25
+
+  # Hologram / trait render distance. Keep low - holograms are armour-stand
+  # entities and every one of them is a per-player entity packet.
+  hologram:
+    default-render-distance: 24
+
+  # Respawn delay if an NPC somehow dies. Long = fewer wasted respawn tasks.
+  respawn-delay-seconds: 10

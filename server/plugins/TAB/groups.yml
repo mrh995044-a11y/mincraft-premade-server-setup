@@ -1,0 +1,87 @@
+# ============================================================================
+#  CyberCraft - TAB groups.yml
+#  Maps LuckPerms group names -> Tab-list prefix / nametag prefix.
+#
+#  The `_DEFAULT_` block means: for every group, just read the prefix straight
+#  out of LuckPerms via Vault. That gives ONE source of truth for rank
+#  prefixes (LuckPerms meta) so you never have to keep two files in sync.
+#
+#  Group names here MUST match the LuckPerms group names exactly
+#  (see docs/05-RANKS-AND-BRANDING.md and setup/luckperms-setup.txt):
+#     owner, admin, mod, helper, overlord, neon, cyber, default
+# ============================================================================
+
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix% "
+  tagprefix: "%luckperms-prefix% "
+  customtabname: "%player%"
+  tabsuffix: "%luckperms-suffix%"
+  tagsuffix: "%luckperms-suffix%"
+
+# ---------------------------------------------------------------------------
+# Explicit per-group entries. TAB falls back to _DEFAULT_ for anything not
+# listed, so these only exist to override where you want Tab-list formatting
+# to differ from the above-head nametag (e.g. a shorter tag in the Tab list).
+#
+# All colours follow the CyberCraft identity:
+#   brand      = &b&lCYBER&d&lCRAFT
+#   hierarchy  = &4 Owner > &c Admin > &6 Mod > &e Helper > &d Overlord
+#                > &b Neon > &a Cyber > &7 Default
+# ---------------------------------------------------------------------------
+Owner:
+  tabprefix: "&4&lOWNER &8\u00BB &4"
+  tagprefix: "&4&lOWNER &4"
+  tagsuffix: ""
+Admin:
+  tabprefix: "&c&lADMIN &8\u00BB &c"
+  tagprefix: "&c&lADMIN &c"
+Mod:
+  tabprefix: "&6&lMOD &8\u00BB &6"
+  tagprefix: "&6&lMOD &6"
+Helper:
+  tabprefix: "&e&lHELPER &8\u00BB &e"
+  tagprefix: "&e&lHELPER &e"
+Overlord:
+  tabprefix: "&d&lOVERLORD &8\u00BB &d"
+  tagprefix: "&d&lOVERLORD &d"
+Neon:
+  tabprefix: "&b&lNEON &8\u00BB &b"
+  tagprefix: "&b&lNEON &b"
+Cyber:
+  tabprefix: "&a&lCYBER &8\u00BB &a"
+  tagprefix: "&a&lCYBER &a"
+default:
+  tabprefix: "&7"
+  tagprefix: "&7"
+  tagsuffix: ""
+
+# ---------------------------------------------------------------------------
+# PER-WORLD OVERRIDES
+#
+# In arena worlds the minigame plugin (BedWars1058 / Duels / SkyWarsReloaded)
+# owns the team colours. Showing a rank prefix there both looks wrong and
+# fights the plugin's own scoreboard-team writes, which causes visible
+# flicker. Strip the prefix to just the player name.
+#
+# The lobby keeps full rank formatting because that is where players judge
+# the server's polish.
+# ---------------------------------------------------------------------------
+per-world:
+  bedwars_arena1:
+    _DEFAULT_:
+      tabprefix: ""
+      tagprefix: ""
+      tabsuffix: ""
+      tagsuffix: ""
+  skywars_arena1:
+    _DEFAULT_:
+      tabprefix: ""
+      tagprefix: ""
+      tabsuffix: ""
+      tagsuffix: ""
+  duels_arena1:
+    _DEFAULT_:
+      tabprefix: ""
+      tagprefix: ""
+      tabsuffix: ""
+      tagsuffix: ""

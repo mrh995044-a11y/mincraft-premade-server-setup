@@ -1,0 +1,98 @@
+# ============================================================================
+#  CyberCraft - Minigame arena setup
+#
+#  This file is a CHECKLIST, not a paste-in script. Arena setup is inherently
+#  positional (you must stand where each spawn/bed/generator goes), so it
+#  cannot be fully automated. Each block below lists the exact commands in the
+#  order you run them.
+#
+#  PERFORMANCE NOTE
+#  All three minigame plugins are configured to use the SAME void arena worlds
+#  created in setup/worlds-setup.txt. Sharing one world per gamemode (instead
+#  of one world per arena) is a big win on 8 GB:
+#     * one chunk cache instead of ten
+#     * one set of world-level settings (spigot.yml / paper-world.yml)
+#     * one `disable-world-ticking-when-empty` scope
+#     * each arena is a region inside the world, not a whole world
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# BEDWARS - BedWars1058
+#
+# Why BedWars1058 over ScreamingBedWars on 2 vCores:
+#   * BedWars1058 keeps every arena inside ONE world (arena groups are
+#     sub-regions), so the chunk cache is shared across all arenas.
+#   * ScreamingBedWars creates one world PER arena, which multiplies your
+#     world count, your region-file handles and your per-world tick loops.
+#   * BedWars1058 ships its own shop, stats, holograms and leaderboard signs,
+#     so you install ONE jar instead of three.
+#
+# Create an arena (stand at the arena lobby spawn):
+bw create <arenaName> bedwars_arena1 <minPlayers> <maxPlayers> <teamSize>
+
+# Then, one command per thing you stand on:
+bw setlobby <arenaName>            # arena waiting-room spawn
+bw setspawn <arenaName> <team>     # team spawn (RED, BLUE, GREEN, YELLOW...)
+bw setbed <arenaName> <team>       # bed location for that team
+bw setspawner <arenaName> <type>   # generator: IRON, GOLD, DIAMOND, EMERALD
+bw setshop <arenaName> <category>  # NPC shop location
+bw addteam <arenaName> <team> <color>
+bw setgenerator <arenaName> <type> <delay> <amount> <spawnLimit>
+bw setmaxbuildheight <arenaName> <height>
+bw join <arenaName>                # test it
+bw leave
+
+# When the arena is correct, lock it so the auto-reset cannot break it:
+bw pause <arenaName>               # take it out of rotation while editing
+bw reload
+
+# ---------------------------------------------------------------------------
+# SKYWARS - SkyWarsReloaded
+#
+sw config setworld skywars_arena1
+sw createarena <arenaName>
+sw setspawn <arenaName> 1            # spawn point 1..N (one per player)
+sw setlobby <arenaName>
+sw setchest <arenaName>              # marks the chest you are looking at
+sw setmainlobby
+sw reload
+
+# SkyWarsReloaded regenerates each arena world after every match. Point it at
+# the shared void world and keep the arena footprint SMALL (< 128 blocks) -
+# regeneration cost is proportional to arena size.
+
+# ---------------------------------------------------------------------------
+# DUELS - Duels (Realized)
+#
+duel createarena <arenaName> duels_arena1
+duel setspawn1 <arenaName> <kitName>     # stand at spawn 1
+duel setspawn2 <arenaName> <kitName>     # stand at spawn 2
+duel setdisplayname <arenaName> <displayName>
+duel setowner <arenaName>
+duel toggle <arenaName>
+
+# Kits - the four the brief asks for:
+duel createkit Nodebuff
+duel createkit Sumo
+duel createkit Boxing
+duel createkit BuildUHC
+# Hold the kit's items, then:
+duel setkitloadout <kitName> true        # saves your inventory as the kit
+duel setkitusepermission <kitName> false
+duel setkitdisplayname <kitName> &bNodebuff
+
+# Queue signs (stand at the sign):
+duel setqueuessign <kitName>
+duel setsign 1 <arenaName> <kitName>
+
+# ---------------------------------------------------------------------------
+# FINAL CHECKS
+# ---------------------------------------------------------------------------
+# 1. /bw list  - every arena shows as enabled
+# 2. /sw list  - arenas enabled, world correct
+# 3. /duel     - queues work
+# 4. Join each one and confirm you can move, the scoreboard is the arena's
+#    (TAB is disabled inside duels/skywars worlds - see TAB/config.yml),
+#    and that leaving returns you to the lobby.
+# 5. Run `/spark tps` with 4 players spread across all three gamemodes.
+#    You should still be at 20.0 TPS.

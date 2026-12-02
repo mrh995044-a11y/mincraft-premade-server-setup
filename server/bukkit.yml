@@ -1,0 +1,86 @@
+# ============================================================================
+#  CyberCraft - bukkit.yml
+#  bukkit.yml controls THREE things: spawn-limits, tick-rates, and chunk GC.
+#  NOTE: Paper moved most of these into spigot.yml / paper-world-defaults.yml.
+#        spawn-limits here is the SINGLE SOURCE OF TRUTH for mob caps because
+#        paper-world-defaults.yml has entities.spawning.spawn-limits set to -1
+#        (meaning "defer to bukkit.yml"). Do not set them in both places.
+# ============================================================================
+
+settings:
+    allow-end: true
+    # Set false: on 2 vCores the "Can't keep up!" spam adds log I/O on the
+    # exact ticks you are trying to save. Use /tps or the TAB sidebar instead.
+    warn-on-overload: false
+    permissions-file: permissions.yml
+    update-folder: update
+    plugin-profiling: false
+    # 4000ms throttles reconnect floods (a common crash exploit on cracked
+    # servers running AuthMe). Keep it.
+    connection-throttle: 4000
+    # Query is disabled in server.properties; this only stops the plugin list
+    # from being exposed if query is ever re-enabled. Fingerprinting protection.
+    query-plugins: false
+    deprecated-verbose: default
+    shutdown-message: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77is restarting. Back in 30s!"
+    minimum-api: none
+    # Caches map colour lookups. Pure win, leave true.
+    use-map-color-cache: true
+
+# ---------------------------------------------------------------------------
+# SPAWN LIMITS  (per-player mob caps - the #1 CPU/RAM lever on 2 vCores)
+#
+# These are multiplied by the number of players in the world and clamped.
+# Vanilla defaults (70/10/5/...) will saturate a 2-core CPU at ~25 players.
+#
+#   monsters       70 -> 20   (-71%)  biggest win; hostile AI is the most
+#                                  expensive entity work the server does
+#   animals        10 ->  6   (-40%)
+#   water-animals   5 ->  3   (-40%)  drowned/guardian pathfinding is brutal
+#   water-ambient  20 ->  4   (-80%)  fish are pure eye-candy
+#   axolotls        5 ->  2
+#   ambient        15 ->  4   (-73%)  bats cost a surprising amount of CPU
+# ---------------------------------------------------------------------------
+spawn-limits:
+    monsters: 20
+    animals: 6
+    water-animals: 3
+    water-ambient: 4
+    water-underground-creature: 2
+    axolotls: 2
+    ambient: 4
+
+# ---------------------------------------------------------------------------
+# CHUNK GC
+# How often (in ticks) Paper sweeps for chunks that can be unloaded.
+# Default 600 (30s). Dropping to 400 (20s) frees RAM ~33% faster when players
+# teleport between worlds - which on CyberCraft happens constantly
+# (lobby -> survival -> bedwars -> back).
+# ---------------------------------------------------------------------------
+chunk-gc:
+    period-in-ticks: 400
+
+# ---------------------------------------------------------------------------
+# TICKS-PER  (how many ticks between spawn attempts of each category)
+# Higher number = fewer attempts = less CPU. Defaults are shown.
+#
+#   monster-spawns   1 ->  8   THE big one. Vanilla tries to spawn a hostile
+#                               mob EVERY tick. At 8 you still fill the mob cap
+#                               (20) in well under a second of gameplay but do
+#                               8x less spawn-scan work. Players will not
+#                               notice; the CPU graph will.
+#   animal-spawns      400 (vanilla - already cheap, left alone)
+#   autosave         6000 = 5 min. Paper's per-tick save budget lives in
+#                    paper-world-defaults.yml -> chunks.max-auto-save-chunks-per-tick
+# ---------------------------------------------------------------------------
+ticks-per:
+    animal-spawns: 400
+    monster-spawns: 8
+    water-spawns: 400
+    water-ambient-spawns: 400
+    water-underground-creature-spawns: 400
+    axolotl-spawns: 400
+    ambient-spawns: 400
+    autosave: 6000
+
+aliases: now-in-commands.yml

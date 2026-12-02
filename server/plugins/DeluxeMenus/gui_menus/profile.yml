@@ -1,0 +1,64 @@
+# ============================================================================
+#  CyberCraft - Player Profile (gui_menus/profile.yml)
+#
+#  Opened by:   /profile   /stats   /me
+#
+#  Deliberately contains NO animated/refreshing items. A `refresh` action in a
+#  DeluxeMenus item re-sends the whole inventory every interval - on a 2-core
+#  box with 40 players idling in this menu that is real packet + CPU cost.
+#  Players click "Refresh" themselves if they want fresh numbers.
+# ============================================================================
+
+menu_title: '<bold><gradient:#00FFFF:#FF00FF>Your Profile</gradient></bold>'
+size: 27
+open_command:
+  - profile
+  - stats
+register_command: true
+
+items:
+  'head':
+    material: PLAYER_HEAD
+    slot: 13
+    display_name: '&b&l%player_name%'
+    lore:
+      - ''
+      - '&7Rank &8» %vault_prefix%'
+      - '&7Balance &8» &a$%vault_eco_balance_formatted%'
+      - ''
+      - '&b&lSTATISTICS'
+      - ' &8• &7Player kills &8» &f%statistic_player_kills%'
+      - ' &8• &7Mob kills &8» &f%statistic_mobs_killed%'
+      - ' &8• &7Deaths &8» &f%statistic_deaths%'
+      - ' &8• &7Blocks mined &8» &f%statistic_mine_block%'
+      - ''
+      # Per-gamemode stats: install the plugin's own PlaceholderAPI
+      # expansion (e.g. %bw1058_wins%, %swr_wins%, %duels_wins%) if you
+      # want them here. Deliberately omitted so this menu never renders
+      # a raw '%...%' string on a server without that expansion.
+    left_click_commands:
+      - '[refresh]'
+    right_click_commands:
+      - '[close]'
+
+  'refresh':
+    material: SUNFLOWER
+    slot: 11
+    display_name: '&e&lREFRESH'
+    lore:
+      - '&7Update the numbers on your head.'
+    left_click_commands:
+      - '[refresh]'
+    right_click_commands:
+      - '[refresh]'
+
+  'close':
+    material: BARRIER
+    slot: 15
+    display_name: '&c&lCLOSE'
+    lore:
+      - '&7Close this menu.'
+    left_click_commands:
+      - '[close]'
+    right_click_commands:
+      - '[close]'

@@ -1,0 +1,38 @@
+# ============================================================================
+#  CyberCraft - PlaceholderAPI expansion install
+#  Paste into the console ONCE, then run /papi reload.
+#
+#  Keep this list SHORT. Every expansion is code that runs whenever one of its
+#  placeholders is requested, and TAB requests scoreboard placeholders on a
+#  timer for every player. Six expansions is the CyberCraft budget.
+# ============================================================================
+
+papi ecloud download Vault
+papi ecloud download Player
+papi ecloud download Server
+papi ecloud download Statistic
+papi ecloud download Essentials
+papi ecloud download Multiverse-Core
+
+papi reload
+papi list
+
+# ---------------------------------------------------------------------------
+# NOT INSTALLED ON PURPOSE (and why)
+#
+#   Leaderboards       - full table scan per request
+#   Animations         - per-tick; use TAB's animations.yml instead
+#   JSON               - re-parses JSON on every request
+#   Bungee/Redis       - CyberCraft has no proxy
+#   Any DB-backed      - blocking query per placeholder call
+#
+# Bundled expansions you get for free (no download needed):
+#   LuckPerms     %luckperms_prefix% %luckperms_suffix%
+#   TAB           %online% %maxplayers% %staffonline% %ping% %server_tps_1_colored%
+#   BedWars1058   %bw1058_wins% %bw1058_kills%
+#   SkyWarsReloaded %swr_wins% %swr_player_count%
+#   Duels         %duels_wins% %duels_losses%
+#
+# If a placeholder ever shows up hot in `/spark profiler --timeout 60`,
+# REMOVE it from the scoreboard. Do not try to tune around it.
+# ---------------------------------------------------------------------------

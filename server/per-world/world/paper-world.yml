@@ -1,0 +1,32 @@
+# ============================================================================
+#  CyberCraft - Cyber-Lobby (<server>/world/paper-world.yml)
+#  Per-world Paper overrides. ONLY the keys that differ from
+#  config/paper-world-defaults.yml belong here.
+#  Installed by:  setup/apply-per-world-configs.sh
+# ============================================================================
+
+# The lobby is a true void world with no terrain generation at all.
+environment:
+    # No weather in a void hub. Weather ticking is pure waste here.
+    disable-thunder: true
+    disable-ice-and-snow: true
+    # No fire spread from the void, and no lava/water interactions.
+    fire-tick-delay: 0
+    generate-flat-bedrock: false
+
+# No natural spawning whatsoever - Multiverse + gamerules also enforce this.
+entities:
+    behavior:
+        pillager-patrols:
+            disable: true
+    spawning:
+        count-all-mobs-for-spawning: false
+        iron-golems-can-spawn-in-air: false
+
+# The lobby must keep ticking even with zero players so that NPCs, hologram
+# armour stands, TAB scoreboards and launchpad command blocks keep working.
+unsupported-settings:
+    disable-world-ticking-when-empty: false
+
+# Block-entity ticking is only needed for the command blocks that drive the
+# launchpads. Keep it on - it is essentially free in a void world.

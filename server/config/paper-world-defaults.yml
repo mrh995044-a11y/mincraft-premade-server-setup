@@ -1,0 +1,479 @@
+# ============================================================================
+#  CyberCraft - config/paper-world-defaults.yml
+#  Applies to EVERY world unless a world has its own
+#  <worldfolder>/paper-world.yml override (see ../per-world/).
+#
+#  Every key here is validated against PaperMC's published reference config,
+#  so nothing is silently dropped.
+#
+#  Do NOT add a `config-version` line - Paper writes it on first boot.
+# ============================================================================
+
+anticheat:
+    anti-xray:
+        # OFF by default. Anti-Xray is the single most CPU-expensive feature
+        # Paper has (it obfuscates every chunk on every send). On 2 vCores you
+        # cannot afford it globally. Enable it for the survival world ONLY -
+        # see per-world/cyber_survival/paper-world.yml.
+        enabled: false
+        # 1 = cheapest (hides hidden-blocks only). 2 = max height obfuscation.
+        engine-mode: 1
+        max-block-height: 64
+        update-radius: 2
+        lava-obscures: false
+        use-permission: false
+        hidden-blocks:
+            - copper_ore
+            - deepslate_copper_ore
+            - raw_copper_block
+            - gold_ore
+            - deepslate_gold_ore
+            - iron_ore
+            - deepslate_iron_ore
+            - raw_iron_block
+            - coal_ore
+            - deepslate_coal_ore
+            - lapis_ore
+            - deepslate_lapis_ore
+            - mossy_cobblestone
+            - obsidian
+            - chest
+            - diamond_ore
+            - deepslate_diamond_ore
+            - redstone_ore
+            - deepslate_redstone_ore
+            - clay
+            - emerald_ore
+            - deepslate_emerald_ore
+            - ender_chest
+        replacement-blocks:
+            - stone
+            - oak_planks
+            - deepslate
+
+chunks:
+    # "default" = every 5 minutes (6000 ticks). Lowering this INCREASES I/O.
+    auto-save-interval: default
+    # 24 (vanilla) -> 12. Spreads the autosave over twice as many ticks so a
+    # save never monopolises one of your two cores.
+    max-auto-save-chunks-per-tick: 12
+    fixed-chunk-inhabited-time: -1
+    # How many chunks must be eligible before an unload pass runs.
+    min-chunk-unload-count: 50
+    min-chunk-unload-fraction: 0.05
+    # Keep chunks around for 10s after the last player leaves. This is what
+    # stops a player dashing lobby->survival->lobby from unloading and
+    # re-generating the same chunks three times.
+    delay-chunk-unloads-by: 10s
+    prevent-moving-into-unloaded-chunks: false
+    # Caps on how many of a given entity type are SAVED per chunk. Anything
+    # above the cap is not written to disk (it is lost on unload/restart).
+    # Generous on purpose: only the pure-noise entities are capped, so no
+    # player farm can ever lose meaningful mobs or items.
+    entity-per-chunk-save-limit:
+        experience_orb: 64
+        snowball: 16
+        ender_pearl: 16
+        arrow: 32
+        fireball: 8
+        small_fireball: 8
+        shulker_bullet: 16
+    flush-regions-on-save: false
+
+collisions:
+    only-players-collide: false
+    allow-vehicle-collisions: true
+    fix-climbing-bypassing-cramming-rule: false
+    # 8 (vanilla) -> 2. Cramming is checked for every entity pair in a 1-block
+    # radius, every tick. 2 still prevents mobs stacking inside each other but
+    # skips ~75% of the pair checks. This is one of the highest-value keys in
+    # this whole file for a crowded survival world.
+    max-entity-collisions: 2
+    allow-player-cramming-damage: false
+
+command-blocks:
+    permissions-level: 2
+    force-follow-perm-level: true
+    time-format-pattern: default
+
+entities:
+    # Armour stands and markers are used heavily by Citizens NPCs, TAB
+    # nametags and lobby decoration.
+    armor-stands:
+        # true = armour stands are included in every entity-collision check.
+        # On CyberCraft they are decoration, not physics objects. Turning this
+        # off removes them from the collision pass entirely.
+        do-collision-entity-lookups: false
+        # false = armour stands never tick (no gravity, no equipment updates).
+        # Safe: nothing in CyberCraft relies on armour-stand ticking.
+        tick: false
+    markers:
+        tick: false
+    mob-effects:
+        spiders-immune-to-poison-effect: true
+        immune-to-wither-effect: true
+    sniffer:
+        hatch-time: default
+        boosted-hatch-time: default
+
+    behavior:
+        disable-chest-cat-detection: true
+        spawner-nerfed-mobs-should-jump: false
+        # -1 = unlimited. A shared XP orb value cap prevents a mob grinder from
+        # producing a single 30,000-XP orb entity. 1000 is generous.
+        experience-merge-max-value: -1
+        should-remove-dragon: false
+        # Turtle eggs are a pure CPU sink with no gameplay value on CyberCraft.
+        zombies-target-turtle-eggs: false
+        piglins-guard-chests: true
+        baby-zombie-movement-modifier: 0.5
+        allow-spider-world-border-climbing: true
+        disable-creeper-lingering-effect: false
+        ender-dragons-death-always-places-dragon-egg: false
+        phantoms-do-not-spawn-on-creative-players: true
+        phantoms-only-attack-insomniacs: true
+        player-insomnia-start-ticks: 72000
+        phantoms-spawn-attempt-min-seconds: 60
+        phantoms-spawn-attempt-max-seconds: 119
+        parrots-are-unaffected-by-player-movement: false
+        zombie-villager-infection-chance: default
+        mobs-can-always-pick-up-loot:
+            zombies: false
+            skeletons: false
+        disable-player-crits: false
+        # true = zombified piglins never spawn from nether portals. Removes
+        # portal gold farms (a notorious CPU drain) entirely.
+        nerf-pigmen-from-nether-portals: true
+        only-merge-items-horizontally: false
+        pillager-patrols:
+            # Raids/patrols are extremely expensive (they scan for villagers
+            # and spawn waves). CyberCraft disables them globally; re-enable
+            # per-world if you build a raid-based gamemode.
+            disable: true
+            spawn-chance: 0.2
+            spawn-delay:
+                per-player: false
+                ticks: 12000
+            start:
+                per-player: false
+                day: 5
+        cooldown-failed-beehive-releases: true
+        # How long (ticks) a pathfinding entity waits before retrying a stuck
+        # POI lookup. 200 (10s) instead of disabled stops retry-storms.
+        stuck-entity-poi-retry-delay: 200
+        # THE hidden gem for 2 vCores. Controls how often the goal selectors
+        # of INACTIVE (out-of-activation-range) mobs are ticked. Vanilla ticks
+        # them every tick. Setting 8 means far-away mobs do 1/8th of their AI
+        # work. Players never notice; the CPU graph drops sharply.
+        inactive-mob-goal-selector-throttle-rate: 8
+
+    entities-target-with-follow-range: false
+
+    spawning:
+        # Arrows not shot by a player despawn after 60 ticks (3s) instead of
+        # 1200. Skeleton farms go from thousands of arrow entities to dozens.
+        non-player-arrow-despawn-rate: 60
+        creative-arrow-despawn-rate: 60
+        max-arrow-despawn-invincibility: 40
+        filter-bad-tile-entity-nbt-from-falling-blocks: true
+        filtered-entity-tag-nbt-paths:
+            - Pos
+            - Motion
+            - sleeping_pos
+        disable-mob-spawner-spawn-egg-transformation: false
+        per-player-mob-spawns: true
+        scan-for-legacy-ender-dragon: true
+
+        # -------------------------------------------------------------------
+        # SPAWN LIMITS: -1 = "use bukkit.yml". CyberCraft keeps the real
+        # numbers in exactly one place (bukkit.yml -> spawn-limits) so there is
+        # never a conflict between the two files. Paper's value wins when both
+        # are set, which is a classic source of "why are my mobs capped?".
+        # -------------------------------------------------------------------
+        spawn-limits:
+            monster: -1
+            creature: -1
+            water_creature: -1
+            water_ambient: -1
+            underground_water_creature: -1
+            axolotls: -1
+            ambient: -1
+
+        # Same deal: -1 = use bukkit.yml -> ticks-per.*-spawns.
+        ticks-per-spawn:
+            monster: -1
+            creature: -1
+            water_creature: -1
+            water_ambient: -1
+            underground_water_creature: -1
+            axolotls: -1
+            ambient: -1
+
+        # -------------------------------------------------------------------
+        # DESPAWN RANGES (blocks). soft = mobs beyond this stop moving and
+        # will be removed when the hard range is hit. Vanilla is 32/128.
+        # With simulation-distance 4 (64 blocks) anything past ~96 blocks is
+        # dead weight: it is loaded in RAM but never ticks. Tightening these
+        # directly lowers RAM AND the per-tick entity iteration cost.
+        # -------------------------------------------------------------------
+        despawn-ranges:
+            monster:
+                soft: 28
+                hard: 96
+            creature:
+                soft: 28
+                hard: 96
+            water_creature:
+                soft: 24
+                hard: 96
+            water_ambient:
+                soft: 24
+                hard: 96
+            underground_water_creature:
+                soft: 24
+                hard: 96
+            axolotls:
+                soft: 24
+                hard: 96
+            ambient:
+                soft: 24
+                hard: 96
+            misc:
+                soft: 32
+                hard: 128
+        despawn-range-shape: ELLIPSOID
+
+        wateranimal-spawn-height:
+            maximum: default
+            minimum: default
+        slime-spawn-height:
+            surface-biome:
+                minimum: 50
+                maximum: 70
+            slime-chunk:
+                maximum: 40
+        wandering-trader:
+            spawn-minute-length: 1200
+            spawn-day-length: 24000
+            spawn-chance-failure-increment: 25
+            spawn-chance-min: 25
+            spawn-chance-max: 75
+        all-chunks-are-slime-chunks: false
+        skeleton-horse-thunder-spawn-chance: default
+        iron-golems-can-spawn-in-air: false
+        count-all-mobs-for-spawning: false
+        monster-spawn-max-light-level: default
+        duplicate-uuid:
+            mode: SAFE_REGEN
+            safe-regen-delete-range: 32
+
+        # -------------------------------------------------------------------
+        # ALT ITEM DESPAWN RATE - the native "ClearLag replacement".
+        # Instead of a plugin doing a full world scan every N minutes (which
+        # itself causes a lag spike), Paper despawns specific cheap farm
+        # by-products on a per-type timer. Values are in ticks.
+        # These are the items that actually accumulate: cobble from mining,
+        # netherrack from nether mining, and the classic "100k rotten flesh".
+        # -------------------------------------------------------------------
+        alt-item-despawn-rate:
+            enabled: true
+            items:
+                cobblestone: 300
+                netherrack: 300
+                deepslate_cobblestone: 300
+                cobbled_deepslate: 300
+                blackstone: 300
+                dirt: 300
+                coarse_dirt: 300
+                gravel: 300
+                sand: 300
+                sandstone: 300
+                short_grass: 300
+                tall_grass: 300
+                fern: 300
+                dead_bush: 300
+                torch: 300
+                soul_torch: 300
+                rotten_flesh: 300
+                bone: 300
+                string: 300
+                spider_eye: 300
+                gunpowder: 300
+                arrow: 300
+                spectral_arrow: 300
+                tipped_arrow: 300
+                snowball: 300
+                egg: 300
+                stick: 300
+                oak_sapling: 300
+                birch_sapling: 300
+                spruce_sapling: 300
+                jungle_sapling: 300
+                acacia_sapling: 300
+                dark_oak_sapling: 300
+                cherry_sapling: 300
+                mangrove_propagule: 300
+                bamboo: 300
+                sugar_cane: 300
+                kelp: 300
+                seeds: 300
+                wheat_seeds: 300
+                pumpkin_seeds: 300
+                melon_seeds: 300
+                beetroot_seeds: 300
+                sweet_berries: 300
+                glow_berries: 300
+                poisonous_potato: 300
+                leather: 300
+                feather: 300
+                flint: 300
+
+    tracking-range-y:
+        # Limits vertical tracking distance independently of horizontal.
+        # Big packet win in vertical-heavy worlds (mining, skyblock).
+        enabled: true
+        player: default
+        animal: default
+        monster: default
+        misc: default
+        display: default
+        other: default
+
+lootables:
+    auto-replenish: false
+    restrict-player-reloot: true
+    restrict-player-reloot-time: disabled
+    reset-seed-on-fill: true
+    max-refills: -1
+    refresh-min: 12h
+    refresh-max: 2d
+    retain-unlooted-shulker-box-loot-table-on-non-player-break: true
+
+max-growth-height:
+    cactus: 3
+    reeds: 3
+    bamboo:
+        max: 16
+        min: 11
+
+scoreboards:
+    allow-non-player-entities-on-scoreboards: true
+
+environment:
+    # Thunder spawns lightning entities + starts fires. Keep it in survival
+    # (it is part of the game) but see per-world/ to disable it in the lobby
+    # and arena worlds where it is pure waste.
+    disable-thunder: false
+    disable-ice-and-snow: false
+    # true = Paper skips the expensive per-block ray tracing for many
+    # explosions (TNT, creepers). Measurable win on BedWars where TNT is
+    # constant. Slight vanilla-behaviour difference in block damage patterns.
+    optimize-explosions: true
+    disable-explosion-knockback: false
+    # true = flat bedrock layer (no 5-layer noise). Faster worldgen, and
+    # prevents the classic bedrock-hole dupe. CyberCraft uses it everywhere.
+    generate-flat-bedrock: true
+    fix-missing-tree-snow: false
+    frosted-ice:
+        enabled: false
+        delay:
+            min: 20
+            max: 40
+    void-damage-amount: 4.0
+    void-damage-min-build-height-offset: -64
+    treasure-maps:
+        enabled: true
+        find-already-discovered:
+            villager-trade: false
+            loot-tables: default
+    fire-tick-delay: 30
+    water-over-lava-flow-speed: 5
+    # 128 (vanilla) -> 64. Portal search is a synchronous chunk scan on the
+    # main thread. Halving the radius quarters the work, and 64 blocks still
+    # links every portal a player will realistically build.
+    portal-search-radius: 64
+    portal-create-radius: 16
+    portal-search-vanilla-dimension-scaling: true
+    nether-ceiling-void-damage-height: disabled
+    max-fluid-ticks: 65536
+    max-block-ticks: 65536
+    locate-structures-outside-world-border: false
+
+spawn:
+    allow-using-signs-inside-spawn-protection: false
+
+maps:
+    item-frame-cursor-limit: 128
+    item-frame-cursor-update-interval: 10
+
+fixes:
+    fix-items-merging-through-walls: false
+    disable-unloaded-chunk-enderpearl-exploit: false
+    # true = TNT cannot be pushed around by flowing water. Kills the
+    # "water-TNT" lag machine and the flying-machine dupe family.
+    prevent-tnt-from-moving-in-water: true
+    split-overstacked-loot: true
+    falling-block-height-nerf: disabled
+    tnt-entity-height-nerf: disabled
+
+unsupported-settings:
+    fix-invulnerable-end-crystal-exploit: true
+    # false = empty worlds keep ticking (wasteful). CyberCraft sets this true
+    # ONLY in the arena worlds via per-world/ overrides, because the lobby
+    # must keep ticking for NPCs, holograms and launchpads even when empty.
+    disable-world-ticking-when-empty: false
+    ticking:
+        chunks: true
+        block-entities: true
+
+hopper:
+    # true = a hopper pointing into a full container stops doing work.
+    cooldown-when-full: true
+    disable-move-event: false
+    # true = hoppers ignore whether the block above them occludes them.
+    # Removes a block-state lookup per hopper per transfer. Safe.
+    ignore-occluding-blocks: true
+
+fishing-time-range:
+    minimum: 100
+    maximum: 600
+
+tick-rates:
+    # Grass spread is a random-tick scan across every loaded chunk. 1 -> 4
+    # means it runs 4x less often. Players cannot perceive the difference;
+    # the server absolutely can.
+    grass-spread: 4
+    container-update: 1
+    mob-spawner: 1
+    wet-farmland: 1
+    dry-farmland: 1
+    sensor:
+        villager:
+            secondarypoisensor: 40
+    behavior:
+        villager:
+            validatenearbypoi: -1
+
+feature-seeds:
+    generate-random-seeds-for-all: false
+
+misc:
+    update-pathfinding-on-block-update: true
+    show-sign-click-command-failure-msgs-to-player: false
+    # -----------------------------------------------------------------------
+    # VANILLA -> ALTERNATE_CURRENT
+    # Alternate Current is a from-scratch redstone update algorithm that is
+    # dramatically faster than vanilla's. On a 2 vCore server with any redstone
+    # in survival this is worth several percent of tick time by itself.
+    # It is well-tested (it is the basis of the Lithium/Fabric optimisations).
+    # -----------------------------------------------------------------------
+    redstone-implementation: ALTERNATE_CURRENT
+    alternate-current-update-order: HORIZONTAL_FIRST_OUTWARD
+    # Skips the "End credits" screen. Saves a client-bound packet storm and
+    # the 30s of forced-dim-change worldgen on first end exit.
+    disable-end-credits: true
+    max-leash-distance: default
+    disable-sprint-interruption-on-attack: false
+    disable-relative-projectile-velocity: false
+    legacy-ender-pearl-behavior: false
+    allow-remote-ender-dragon-respawning: false

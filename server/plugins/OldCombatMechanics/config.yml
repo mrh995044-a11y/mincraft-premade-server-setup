@@ -1,0 +1,118 @@
+# ============================================================================
+#  CyberCraft - OldCombatMechanics config.yml   (PARTIAL OVERRIDE)
+#
+#  Gives 1.21.x the 1.8 PvP feel: no attack cooldown, no sword sweep, old
+#  tool damage, old bow boost. This is what makes Duels and BedWars feel
+#  "real" to the 1.8 PvP audience.
+#
+#  PERFORMANCE NOTE
+#  OCM works by cancelling vanilla attack-cooldown packets and rewriting
+#  damage values in the EntityDamageByEntityEvent. That is per-hit work on the
+#  main thread - cheap, but nonzero. It is enabled in the DUELS and BEDWARS
+#  worlds only (see the world-list section at the bottom), NOT in survival,
+#  where 1.9+ combat is part of the game and the extra listener work is waste.
+#
+#  OCM merges this with its own defaults on boot.
+# ============================================================================
+
+enabled: true
+
+# The MC version OCM should emulate.
+version: '1.8'
+
+# WorldGuard compatibility. CyberCraft uses WorldGuard for spawn protection,
+# so keep this on.
+enable-world-guard-compat: true
+
+# ---------------------------------------------------------------------------
+# CORE 1.8 COMBAT MODULES
+# ---------------------------------------------------------------------------
+
+# Removes the 1.9+ attack cooldown bar entirely. THE headline feature.
+no-hit-cooldown:
+  enabled: true
+
+# Removes the sword "sweep attack" AOE damage.
+disable-sword-sweep:
+  enabled: true
+  # Also hide the sweep particles so it does not look broken.
+  disable-particles: true
+
+# Restores 1.8 damage values for tools and swords.
+old-tool-damage:
+  enabled: true
+  # Damage multipliers. These are the exact 1.8 numbers.
+  sword-damage:
+    WOODEN_SWORD: 5
+    STONE_SWORD: 6
+    IRON_SWORD: 7
+    GOLDEN_SWORD: 5
+    DIAMOND_SWORD: 8
+    NETHERITE_SWORD: 9
+  axe-damage:
+    WOODEN_AXE: 4
+    STONE_AXE: 6
+    IRON_AXE: 8
+    GOLDEN_AXE: 5
+    DIAMOND_AXE: 9
+    NETHERITE_AXE: 10
+
+# 1.8 fishing-rod knockback (used constantly in Duels/Sumo).
+old-fishing-knockback:
+  enabled: true
+
+# 1.8 bow-boost (double-damage punch from a sprinting shot).
+old-bow-boost:
+  enabled: true
+  multiplier: 2.0
+
+# 1.8 armour damage-reduction formula (flat %, not the 1.9+ attribute curve).
+old-armour-strength:
+  enabled: true
+  multiplier: 1.0
+
+# 1.8 golden apples: 4 absorption hearts, 5s regen II, no glint changes.
+old-golden-apples:
+  enabled: true
+  enchanted-golden-apple:
+    absorption: 4
+    regen-amplifier: 1
+    regen-duration: 5
+    resistance-amplifier: 0
+    resistance-duration: 5
+    fire-resistance-duration: 5
+  golden-apple:
+    absorption: 2
+    regen-amplifier: 1
+    regen-duration: 5
+
+# 1.8 health regeneration (fast, food-independent).
+old-player-regen:
+  enabled: true
+
+# 1.8 hunger mechanics (no sprint-jumping hunger penalty).
+old-player-hunger:
+  enabled: true
+
+# 1.8 had no offhand. Removing it makes Duels kits behave identically for
+# 1.8 and 1.21 clients.
+disable-offhand:
+  enabled: true
+
+# 1.8 splash-potion behaviour (instant, no lingering).
+old-splash-potions:
+  enabled: true
+
+# ---------------------------------------------------------------------------
+# WHERE OCM IS ACTIVE
+#
+# CyberCraft enables 1.8 combat ONLY in the PvP arena worlds. Survival keeps
+# modern combat (attack cooldown is part of the 1.9+ survival balance, and
+# running OCM there costs a listener invocation on every hit for no benefit).
+#
+# World names must match the folders Multiverse created.
+# ---------------------------------------------------------------------------
+worlds:
+  - bedwars_arena1
+  - skywars_arena1
+  - duels_arena1

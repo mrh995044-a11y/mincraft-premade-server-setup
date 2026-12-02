@@ -1,0 +1,423 @@
+# ============================================================================
+#  CyberCraft - TAB (NEZNAMY) v5 config
+#  One file drives: header/footer, tablist name formatting, nametags,
+#  playerlist objective, bossbar, sidebar scoreboard, tablist layout.
+#
+#  Schema verified against github.com/NEZNAMY/TAB
+#  shared/src/main/resources/config/config.yml  (config-version 8)
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# HEADER & FOOTER - shown above/below the player list (Tab key)
+# `designs` lets you vary them per world with a display-condition.
+# ---------------------------------------------------------------------------
+header-footer:
+  enabled: true
+  designs:
+    # --- Arena worlds: compact, STATIC labels, zero placeholder cost --------
+    # These labels are deliberately static strings rather than a %world%
+    # placeholder. Piping %world% through placeholder-output-replacements would
+    # risk the replacement also being applied inside `display-condition`, which
+    # compares against the raw world FOLDER name - if so, the condition would
+    # never match and players would silently get the wrong header. Static text
+    # is free and cannot get that wrong.
+    bedwars:
+      display-condition: "%world%=bedwars_arena1"
+      header:
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &d&lBEDWARS"
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &7play.cybercraft.gg"
+    skywars:
+      display-condition: "%world%=skywars_arena1"
+      header:
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &e&lSKYWARS"
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &7play.cybercraft.gg"
+    duels:
+      display-condition: "%world%=duels_arena1"
+      header:
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &9&lDUELS"
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online &f%online%&8/&f%maxplayers%   &7Ping &f%ping%&8ms"
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &7play.cybercraft.gg"
+
+    default:
+      header:
+        - "&8&m                                                "
+        - ""
+        - "&b&l  C Y B E R &d&l C R A F T"
+        - "&7&l%animation:server-tagline%"
+        - ""
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - ""
+        - "&7Online: &f%online%&8/&f%maxplayers%   &7Staff: &f%staffonline%"
+        - "&7Rank: %vault_prefix% &8\u00BB &7Balance: &a$%vault_eco_balance_formatted%"
+        - ""
+        - "&b&lCYBER&d&lCRAFT &8\u00BB &bdiscord.gg/cybercraft"
+        - "&8&m                                                "
+
+# ---------------------------------------------------------------------------
+# TABLIST NAME FORMATTING - prefix/name/suffix in the Tab list.
+# Prefixes themselves live in groups.yml (taken from LuckPerms).
+# ---------------------------------------------------------------------------
+tablist-name-formatting:
+  enabled: true
+  # Do not format inside the Duels/SkyWars arena worlds - those plugins write
+  # their own team names and fighting them causes flicker.
+  disable-condition: '%world%=duels_arena1|%world%=skywars_arena1'
+
+# ---------------------------------------------------------------------------
+# SCOREBOARD TEAMS - what actually renders prefix/suffix next to a name,
+# AND what controls Tab-list sorting + collision.
+# ---------------------------------------------------------------------------
+scoreboard-teams:
+  enabled: true
+  # false = players cannot push each other. Big QoL + anti-grief win on a
+  # survival server, and it removes a client-side prediction desync that
+  # shows up as "rubber-banding" on a 2-core box under load.
+  enable-collision: false
+  invisible-nametags: false
+  # Sorting order, first match wins. Must mirror the LuckPerms group order
+  # in docs/05-RANKS-AND-BRANDING.md so the Tab list matches the chat ladder.
+  sorting-types:
+    - "GROUPS:owner,admin,mod,helper,overlord,neon,cyber,default"
+    - "PLACEHOLDER_A_TO_Z:%player%"
+  case-sensitive-sorting: true
+  can-see-friendly-invisibles: false
+  disable-condition: '%world%=duels_arena1'
+
+# ---------------------------------------------------------------------------
+# PLAYERLIST OBJECTIVE - the number shown at the right of the Tab list.
+# INTEGER render-type is the cheapest (one varint per player per update).
+# ---------------------------------------------------------------------------
+playerlist-objective:
+  enabled: true
+  value: "%ping%"
+  fancy-value: "&7%ping% ms"
+  title: "Ping"
+  render-type: INTEGER
+  disable-condition: '%world%=duels_arena1|%world%=skywars_arena1'
+
+# ---------------------------------------------------------------------------
+# BELOWNAME - the health/score number floating above other players' heads.
+# OFF: it is a per-player, per-tick scoreboard objective and it is the kind
+# of thing that costs real CPU at 40 players on 2 cores. BedWars1058 and
+# Duels already render their own opponent health bars where it matters.
+# ---------------------------------------------------------------------------
+belowname-objective:
+  enabled: false
+  value: "%health%"
+  fancy-value: "&c%health%"
+  fancy-value-default: "NPC"
+  title: "&cHealth"
+  view-distance: 10
+
+# ---------------------------------------------------------------------------
+# Yellow "spectator effect" on vanished players. Disabled - staff vanish is
+# handled by EssentialsX and this only matters on proxies.
+# ---------------------------------------------------------------------------
+prevent-spectator-effect:
+  enabled: false
+
+# ---------------------------------------------------------------------------
+# BOSSBAR - disabled. On a 2-core server a bossbar is a per-player packet
+# every interval, and CyberCraft already has a sidebar scoreboard.
+# ---------------------------------------------------------------------------
+bossbar:
+  enabled: false
+  toggle-command: /bossbar
+  remember-toggle-choice: false
+  hidden-by-default: false
+  bars:
+    ServerInfo:
+      style: "PROGRESS"
+      color: "BLUE"
+      progress: "100"
+      text: "&b&lCYBER&d&lCRAFT &8\u00BB &7play.cybercraft.gg"
+
+# ---------------------------------------------------------------------------
+# SCOREBOARD (sidebar) - the main HUD.
+#
+# Two designs:
+#   scoreboard-1.20.3+ : 1.20.3+ clients get a long, un-truncated title
+#   scoreboard        : 1.8 - 1.20.2 clients (via ViaRewind/ViaBackwards)
+#                       get a title short enough not to be clipped
+#
+# Per-world variants are expressed with display-condition, which is far
+# cheaper than per-world config because TAB evaluates the condition once per
+# scoreboard refresh instead of doing a world lookup per line.
+# ---------------------------------------------------------------------------
+scoreboard:
+  enabled: true
+  toggle-command: /sb
+  remember-toggle-choice: true
+  hidden-by-default: false
+  # Wait 500ms after join before showing it. During that window the player is
+  # still receiving chunks; sending scoreboard packets then queues behind
+  # chunk packets and makes join feel slower.
+  delay-on-join-milliseconds: 500
+  scoreboards:
+    scoreboard-1.20.3+:
+      title: "<bold><gradient:#00FFFF:#FF00FF>CYBERCRAFT</gradient></bold>"
+      display-condition: "%player-version-id%>=765;%bedrock%=false;%world%=world|%world%=cyber_survival|%world%=cyber_survival_nether|%world%=cyber_survival_the_end"
+      lines:
+        - "&8&m                         "
+        - "&b&lRANK &8\u00BB %vault_prefix%"
+        - "&7Balance &8\u00BB &a$%vault_eco_balance_formatted%"
+        - ""
+        - "&d&lONLINE &8\u00BB &f%online%&8/&f%maxplayers%"
+        - "&7Staff &8\u00BB &f%staffonline%"
+        - ""
+        - "&b&lPING &8\u00BB &f%ping%&8ms"
+        - "&7TPS &8\u00BB %server_tps_1_colored%"
+        - ""
+        - "&d&lSTORE &8\u00BB &7store.cybercraft.gg"
+        - "&8&m                         "
+    scoreboard:
+      title: "&b&lCYBER&d&lCRAFT"
+      display-condition: "%world%=world|%world%=cyber_survival|%world%=cyber_survival_nether|%world%=cyber_survival_the_end"
+      lines:
+        - "&8&m                         "
+        - "&b&lRANK &8\u00BB %vault_prefix%"
+        - "&7Bal &8\u00BB &a$%vault_eco_balance%"
+        - ""
+        - "&d&lONLINE &8\u00BB &f%online%"
+        - "&7TPS &8\u00BB %server_tps_1_colored%"
+        - ""
+        - "&d&lSTORE &8\u00BB &7store.cybercraft.gg"
+        - "&8&m                         "
+    arena:
+      # Catches every world not matched above, i.e. the three arena worlds.
+      # Static label for the same reason as the header designs.
+      title: "&b&lCYBER&d&lCRAFT"
+      lines:
+        - "&8&m                         "
+        - "&d&lARENA"
+        - ""
+        - "&b&lKILLS &8\u00BB &f%statistic_player_kills%"
+        - ""
+        - "&7Online &8\u00BB &f%online%"
+        - "&8&m                         "
+
+# ---------------------------------------------------------------------------
+# LAYOUT - a fully custom Tab list grid. Disabled by default: it is a LOT of
+# packets on a 2-core box (every player's skin + ping is re-sent constantly).
+# Turn it on only if you have CPU headroom - check /spark tps first.
+# ---------------------------------------------------------------------------
+layout:
+  enabled: false
+  direction: COLUMNS
+  default-skin: mineskin:37e93c8e12cd426cb28fce31969e0674
+  enable-remaining-players-text: true
+  remaining-players-text: '... and %s more'
+  empty-slot-ping-value: 1000
+  layouts:
+    default:
+      slot-count: 80
+      fixed-slots:
+        - '1|&b&lCYBER&d&lCRAFT'
+        - '2|&7play.cybercraft.gg'
+        - '3|&8&m                       '
+        - '5|&7Online: &f%online%'
+        - '6|&7Rank: %vault_prefix%'
+        - '7|&7Balance: &a$%vault_eco_balance_formatted%'
+      groups:
+        staff:
+          display-condition: permission:tab.staff
+          slots:
+            - 24-40
+        players:
+          slots:
+            - 44-80
+
+# ---------------------------------------------------------------------------
+# PING SPOOF - off. Faking ping confuses players and saves nothing.
+# ---------------------------------------------------------------------------
+ping-spoof:
+  enabled: false
+  value: 0
+
+# ---------------------------------------------------------------------------
+# GLOBAL PLAYERLIST - PROXY ONLY. CyberCraft has no proxy; leave off.
+# ---------------------------------------------------------------------------
+global-playerlist:
+  enabled: false
+  display-others-as-spectators: false
+  display-vanished-players-as-spectators: true
+  isolate-unlisted-servers: false
+  update-latency: false
+  spy-servers: []
+  server-groups: {}
+
+# ---------------------------------------------------------------------------
+# PER-WORLD PLAYERLIST
+#
+# ON, and this is a genuine performance win: players only receive Tab-list
+# entries for the worlds in their group. On a single-JVM multi-world network
+# this cuts the per-join player-info packet count from (all players) to
+# (players in your world group) - which on CyberCraft is typically 3-5x fewer.
+#
+# NOTE: `allow-bypass-permission: true` means staff with `tab.staff` still see
+# everyone, which is what you want for moderation.
+# ---------------------------------------------------------------------------
+per-world-playerlist:
+  enabled: true
+  allow-bypass-permission: true
+  shared-playerlist-world-groups:
+    lobby:
+      - world
+    survival:
+      - cyber_survival
+      - cyber_survival_nether
+      - cyber_survival_the_end
+    bedwars:
+      - bedwars_arena1
+    skywars:
+      - skywars_arena1
+    duels:
+      - duels_arena1
+
+# ---------------------------------------------------------------------------
+# PLACEHOLDER OUTPUT REPLACEMENTS
+#
+# %world% is deliberately NOT remapped here.
+#
+# %world% is also used inside `display-condition`, which compares against the
+# raw world FOLDER name. Whether TAB applies output replacements before or
+# after evaluating a condition is an implementation detail you must not depend
+# on: if it applied the replacement first, every display-condition in this file
+# would silently stop matching and players would get the wrong header and the
+# wrong scoreboard, with no error anywhere.
+#
+# Per-world labels are therefore expressed as separate STATIC `designs` in
+# header-footer and scoreboard above. Static strings cost nothing to evaluate
+# and cannot get the ordering wrong.
+# ---------------------------------------------------------------------------
+placeholder-output-replacements:
+  "%essentials_vanished%":
+    "yes": "&7 [VANISHED]"
+    "no": ""
+
+# ---------------------------------------------------------------------------
+# CONDITIONS - reuse expensive/awkward expressions as %condition:name%
+# Keep this list short: every condition is a permission/placeholder lookup that
+# runs on TAB's refresh timer for every player.
+# ---------------------------------------------------------------------------
+conditions:
+  nick:
+    conditions:
+      - "%player%=%essentials_nickname%"
+    true: "%player%"
+    false: "~%essentials_nickname%"
+
+# ---------------------------------------------------------------------------
+# PLACEHOLDER REFRESH INTERVALS (milliseconds)
+#
+# EVERY entry here is a scheduled task that runs even when nothing changed.
+# On a 2-core box, TAB's refresh tasks are a measurable share of tick time at
+# 40 players. These intervals are deliberately 2-4x lazier than the defaults;
+# nothing on a sidebar needs sub-second accuracy except ping/TPS.
+# ---------------------------------------------------------------------------
+placeholder-refresh-intervals:
+  default-refresh-interval: 1000
+  "%server_uptime%": 5000
+  "%server_tps_1_colored%": 2000
+  "%server_tps_5_colored%": 3000
+  "%server_unique_joins%": 10000
+  "%player_health%": 500
+  "%player_ping%": 2000
+  "%vault_prefix%": 2000
+  "%vault_eco_balance%": 2000
+  "%vault_eco_balance_formatted%": 2000
+  "%online%": 1000
+  "%maxplayers%": 5000
+  "%staffonline%": 3000
+
+# Take group names from LuckPerms (via Vault) rather than permission nodes.
+assign-groups-by-permissions: false
+
+# Only used when assign-groups-by-permissions is true.
+primary-group-finding-list:
+  - Owner
+  - Admin
+  - Mod
+  - Helper
+  - Overlord
+  - Neon
+  - Cyber
+  - default
+
+# How often (ms) TAB re-reads the player's group / permission state.
+# 1000 -> 2000 halves the Vault round-trips. Rank changes take up to 2s to
+# appear, which nobody notices.
+permission-refresh-interval: 2000
+
+# Extra console output. Leave false - console spam is synchronous I/O.
+debug: false
+
+# ---------------------------------------------------------------------------
+# MySQL - OFF. CyberCraft is a single server; the default YAML/none storage
+# is correct. Only enable this if you add a second TAB instance.
+# ---------------------------------------------------------------------------
+mysql:
+  enabled: false
+  host: 127.0.0.1
+  port: 3306
+  database: tab
+  username: user
+  password: password
+  useSSL: true
+
+# ---------------------------------------------------------------------------
+# PROXY SUPPORT - OFF. No proxy on CyberCraft.
+# ---------------------------------------------------------------------------
+proxy-support:
+  enabled: false
+  channel-name-suffix: "custom"
+  type: PLUGIN
+  plugin:
+    name: RedisBungee
+  redis:
+    url: 'redis://:password@localhost:6379/0'
+  rabbitmq:
+    exchange: 'plugin'
+    url: 'amqp://guest:guest@localhost:5672/%2F'
+
+# ---------------------------------------------------------------------------
+# COMPONENTS
+#   minimessage-support: true  -> lets configs use <gradient:...>, <bold>, etc.
+#   disable-shadow-for-heads -> tablist heads render without the shadow,
+#                               which is both a tiny visual win and a small
+#                               packet-size win.
+# ---------------------------------------------------------------------------
+components:
+  minimessage-support: true
+  disable-shadow-for-heads: true
+
+# Internal value, do not change
+config-version: 8
+
+########################################################################
+# BUKKIT ONLY - THE FOLLOWING SECTION IS ONLY FOR BACKEND INSTALLATION #
+########################################################################
+
+# NOTE: `per-world-playerlist` is configured in the main section above.
+# TAB reads it from there on a Bukkit backend; there is no second copy.
+
+compensate-for-packetevents-bug: false
+
+#####################################################################
+# PROXY ONLY - THE FOLLOWING SECTION IS ONLY FOR PROXY INSTALLATION #
+#####################################################################
+
+use-bukkit-permissions-manager: false

@@ -1,0 +1,24 @@
+# ============================================================================
+#  CyberCraft - DeluxeMenus config.yml
+#
+#  This file ONLY registers which menu files exist. The menus themselves live
+#  in ./gui_menus/. Every menu listed here is loaded at boot; every menu NOT
+#  listed here is ignored.
+#
+#  On a 2-core box: keep the menu count small. Each registered open_command is
+#  a command the dispatcher must match on every single command execution.
+#  CyberCraft registers exactly 4 menus.
+# ============================================================================
+
+check_updates: false
+debug: false
+
+gui_menus:
+  gameselector.yml:
+    file: 'gameselector.yml'
+  rankshop.yml:
+    file: 'rankshop.yml'
+  profile.yml:
+    file: 'profile.yml'
+  serverinfo.yml:
+    file: 'serverinfo.yml'

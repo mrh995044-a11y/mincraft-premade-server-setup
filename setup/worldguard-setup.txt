@@ -1,0 +1,84 @@
+# ============================================================================
+#  CyberCraft - WorldGuard regions
+#  Paste into the console. WorldGuard is used for exactly three jobs:
+#    1. Protect the Cyber-Lobby hub structure from any modification
+#    2. Protect the server spawn platform
+#    3. Keep players from escaping arena interiors
+#  Everything player-owned is a GriefPrevention claim, which is much cheaper.
+#
+#  Select corners with the WOODEN_AXE (WorldGuard's wand) or use /rg pos1
+#  and /rg pos2 while standing in position.
+# ============================================================================
+
+# --- 1. LOBBY SPAWN PLATFORM ------------------------------------------------
+# Stand at one corner:
+rg pos1
+# Fly to the opposite corner (and up above the build):
+rg pos2
+rg define lobby_spawn
+rg setpriority lobby_spawn 10
+# Nobody can build in the lobby except admins.
+rg flag lobby_spawn passthrough deny
+rg flag lobby_spawn build deny
+rg flag lobby_spawn block-place deny
+rg flag lobby_spawn block-break deny
+rg flag lobby_spawn pvp deny
+rg flag lobby_spawn mob-spawning deny
+rg flag lobby_spawn invincible allow
+rg flag lobby_spawn feed-delay 3
+rg flag lobby_spawn feed-amount 20
+rg flag lobby_spawn entry deny
+rg flag lobby_spawn exit deny
+rg flag lobby_spawn deny-message &b&lCYBER&d&lCRAFT &8» &cYou cannot leave the hub that way.
+rg addmember lobby_spawn g:admin
+rg addmember lobby_spawn g:owner
+rg addowner lobby_spawn g:owner
+
+# --- 2. SURVIVAL SPAWN TOWN -------------------------------------------------
+rg define survival_spawn
+rg setpriority survival_spawn 10
+rg flag survival_spawn passthrough deny
+rg flag survival_spawn build deny
+rg flag survival_spawn pvp deny
+rg flag survival_spawn mob-spawning deny
+rg flag survival_spawn chest-access deny
+rg flag survival_spawn invincible allow
+rg flag survival_spawn feed-delay 3
+rg flag survival_spawn feed-amount 20
+rg addmember survival_spawn g:admin
+rg addowner survival_spawn g:owner
+
+# --- 3. ARENA BOUNDARIES ----------------------------------------------------
+# One region per arena world. These stop a player walking off the arena edge
+# and into ungenerated void (which would trigger chunk generation on the main
+# thread - the exact thing the pre-generation step exists to prevent).
+rg define bedwars_boundary
+rg setpriority bedwars_boundary 5
+rg flag bedwars_boundary mob-spawning deny
+rg flag bedwars_boundary pvp allow
+rg flag bedwars_boundary passthrough allow
+rg flag bedwars_boundary exit deny
+rg flag bedwars_boundary deny-message &d&lBEDWARS &8» &cStay inside the arena!
+rg addmember bedwars_boundary g:admin
+rg addmember bedwars_boundary g:owner
+
+rg define skywars_boundary
+rg setpriority skywars_boundary 5
+rg flag skywars_boundary mob-spawning deny
+rg flag skywars_boundary pvp allow
+rg flag skywars_boundary passthrough allow
+rg flag skywars_boundary exit deny
+rg addmember skywars_boundary g:admin
+rg addmember skywars_boundary g:owner
+
+rg define duels_boundary
+rg setpriority duels_boundary 5
+rg flag duels_boundary mob-spawning deny
+rg flag duels_boundary pvp allow
+rg flag duels_boundary passthrough allow
+rg flag duels_boundary exit deny
+rg addmember duels_boundary g:admin
+rg addmember duels_boundary g:owner
+
+# --- 4. Verify --------------------------------------------------------------
+rg list

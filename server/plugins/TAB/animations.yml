@@ -1,0 +1,52 @@
+# ============================================================================
+#  CyberCraft - TAB animations.yml
+#
+#  IMPORTANT - read this before adding animations.
+#  Every animation frame is a scheduled task that re-sends the affected
+#  component to every viewer. On 2 vCores with 40 players, animations are the
+#  single easiest way to accidentally add 5-10% tick time.
+#
+#  Rules used in this file:
+#    1. Long intervals (2000ms+). Sub-second animation on a sidebar is a
+#       per-player packet 2x/second for zero benefit.
+#    2. Short frame counts (3-5). Fewer frames = fewer packets.
+#    3. Only one "always-on" animation (server-tagline) is used on the
+#       header/footer, and it is 3000ms.
+#    4. Change-interval must be >= the placeholder-refresh-interval in
+#       config.yml, otherwise TAB does redundant work.
+# ============================================================================
+
+# The only animation wired into header/footer. 5 frames, 3s each = one packet
+# every 3 seconds per player.
+animations:
+  ServerTagline:
+    change-interval: 3000
+    texts:
+      - "&7Survival &8\u00BB &dBedWars &8\u00BB &bSkyWars &8\u00BB &9Duels"
+      - "&71.8 &8- &71.21+ &8| &7Cross-Version Support"
+      - "&b&lCYBER&d&lCRAFT &8- &7Zero-Lag Network"
+      - "&7Rank up at &dstore.cybercraft.gg"
+      - "&7Need help? &8/use &7or ask in &bdiscord"
+
+  # Used in the sidebar title. 4 frames at 4s.
+  ServerTitle:
+    change-interval: 4000
+    texts:
+      - "<bold><gradient:#00FFFF:#FF00FF>CYBERCRAFT</gradient></bold>"
+      - "<bold><gradient:#FF00FF:#00FFFF>CYBERCRAFT</gradient></bold>"
+
+  # Brand colour cycle - deliberately slow.
+  Brand:
+    change-interval: 2500
+    texts:
+      - "&b&lCYBER&d&lCRAFT"
+      - "&d&lCYBER&b&lCRAFT"
+
+# ---------------------------------------------------------------------------
+# NOT included on purpose (all of these are common "looks cool, costs CPU"):
+#   - a per-second rotating store URL
+#   - a scrolling marquee in the header
+#   - a colour-cycling title with 10+ frames
+#   - an animated separator line
+# If you add one, keep it >= 2500ms and <= 5 frames.
+# ---------------------------------------------------------------------------

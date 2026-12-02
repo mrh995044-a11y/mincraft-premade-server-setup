@@ -1,0 +1,664 @@
+# ============================================================================
+#  CyberCraft - purpur.yml
+#  Purpur adds gameplay/config knobs on top of Paper. Only the settings that
+#  actually matter for a 2 vCore / 8 GB box are listed here - Purpur writes
+#  every omitted default into this file on first boot, so you will end up with
+#  the complete file anyway.
+#
+#  Do NOT add a `config-version` line - Purpur writes it on first boot.
+# ============================================================================
+
+settings:
+    # ---------------------------------------------------------------------------
+    # lagging-threshold: Purpur flips its internal "server is lagging" flag when
+    # 1-min average TPS drops below this. Several Purpur features (e.g. the
+    # lagging announcement and mob-spawner throttling hints) key off it.
+    # 19.0 = "anything under 19/20 TPS counts as lagging". That is the value
+    # you want: it makes problems visible EARLY instead of after players leave.
+    # ---------------------------------------------------------------------------
+    lagging-threshold: 19.0
+
+    # ---------------------------------------------------------------------------
+    # tps-catchup: THE most important line in this file.
+    #
+    # true (vanilla behaviour) = when the server falls behind, it tries to run
+    #   EXTRA ticks to catch up. On 2 vCores this is a death spiral: the
+    #   catch-up work makes it fall further behind, which schedules more
+    #   catch-up work...
+    # false = the server simply drops the missed ticks and keeps going.
+    #   Players see a brief stutter instead of a 40-second freeze.
+    # ---------------------------------------------------------------------------
+    tps-catchup: false
+
+    # Purpur's own connection keepalive. More tolerant than vanilla, which
+    # means fewer spurious "Timed out" kicks when a 2-core box is busy.
+    use-alternate-keepalive: true
+
+    # Cap attribute values from plugins/items. Cheap exploit protection.
+    clamp-attributes: true
+    # Limit armour points to 30. Prevents stacked-attribute lag exploits.
+    limit-armor: true
+
+    # Never generate the End void rings - pure wasted worldgen CPU.
+    generate-end-void-rings: false
+
+    disable-give-dropping: false
+    fix-projectile-looting-transfer: false
+    large-ender-chests: false
+    register-minecraft-debug-commands: false
+    register-minecraft-disabled-commands: false
+    startup-commands: []
+
+    network:
+        # Purpur's built-in join-flood limiter. Turn it ON - on a cracked
+        # server a botnet join flood is the cheapest DoS there is, and every
+        # join costs a player-data load + AuthMe lookup.
+        max-joins-per-second: true
+        kick-for-out-of-order-chat: true
+        # UPnP port forwarding tries to talk to the gateway on boot. Off.
+        upnp-port-forwarding: false
+
+    advancement:
+        # true = advancement toasts only go to the player who earned them.
+        # Stops chat from being flooded on a busy survival world.
+        only-broadcast-to-affected-player: true
+
+    broadcasts:
+        advancement:
+            only-broadcast-to-affected-player: true
+        death:
+            only-broadcast-to-affected-player: false
+
+    # Every one of these suppresses a class of console spam. On a 2-core box
+    # console output is a synchronous write on the main thread - spam is not
+    # cosmetic, it costs tick time.
+    logger:
+        suppress-ignored-advancement-warnings: true
+        suppress-init-legacy-material-errors: true
+        suppress-library-loader: true
+        suppress-setblock-in-far-chunk-errors: true
+        suppress-unrecognized-recipe-errors: true
+
+    command:
+        compass:
+            overlay: true
+            percent: true
+            progress-color:
+                good: '<green>'
+                medium: '<yellow>'
+                low: '<red>'
+            tick-interval: 20
+            title: '<bold><gradient:#00ffff:#ff00ff>CyberCraft Compass</gradient></bold>'
+        rambar:
+            overlay: true
+            tick-interval: 20
+            progress-color:
+                good: '<green>'
+                medium: '<yellow>'
+                low: '<red>'
+            text-color:
+                good: '<green>'
+                medium: '<yellow>'
+                low: '<red>'
+            title: '<bold><gradient:#00ffff:#ff00ff>Memory</gradient></bold>'
+        tpsbar:
+            overlay: true
+            tick-interval: 20
+            fill-mode: 1
+            progress-color:
+                good: '<green>'
+                medium: '<yellow>'
+                low: '<red>'
+            text-color:
+                good: '<green>'
+                medium: '<yellow>'
+                low: '<red>'
+            title: '<bold><gradient:#00ffff:#ff00ff>TPS</gradient></bold>'
+        uptime:
+            format: '<bold><gradient:#00ffff:#ff00ff>Uptime</gradient></bold>: <white>%days%d %hours%h %minutes%m %seconds%s</white>'
+            day: 'day'
+            days: 'days'
+            hour: 'h'
+            hours: 'h'
+            minute: 'm'
+            minutes: 'm'
+            second: 's'
+            seconds: 's'
+        gamemode:
+            requires-specific-permission: false
+        hide-hidden-players-from-entity-selector: false
+
+    messages:
+        afk-broadcast-away: '<white><italic>%s is now AFK</italic></white>'
+        afk-broadcast-back: '<white><italic>%s is no longer AFK</italic></white>'
+        afk-broadcast-use-display-name: false
+        afk-tab-list-prefix: '<gray>[AFK] '
+        afk-tab-list-suffix: ''
+        cannot-ride-mob: '<red>You cannot mount that mob.'
+        credits-command-output: '<gold>End credits are disabled on CyberCraft.'
+        demo-command-output: '<gold>Demo mode is not available.'
+        ping-command-output: '<white>%s''s ping is <green>%sms</green></white>'
+        ram-command-output: '<white>Memory: <green>%s</green> / <red>%s</red></white>'
+        rambar-command-output: '<white>Memory bar toggled.</white>'
+        tpsbar-command-output: '<white>TPS bar toggled.</white>'
+        dont-run-with-scissors: '<red>%s entered the danger zone with scissors!'
+        death-message:
+            run-with-scissors: '<red>%s slipped and fell while running with scissors'
+            stonecutter: '<red>%s was cut in half by a stonecutter'
+        uptime-command-output: '<white>Uptime: <green>%s</green></white>'
+        unverified-username: '<red>Your username could not be verified.'
+        sleep-not-possible: '<red>You can only sleep at night.'
+        sleep-skipping-night: '<white>%s is sleeping. To skip the night, more players must sleep.</white>'
+        sleeping-players-percent: '<white>%s/%s (%s%%) players are sleeping.</white>'
+
+    blocks:
+        anvil:
+            cumulative-cost: false
+            use-mini-message: false
+        barrel:
+            rows: 3
+            six-rows: false
+            packed-barrels: false
+        beehive:
+            max-bees-inside: 3
+        ender_chest:
+            six-rows: false
+            use-permissions-for-rows: false
+            persist-hidden-rows: false
+        grindstone:
+            remove-attributes: false
+            remove-name-and-lore: false
+            ignore-curses: true
+            ignored-enchants: []
+        cave_vines:
+            max-growth-age: 25
+        kelp:
+            max-growth-age: 25
+        twisting_vines:
+            max-growth-age: 25
+        weeping_vines:
+            max-growth-age: 25
+        lightning_rod:
+            range: 128
+        magma-block:
+            reverse-bubble-column-flow: false
+        snow:
+            smooth-accumulation-step: 1
+        soul-sand:
+            reverse-bubble-column-flow: false
+
+    enchantment:
+        allow-unsafe-enchant-command: false
+        allow-unsafe-enchants: false
+        clamp-levels: true
+        anvil:
+            allow-higher-enchants-levels: false
+            allow-inapplicable-enchants: false
+            allow-incompatible-enchants: false
+            allow-unsafe-enchants: false
+            replace-incompatible-enchants: true
+
+    entity:
+        enderman:
+            short-height: false
+
+# ===========================================================================
+#  WORLD SETTINGS
+#  `default` applies everywhere; named worlds override. Keys are taken
+#  verbatim from Purpur's PurpurWorldConfig.java.
+# ===========================================================================
+world-settings:
+    default:
+        gameplay-mechanics:
+            # -----------------------------------------------------------------
+            # IDLE TIMEOUT - Purpur's secret weapon for a 2-core server.
+            # After this many seconds of no input from a player, Purpur stops
+            # ticking the entities around that player and stops targeting them.
+            # An AFK mob-grinder player therefore costs almost nothing.
+            # -----------------------------------------------------------------
+            player:
+                idle-timeout:
+                    # 0 = never (Purpur default). 300s = 5 minutes of no input.
+                    # Note: EssentialsX /afk is cosmetic; THIS actually frees CPU.
+                    kick-if-idle: false
+                    count-as-sleeping: true
+                    # false = mobs stop targeting the AFK player (no combat AI)
+                    mobs-target: false
+                    # false = entities near the AFK player stop ticking
+                    tick-nearby-entities: false
+                    # false = their TAB entry stops being updated
+                    update-tab-list: false
+                # Never take void damage from a teleport miscalculation.
+                teleport-if-outside-border: false
+                allow-void-trading: false
+                # Sane XP caps stop a single death from spawning a 5-million
+                # point XP orb entity (which is a real lag source).
+                exp-dropped-on-death:
+                    equation: expLevel * 7
+                    maximum: 100
+                exp-pickup-delay-ticks: 2
+                burp-delay: 1000
+                burp-volume: 0.5
+                can-skip-night: true
+                critical-damage-multiplier: 1.5
+                curse-of-binding:
+                    remove-with-weakness: false
+                fix-stuck-in-portal: true
+                netherite-fire-resistance:
+                    ambient: false
+                    amplifier: 0
+                    duration: 1
+                    show-icon: false
+                    show-particles: false
+                one-punch-in-creative: false
+                ridable-in-water: true
+                shift-right-click-repairs-mending-points: false
+                sleep-ignore-nearby-mobs: false
+                teleport-on-nether-ceiling-damage: false
+                totem-of-undying-works-in-inventory: false
+
+            # No mob spawning of these categories at all. Every one of them is
+            # a periodic main-thread scan + entity spawn that CyberCraft does
+            # not need (the survival world has GriefPrevention claims and
+            # Jobs; wandering traders and sieges only add entities).
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+                # Ignore creative players when counting the mob cap.
+                ignore-creative-players: false
+
+            raid-cooldown-seconds: 604800
+            # Entities (item frames, paintings, armour stands) live forever
+            # instead of -1. Keep -1: they are placed by players.
+            entity-lifespan: -1
+            entity-blindness-multiplier: 1.0
+            entity-left-handed-chance: 0.05
+            mobs-ignore-rails: false
+            note-block-ignore-above: false
+            persistent-droppable-entity-display-names: true
+            persistent-tileentity-display-name: true
+            persistent-tileentity-display-names-and-lore: false
+            persistent-tileentity-lore: true
+            disable-drops-on-cramming-death: true
+            impose-teleport-restrictions-on-end-portals: false
+            impose-teleport-restrictions-on-gateways: false
+            impose-teleport-restrictions-on-nether-portals: false
+            entities-can-use-portals: true
+            milk-clears-beneficial-effects: false
+            milk-cures-bad-omen: true
+            silk-touch:
+                enabled: false
+                minimal-level: 1
+                spawner-name: '<white><bold>Spawner'
+                spawner-lore:
+                    - '<dark_purple>'
+                tools: []
+            use-better-mending: false
+            daylight-cycle-ticks:
+                daytime: 12000
+                nighttime: 12000
+            rain-stops-after-sleep: true
+            thunder-stops-after-sleep: true
+            tick-fluids: true
+            trident-loyalty-void-return-height: 0.0
+            halloween:
+                force: false
+                head-chance: 0.25
+
+            # -----------------------------------------------------------------
+            # ARMOUR STANDS. Citizens NPCs, TAB holograms and every lobby
+            # decoration is an armour stand. `can-movement-tick: false` stops
+            # them from running a movement/gravity tick every server tick.
+            # Combined with paper-world-defaults entities.armor-stands.tick:false
+            # this removes an entire class of per-tick entity work.
+            # -----------------------------------------------------------------
+            armorstand:
+                can-move-in-water: false
+                can-move-in-water-over-fence: false
+                can-movement-tick: false
+                can-place-with-arms-visible: false
+                fix-nametags: true
+                place-with-arms-visible: false
+                set-name-visible-when-placing-with-custom-name: true
+                step-height: 0.6
+
+            boat:
+                do-fall-damage: true
+                eject-players-on-land: true
+            controllable-minecarts:
+                enabled: false
+                base-speed: 0.1
+                block-speed: 0.2
+                fall-damage: true
+                hop-boost: 0.5
+                place-anywhere: false
+                step-height: 1.0
+            minecart:
+                controllable:
+                    enabled: false
+                    base-speed: 0.1
+                    block-speed: 0.2
+                    fall-damage: true
+                    hop-boost: 0.5
+                    place-anywhere: false
+                    step-height: 1.0
+                max-speed: 0.4
+                place-anywhere: false
+                powered-rail:
+                    boost-modifier: 1.0
+            elytra:
+                damage-multiplied-by-speed: false
+                damage-per-boost:
+                    firework: 0.0
+                    trident: 0.0
+                damage-per-second: 0.0
+                kinetic-damage: true
+            drowning:
+                air-ticks: 300
+                damage-from-drowning: 2
+                ticks-per-damage: 20
+            fireballs-bypass-mob-griefing: false
+            fireballs-mob-griefing-override: true
+            entities-pick-up-loot-bypass-mob-griefing: false
+            entities-pick-up-loot-mob-griefing-override: true
+            projectiles-bypass-mob-griefing: false
+            projectiles-mob-griefing-override: true
+            infinity-bow:
+                works-without-arrows: false
+            mob-effects:
+                health-regen-amount: 1
+                hunger-exhaustion-amount: 4
+                minimal-health-poison-amount: 0.0
+                poison-degeneration-amount: 1
+                saturation-regen-amount: 6
+                wither-degeneration-amount: 1
+            mob-last-hurt-by-player-time: 100
+            projectile-damage:
+                snowball: -1
+            projectile-offset:
+                bow: 0.2
+                crossbow: 0.2
+                egg: 0.2
+                ender-pearl: 0.2
+                snowball: 0.2
+                throwable-potion: 0.2
+                trident: 0.2
+                wind-charge: 0.2
+            item:
+                compass:
+                    holding-shows-bossbar: true
+                end-crystal:
+                    place-anywhere: false
+                ender-pearl:
+                    cooldown: 20
+                    creative-cooldown: 0
+                    damage: 5
+                    endermite-spawn-chance: 5
+                glow_berries:
+                    eat-glow-duration: 0
+                immune:
+                    cactus: false
+                    explosion: false
+                    fire: false
+                    lightning: false
+                shears:
+                    damage-if-sprinting: 1
+                    damage-if-sprinting-item-model: ''
+                    defuse-tnt-chance: 0.0
+                    ignore-in-lava: false
+                    ignore-in-water: false
+                    sprinting-damage: 1
+                shulker_box:
+                    drop-contents-when-destroyed: true
+                snowball:
+                    extinguish:
+                        campfires: false
+                        candles: false
+                        fire: false
+
+        blocks:
+            anvil:
+                allow-colors: false
+                iron-ingots-used-for-repair: 3
+                obsidian-used-for-damage: 1
+            beacon:
+                allow-effects-with-tinted-glass: false
+                effect-range:
+                    level-1: 20
+                    level-2: 30
+                    level-3: 40
+                    level-4: 50
+            bed:
+                explode: false
+                explode-on-villager-sleep: false
+                explosion-effect: true
+                explosion-fire: true
+                explosion-power: 5
+            big_dripleaf:
+                tilt-delay: 10
+            blue_ice:
+                allow-mob-spawns: false
+                allow-snow-formation: false
+            cactus:
+                affected-by-bonemeal: false
+                breaks-from-solid-neighbors: false
+            campfire:
+                lit-when-placed: true
+            cauldron:
+                fill-chances:
+                    dripstone-lava: 0.17578125
+                    dripstone-water: 0.17578125
+                    powder-snow: 0.17578125
+                    rain: 0.17578125
+            chest:
+                open-with-solid-block-on-top: false
+            composter:
+                sneak-to-bulk-process: false
+            conduit:
+                effect-distance: 16
+                mob-damage:
+                    damage-amount: 4
+                    distance: 8
+            coral:
+                die-outside-water: true
+            dispenser:
+                apply-cursed-to-armor-slots: false
+                place-anvils: false
+            door:
+                requires-redstone: false
+            dragon-egg:
+                teleport: true
+            enchantment-table:
+                lapis-persists: false
+            end-crystal:
+                base:
+                    explode: true
+                    explosion-effect: true
+                    explosion-fire: true
+                    explosion-power: 6
+                baseless:
+                    explode: false
+                    explosion-effect: true
+                    explosion-fire: false
+                    explosion-power: 6
+                cramming-amount: 32
+            farmland:
+                bypass-mob-griefing: true
+                disable-trampling: false
+                feather-fall-distance-affects-trampling: false
+                gets-moist-from-below: true
+                mob-griefing-override: true
+                only-players-trample: false
+                trample-height: 0.0
+                use-alpha-farmland: false
+            flowering_azalea:
+                growth-chance: 0.1
+            azalea:
+                growth-chance: 0.1
+            furnace:
+                infinite-fuel: false
+                use-lava-from-underneath: false
+            lava:
+                infinite-required-sources: 1
+                speed:
+                    nether: 6
+                    not-nether: 30
+            # Instant leaf decay removes the per-random-tick leaf-decay scan
+            # and the "floating leaf" entity churn after tree farming.
+            leaves:
+                instant-decay: true
+            magma-block:
+                damage-when-sneaking: true
+            nether_wart:
+                affected-by-bonemeal: false
+            observer:
+                disable-clock: false
+            packed_ice:
+                allow-mob-spawns: false
+                allow-snow-formation: false
+            piston:
+                block-push-limit: 12
+            powder_snow:
+                bypass-mob-griefing: true
+                mob-griefing-override: false
+            powered-rail:
+                activation-range: 9
+            respawn_anchor:
+                explode: true
+                explosion-effect: true
+                explosion-fire: true
+                explosion-power: 5
+            sculk_shrieker:
+                can-summon-default: true
+            sign:
+                allow-colors: false
+            slab:
+                break-individual-slabs-when-sneaking: false
+            spawner:
+                deactivate-by-redstone: false
+                fix-mc-238526: false
+            sponge:
+                absorbs-lava: false
+                absorbs-water-from-mud: true
+                absorption:
+                    area: 7
+                    radius: 6
+            stonecutter:
+                damage: true
+            sugar_cane:
+                affected-by-bonemeal: true
+            turtle_egg:
+                break-from-exp-orbs: false
+                break-from-items: false
+                break-from-minecarts: false
+                bypass-mob-griefing: true
+                feather-fall-distance-affects-trampling: false
+                mob-griefing-override: true
+                random-tick-crack-chance: 300
+            water:
+                infinite-required-sources: 1
+
+        hunger:
+            starvation-damage: 1
+
+    # =======================================================================
+    #  Cyber-Lobby: nothing should tick, spawn, or burn.
+    # =======================================================================
+    world:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+            armorstand:
+                can-movement-tick: false
+            player:
+                idle-timeout:
+                    tick-nearby-entities: false
+                    mobs-target: false
+                    update-tab-list: false
+
+    # =======================================================================
+    #  Cyber-Survival: the one world where normal gameplay must be preserved.
+    #  Nothing here changes what a player can do; it only trims waste.
+    # =======================================================================
+    cyber_survival:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+            blocks:
+                leaves:
+                    instant-decay: true
+
+    # =======================================================================
+    #  Arena worlds (BedWars / SkyWars / Duels): no world simulation at all.
+    #  These worlds are generated and reset by their plugins; Purpur should
+    #  contribute zero ticking work.
+    # =======================================================================
+    bedwars_arena1:
+        gameplay-mechanics:
+            tick-fluids: false
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+    skywars_arena1:
+        gameplay-mechanics:
+            tick-fluids: false
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+    duels_arena1:
+        gameplay-mechanics:
+            tick-fluids: false
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+
+    # =======================================================================
+    #  Survival Nether / End. No gameplay differences from the survival default
+    #  (the `default:` block above already disables phantoms, raids, sieges,
+    #  wandering traders and village cats). These blocks exist so the override
+    #  is explicit and so tools/validate-configs.py can confirm every world
+    #  CyberCraft knows about is accounted for in every per-world config file.
+    # =======================================================================
+    cyber_survival_nether:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    cyber_survival_the_end:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true

@@ -1,0 +1,79 @@
+# ============================================================================
+#  CyberCraft - ViaVersion config.yml
+#  Lets NEWER clients (1.21.x -> 26.x) join a 1.21.11 server.
+#  Pairs with ViaBackwards (older clients) and ViaRewind (1.7/1.8 clients).
+#
+#  PERFORMANCE NOTE: ViaVersion translation is per-packet and runs on netty
+#  threads, NOT the main thread - so it does not cost you tick time. What it
+#  does cost is CPU on your 2 cores. The limits below keep a misbehaving or
+#  malicious client from monopolising them.
+# ============================================================================
+
+checkforupdates: false
+
+# Do not advertise the supported version list in the ping response.
+# It costs nothing, but it also tells a scanner exactly what to attack.
+send-supported-versions: false
+send-supported-versions-in-ping: false
+
+# Block whole protocol versions. Empty = allow everything ViaVersion supports.
+# Example to block 26.x snapshots: ['26.x']
+block-protocols: []
+
+block-disconnect-msg: '&b&lCYBER&d&lCRAFT &8» &cYour client version is blocked.'
+reload-disconnect-msg: '&b&lCYBER&d&lCRAFT &8» &7Plugins reloaded. Reconnect.'
+
+# ---------------------------------------------------------------------------
+# RATE LIMITING - the important part on 2 vCores.
+# Every packet a client sends goes through ViaVersion's translation pipeline.
+# A hacked client spamming packets can saturate both cores in the netty
+# threads and starve the main thread.
+# ---------------------------------------------------------------------------
+# Hard cap on packets-per-second from one client. Above this = instant kick.
+max-pps: 800
+max-pps-kickmsg: '&b&lCYBER&d&lCRAFT &8» &cYou are sending too many packets.'
+
+# Softer sliding-window limiter. If a client exceeds `tracking-warning-pps`
+# for `tracking-period` consecutive seconds, `tracking-max-warnings` times,
+# they are kicked. This catches sustained abuse without kicking a player who
+# legitimately bursts (e.g. opening a chest full of items).
+tracking-period: 6
+tracking-warning-pps: 200
+tracking-max-warnings: 4
+tracking-max-warnings-kickmsg: '&b&lCYBER&d&lCRAFT &8» &cYou are sending too many packets.'
+
+# ---------------------------------------------------------------------------
+# CACHING
+# item-cache: true = cache item/nbt translation results. Pure win - item
+# translation is the hottest path in ViaVersion and the same items recur
+# constantly.
+# ---------------------------------------------------------------------------
+item-cache: true
+
+# Use NMS to build player info packets instead of via the API. Faster, and
+# only risky on exotic server forks - Purpur is fine.
+nms-player-packets: true
+
+# Rewrite piston movement for 1.8 clients. Keep true (correct behaviour).
+replace-piston-movement: true
+
+# Use the modern death message format. Better-looking, same cost.
+use-new-deathmessages: true
+
+# Delay tab-complete responses for 1.13- clients to avoid packet floods.
+1_13-tabcomplete-delay: 5
+
+# Skip the shield-blocking delay introduced in 1.9 - matches 1.8 PvP feel,
+# which is what OldCombatMechanics is here for.
+no-delay-shield-blocking: false
+
+# Ignore 1.19.4+ chat session invalidation for pre-1.19.3 clients.
+use-1_19-chat-session: true
+
+# Do not translate text components into legacy strings for old clients beyond
+# what is required (cheaper).
+use-1_11-components: false
+
+# Velocity/Bungee support - OFF, CyberCraft has no proxy.
+velocity: false
+bungee-proxy: false

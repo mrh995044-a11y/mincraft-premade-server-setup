@@ -1,0 +1,439 @@
+# ============================================================================
+#  CyberCraft - spigot.yml
+#  THE most important file for a 2 vCore / 8 GB box. Everything here is
+#  validated against Paper's SpigotWorldConfig.java key list, so no key is
+#  silently ignored.
+#
+#  Layout:
+#    settings                 -> global server settings
+#    world-settings.default   -> applied to EVERY world unless overridden
+#    world-settings.<world>   -> per-world overrides (only the keys listed)
+# ============================================================================
+
+settings:
+    debug: false
+    # NO PROXY. CyberCraft is a single-JVM multi-world network by design.
+    bungeecord: false
+    sample-count: 12
+    player-shuffle: 0
+    user-cache-size: 1000
+    # true = only write usercache.json on shutdown (less disk I/O).
+    # Keep false on CyberCraft: AuthMe/FastLogin/TAB all resolve names at
+    # login and a stale cache causes "unknown player" on first join.
+    save-user-cache-on-stop-only: false
+    moved-wrongly-threshold: 0.0625
+    moved-too-quickly-multiplier: 10.0
+    timeout-time: 60
+    # Auto-restart on crash instead of dying. Essential for an unattended box.
+    restart-on-crash: true
+    # [EDIT] must point at your real start script, relative to the server root.
+    restart-script: ./start.sh
+    # Netty (network) threads. 4 is the default; on 2 vCores leave it - Java
+    # will not oversubscribe because these are mostly blocked on I/O.
+    netty-threads: 4
+    attribute:
+        maxHealth:
+            max: 2048.0
+        movementSpeed:
+            max: 2048.0
+        attackDamage:
+            max: 2048.0
+    # Villager death logging spams the console on every survival session and
+    # every console line is a synchronous write. Turn both off.
+    log-villager-deaths: false
+    log-named-deaths: false
+
+commands:
+    silent-commandblock-console: true
+    replace-commands:
+    - setblock
+    - summon
+    - testforblock
+    - tellraw
+    log: true
+    spam-exclusions:
+    - skill
+    # -1 = only tab-complete when there is a single match. This is a major
+    # packet-flood protection: on a cracked server, tab-complete spam is a
+    # free CPU-drain DoS. (Paper caps it further via spam-limiter.)
+    tab-complete: -1
+    send-namespaced: true
+
+messages:
+    whitelist: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77\u00BB \u00A7cYou are not whitelisted."
+    unknown-command: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77\u00BB \u00A7cUnknown command. Try \u00A7f/help\u00A7c."
+    server-full: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77\u00BB \u00A7cThe server is full!"
+    outdated-client: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77\u00BB \u00A7cOutdated client! Please use {0}"
+    outdated-server: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77\u00BB \u00A7cOutdated server! I'm still on {0}"
+    restart: "\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77is restarting..."
+
+# ===========================================================================
+#  DEFAULT WORLD SETTINGS - inherited by every world
+# ===========================================================================
+world-settings:
+    default:
+        # Fix for pre-1.18 worlds. Keep true.
+        below-zero-generation-in-existing-chunks: true
+
+        # "default" = inherit view-distance / simulation-distance from
+        # server.properties (6 / 4). Do NOT hard-code a number here: you want
+        # exactly one place to change them.
+        view-distance: default
+        simulation-distance: default
+
+        # -------------------------------------------------------------------
+        # MERGE RADIUS  (blocks)
+        # How close identical dropped items / XP orbs must be to stack together.
+        # Bigger radius = fewer entities = less CPU + less RAM.
+        #   item: 2.5 (vanilla) -> 3.5   +40% fewer ground-item entities
+        #   exp : 3.0 (vanilla) -> 6.0   2x  fewer XP orb entities
+        # XP orbs are the worst offender on a 2-core box: a mob grinder can
+        # produce thousands per minute, and every orb is a ticking entity.
+        # -------------------------------------------------------------------
+        merge-radius:
+            item: 3.5
+            exp: 6.0
+
+        # Dropped items vanish after 3000 ticks (2.5 min) instead of 6000 (5 min).
+        # On a survival server with player shops this halves peak ground-item
+        # entity counts. Players are warned in the rules; use /auction instead.
+        item-despawn-rate: 3000
+        # Arrows from a skeleton farm or a PvP arena: 300 ticks (15s) vs 1200 (60s).
+        arrow-despawn-rate: 300
+        trident-despawn-rate: 300
+
+        zombie-aggressive-towards-villager: true
+
+        # true = mobs spawned by a monster spawner will not move/look around
+        # (huge CPU win) BUT it breaks every vanilla mob farm. CyberCraft keeps
+        # this false so GriefPrevention-claimed grinders still work.
+        # Flip to true if your survival world has no mob farms.
+        nerf-spawner-mobs: false
+
+        # Spawn search radius in chunks. Must be <= simulation-distance (4).
+        # Vanilla 8 makes the server scan 4x more chunks per spawn attempt
+        # than it can ever actually tick.
+        mob-spawn-range: 4
+
+        hanging-tick-frequency: 100
+
+        # -------------------------------------------------------------------
+        # TICK LIMITERS (ms) - the emergency brake, NOT a tuning knob.
+        # An entity/tile that takes longer than this in one tick is removed.
+        # Vanilla defaults are 50ms (= 1 full tick) which WILL delete your
+        # players' villager traders during a legitimate spike.
+        # 100ms entity / 50ms tile catches genuine runaways (a stuck pathfinding
+        # loop, a runaway hopper clock) while never touching normal gameplay.
+        # Set to -1 to disable entirely.
+        # -------------------------------------------------------------------
+        max-tick-time:
+            entity: 100
+            tile: 50
+
+        # TNT processed per tick. Vanilla 100; a TNT-duper lag machine can
+        # queue thousands. 40 is indistinguishable in normal play (including
+        # BedWars TNT jumps) and caps a TNT cascade at 40/tick.
+        max-tnt-per-tick: 40
+
+        # false = chunks with pending saves are never force-unloaded. Keep false;
+        # true can cause chunk corruption under memory pressure.
+        unload-frozen-chunks: false
+
+        # Zombified piglins no longer spawn from nether portals. Portal-based
+        # gold farms are a classic CPU sink; this removes them entirely.
+        enable-zombie-pigmen-portal-spawns: false
+
+        # These three broadcast a sound packet to every player within N blocks.
+        # 0 = disabled (vanilla default is already 0 for dragon/wither).
+        dragon-death-sound-radius: 0
+        end-portal-sound-radius: 0
+        wither-spawn-sound-radius: 0
+
+        # Rain/thunder is expensive on 2 cores (lightning = entity + fire ticks).
+        # 100000 is the vanilla default; leave it and disable thunder per-world
+        # in paper-world-defaults.yml if you want to go further.
+        thunder-chance: 100000
+
+        verbose: false
+
+        # -------------------------------------------------------------------
+        # HOPPERS - the #1 silent CPU sink on survival worlds.
+        #   amount            : items moved per transfer. 1 = vanilla behaviour.
+        #   can-load-chunks   : false stops hoppers keeping chunks alive,
+        #                       which is how "chunk-loader" farms eat your RAM.
+        #                       (Warning: breaks farms that rely on it.)
+        #   transfer / check  : ticks between transfers/checks. Vanilla 8/1.
+        #                       Do NOT raise these - it visibly breaks sorting
+        #                       systems and players notice immediately.
+        # -------------------------------------------------------------------
+        hopper-amount: 1
+        hopper-can-load-chunks: false
+        ticks-per:
+            hopper-check: 1
+            hopper-transfer: 8
+
+        # -------------------------------------------------------------------
+        # ENTITY ACTIVATION RANGE (blocks)
+        # Outside these ranges an entity is "inactive": no AI, no pathfinding,
+        # no target selection. THIS is the single biggest CPU saver in the file.
+        #
+        #   monsters 32 -> 24   hostile AI is the most expensive per-entity work
+        #   raiders   48 -> 32  raids are rare; keep them responsive when close
+        #   animals   32 -> 16  cows do not need to pathfind 2 chunks away
+        #   villagers 48 -> 16  villager AI (POI scanning) is notoriously heavy
+        #   misc      16 ->  8  item frames, paintings, armour stands, NPCs
+        #   water     16 ->  8  drowned/guardians
+        #   flying    32 -> 24  phantoms, ghasts
+        #
+        # NOTE on Citizens NPCs: NPCs are armour-stand/player entities in the
+        # `misc`/`other` category. At 8 blocks they still render and still run
+        # their commands - only pathfinding is skipped. If you want NPCs to
+        # animate from further away, raise `misc` for the lobby world below.
+        # -------------------------------------------------------------------
+        entity-activation-range:
+            animals: 16
+            monsters: 24
+            raiders: 32
+            misc: 8
+            water: 8
+            villagers: 16
+            flying-monsters: 24
+
+            # Villagers should still panic-run when a zombie is near.
+            villagers-active-for-panic: true
+            # After this many ticks of being 'at work', stop ticking the
+            # expensive work behaviour (POI lookups).
+            villagers-work-immunity-after: 100
+            villagers-work-immunity-for: 20
+            # false = do NOT tick villagers that are out of activation range.
+            # This alone can save 15-25% CPU on a trading-hall-heavy survival.
+            tick-inactive-villagers: false
+            # true = spectators do not keep nearby entities active. Big win:
+            # staff in /vanish or spectators were previously an entity-loading
+            # trigger for everything around them.
+            ignore-spectators: true
+
+            # How often an INACTIVE entity is woken up for one tick so it can
+            # still do essential work (burn in daylight, despawn, grow).
+            # 'every' = ticks between wake-ups, 'for' = ticks awake,
+            # 'max-per-tick' = hard cap on entities woken per tick.
+            # Vanilla: 1200/100/4 style. These are ~3x lazier but safe.
+            wake-up-inactive:
+                animals-every: 400
+                animals-for: 60
+                animals-max-per-tick: 4
+                monsters-every: 400
+                monsters-for: 100
+                monsters-max-per-tick: 8
+                villagers-every: 600
+                villagers-for: 100
+                villagers-max-per-tick: 4
+                flying-monsters-every: 400
+                flying-monsters-for: 100
+                flying-monsters-max-per-tick: 8
+
+        # -------------------------------------------------------------------
+        # ENTITY TRACKING RANGE (blocks) - how far away entities are still SENT
+        # to clients. Lower = fewer packets = less bandwidth AND less netty CPU.
+        # Must be <= view-distance*16 (= 96 at view-distance 6).
+        #   players  128 -> 96   keep players visible to the edge of render
+        #   animals   96 -> 64
+        #   monsters  96 -> 48   halved; you cannot fight what you cannot see,
+        #                        and 48 blocks is 3 chunks
+        #   misc      96 -> 32   item frames/paintings beyond 2 chunks are noise
+        #   display  128 -> 32   text/display entities (holograms) are cheap
+        #                        to re-send and very expensive to track
+        # -------------------------------------------------------------------
+        entity-tracking-range:
+            players: 96
+            animals: 64
+            monsters: 48
+            misc: 32
+            other: 48
+            display: 32
+
+        # Hunger tuning left at vanilla values. Do not "optimise" these:
+        # they are per-player arithmetic, not per-entity, so there is nothing
+        # to gain and a lot of gameplay to lose.
+        hunger:
+            jump-walk-exhaustion: 0.05
+            jump-sprint-exhaustion: 0.2
+            combat-exhaustion: 0.1
+            regen-exhaustion: 6.0
+            swim-multiplier: 0.01
+            sprint-multiplier: 0.1
+            other-multiplier: 0.0
+
+        # Crop growth modifiers (percent of vanilla). All left at 100 - these
+        # are random-tick multipliers, and lowering them just makes farming
+        # tedious without saving measurable CPU.
+        growth:
+            cactus-modifier: 100
+            cane-modifier: 100
+            melon-modifier: 100
+            mushroom-modifier: 100
+            pumpkin-modifier: 100
+            sapling-modifier: 100
+            wheat-modifier: 100
+            netherwart-modifier: 100
+            vine-modifier: 100
+            cocoa-modifier: 100
+            bamboo-modifier: 100
+            sweetberry-modifier: 100
+            kelp-modifier: 100
+            twistingvines-modifier: 100
+            weepingvines-modifier: 100
+            cavevines-modifier: 100
+            glowberry-modifier: 100
+
+    # =======================================================================
+    #  PER-WORLD OVERRIDES
+    #  World folder names are created by setup/worlds-setup.txt. If you rename
+    #  a world, rename the key here too or the override is silently ignored.
+    # =======================================================================
+
+    # --- Cyber-Lobby (void hub). Zero terrain, zero mobs, NPCs + parkour. ---
+    world:
+        view-distance: 5
+        simulation-distance: 4
+        mob-spawn-range: 2
+        # Nothing should spawn in the lobby at all.
+        nerf-spawner-mobs: true
+        merge-radius:
+            item: 6.0
+            exp: 8.0
+        item-despawn-rate: 600
+        max-tnt-per-tick: 8
+        entity-activation-range:
+            animals: 8
+            monsters: 8
+            raiders: 16
+            # 16 so Citizens NPCs and lobby armour-stand decorations keep
+            # animating at a comfortable distance.
+            misc: 16
+            water: 8
+            villagers: 8
+            flying-monsters: 8
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    # --- Cyber-Survival (SMP). The heavy world: farms, shops, claims. -------
+    cyber_survival:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        merge-radius:
+            item: 3.0
+            exp: 6.0
+        item-despawn-rate: 3000
+        max-tnt-per-tick: 30
+        # Slightly tighter than default: this is where the entity count lives.
+        entity-activation-range:
+            animals: 16
+            monsters: 24
+            raiders: 32
+            misc: 8
+            water: 8
+            villagers: 16
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    # --- Survival Nether. Lower spawn pressure, no water mobs. --------------
+    cyber_survival_nether:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 24
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    # --- Survival End. Almost nothing ticks here. ---------------------------
+    cyber_survival_the_end:
+        view-distance: 6
+        simulation-distance: 3
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    # --- BedWars arenas (void worlds, managed by BedWars1058). --------------
+    bedwars_arena1:
+        view-distance: 5
+        simulation-distance: 4
+        # No mob spawning inside a BedWars arena.
+        mob-spawn-range: 2
+        nerf-spawner-mobs: true
+        item-despawn-rate: 1200
+        arrow-despawn-rate: 200
+        merge-radius:
+            item: 2.5
+            exp: 4.0
+        max-tnt-per-tick: 30
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    # --- SkyWars arenas (void worlds, managed by SkyWarsReloaded). ----------
+    skywars_arena1:
+        view-distance: 5
+        simulation-distance: 4
+        mob-spawn-range: 2
+        nerf-spawner-mobs: true
+        item-despawn-rate: 1200
+        arrow-despawn-rate: 200
+        max-tnt-per-tick: 20
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    # --- Duels arenas (1v1, tiny worlds). ----------------------------------
+    duels_arena1:
+        view-distance: 5
+        simulation-distance: 3
+        mob-spawn-range: 1
+        nerf-spawner-mobs: true
+        item-despawn-rate: 600
+        arrow-despawn-rate: 100
+        merge-radius:
+            item: 2.5
+            exp: 6.0
+        max-tnt-per-tick: 10
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 8
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true

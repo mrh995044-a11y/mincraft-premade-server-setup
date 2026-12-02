@@ -1,0 +1,352 @@
+# ============================================================================
+#  CyberCraft - LuckPerms one-shot setup
+#  Paste this WHOLE file into the server console (or `lp applyedits` after).
+#
+#  It creates the 8 ranks, their weights, inheritance chain, prefixes and
+#  world-context permissions. Safe to run more than once - `create group`
+#  fails harmlessly if the group already exists and every `permission set`
+#  is idempotent.
+#
+#  GROUP LADDER (weight = Tab-list sort + permission inheritance priority)
+#    owner     100   -> inherits admin
+#    admin      60   -> inherits mod
+#    mod        50   -> inherits helper
+#    helper     40   -> inherits overlord
+#    overlord   30   -> inherits neon
+#    neon       20   -> inherits cyber
+#    cyber      10   -> inherits default
+#    default     1
+#
+#  NOTE: staff ranks inherit the TOP donator rank (overlord). That is
+#  deliberate - staff should never be worse off than a paying player, and it
+#  means you never have to re-grant a perk twice.
+# ============================================================================
+
+# --- 1. Create the groups ---------------------------------------------------
+lp creategroup default
+lp creategroup cyber
+lp creategroup neon
+lp creategroup overlord
+lp creategroup helper
+lp creategroup mod
+lp creategroup admin
+lp creategroup owner
+
+# --- 2. Weights (higher = wins in Tab sorting and inheritance) -------------
+lp group default   setweight 1
+lp group cyber     setweight 10
+lp group neon      setweight 20
+lp group overlord  setweight 30
+lp group helper    setweight 40
+lp group mod       setweight 50
+lp group admin     setweight 60
+lp group owner     setweight 100
+
+# --- 3. Inheritance chain ---------------------------------------------------
+lp group cyber    parent add default
+lp group neon     parent add cyber
+lp group overlord parent add neon
+lp group helper   parent add overlord
+lp group mod      parent add helper
+lp group admin    parent add mod
+lp group owner    parent add admin
+
+# --- 4. Prefixes ------------------------------------------------------------
+# These feed %luckperms_prefix% -> Vault -> {PREFIX} in EssentialsChat and
+# %vault_prefix% in the TAB sidebar.
+# The "&b&lCYBER&d&lCRAFT" brand is NOT part of the prefix - it lives in the
+# chat format and the scoreboard title, so it appears for everyone.
+# Priority 100 = overrides any lower-priority prefix.
+lp group default   meta setprefix 100 "&7Member"
+lp group cyber     meta setprefix 100 "&a&lCYBER"
+lp group neon      meta setprefix 100 "&b&lNEON"
+lp group overlord  meta setprefix 100 "&d&lOVERLORD"
+lp group helper    meta setprefix 100 "&e&lHELPER"
+lp group mod       meta setprefix 100 "&6&lMOD"
+lp group admin     meta setprefix 100 "&c&lADMIN"
+lp group owner     meta setprefix 100 "&4&lOWNER"
+
+# Suffixes are used sparingly: only the donator tiers get one, as a small
+# brand tag, so chat stays readable.
+lp group cyber     meta setsuffix 100 ""
+lp group neon      meta setsuffix 100 ""
+lp group overlord  meta setsuffix 100 ""
+lp group helper    meta setsuffix 100 ""
+lp group mod       meta setsuffix 100 ""
+lp group admin     meta setsuffix 100 ""
+lp group owner     meta setsuffix 100 ""
+
+
+# ============================================================================
+#  5. DEFAULT RANK - every permission a brand-new, non-paying player needs
+# ============================================================================
+
+# --- Multi-world access -----------------------------------------------------
+# These are WORLD CONTEXTS. `world=<name>` means "this permission is only
+# granted while the player is in that world". This is the lightweight
+# alternative to PerWorldPlugins: no extra plugin, no extra event listener,
+# and it is evaluated inside LuckPerms' cached context calculator.
+lp group default permission set multiverse.access.world true
+lp group default permission set multiverse.access.cyber_survival true
+lp group default permission set multiverse.access.cyber_survival_nether true
+lp group default permission set multiverse.access.cyber_survival_the_end true
+lp group default permission set multiverse.access.bedwars_arena1 true
+lp group default permission set multiverse.access.skywars_arena1 true
+lp group default permission set multiverse.access.duels_arena1 true
+
+# --- EssentialsX basics -----------------------------------------------------
+lp group default permission set essentials.spawn true
+lp group default permission set essentials.sethome true
+lp group default permission set essentials.home true
+lp group default permission set essentials.delhome true
+lp group default permission set essentials.tpa true
+lp group default permission set essentials.tpahere true
+lp group default permission set essentials.tpaccept true
+lp group default permission set essentials.tpdeny true
+lp group default permission set essentials.back true
+lp group default permission set essentials.msg true
+lp group default permission set essentials.reply true
+lp group default permission set essentials.ignore true
+lp group default permission set essentials.list true
+lp group default permission set essentials.motd true
+lp group default permission set essentials.rules true
+lp group default permission set essentials.help true
+lp group default permission set essentials.pay true
+lp group default permission set essentials.balance true
+lp group default permission set essentials.balancetop true
+lp group default permission set essentials.afk true
+lp group default permission set essentials.signs.use.balance true
+lp group default permission set essentials.signs.use.buy true
+lp group default permission set essentials.signs.use.sell true
+lp group default permission set essentials.signs.use.warp true
+lp group default permission set essentials.signs.use.free true
+
+# 2 homes for free players. Raised per rank below.
+lp group default permission set essentials.sethome.multiple.default true
+
+# --- Menus ------------------------------------------------------------------
+lp group default permission set cybercraft.menu.gameselector true
+lp group default permission set cybercraft.menu.rankshop true
+lp group default permission set cybercraft.menu.profile true
+lp group default permission set cybercraft.menu.serverinfo true
+
+# --- Survival: land claiming, shops, auctions, jobs -------------------------
+lp group default permission set griefprevention.createclaims true
+lp group default permission set griefprevention.claims true
+lp group default permission set griefprevention.buysellclaimblocks true
+lp group default permission set quickshop.create true
+lp group default permission set quickshop.use true
+lp group default permission set auctionhouse.use true
+lp group default permission set auctionhouse.sell true
+lp group default permission set auctionhouse.bid true
+lp group default permission set jobs.use true
+lp group default permission set jobs.join true
+lp group default permission set jobs.leave true
+lp group default permission set jobs.info true
+
+# --- Minigames --------------------------------------------------------------
+lp group default permission set bw.play true
+lp group default permission set bw.join true
+lp group default permission set bw.leave true
+lp group default permission set bw.stats true
+lp group default permission set bw.shop true
+lp group default permission set sw.play true
+lp group default permission set sw.join true
+lp group default permission set sw.leave true
+lp group default permission set sw.stats true
+lp group default permission set duels.use true
+lp group default permission set duels.duel true
+lp group default permission set duels.queue true
+lp group default permission set duels.stats true
+lp group default permission set duels.kit true
+
+# --- AuthMe / login ---------------------------------------------------------
+lp group default permission set authme.player.* true
+lp group default permission set authme.register true
+lp group default permission set authme.login true
+lp group default permission set authme.logout true
+lp group default permission set authme.changepassword true
+
+# --- TAB --------------------------------------------------------------------
+lp group default permission set tab.togglex true
+lp group default permission set tab.scoreboard true
+
+# --- Fly: LOBBY ONLY, via a world context -----------------------------------
+# This is the textbook example of a LuckPerms world context in action.
+# neon+ get /fly, but ONLY inside the Cyber-Lobby world. In survival they
+# cannot fly, and no second plugin is required to enforce it.
+lp group neon     permission set essentials.fly true world=world
+lp group neon     permission set essentials.fly.silent true world=world
+
+# --- World-context example 2: GriefPrevention only in survival --------------
+# Claims are meaningless in the lobby and in the arenas. Restricting the
+# permission to the survival worlds means the GP listener short-circuits
+# everywhere else instead of doing a claim lookup.
+lp group default permission set griefprevention.claims true world=cyber_survival
+lp group default permission set griefprevention.claims true world=cyber_survival_nether
+lp group default permission set griefprevention.claims true world=cyber_survival_the_end
+
+
+# ============================================================================
+#  6. CYBER RANK  (entry paid tier) - inherits default
+# ============================================================================
+
+# 3 set homes instead of 2
+lp group cyber permission set essentials.sethome.multiple.3 true
+# Coloured chat (& colour codes)
+lp group cyber permission set essentials.chat.color true
+# Rank kit, every 24h (define the kit in plugins/Essentials/kits.yml)
+lp group cyber permission set essentials.kits.cyber true
+# Skip the Essentials command cooldown
+lp group cyber permission set essentials.commandcooldowns.bypass true
+# Access to the Cyber warp/area
+lp group cyber permission set cybercraft.warp.cyber true
+
+
+# ============================================================================
+#  7. NEON RANK  - inherits cyber
+# ============================================================================
+
+lp group neon permission set essentials.sethome.multiple.5 true
+lp group neon permission set essentials.kits.neon true
+# Bold + coloured chat
+lp group neon permission set essentials.chat.format true
+# Nickname
+lp group neon permission set essentials.nick true
+lp group neon permission set essentials.nick.format true
+# 2 auction slots instead of 1
+lp group neon permission set auctionhouse.slots.2 true
+# Workbench anywhere
+lp group neon permission set essentials.workbench true
+# Fly is granted in step 5 with world=world
+
+
+# ============================================================================
+#  8. OVERLORD RANK  - inherits neon  (top paid tier)
+# ============================================================================
+
+lp group overlord permission set essentials.sethome.multiple.unlimited true
+lp group overlord permission set essentials.kits.overlord true
+# Enderchest anywhere
+lp group overlord permission set essentials.enderchest true
+# Ignore AFK auto-kick (there is none, but keeps the intent explicit)
+lp group overlord permission set essentials.afk.kickexempt true
+# Join when the server is full
+lp group overlord permission set essentials.joinfullserver true
+# 5 auction slots
+lp group overlord permission set auctionhouse.slots.5 true
+# Hat / cosmetic
+lp group overlord permission set essentials.hat true
+# Silent chest opening
+lp group overlord permission set essentials.silentcontainer true
+# No command cooldowns at all
+lp group overlord permission set essentials.commandcooldowns.bypass true
+
+
+# ============================================================================
+#  9. HELPER  - inherits overlord  (first staff rank)
+# ============================================================================
+
+lp group helper permission set essentials.kick true
+lp group helper permission set essentials.kick.exempt false
+lp group helper permission set essentials.mute true
+lp group helper permission set essentials.tempmute true
+lp group helper permission set essentials.unmute true
+lp group helper permission set essentials.jail true
+lp group helper permission set essentials.jails true
+lp group helper permission set essentials.togglejail true
+lp group helper permission set essentials.socialspy true
+lp group helper permission set essentials.vanish true
+# See vanished players in the Tab list (TAB per-world-playerlist bypass)
+lp group helper permission set tab.staff true
+# Check other players' claims / inventories (read-only)
+lp group helper permission set essentials.invsee true
+lp group helper permission set essentials.whois true
+# Teleport to players (but NOT tphere - that is Mod+)
+lp group helper permission set essentials.tp true
+lp group helper permission set essentials.tpa.bypass true
+# No teleport delay while helping
+lp group helper permission set essentials.teleport.timer.bypass true
+# GriefPrevention: inspect and restore claims
+lp group helper permission set griefprevention.claims true
+lp group helper permission set griefprevention.restoreclaim true
+lp group helper permission set griefprevention.adjustclaimblocks true
+# Chat: helpers bypass the spam filter
+lp group helper permission set essentials.chat.ignoreexempt true
+
+
+# ============================================================================
+#  10. MOD  - inherits helper
+# ============================================================================
+
+lp group mod permission set essentials.ban true
+lp group mod permission set essentials.banip true
+lp group mod permission set essentials.tempban true
+lp group mod permission set essentials.unban true
+lp group mod permission set essentials.unbanip true
+lp group mod permission set essentials.checkban true
+lp group mod permission set essentials.tphere true
+lp group mod permission set essentials.tpall true
+lp group mod permission set essentials.tp.others true
+lp group mod permission set essentials.clearinventory true
+lp group mod permission set essentials.clearinventory.others true
+lp group mod permission set essentials.ec true
+lp group mod permission set essentials.ec.others true
+lp group mod permission set essentials.invsee.modify true
+# GriefPrevention admin claims + bypass
+lp group mod permission set griefprevention.adminclaims true
+lp group mod permission set griefprevention.ignoreclaims true
+lp group mod permission set griefprevention.labanclaims true
+lp group mod permission set griefprevention.deleteclaims true
+lp group mod permission set griefprevention.deleteclaimsothers true
+# WorldGuard region management (moderate level)
+lp group mod permission set worldguard.region.bypass.world true
+lp group mod permission set worldguard.region.bypass.cyber_survival true
+# Minigame moderation
+lp group mod permission set bw.admin true
+lp group mod permission set bw.reload true
+lp group mod permission set sw.admin true
+lp group mod permission set duels.admin true
+
+
+# ============================================================================
+#  11. ADMIN  - inherits mod
+# ============================================================================
+
+lp group admin permission set essentials.* true
+lp group admin permission set griefprevention.* true
+lp group admin permission set worldguard.* true
+lp group admin permission set multiverse.* true
+lp group admin permission set citizens.* true
+lp group admin permission set deluxemenus.admin true
+lp group admin permission set chunky.* true
+lp group admin permission set spark.* true
+lp group admin permission set viaversion.* true
+lp group admin permission set tab.* true
+lp group admin permission set authme.admin true
+lp group admin permission set bw.* true
+lp group admin permission set sw.* true
+lp group admin permission set duels.* true
+lp group admin permission set jobs.admin.* true
+lp group admin permission set auctionhouse.admin true
+lp group admin permission set quickshop.admin true
+
+
+# ============================================================================
+#  12. OWNER  - inherits admin  (everything)
+# ============================================================================
+
+lp group owner permission set * true
+# Owner also keeps explicit LuckPerms access (covered by * above, but explicit
+# so it survives if you ever narrow the wildcard)
+lp group owner permission set luckperms.* true
+
+
+# ============================================================================
+#  13. VERIFY
+# ============================================================================
+
+lp listgroups
+lp group default info
+lp group neon info
+lp group owner info

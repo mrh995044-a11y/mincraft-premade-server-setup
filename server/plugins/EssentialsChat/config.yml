@@ -1,0 +1,63 @@
+# ============================================================================
+#  CyberCraft - EssentialsChat config.yml
+#
+#  This is THE chat-format deliverable. Every line a player types is rendered
+#  through `format: '{DISPLAYNAME}'`-style templates below.
+#
+#  `{PREFIX}` / `{SUFFIX}` come from Vault -> LuckPerms.
+#  `{USERNAME}`, `{DISPLAYNAME}`, `{MESSAGE}`, `{GROUP}`, `{WORLDNAME}`,
+#  `{SHORTWORLDNAME}`, `{TEAMPREFIX}`, `{TEAMSUFFIX}`, `{TEAMNAME}` are all
+#  provided by EssentialsChat.
+#  `%...%` placeholders come from PlaceholderAPI (requires
+#  /papi ecloud download Essentials and the Chat expansion - see
+#  server/plugins/PlaceholderAPI/config.yml).
+# ============================================================================
+
+chat:
+  # -----------------------------------------------------------------------
+  # GLOBAL DEFAULT - used in every world that has no override below.
+  #
+  #   &b&lCYBER&d&lCRAFT  -> the brand, always present
+  #   &8|                  -> separator
+  #   {PREFIX}             -> rank tag from LuckPerms (includes its own space)
+  #   {DISPLAYNAME}        -> player name (respects /nick)
+  #   &8»                  -> arrow
+  #   {MESSAGE}            -> what they typed
+  # -----------------------------------------------------------------------
+  radius: 0
+  format: '&b&lCYBER&d&lCRAFT &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  # -----------------------------------------------------------------------
+  # PER-WORLD FORMATS
+  # Keys are world folder names (exactly as Multiverse created them).
+  #
+  # Arena worlds get a SHORTER prefix: in a fast BedWars round, a long
+  # "[CYBERCRAFT] | OVERLORD | Name » " tag eats half the chat line and the
+  # extra colour codes cost nothing but readability.
+  # -----------------------------------------------------------------------
+  world:
+    # Cyber-Lobby: full branding, this is the showcase world.
+    format: '&b&lCYBER&d&lCRAFT &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+    group-formats:
+      Owner: '&b&lCYBER&d&lCRAFT &8| &4&lOWNER &8» &4{DISPLAYNAME} &8» &f{MESSAGE}'
+      Admin: '&b&lCYBER&d&lCRAFT &8| &c&lADMIN &8» &c{DISPLAYNAME} &8» &f{MESSAGE}'
+      Mod: '&b&lCYBER&d&lCRAFT &8| &6&lMOD &8» &6{DISPLAYNAME} &8» &f{MESSAGE}'
+      Helper: '&b&lCYBER&d&lCRAFT &8| &e&lHELPER &8» &e{DISPLAYNAME} &8» &f{MESSAGE}'
+
+  cyber_survival:
+    format: '&b&lCYBER&d&lCRAFT &8| &a&lSMP &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  cyber_survival_nether:
+    format: '&b&lCYBER&d&lCRAFT &8| &c&lNETHER &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  cyber_survival_the_end:
+    format: '&b&lCYBER&d&lCRAFT &8| &5&lEND &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  bedwars_arena1:
+    format: '&d&lBW &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  skywars_arena1:
+    format: '&e&lSW &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  duels_arena1:
+    format: '&9&lDUEL &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'

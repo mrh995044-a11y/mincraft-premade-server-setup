@@ -1,0 +1,148 @@
+# ============================================================================
+#  CyberCraft - Jobs Reborn config.yml   (PARTIAL OVERRIDE)
+#
+#  Jobs Reborn is CyberCraft's economy engine: players earn money by mining,
+#  building, farming, fishing, killing mobs and so on.
+#
+#  PERFORMANCE WARNING - Jobs Reborn is the heaviest plugin in this stack.
+#  It registers listeners on essentially EVERY Bukkit event (BlockBreak,
+#  BlockPlace, EntityDamage, EntityDeath, PlayerFishEvent, ...) and runs a
+#  matching loop over the player's jobs for each one. On a 2-core server with
+#  40 players mining, that is thousands of event invocations per second.
+#
+#  The rules that keep it affordable:
+#    1. FEWER JOBS. Every job you define is another entry in the match loop
+#       that runs on every event. CyberCraft ships 8 jobs, not 30.
+#    2. NO PAY-FOR-EVERYTHING jobs. Do not pay for walking, chatting, or
+#       "exploring" - those generate constant events with no gameplay value.
+#    3. EconomyAsync: true (below). Payouts MUST be async; a synchronous
+#       Vault call per block break will destroy your TPS.
+#    4. Disable broadcasting of every payment.
+#
+#  Job definitions live in plugins/Jobs/jobs/*.yml - see
+#  docs/02-PLUGIN-LIST.md for the recommended set.
+#  Jobs merges this with its own defaults on boot.
+# ============================================================================
+
+Jobs:
+  # -----------------------------------------------------------------------
+  # PAYOUT ENGINE
+  # -----------------------------------------------------------------------
+  general:
+    # THE critical setting. true = payout calculations are queued and applied
+    # asynchronously instead of blocking the event thread. Never set false on
+    # a 2-core server.
+    EconomyAsync: true
+
+    # Do not broadcast "X got paid $Y" to the server. Chat spam AND a chat
+    # packet per payout.
+    EconomyBroadcast: false
+
+    # Do not show a bossbar/actionbar on every payout. Same reasoning.
+    ShowPaymentAsBossbar: false
+    ShowPaymentAsTitle: false
+    ShowPaymentAsActionbar: false
+
+    # Periodically clean old job-history rows. ON, with a long interval -
+    # otherwise the jobs table grows without bound and every query gets slower.
+    DBCleanJobs: true
+    DBCleanJobsLvl: 1
+    DBCleanUsers: true
+    DBCleanUsersDays: 30
+
+    # Do not log every action to the database. This is the classic Jobs
+    # performance trap - `ActionLogs` writes a row per block broken.
+    ActionLogs: false
+
+    # Do not let Jobs periodically re-read every job file.
+    EnableJobsSchedule: false
+
+    # Daily quests. Keep ON - they are per-day, not per-tick, and they are a
+    # genuine player-retention feature.
+    DailyQuests:
+      Enabled: true
+      # Reset quests at 4 AM server time.
+      ResetTime: 4
+      # How many quests a player can accept.
+      MaxQuests: 3
+      # Do not broadcast quest completion to the whole server.
+      Broadcast: false
+      # Quests only pay out through the async economy path.
+      AsyncPayout: true
+
+    # Top lists. `ShowTotalWorkers` builds a sorted list of every player in
+    # every job - that is a full DB read. CyberCraft keeps the /jobs top
+    # command but turns off the automatic display.
+    ShowTotalWorkers: false
+    ShowTotalPlayers: false
+
+    # Do not fire a "level up" firework (an entity spawn) on every level.
+    FireworkLevelup: false
+
+    # Chat/command cost display. Off.
+    ShowPaymentInChat: false
+
+    # -----------------------------------------------------------------------
+    # LEVEL CAPS - these matter more than they look.
+    # A job with an uncapped level means an unbounded payout curve, which means
+    # a veteran player can earn enough to trivialise the whole economy. The
+    # rank shop prices in DeluxeMenus assume these caps.
+    # -----------------------------------------------------------------------
+    MaxLevel:
+      Woodcutter: 100
+      Miner: 100
+      Builder: 100
+      Farmer: 100
+      Fisherman: 100
+      Hunter: 100
+      Digger: 100
+      Enchanter: 100
+    # Payout grows with level but flattens out. 1.0 = linear.
+    # 0.5 is a good curve on a small server: early levels feel rewarding,
+    # late levels do not break the economy.
+    MoneyLevelCurve: 0.5
+    ExpLevelCurve: 0.5
+    PointsLevelCurve: 0.5
+
+  # -----------------------------------------------------------------------
+  # TAXES - off. Taxes require a periodic full-player-list pass.
+  # -----------------------------------------------------------------------
+  economy:
+    UseTaxes: false
+    TaxesAmount: 0.0
+    TaxesAccounts: []
+
+  # -----------------------------------------------------------------------
+  # LIMITS
+  # -----------------------------------------------------------------------
+  limits:
+    # How many jobs one player can hold. 3 is the sweet spot: enough variety
+    # to be interesting, few enough that the per-event job loop stays short.
+    MaxJobs: 3
+    # Do not let players rejoin a job instantly to reset a payout timer.
+    RejoinCooldown: 300
+    # Money/exp caps per action - stops a single mob grinder from printing money.
+    MaxMoney: 1000
+    MaxExp: 1000
+    MaxPoints: 1000
+
+  # -----------------------------------------------------------------------
+  # BOOSTS
+  # -----------------------------------------------------------------------
+  boost:
+    # Global exp/point/money multipliers. Keep at 1.0 - boosts are for events.
+    Exp: 1.0
+    Points: 1.0
+    Money: 1.0
+
+  # -----------------------------------------------------------------------
+  # MESSAGES - CyberCraft branding
+  # -----------------------------------------------------------------------
+  Messages:
+    Prefix: '&b&lCYBER&d&lCRAFT &8» '
+    LevelUp:
+      Message: '&aYou levelled up! &7Your &f%jobname% &7job is now level &a%joblevel%&7.'
+    JoinJob: '&aYou joined the &f%jobname% &ajob.'
+    LeaveJob: '&7You left the &f%jobname% &7job.'
+    Payment:
+      Message: '&a+$%amount% &7from &f%jobname%'

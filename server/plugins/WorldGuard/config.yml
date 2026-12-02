@@ -1,0 +1,79 @@
+# ============================================================================
+#  CyberCraft - WorldGuard config.yml   (PARTIAL OVERRIDE)
+#
+#  WorldGuard's job on CyberCraft is narrow: protect the lobby spawn, the
+#  arena interiors, and the server spawn platform. Everything player-vs-player
+#  (land claims) is GriefPrevention, which is far cheaper because it uses a
+#  flat array lookup instead of a region index.
+#
+#  Region definitions live in setup/worldguard-setup.txt - paste those
+#  commands into the console after the worlds are created.
+#
+#  WorldGuard merges this with its own defaults on boot.
+# ============================================================================
+
+# Never run migration logic on boot. Leave false; only set true once, manually,
+# if you are converting a WorldGuard 6 world.
+migrating: false
+
+# ---------------------------------------------------------------------------
+# THE two big performance switches in WorldGuard.
+#
+# use-player-move-event: false
+#   PlayerMoveEvent fires MANY times per second per player (it fires on every
+#   position update, not every block change). If WorldGuard listens to it, it
+#   runs region lookups on every one of those events. With this false,
+#   WorldGuard only evaluates movement when a player actually crosses into a
+#   different block, which is ~10x fewer evaluations. This is one of the
+#   highest-value settings in the whole CyberCraft stack.
+#
+# use-player-teleport-event: true
+#   Keep true - teleports are rare and must be checked (that is how you stop
+#   players teleporting out of an arena mid-game).
+# ---------------------------------------------------------------------------
+use-player-move-event: false
+use-player-teleport-event: true
+
+event-handling:
+  # Do not run the expensive "final stage" block-use checks. Off by default
+  # and it should stay off unless you have a specific exploit to close.
+  block-use-at-final-stage: false
+
+protection:
+  # Do not let players create unlimited-size item stacks.
+  remove-infinite-stacks: false
+  # Do not let XP orbs be created by pistons pushing XP-bearing blocks.
+  disable-xp-orb-creation: false
+  # Validate container drops on entity container break. Keep true - it is a
+  # dupe fix and the cost is per-event, not per-tick.
+  strict-entity-container-drops: true
+  # Do not fire WG's own "creature spawn" checks - Paper already limits
+  # spawning globally via bukkit.yml spawn-limits.
+  block-creature-spawn: false
+
+regions:
+  # Use CreatureSpawnEvent for region mob-spawn flags. Keep true: it is how
+  # the lobby world stays mob-free.
+  use-creature-spawn-event: true
+  # High-frequency flags (glowing, glowstone-turns-to-glass, etc.) are
+  # re-evaluated per-tick. CyberCraft uses none of them, so leave false.
+  high-frequency-flags: false
+
+  # Hard caps. These protect the server from a player DoS-ing the region
+  # index by creating thousands of tiny regions.
+  max-claim-volume: 30000
+  max-region-count-per-player: 7
+  # Maximum size of a single region in blocks.
+  max-region-radius: 300
+
+  # SQL storage for regions. OFF - file storage is correct for one server and
+  # costs no connection pool.
+  sql:
+    use: false
+    dsn: jdbc:mysql://localhost/worldguard
+    username: worldguard
+    password: ''
+    table-prefix: ''
+
+# Host keys are for proxies. CyberCraft has no proxy.
+host-keys: []
