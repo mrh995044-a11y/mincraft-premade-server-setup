@@ -63,6 +63,19 @@ chunky world cyber_survival_the_end
 chunky radius ${END_RADIUS}
 chunky start
 
+# --- 3B. Elemental SMP + Nether + End --------------------------------------
+chunky world elemental_smp
+chunky radius 3500
+chunky start
+
+chunky world elemental_smp_nether
+chunky radius 1500
+chunky start
+
+chunky world elemental_smp_the_end
+chunky radius 1500
+chunky start
+
 # --- 4. Cyber-Lobby (void world - near-instant) ----------------------------
 # Still worth doing: it forces every chunk to exist as an EMPTY region file
 # so there is zero generation work at runtime.

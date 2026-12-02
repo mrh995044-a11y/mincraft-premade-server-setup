@@ -14,11 +14,12 @@ networks: one server, many worlds, every config pre-tuned.
 | Deliverable | Where |
 |---|---|
 | **1. RAM allocation plan + startup command** | [`docs/01-RAM-AND-STARTUP.md`](docs/01-RAM-AND-STARTUP.md) · [`server/start.sh`](server/start.sh) · [`server/start.bat`](server/start.bat) · [`server/start-safe.sh`](server/start-safe.sh) |
-| **2. Lightweight plugin list (24 jars)** | [`docs/02-PLUGIN-LIST.md`](docs/02-PLUGIN-LIST.md) — includes a *deliberately not installed* table |
+| **2. Lightweight plugin list (25 jars)** | [`docs/02-PLUGIN-LIST.md`](docs/02-PLUGIN-LIST.md) — includes a *deliberately not installed* table |
 | **3. Optimisation configs** | [`server/server.properties`](server/server.properties) · [`bukkit.yml`](server/bukkit.yml) · [`spigot.yml`](server/spigot.yml) · [`config/paper-world-defaults.yml`](server/config/paper-world-defaults.yml) · [`config/paper-global.yml`](server/config/paper-global.yml) · [`purpur.yml`](server/purpur.yml) — reasoning in [`docs/04-PERFORMANCE-TUNING.md`](docs/04-PERFORMANCE-TUNING.md) |
 | **4. Ready-to-use YAML** — DeluxeMenus, TAB, LuckPerms | [`server/plugins/DeluxeMenus/`](server/plugins/DeluxeMenus) · [`server/plugins/TAB/`](server/plugins/TAB) · [`server/plugins/LuckPerms/`](server/plugins/LuckPerms) · [`setup/luckperms-setup.txt`](setup/luckperms-setup.txt) · branding in [`docs/05-RANKS-AND-BRANDING.md`](docs/05-RANKS-AND-BRANDING.md) |
 | **5. World layout + install guide** | [`docs/03-WORLD-LAYOUT.md`](docs/03-WORLD-LAYOUT.md) · [`docs/06-INSTALL-GUIDE.md`](docs/06-INSTALL-GUIDE.md) |
 | **1.21 PvP Modes** — Mace, Spear & Elytra (FFA + 1v1 Duels, custom arenas & kits) | [`docs/09-PVP-MODES.md`](docs/09-PVP-MODES.md) · [`setup/arena-builds/`](setup/arena-builds) · [`setup/pvp-modes-setup.txt`](setup/pvp-modes-setup.txt) |
+| **Elemental SMP** — Fire/Water/Earth/Air selection, passives, abilities, Vault `/element` GUIs | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
 | **Bonus** — troubleshooting, version matrix, validator, backup, systemd unit | [`docs/07`](docs/07-TROUBLESHOOTING.md) · [`docs/08`](docs/08-VERSIONS-AND-COMPATIBILITY.md) · [`setup/`](setup) · [`tools/validate-configs.py`](tools/validate-configs.py) |
 
 ---
@@ -29,7 +30,7 @@ networks: one server, many worlds, every config pre-tuned.
 # 1. Lay out the server and fetch Purpur
 ./setup/install.sh /opt/cybercraft
 
-# 2. Add the 24 plugin jars (docs/02-PLUGIN-LIST.md)
+# 2. Add the 25 plugin jars (incl. built CyberElementalSMP-1.0.0.jar) (docs/02-PLUGIN-LIST.md)
 cp ~/downloads/*.jar /opt/cybercraft/plugins/
 
 # 3. First boot -> generates worlds + plugin configs. Then stop.
@@ -39,7 +40,7 @@ cd /opt/cybercraft && ./start.sh
 ./setup/apply-per-world-configs.sh /opt/cybercraft
 
 # 5. Start again and paste these into the CONSOLE, in order:
-#      setup/worlds-setup.txt          (creates the 10 worlds)
+#      setup/worlds-setup.txt          (creates the 13 worlds)
 #      setup/luckperms-setup.txt       (8 ranks, ~180 permission nodes)
 #      setup/placeholderapi-setup.txt
 #      setup/worldguard-setup.txt      (stand in position first)
@@ -47,6 +48,7 @@ cd /opt/cybercraft && ./start.sh
 #      setup/arena-builds/*.txt        (builds Mace, Spear & Elytra arenas)
 #      setup/minigames-setup.txt       (BedWars/SkyWars/1.8 Duels checklist)
 #      setup/pvp-modes-setup.txt       (Mace/Spear/Elytra FFA + 1v1 Duels)
+#      setup/elemental-smp-setup.txt   (Elemental SMP isolation & spawn)
 
 # 6. Pre-generate every world WITH NOBODY ONLINE, then uninstall Chunky
 cat setup/pregenerate.sh
@@ -69,6 +71,9 @@ Single Purpur JVM — 6.5 GB heap — 2 vCores
 ├── cyber_survival           Cyber-Survival    SMP: claims, shops, auctions, jobs
 ├── cyber_survival_nether    Survival Nether
 ├── cyber_survival_the_end   Survival End
+├── elemental_smp            Elemental SMP     SMP + Fire/Water/Earth/Air powers
+├── elemental_smp_nether     Elemental Nether
+├── elemental_smp_the_end    Elemental End
 ├── bedwars_arena1           BEDWARS           void, all arenas in one world
 ├── skywars_arena1           SKYWARS           void
 ├── duels_arena1             DUELS (1.8)       void
@@ -172,7 +177,8 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │
 ├── setup/                        ← console command scripts & shell helpers
 │   ├── install.sh                        lay out a server directory
-│   ├── worlds-setup.txt                  create the 10 worlds
+│   ├── worlds-setup.txt                  create the 13 worlds
+│   ├── elemental-smp-setup.txt           Elemental SMP setup & MV-Inv isolation
 │   ├── pvp-modes-setup.txt               Mace, Spear & Elytra (FFA + 1v1 Duels)
 │   ├── arena-builds/                     vanilla /fill builds for all 3 PvP worlds
 │   ├── luckperms-setup.txt               8 ranks + ~180 permissions
@@ -185,7 +191,8 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │   ├── backup.sh                         ionice'd, hard-link incremental
 │   └── cybercraft.service                hardened systemd unit
 │
-├── docs/                         ← 01 … 09
+├── plugins-src/CyberElementalSMP/ ← Maven source for CyberElementalSMP jar
+├── docs/                         ← 01 … 10
 └── tools/validate-configs.py     ← lints every YAML in the repo
 ```
 

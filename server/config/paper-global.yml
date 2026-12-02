@@ -156,7 +156,7 @@ misc:
     max-joins-per-tick: 3
     catchup-ticks: default
     load-permissions-yml-before-plugins: true
-    # 256 mmap'd region files. Plenty for 7 worlds. Raising it costs RAM.
+    # 256 mmap'd region files. Covers all active worlds. Raising it costs RAM.
     region-file-cache-size: 256
     use-alternative-luck-formula: false
     use-dimension-type-for-custom-spawners: false

@@ -112,7 +112,7 @@ old-splash-potions:
 #
 # World names must match the folders Multiverse created.
 #
-# IMPORTANT: `pvp_mace`, `pvp_spear`, and `pvp_elytra` are DELIBERATELY EXCLUDED
+# IMPORTANT: `pvp_mace`, `pvp_spear`, `pvp_elytra`, AND `elemental_smp*` are DELIBERATELY EXCLUDED
 # from this list. Those three modes require native 1.21 combat: Mace smash
 # fall-damage & Wind Burst, Trident Riptide & Loyalty, and Elytra offhand +
 # firework/wind-charge flight. Enabling 1.8 OCM there would disable offhand

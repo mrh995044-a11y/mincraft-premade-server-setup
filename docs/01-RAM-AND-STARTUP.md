@@ -32,7 +32,7 @@ up immediately as join lag.
 
 **Why 6.5 GB and not less:** with view-distance 6 / simulation-distance 4 and
 the entity caps in this repo, 6.5 GB comfortably holds ~40 players across all
-seven worlds plus the pre-generated survival region cache. The workload is
+thirteen worlds plus the pre-generated SMP region caches. The workload is
 **CPU-bound, not heap-bound** — which is also why the 6 GB fallback profile
 below costs you almost nothing.
 

@@ -93,6 +93,9 @@ lp group default permission set multiverse.access.duels_arena1 true
 lp group default permission set multiverse.access.pvp_mace true
 lp group default permission set multiverse.access.pvp_spear true
 lp group default permission set multiverse.access.pvp_elytra true
+lp group default permission set multiverse.access.elemental_smp true
+lp group default permission set multiverse.access.elemental_smp_nether true
+lp group default permission set multiverse.access.elemental_smp_the_end true
 ```
 
 With `mv conf enforceaccess true`, this is the whitelist of worlds a player may
@@ -141,6 +144,7 @@ CYBERCRAFT | OVERLORD Notch » hello everyone
 | `pvp_mace` | `&5&lMACE &8\| …` |
 | `pvp_spear` | `&3&lSPEAR &8\| …` |
 | `pvp_elytra` | `&b&lELYTRA &8\| …` |
+| `elemental_smp` | `&b&lCYBER&d&lCRAFT &8\| &6&lELEMENTAL &8\| …` |
 
 **Arena worlds get a shorter brand.** In a fast BedWars round, a long
 `[CYBERCRAFT] | OVERLORD | Name »` tag eats half the chat line. `BW | NAME » `

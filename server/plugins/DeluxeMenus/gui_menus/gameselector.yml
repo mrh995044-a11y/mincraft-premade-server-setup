@@ -3,17 +3,6 @@
 #
 #  Opened by:   /menu   /servers   /gameselector   /play
 #
-#  The lobby compass (from the EssentialsX "lobby" kit) is a NORMAL compass -
-#  DeluxeMenus cannot bind a click on a plain item by itself. Two supported
-#  ways to make right-click open this menu:
-#
-#    A) ItemJoin (recommended, ~60 KB, world-scoped to the lobby only)
-#         ItemJoin: give the compass on join + right-click -> "/dm open gameselector"
-#    B) Citizens NPC - create an NPC named "Server Selector" with
-#         /npc command add dm open gameselector
-#
-#  Both are documented in docs/03-WORLD-LAYOUT.md.
-#
 #  World travel uses `[console] mv tp %player_name% <world>` so players need
 #  NO Multiverse permissions at all - the console has them, and the command is
 #  a fixed string that cannot be injected through a placeholder.
@@ -28,7 +17,6 @@ open_command:
   - play
 register_command: true
 
-# Any player may open the selector.
 open_requirement:
   requirements:
     permission:
@@ -58,7 +46,7 @@ items:
     display_name: ' '
     priority: 2
 
-  # --- CYBER-SURVIVAL (SMP) ----------------------------------------------
+  # --- ROW 2: SURVIVAL & MINIGAMES ----------------------------------------
   'survival':
     material: GRASS_BLOCK
     slot: 10
@@ -84,10 +72,35 @@ items:
       - '[close]'
       - '[console] mv tp %player_name% cyber_survival'
 
-  # --- BEDWARS ------------------------------------------------------------
+  'elemental_smp':
+    material: BLAZE_POWDER
+    slot: 12
+    priority: 1
+    display_name: '&6&lELEMENTAL SMP'
+    lore:
+      - '&7Choose &cFire&7, &bWater&7, &aEarth&7, or &fAir'
+      - '&7on first entry. Unlock passive buffs,'
+      - '&7right-click abilities & Lv.1-3 upgrades!'
+      - ''
+      - '&b&lELEMENTS'
+      - ' &8• &cFire   &8| &7Fire Res + Fireball'
+      - ' &8• &bWater  &8| &7Conduit/Dolphin + Tidal Dash'
+      - ' &8• &aEarth  &8| &7Resistance I + Seismic Trap'
+      - ' &8• &fAir    &8| &7Speed I + No Fall + Wind Leap'
+      - ''
+      - '&7Manage: &f/element &8| &f/element upgrade &8| &f/element shop'
+      - ''
+      - '&6&lCLICK TO PLAY'
+    left_click_commands:
+      - '[close]'
+      - '[console] mv tp %player_name% elemental_smp'
+    right_click_commands:
+      - '[close]'
+      - '[console] mv tp %player_name% elemental_smp'
+
   'bedwars':
     material: RED_BED
-    slot: 12
+    slot: 14
     priority: 1
     display_name: '&d&lBEDWARS'
     lore:
@@ -109,10 +122,9 @@ items:
       - '[close]'
       - '[player] bw join'
 
-  # --- SKYWARS ------------------------------------------------------------
   'skywars':
     material: ENDER_EYE
-    slot: 14
+    slot: 16
     priority: 1
     display_name: '&e&lSKYWARS'
     lore:
@@ -134,10 +146,10 @@ items:
       - '[close]'
       - '[player] sw join'
 
-  # --- 1.8 DUELS ----------------------------------------------------------
+  # --- ROW 4: PvP MODES (1.8 DUELS + 1.21 MACE / SPEAR / ELYTRA) ----------
   'duels':
     material: IRON_SWORD
-    slot: 16
+    slot: 28
     priority: 1
     display_name: '&9&lDUELS &8(&71.8 PvP&8)'
     lore:
@@ -159,10 +171,9 @@ items:
       - '[close]'
       - '[player] queue'
 
-  # --- CYBER-MACE (1.21 PvP: FFA + 1v1) ----------------------------------
   'pvp_mace':
     material: MACE
-    slot: 29
+    slot: 30
     priority: 1
     display_name: '&5&lCYBER-MACE &8(&dFFA + 1v1&8)'
     lore:
@@ -183,10 +194,9 @@ items:
       - '[close]'
       - '[player] queue join Mace 0'
 
-  # --- CYBER-SPEAR (1.21 PvP: FFA + 1v1) ---------------------------------
   'pvp_spear':
     material: TRIDENT
-    slot: 31
+    slot: 32
     priority: 1
     display_name: '&3&lCYBER-SPEAR &8(&bFFA + 1v1&8)'
     lore:
@@ -207,10 +217,9 @@ items:
       - '[close]'
       - '[player] queue join Spear 0'
 
-  # --- CYBER-ELYTRA (1.21 PvP: FFA + 1v1) --------------------------------
   'pvp_elytra':
     material: ELYTRA
-    slot: 33
+    slot: 34
     priority: 1
     display_name: '&b&lCYBER-ELYTRA &8(&dFFA + 1v1&8)'
     lore:

@@ -1,0 +1,2 @@
+# CyberElementalSMP player storage (UUID -> element, level, reroll-tokens, chosen-at)
+players: {}

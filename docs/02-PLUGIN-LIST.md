@@ -1,11 +1,11 @@
-# 02 — Plugin List (24 plugin jars, all lightweight)
+# 02 — Plugin List (25 plugin jars, all lightweight)
 
 Every jar below earns its place. The list is deliberately short: **on 2 vCores
 the plugin count itself is a performance characteristic**, because every
 plugin registers event listeners and every listener runs on the main thread
 for every matching event.
 
-****Budget used:** 24 plugin jars + Purpur → roughly 600–800 MB of heap and a handful of
+****Budget used:** 25 plugin jars + Purpur → roughly 600–800 MB of heap and a handful of
 listener chains. This is comfortably inside the 6.5 GB heap.
 
 > **Where to download.** Get every plugin from its *official* page — SpigotMC,
@@ -38,7 +38,7 @@ HashMap hit, not a disk read), and its world contexts replace an entire plugin
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 7 | **Multiverse-Core** | 5.x | Creates and manages the 10 worlds. | ~15 MB |
+| 7 | **Multiverse-Core** | 5.x | Creates and manages the 13 worlds. | ~15 MB |
 | 8 | **Multiverse-Inventories** | 5.x | Per-world inventory/XP/health separation. | ~8 MB |
 | 9 | **WorldGuard** | 7.0.x | Lobby + spawn + arena-boundary regions. | ~30 MB |
 | 10 | **GriefPrevention** | 16.x | Player land claims in Cyber-Survival. | ~10 MB |
@@ -216,11 +216,11 @@ size and does per-tick scoreboard work you do not need.
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 25 | **OldCombatMechanics** | 1.20.x | Restores 1.8 combat: no attack cooldown, no sword sweep, 1.8 tool damage. | ~4 MB |
+| 26 | **OldCombatMechanics** | 1.20.x | Restores 1.8 combat: no attack cooldown, no sword sweep, 1.8 tool damage. | ~4 MB |
 
 OCM is enabled **only in the 1.8 arena worlds** (`bedwars_arena1`, `skywars_arena1`,
 `duels_arena1` in `server/plugins/OldCombatMechanics/config.yml → worlds:`).
-The three 1.21 PvP worlds (`pvp_mace`, `pvp_spear`, `pvp_elytra`) stay excluded so
+The three 1.21 PvP worlds (`pvp_mace`, `pvp_spear`, `pvp_elytra`) and `elemental_smp*` stay excluded so
 Mace smashes, Wind Burst, Trident Riptide, and Elytra offhand mechanics work. Survival keeps modern combat, because the attack cooldown is part
 of the 1.9+ survival balance and running OCM there costs a listener invocation
 on every hit for no benefit.

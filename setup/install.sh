@@ -61,7 +61,7 @@ chmod +x "$REPO/setup/"*.sh 2>/dev/null || true
 # --- 4. Reminder about the plugin jars -------------------------------------
 mkdir -p "$TARGET/plugins"
 echo "[4/5] Plugin jars go in: $TARGET/plugins/"
-echo "      See docs/02-PLUGIN-LIST.md for the exact list (24 plugin jars)."
+echo "      See docs/02-PLUGIN-LIST.md for the exact list (25 plugin jars)."
 
 # --- 5. Next steps ----------------------------------------------------------
 cat <<NEXT
@@ -82,11 +82,13 @@ cat <<NEXT
          $REPO/setup/apply-per-world-configs.sh $TARGET
 
    4. Start the server again and paste these into the CONSOLE, in order:
-         $REPO/setup/worlds-setup.txt        (create the 7 worlds)
+         $REPO/setup/worlds-setup.txt        (create the 13 worlds)
          $REPO/setup/luckperms-setup.txt     (8 ranks + permissions)
          $REPO/setup/placeholderapi-setup.txt
          $REPO/setup/worldguard-setup.txt    (stand in position first)
          $REPO/setup/lobby-npcs.txt          (stand in position first)
+         $REPO/setup/pvp-modes-setup.txt     (Mace/Spear/Elytra FFA + 1v1 Duels)
+         $REPO/setup/elemental-smp-setup.txt (Elemental SMP isolation & spawn)
          $REPO/setup/minigames-setup.txt     (checklist, do it in-game)
 
    5. Pre-generate the worlds with NOBODY online:

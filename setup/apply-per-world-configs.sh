@@ -13,7 +13,7 @@
 #  copies them into place.
 #
 #  Run this AFTER the first boot and AFTER setup/worlds-setup.txt has created
-#  all seven worlds, then RESTART the server.
+#  all thirteen worlds, then RESTART the server.
 #
 #  Usage:  ./setup/apply-per-world-configs.sh [server-dir]
 # ============================================================================

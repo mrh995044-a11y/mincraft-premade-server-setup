@@ -86,3 +86,7 @@ rg list
 # --- 5. 1.21 PVP MODE ARENAS (pvp_mace, pvp_spear, pvp_elytra) --------------
 # Regions and __global__ flags for Mace, Spear, and Elytra arenas live in:
 #   setup/pvp-modes-setup.txt
+
+# --- 6. ELEMENTAL SMP SPAWN (elemental_smp) ---------------------------------
+# Spawn safezone + Multiverse-Inventories commands live in:
+#   setup/elemental-smp-setup.txt

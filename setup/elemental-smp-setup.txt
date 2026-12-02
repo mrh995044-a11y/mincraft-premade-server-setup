@@ -1,0 +1,59 @@
+# ============================================================================
+#  CyberCraft - Elemental SMP Setup Checklist & Console Script
+#  Worlds: elemental_smp, elemental_smp_nether, elemental_smp_the_end
+#  Plugin: CyberElementalSMP (source in plugins-src/CyberElementalSMP/)
+#
+#  PREREQUISITES:
+#    1. Build CyberElementalSMP-1.0.0.jar (`mvn -B clean package` in
+#       plugins-src/CyberElementalSMP/) and drop it into `<server>/plugins/`
+#       alongside Vault + EssentialsX.
+#    2. Run setup/worlds-setup.txt (creates elemental_smp* worlds + borders).
+#    3. Run ./setup/apply-per-world-configs.sh (copies paper-world.yml).
+#    4. Run setup/luckperms-setup.txt (grants elementalsmp.* & world access).
+# ============================================================================
+
+# --- 1. MULTIVERSE-INVENTORIES ISOLATION ------------------------------------
+# Keep Elemental SMP inventories, armour, XP and ender chest separate from
+# Cyber-Survival, Cyber-Lobby, and PvP arenas:
+mvinv addworld elemental_smp elemental_smp
+mvinv addworld elemental_smp_nether elemental_smp
+mvinv addworld elemental_smp_the_end elemental_smp
+
+# --- 2. ELEMENTAL SMP SPAWN & WORLDGUARD PROTECTION -------------------------
+# Stand where new Elemental SMP players should land:
+mv tp elemental_smp
+mv setspawn
+# Select opposite corners of the Elemental SMP spawn platform:
+rg pos1
+rg pos2
+rg define elemental_spawn
+rg setpriority elemental_spawn 10
+rg flag elemental_spawn passthrough deny
+rg flag elemental_spawn build deny
+rg flag elemental_spawn pvp deny
+rg flag elemental_spawn mob-spawning deny
+rg flag elemental_spawn chest-access deny
+rg flag elemental_spawn invincible allow
+rg flag elemental_spawn feed-delay 3
+rg flag elemental_spawn feed-amount 20
+rg addmember elemental_spawn g:admin
+rg addowner elemental_spawn g:owner
+
+# Also create a GriefPrevention admin claim over Elemental SMP spawn so
+# players cannot claim inside spawn with a golden shovel:
+#   /modebypassadmin -> right-click 2 corners -> /modebypassstandard
+
+# --- 3. OPTIONAL SPAWN NPC (Citizens) -------------------------------------
+# Gives players an in-world NPC at Elemental SMP spawn to open /element:
+/npc create &6&lELEMENTAL &d&lMASTER --type PLAYER
+/npc command add -p element
+/npc lookclose --range 4
+
+# --- 4. VERIFY --------------------------------------------------------------
+# * Enter elemental_smp with a fresh test account -> Element Selection GUI
+#   opens automatically (Fire, Water, Earth, Air).
+# * Pick an element -> verify plugins/CyberElementalSMP/players.yml saved it.
+# * Right-click with an empty hand -> confirm active ability + cooldown.
+# * Run /element upgrade -> verify Vault deducts $25,000 for Lv.2 & $75,000 Lv.3.
+# * Run /element shop -> buy a Reroll Token ($15,000) and test rerolling.
+# * As admin: /element reroll <player> -> resets player & opens GUI.

@@ -70,13 +70,16 @@ except ImportError:  # pragma: no cover
     HAVE_YAML = False
 
 # ---------------------------------------------------------------------------
-# The ten CyberCraft worlds. Everything cross-references this list.
+# The thirteen CyberCraft worlds. Everything cross-references this list.
 # ---------------------------------------------------------------------------
 WORLDS = [
     "world",
     "cyber_survival",
     "cyber_survival_nether",
     "cyber_survival_the_end",
+    "elemental_smp",
+    "elemental_smp_nether",
+    "elemental_smp_the_end",
     "bedwars_arena1",
     "skywars_arena1",
     "duels_arena1",
@@ -337,6 +340,10 @@ def main() -> int:
         "setup/luckperms-setup.txt",
         "setup/worlds-setup.txt",
         "setup/pvp-modes-setup.txt",
+        "setup/elemental-smp-setup.txt",
+        "plugins-src/CyberElementalSMP/pom.xml",
+        "plugins-src/CyberElementalSMP/src/main/resources/plugin.yml",
+        "plugins-src/CyberElementalSMP/src/main/java/gg/cybercraft/elementalsmp/ElementalSmpPlugin.java",
         "setup/arena-builds/README.md",
         "setup/arena-builds/mace-colosseum.txt",
         "setup/arena-builds/spear-abyss.txt",
@@ -355,6 +362,7 @@ def main() -> int:
         "docs/07-TROUBLESHOOTING.md",
         "docs/08-VERSIONS-AND-COMPATIBILITY.md",
         "docs/09-PVP-MODES.md",
+        "docs/10-ELEMENTAL-SMP.md",
         "README.md",
     ]
     for rel in must_exist:
@@ -376,6 +384,8 @@ def main() -> int:
         "server/plugins/AuthMe/config.yml",
         "server/plugins/Chunky/config.yml",
         "server/plugins/Citizens/config.yml",
+        "server/plugins/CyberElementalSMP/config.yml",
+        "server/plugins/CyberElementalSMP/players.yml",
         "server/plugins/Essentials/config.yml",
         "server/plugins/Essentials/kits.yml",
         "server/plugins/Essentials/motd.txt",
@@ -434,7 +444,7 @@ def main() -> int:
         try:
             ocm_data = yaml.safe_load(ocm_cfg.read_text(encoding="utf-8")) or {}
             ocm_worlds = set(ocm_data.get("worlds") or [])
-            for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra"):
+            for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra", "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end"):
                 if modern_world in ocm_worlds:
                     err(ocm_cfg, f"{modern_world!r} must NOT be in OCM worlds (breaks 1.21 mechanics)")
         except Exception as exc:

@@ -70,3 +70,12 @@ chat:
 
   pvp_elytra:
     format: '&b&lELYTRA &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  elemental_smp:
+    format: '&b&lCYBER&d&lCRAFT &8| &6&lELEMENTAL &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  elemental_smp_nether:
+    format: '&b&lCYBER&d&lCRAFT &8| &c&lE-NETHER &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'
+
+  elemental_smp_the_end:
+    format: '&b&lCYBER&d&lCRAFT &8| &5&lE-END &8| {PREFIX}&f{DISPLAYNAME} &8» &7{MESSAGE}'

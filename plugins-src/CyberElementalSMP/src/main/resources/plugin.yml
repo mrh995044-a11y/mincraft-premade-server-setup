@@ -1,0 +1,57 @@
+name: CyberElementalSMP
+version: '${project.version}'
+main: gg.cybercraft.elementalsmp.ElementalSmpPlugin
+api-version: '1.21'
+authors: [CyberCraft]
+description: Lightweight Elemental SMP powers, upgrades, and reroll shop for Purpur 1.21.11
+depend: [Vault]
+softdepend: [Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core]
+
+commands:
+  element:
+    description: Open the Elemental SMP menu, upgrades, shop, or admin tools
+    usage: /element [upgrade|shop|select|reroll <player>|give <player> [amount]|reload]
+    aliases: [el, elements, elementalsmp]
+    permission: elementalsmp.use
+
+permissions:
+  elementalsmp.*:
+    description: Grants all CyberElementalSMP permissions
+    default: op
+    children:
+      elementalsmp.use: true
+      elementalsmp.select: true
+      elementalsmp.upgrade: true
+      elementalsmp.shop: true
+      elementalsmp.admin: true
+      elementalsmp.reroll: true
+      elementalsmp.reload: true
+      elementalsmp.givetoken: true
+  elementalsmp.use:
+    description: Access /element main menu and passive/active element abilities
+    default: true
+  elementalsmp.select:
+    description: Pick an initial element or redeem a reroll token
+    default: true
+  elementalsmp.upgrade:
+    description: Access /element upgrade GUI
+    default: true
+  elementalsmp.shop:
+    description: Access /element shop GUI to buy reroll tokens
+    default: true
+  elementalsmp.admin:
+    description: Access all admin subcommands (/element reroll, give, reload)
+    default: op
+    children:
+      elementalsmp.reroll: true
+      elementalsmp.reload: true
+      elementalsmp.givetoken: true
+  elementalsmp.reroll:
+    description: Reset a player's chosen element
+    default: op
+  elementalsmp.reload:
+    description: Reload plugin configuration
+    default: op
+  elementalsmp.givetoken:
+    description: Give physical Element Reroll Tokens to players
+    default: op

@@ -1,0 +1,32 @@
+# ============================================================================
+#  CyberCraft - elemental_smp_nether (<server>/elemental_smp_nether/paper-world.yml)
+#  Per-world Paper overrides. ONLY keys that differ from
+#  config/paper-world-defaults.yml belong here.
+#  Installed by:  setup/apply-per-world-configs.sh
+# ============================================================================
+
+anticheat:
+    anti-xray:
+        # ON in the nether/end: quartz, ancient debris and end-related ores
+        # are exactly what XRay users hunt for, and these worlds are small
+        # enough that engine-mode 1 is affordable.
+        enabled: true
+        engine-mode: 1
+        max-block-height: 128
+        update-radius: 2
+        lava-obscures: true
+        use-permission: false
+
+environment:
+    generate-flat-bedrock: true
+
+chunks:
+    # Slightly longer unload delay: nether portal traffic is bursty.
+    delay-chunk-unloads-by: 20s
+
+unsupported-settings:
+    # CyberCraft runs both Cyber-Survival and Elemental SMP on 2 vCores.
+    # Pausing chunk/block-entity ticking while zero players are in Elemental
+    # SMP ensures an empty SMP costs 0 CPU. (Switch to false if you want
+    # offline redstone/crop farms to keep running with 0 players in world.)
+    disable-world-ticking-when-empty: true

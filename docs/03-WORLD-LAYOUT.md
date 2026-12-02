@@ -40,6 +40,9 @@ Single Purpur JVM (6.5 GB heap)
  ├── cyber_survival           Cyber-Survival   (normal)
  ├── cyber_survival_nether    Survival Nether
  ├── cyber_survival_the_end   Survival End
+ ├── elemental_smp            Elemental SMP    (normal)
+ ├── elemental_smp_nether     Elemental Nether
+ ├── elemental_smp_the_end    Elemental End
  ├── bedwars_arena1           BedWars          (void)
  ├── skywars_arena1           SkyWars          (void)
  ├── duels_arena1             Duels (1.8)      (void)
@@ -60,7 +63,7 @@ have more machines. You have two cores.
 
 ---
 
-## 2. The ten worlds
+## 2. The thirteen worlds
 
 | # | Folder | Display name | Type | Generator | Purpose |
 |---|---|---|---|---|---|
@@ -74,6 +77,9 @@ have more machines. You have two cores.
 | 8 | `pvp_mace` | **CYBER-MACE** | Overworld | **Void** | NEON COLOSSEUM — 1.21 Mace FFA + 1v1 court |
 | 9 | `pvp_spear` | **CYBER-SPEAR** | Overworld | **Void** | ABYSSAL TRENCH — 1.21 Trident FFA + 1v1 court |
 | 10 | `pvp_elytra` | **CYBER-ELYTRA** | Overworld | **Void** | SKYFORGE — 1.21 Aerial Mace/Elytra FFA + 1v1 court |
+| 11 | `elemental_smp` | **ELEMENTAL SMP** | Overworld | Normal (default) | Survival + Fire/Water/Earth/Air powers & Vault upgrades |
+| 12 | `elemental_smp_nether` | Elemental SMP (Nether) | Nether | Default | Nether for world #11 |
+| 13 | `elemental_smp_the_end` | Elemental SMP (End) | End | Default | End for world #11 |
 
 ### Why `world` is the lobby
 
@@ -135,6 +141,9 @@ mv import world normal --no-structures
 mv create cyber_survival normal
 mv create cyber_survival_nether nether
 mv create cyber_survival_the_end end
+mv create elemental_smp normal
+mv create elemental_smp_nether nether
+mv create elemental_smp_the_end end
 mv create bedwars_arena1 normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 mv create skywars_arena1 normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 mv create duels_arena1   normal -t FLAT --generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
@@ -161,6 +170,9 @@ mv create pvp_elytra     normal -t FLAT --generator-settings '{"layers":[],"biom
 | `pvp_mace` | 300 | Holds both FFA NEON COLOSSEUM `(0,64,0)` and 1v1 court `(200,64,0)`. |
 | `pvp_spear` | 300 | Holds both FFA ABYSSAL TRENCH `(0,62,0)` and 1v1 court `(200,62,0)`. |
 | `pvp_elytra` | 400 | Holds both FFA SKYFORGE `(0,64,0)` and 1v1 court `(240,64,0)` with wide glide room. |
+| `elemental_smp` | 3500 | 7,000 × 7,000 SMP world (~48k chunks pre-generated). |
+| `elemental_smp_nether` | 1500 | Nether for Elemental SMP. |
+| `elemental_smp_the_end` | 1500 | End for Elemental SMP. |
 
 Borders are **mandatory** on 8 GB. An unbounded world means an unbounded
 region-file footprint and unbounded generation cost the moment a player flies
@@ -183,6 +195,8 @@ Group "duels":     duels_arena1    → own inventory
 Group "mace_ffa":  pvp_mace        → own inventory (kit /kit mace)
 Group "spear_ffa": pvp_spear       → own inventory (kit /kit spear)
 Group "elytra_ffa":pvp_elytra      → own inventory (kit /kit elytra)
+Group "elemental_smp": elemental_smp, elemental_smp_nether, elemental_smp_the_end
+                   → shares inventory, armour, XP, ender chest (isolated from cyber_survival)
 ```
 
 Configure it in-game with `/mvinv` (Multiverse-Inventories' own command set),

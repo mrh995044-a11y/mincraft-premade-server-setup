@@ -1,0 +1,98 @@
+# ============================================================================
+#  CyberElementalSMP - config.yml
+#
+#  Powers are scoped ONLY to the Elemental SMP worlds so abilities never leak
+#  into Cyber-Lobby, Cyber-Survival, BedWars, SkyWars, or PvP Duels.
+# ============================================================================
+
+enabled-worlds:
+  - elemental_smp
+  - elemental_smp_nether
+  - elemental_smp_the_end
+
+# Only prompt new players to pick an element when they enter an enabled world
+# (prevents popping a GUI over AuthMe's login screen in Cyber-Lobby).
+prompt-only-in-enabled-worlds: true
+
+abilities:
+  # false = right-click with an empty hand (skipping chests/doors/buttons)
+  # true  = shift + right-click with an empty hand
+  require-sneak: false
+
+reroll:
+  # Reset element level back to 1 when using a Reroll Token or /element reroll
+  reset-level-on-reroll: true
+
+economy:
+  reroll-token-price: 15000.0
+  upgrade-costs:
+    level-2: 25000.0
+    level-3: 75000.0
+
+elements:
+  fire:
+    projectile-speed: 0.12
+    explosion-radius: 3.5
+    burn-ticks: 60
+    cooldown-seconds:
+      level-1: 15.0
+      level-2: 12.0
+      level-3: 9.0
+    damage:
+      level-1: 6.0
+      level-2: 8.5
+      level-3: 11.0
+
+  water:
+    dash-velocity: 1.65
+    # 8.0 health = 4 hearts
+    heal-health: 8.0
+    cooldown-seconds:
+      level-1: 20.0
+      level-2: 16.0
+      level-3: 12.0
+    damage:
+      level-1: 0.0
+      level-2: 3.0
+      level-3: 5.0
+
+  earth:
+    radius: 5.5
+    launch-velocity-y: 0.95
+    trap-duration-seconds: 3
+    trap-material: COBWEB
+    base-material: DIRT
+    cooldown-seconds:
+      level-1: 25.0
+      level-2: 20.0
+      level-3: 15.0
+    damage:
+      level-1: 4.0
+      level-2: 6.5
+      level-3: 9.0
+
+  air:
+    leap-forward: 0.95
+    leap-up: 1.15
+    cooldown-seconds:
+      level-1: 12.0
+      level-2: 9.5
+      level-3: 7.0
+    damage:
+      level-1: 0.0
+      level-2: 2.5
+      level-3: 4.5
+
+messages:
+  prefix: '&b&lCYBER&d&lCRAFT &8» '
+  no-element: '&cYou have not chosen an element yet! Opening selection menu...'
+  on-cooldown: '&cAbility on cooldown! Wait &f%time%s&c.'
+  water-requires-moisture: '&bYou must be in &fwater or rain &bto cast Tidal Dash!'
+  earth-no-targets: '&aSeismic Slam triggered, but no nearby enemies were hit.'
+  wrong-world: '&cElemental powers are only active inside &6Elemental SMP&c!'
+  element-selected: '&aYou have chosen the %element% &aelement!'
+  upgraded: '&aUpgraded your Element to &eLevel %level% &afor &f%cost%&a!'
+  token-bought: '&aPurchased an &dElement Reroll Token &afor &f%cost%&a!'
+  not-enough-money: '&cYou need &f%cost% &cfor that!'
+  admin-reroll-notify: '&dAn admin reset your Element! Choose a new one.'
+  closed-without-select: '&eReminder: Run &f/element &eto choose your Element!'

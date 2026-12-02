@@ -117,7 +117,7 @@ G1 could not reclaim enough. Almost always **to-space exhaustion**.
 - Confirm `-Xms` == `-Xmx` (no heap resizing).
 
 ### 5c. `OutOfMemoryError: Metaspace`
-Too many plugin classes. Rare with 24 plugins; means a plugin is leaking
+Too many plugin classes. Rare with 25 plugins; means a plugin is leaking
 classloaders. Identify with `spark heapsummary`, then remove it.
 
 ### 5d. The process just **vanishes** — no Java stack trace, server restarts

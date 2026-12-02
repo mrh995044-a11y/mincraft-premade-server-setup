@@ -55,6 +55,11 @@ mv create cyber_survival normal
 mv create cyber_survival_nether nether
 mv create cyber_survival_the_end end
 
+# Elemental SMP (survival + nether + end, separate world group)
+mv create elemental_smp normal
+mv create elemental_smp_nether nether
+mv create elemental_smp_the_end end
+
 # ---------------------------------------------------------------------------
 # 4. ARENA WORLDS - all TRUE VOID worlds.
 #
@@ -85,6 +90,25 @@ mv modify cyber_survival set monsters true
 mv modify cyber_survival set pvp true
 mv modify cyber_survival set gamemode survival
 mv modify cyber_survival set hunger true
+
+# Elemental SMP: normal survival gameplay.
+mv modify elemental_smp set animals true
+mv modify elemental_smp set monsters true
+mv modify elemental_smp set pvp true
+mv modify elemental_smp set gamemode survival
+mv modify elemental_smp set hunger true
+
+mv modify elemental_smp_nether set animals true
+mv modify elemental_smp_nether set monsters true
+mv modify elemental_smp_nether set pvp true
+mv modify elemental_smp_nether set gamemode survival
+mv modify elemental_smp_nether set hunger true
+
+mv modify elemental_smp_the_end set animals true
+mv modify elemental_smp_the_end set monsters true
+mv modify elemental_smp_the_end set pvp true
+mv modify elemental_smp_the_end set gamemode survival
+mv modify elemental_smp_the_end set hunger true
 
 # Lobby: no mobs, no damage, adventure mode.
 mv modify world set animals false
@@ -142,6 +166,9 @@ mv modify pvp_elytra set hunger false
 mvb set cyber_survival 5000
 mvb set cyber_survival_nether 2000
 mvb set cyber_survival_the_end 2000
+mvb set elemental_smp 3500
+mvb set elemental_smp_nether 1500
+mvb set elemental_smp_the_end 1500
 mvb set world 300
 mvb set bedwars_arena1 300
 mvb set skywars_arena1 300
@@ -158,6 +185,9 @@ mvb set pvp_elytra 400
 #   execute in minecraft:pvp_mace          run worldborder set 600
 #   execute in minecraft:pvp_spear         run worldborder set 600
 #   execute in minecraft:pvp_elytra        run worldborder set 800
+#   execute in minecraft:elemental_smp     run worldborder set 7000
+#   execute in minecraft:elemental_smp_nether  run worldborder set 3000
+#   execute in minecraft:elemental_smp_the_end run worldborder set 3000
 
 # ---------------------------------------------------------------------------
 # 7. SPAWNS
