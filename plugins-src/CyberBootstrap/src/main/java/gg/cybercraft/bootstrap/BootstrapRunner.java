@@ -40,7 +40,7 @@ public final class BootstrapRunner {
         World lobby = Bukkit.getWorld("world");
         if (lobby != null) {
             arenaBuilder.buildCyberLobbyHub(lobby);
-            lobby.setSpawnLocation(0, 65, 2, 180.0f, 0.0f);
+            lobby.setSpawnLocation(0, 65, 2, 180.0f);
             plugin.getLogger().info("[1/6] Cyber-Lobby hub plaza built at world (0, 65, 2).");
         }
 
@@ -381,7 +381,7 @@ public final class BootstrapRunner {
     private void setSpawn(String worldName, int x, int y, int z, float yaw, float pitch) {
         World w = Bukkit.getWorld(worldName);
         if (w != null) {
-            w.setSpawnLocation(x, y, z, yaw, pitch);
+            w.setSpawnLocation(x, y, z, yaw);
         }
     }
 
@@ -397,7 +397,7 @@ public final class BootstrapRunner {
                     }
                 }
             }
-            w.setSpawnLocation(0, spawnY, 0, 0.0f, 0.0f);
+            w.setSpawnLocation(0, spawnY, 0, 0.0f);
             if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                         "mv setspawn " + worldName + ":0.5," + spawnY + ",0.5,0,0 --unsafe");
