@@ -143,9 +143,11 @@ lp group default permission set griefprevention.claims true
 lp group default permission set griefprevention.buysellclaimblocks true
 lp group default permission set quickshop.create true
 lp group default permission set quickshop.use true
-lp group default permission set auctionhouse.use true
-lp group default permission set auctionhouse.sell true
-lp group default permission set auctionhouse.bid true
+lp group default permission set crazyauctions.access true
+lp group default permission set crazyauctions.sell true
+lp group default permission set crazyauctions.sell.2 true
+lp group default permission set crazyauctions.bid true
+lp group default permission set crazyauctions.view true
 lp group default permission set jobs.use true
 lp group default permission set jobs.join true
 lp group default permission set jobs.leave true
@@ -157,10 +159,12 @@ lp group default permission set bw.join true
 lp group default permission set bw.leave true
 lp group default permission set bw.stats true
 lp group default permission set bw.shop true
-lp group default permission set sw.play true
-lp group default permission set sw.join true
-lp group default permission set sw.leave true
-lp group default permission set sw.stats true
+lp group default permission set rsw.join true
+lp group default permission set rsw.leave true
+lp group default permission set rsw.lobby true
+lp group default permission set rsw.kits true
+lp group default permission set rsw.shop true
+lp group default permission set rsw.coins true
 lp group default permission set duels.use.* true
 lp group default permission set duels.duel true
 lp group default permission set duels.queue true
@@ -240,8 +244,8 @@ lp group neon permission set essentials.chat.format true
 # Nickname
 lp group neon permission set essentials.nick true
 lp group neon permission set essentials.nick.format true
-# 2 auction slots instead of 1
-lp group neon permission set auctionhouse.slots.2 true
+# 4 auction slots instead of 2
+lp group neon permission set crazyauctions.sell.4 true
 # Workbench anywhere
 lp group neon permission set essentials.workbench true
 # Fly is granted in step 5 with world=world
@@ -259,8 +263,8 @@ lp group overlord permission set essentials.enderchest true
 lp group overlord permission set essentials.afk.kickexempt true
 # Join when the server is full
 lp group overlord permission set essentials.joinfullserver true
-# 5 auction slots
-lp group overlord permission set auctionhouse.slots.5 true
+# 8 auction slots
+lp group overlord permission set crazyauctions.sell.8 true
 # Hat / cosmetic
 lp group overlord permission set essentials.hat true
 # Silent chest opening
@@ -331,7 +335,7 @@ lp group mod permission set worldguard.region.bypass.cyber_survival true
 # Minigame moderation
 lp group mod permission set bw.admin true
 lp group mod permission set bw.reload true
-lp group mod permission set sw.admin true
+lp group mod permission set rsw.admin true
 lp group mod permission set duels.admin true
 
 
@@ -351,10 +355,10 @@ lp group admin permission set viaversion.* true
 lp group admin permission set tab.* true
 lp group admin permission set authme.admin true
 lp group admin permission set bw.* true
-lp group admin permission set sw.* true
+lp group admin permission set rsw.* true
 lp group admin permission set duels.* true
 lp group admin permission set jobs.admin.* true
-lp group admin permission set auctionhouse.admin true
+lp group admin permission set crazyauctions.* true
 lp group admin permission set quickshop.admin true
 lp group admin permission set elementalsmp.* true
 

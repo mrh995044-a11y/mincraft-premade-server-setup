@@ -1,0 +1,48 @@
+# WorldGuard regions for world (Cyber-Lobby)
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: deny
+      build: deny
+      block-break: deny
+      block-place: deny
+      mob-spawning: deny
+      invincible: allow
+      feed-delay: 3
+      feed-amount: 20
+      fall-damage: deny
+      item-drop: deny
+    owners: {}
+    members: {}
+  lobby_spawn:
+    type: cuboid
+    min:
+      x: -32
+      y: -64
+      z: -32
+    max:
+      x: 32
+      y: 319
+      z: 32
+    priority: 10
+    flags:
+      passthrough: deny
+      build: deny
+      block-break: deny
+      block-place: deny
+      pvp: deny
+      mob-spawning: deny
+      invincible: allow
+      feed-delay: 3
+      feed-amount: 20
+      fall-damage: deny
+      item-drop: deny
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

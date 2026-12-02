@@ -29,8 +29,8 @@ papi list
 # Bundled expansions you get for free (no download needed):
 #   LuckPerms     %luckperms_prefix% %luckperms_suffix%
 #   TAB           %online% %maxplayers% %staffonline% %ping% %server_tps_1_colored%
-#   BedWars1058   %bw1058_wins% %bw1058_kills%
-#   SkyWarsReloaded %swr_wins% %swr_player_count%
+#   BedWars2023   %bw1058_wins% %bw1058_kills%
+#   RealSkywars   %rsw_wins% %rsw_kills%
 #   Duels         %duels_wins% %duels_losses%
 #
 # If a placeholder ever shows up hot in `/spark profiler --timeout 60`,

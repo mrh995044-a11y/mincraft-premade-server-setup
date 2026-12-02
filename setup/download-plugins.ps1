@@ -84,16 +84,18 @@ if (-not $SkipPurpur) {
 }
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$PluginSrc = Join-Path $RepoRoot "plugins-src\CyberElementalSMP"
-if ((Get-Command mvn -ErrorAction SilentlyContinue) -and (Test-Path $PluginSrc)) {
-    Write-Host "[BUILD] CyberElementalSMP-1.0.0.jar..."
-    Push-Location $PluginSrc
-    & mvn -B -q clean package
-    Pop-Location
-    $BuiltJar = Join-Path $PluginSrc "target\CyberElementalSMP-1.0.0.jar"
-    if (Test-Path $BuiltJar) {
-        Copy-Item $BuiltJar (Join-Path $PluginsDir "CyberElementalSMP-1.0.0.jar") -Force
-        Write-Host "  OK   CyberElementalSMP-1.0.0.jar"
+foreach ($CustomName in @("CyberElementalSMP", "CyberBootstrap")) {
+    $PluginSrc = Join-Path $RepoRoot "plugins-src\$CustomName"
+    if ((Get-Command mvn -ErrorAction SilentlyContinue) -and (Test-Path $PluginSrc)) {
+        Write-Host "[BUILD] $CustomName-1.0.0.jar..."
+        Push-Location $PluginSrc
+        & mvn -B -q clean package
+        Pop-Location
+        $BuiltJar = Join-Path $PluginSrc "target\$CustomName-1.0.0.jar"
+        if (Test-Path $BuiltJar) {
+            Copy-Item $BuiltJar (Join-Path $PluginsDir "$CustomName-1.0.0.jar") -Force
+            Write-Host "  OK   $CustomName-1.0.0.jar"
+        }
     }
 }
 
@@ -125,7 +127,9 @@ $Jobs = @(
     }},
     @{ Label = "Jobs"; Get = { Get-GitHubAsset "Zrips/Jobs" "Jobs[\d.]+\.jar" } },
     @{ Label = "QuickShop-Hikari"; Get = { Get-GitHubAsset "QuickShop-Community/QuickShop-Hikari" "QuickShop-Hikari-[\d.]+\.jar" } },
+    @{ Label = "CrazyAuctions"; Get = { Get-GitHubAsset "Crazy-Crew/CrazyAuctions" "CrazyAuctions-.*\.jar" } },
     @{ Label = "BedWars2023"; Get = { Get-GitHubAsset "tomkeuper/BedWars2023" "BedWars-[\d.]+\.jar" } },
+    @{ Label = "RealSkywars"; Get = { Get-ModrinthJar "realskywars" } },
     @{ Label = "Duels-Optimised"; Get = { Get-ModrinthJar "duels-optimised" } },
     @{ Label = "OldCombatMechanics"; Get = { Get-GitHubAsset "kernitus/BukkitOldCombatMechanics" "OldCombatMechanics\.jar" } }
 )
@@ -150,9 +154,10 @@ foreach ($Job in $Jobs) {
 
 Write-Host ""
 Write-Host "=================================================================="
-Write-Host "Downloaded plugins into: $PluginsDir"
-Write-Host "MANUAL BROWSER DOWNLOADS NEEDED (SpigotMC blocks scripts):"
-Write-Host "  1. AuctionHouse:         https://www.spigotmc.org/resources/auctionhouse.61836/"
-Write-Host "  2. SkyWarsReloaded:      https://www.spigotmc.org/resources/skywarsreloaded-updated-recoded-1-17-support-new-features-1-8x-1-17x.69436/"
-Write-Host "  3. CyberElementalSMP:    Grab artifact from GitHub Actions if Maven is not installed."
+Write-Host "All official plugins downloaded into: $PluginsDir"
+Write-Host "Zero manual SpigotMC browser downloads required!"
+if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) {
+    Write-Host "NOTE: Install Maven + JDK 21 (or grab the GitHub Actions bundle)"
+    Write-Host "      to compile CyberElementalSMP-1.0.0.jar and CyberBootstrap-1.0.0.jar."
+}
 Write-Host "=================================================================="

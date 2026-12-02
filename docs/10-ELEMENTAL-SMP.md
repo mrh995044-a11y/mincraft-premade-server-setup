@@ -6,7 +6,7 @@ the custom, lightweight **`CyberElementalSMP`** Paper/Purpur 1.21.11 plugin
 included in [`plugins-src/CyberElementalSMP/`](../plugins-src/CyberElementalSMP).
 
 Because it hooks directly into **Vault** (using EssentialsX economy + Jobs
-Reborn + QuickShop + AuctionHouse + GriefPrevention) instead of installing a
+Reborn + QuickShop + CrazyAuctions + GriefPrevention) instead of installing a
 heavy scripting framework like Skript, it adds virtually zero idle CPU overhead
 on 2 vCores.
 

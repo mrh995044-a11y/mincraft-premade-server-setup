@@ -160,7 +160,7 @@ plugin (e.g. `HubBasics`) rather than twenty command blocks.
 |---|---|---|---|---|
 | 19 | **Jobs Reborn** | 5.x | The economy engine — paid work. | ~35 MB |
 | 20 | **QuickShop-Hikari** | 6.x | Player chest shops. | ~15 MB |
-| 21 | **AuctionHouse** | 3.x | Server-wide auction house. | ~12 MB |
+| 21 | **CrazyAuctions** | 1.7.x | Open-source (MIT) server-wide auction house (`/ah`). | ~10 MB |
 
 **Why QuickShop-Hikari and not QuickShop / ShopGUI+:** Hikari's fork is the
 actively maintained one, uses HikariCP-style batched database writes, and does
@@ -184,8 +184,8 @@ of truth.
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
 | 22 | **BedWars2023** *(1.21.11 fork of BedWars1058)* | 5.x | BedWars arenas, shop, stats, auto-reset (`v1_21_r7` native support). | ~20 MB |
-| 23 | **SkyWarsReloaded** | 2025.x | SkyWars arenas, auto-reset. | ~18 MB |
-| 24 | **Duels** | 3.x | 1v1 arenas: Nodebuff / Sumo / Boxing / Build UHC. | ~10 MB |
+| 23 | **RealSkywars** | 1.3.x | Open-source (MIT) SkyWars (`/sw`, `/rsw`), kits, cages, auto-reset. | ~14 MB |
+| 24 | **Duels Optimised** | 4.x | 1v1 arenas: Nodebuff / Sumo / Boxing / Build UHC + 1.21 Mace/Spear/Elytra. | ~10 MB |
 
 **BedWars1058 vs ScreamingBedWars — why 1058 wins on 2 vCores:**
 
@@ -201,14 +201,17 @@ On an 8 GB box, one world instead of ten is the whole argument. Every extra
 world is another `ServerLevel`, another chunk cache, another set of region-file
 handles, and another entry in the tick loop.
 
-SkyWarsReloaded must be the maintained fork (`lukasvdgaag/SkyWarsReloaded`,
-the one published on Modrinth/SpigotMC) — the original `wangjie0824` builds do
-not run on 1.21.
+For **Purpur 1.21.11**, CyberCraft uses **BedWars2023** (`tomkeuper/BedWars2023`,
+which includes `versionsupport_v1_21_r7`), **RealSkywars** (`joserodpt/RealSkywars`
+on Modrinth, MIT), **CrazyAuctions** (`Crazy-Crew/CrazyAuctions`, MIT), and
+**Duels Optimised** (`dumbo-the-developer` on Modrinth) — all open-source, API-downloadable,
+and compatible with 1.21.11 natively.
 
-For **Purpur 1.21.11**, use **BedWars2023** (`tomkeuper/BedWars2023`, which
-includes `versionsupport_v1_21_r7`) and **Duels Optimised** (`dumbo-the-developer`
-on Modrinth) — both preserve the `/bw`, `/duel`, and `/queue` workflows while
-supporting 1.21.11 natively.
+Plus **CyberBootstrap** (`plugins-src/CyberBootstrap/`) automates first-boot setup
+once (`state.yml` `completed: true` after run #1) — building the Cyber-Lobby, creating
+all 12 extra worlds, building the 3 custom 1.21 arenas + 1.8 Duel Colosseum, applying
+LuckPerms ranks, MV-Inventories isolation, PlaceholderAPI expansions, Citizens NPCs,
+and seeding 7 Duels kits/arenas/queues automatically.
 
 **Why Duels instead of a full Practice/Queue plugin:** Duels is one jar that
 already implements the four kits you asked for plus queues, signs, stats and
@@ -257,7 +260,7 @@ both end with an explicit uninstall step.
 | **ProtocolLib** | Not needed. TAB bundles PacketEvents; ViaVersion bundles its own packet handling. |
 | **WorldEdit** (non-async) | Its large-region operations are synchronous and will freeze a 2-core server. Use **FAWE**, and only while building. |
 | **CMI** | Enormous (40+ MB jar) and overlaps with 6 plugins already in this list. |
-| **ShopGUI+** | Paid, heavy, and it replaces the player-driven chest-shop economy that CyberCraft's Jobs/QuickShop/AuctionHouse loop is built around. |
+| **ShopGUI+** | Paid, heavy, and it replaces the player-driven chest-shop economy that CyberCraft's Jobs/QuickShop/CrazyAuctions loop is built around. |
 | **LagAssist / Spark (plugin)** | LagAssist's "mob stacker" and "chunk limiter" fight Paper's own optimisations. Spark is **already built into Purpur** — just run `/spark profiler start`. |
 | **LeaderHeads / ajLeaderboards** | Leaderboard holograms re-query the database on a timer for every player in range. Use TAB's `belowname` (off) or a static sign instead. |
 | **DecentHolograms / HolographicDisplays** | Each hologram line is an armour-stand entity ticking forever. CyberCraft puts its branding in the TAB sidebar and DeluxeMenus titles instead. |
@@ -270,7 +273,7 @@ both end with an explicit uninstall step.
 Order matters — several plugins depend on others being present at boot:
 
 ```
-1. Vault                       (needed by EssentialsX, LuckPerms chat, TAB, QuickShop, AuctionHouse, Jobs)
+1. Vault                       (needed by EssentialsX, LuckPerms chat, TAB, QuickShop, CrazyAuctions, Jobs)
 2. LuckPerms
 3. PlaceholderAPI              (needed by TAB, DeluxeMenus)
 4. EssentialsX + EssentialsX Chat
@@ -279,9 +282,9 @@ Order matters — several plugins depend on others being present at boot:
 7. ViaVersion, ViaBackwards, ViaRewind      (in that order)
 8. AuthMeReloaded, FastLogin
 9. TAB, DeluxeMenus, Citizens
-10. Jobs Reborn, QuickShop-Hikari, AuctionHouse
-11. BedWars1058, SkyWarsReloaded, Duels
-12. OldCombatMechanics
+10. Jobs Reborn, QuickShop-Hikari, CrazyAuctions
+11. BedWars2023, RealSkywars, Duels Optimised
+12. OldCombatMechanics, CyberElementalSMP, CyberBootstrap
 13. Chunky (temporary), FAWE (temporary)
 ```
 

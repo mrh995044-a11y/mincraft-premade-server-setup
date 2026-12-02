@@ -1,0 +1,41 @@
+# WorldGuard regions for pvp_mace (Cyber-Mace NEON COLOSSEUM + 1v1 court)
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      build: deny
+      block-break: deny
+      block-place: deny
+      mob-spawning: deny
+      fall-damage: allow
+      tnt: deny
+      item-drop: allow
+      item-pickup: allow
+      natural-hunger-drain: allow
+    owners: {}
+    members: {}
+  mace_spawn:
+    type: cuboid
+    min:
+      x: -3
+      y: 67
+      z: -3
+    max:
+      x: 3
+      y: 73
+      z: 3
+    priority: 15
+    flags:
+      pvp: deny
+      invincible: allow
+      feed-delay: 3
+      feed-amount: 20
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

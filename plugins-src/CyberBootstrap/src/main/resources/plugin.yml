@@ -1,0 +1,28 @@
+name: CyberBootstrap
+version: '${project.version}'
+main: gg.cybercraft.bootstrap.CyberBootstrapPlugin
+api-version: '1.21'
+load: POSTWORLD
+author: CyberCraft
+description: Automatic idempotent first-boot world, arena, rank, NPC, and Duels setup for CyberCraft.
+softdepend:
+  - Multiverse-Core
+  - Multiverse-Inventories
+  - LuckPerms
+  - Citizens
+  - PlaceholderAPI
+  - Essentials
+  - WorldGuard
+  - Duels
+  - CyberElementalSMP
+
+commands:
+  cyberbootstrap:
+    description: Inspect or re-run CyberCraft first-boot setup
+    usage: /cyberbootstrap [status|rerun]
+    permission: cyberbootstrap.admin
+
+permissions:
+  cyberbootstrap.admin:
+    description: Manage CyberBootstrap first-boot setup
+    default: op

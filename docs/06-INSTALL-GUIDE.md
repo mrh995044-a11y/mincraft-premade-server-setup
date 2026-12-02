@@ -18,19 +18,16 @@ cd cybercraft
 # 1. Lay out the server directory and fetch the Purpur jar
 ./setup/install.sh /opt/cybercraft
 
-# 2. Download all API-accessible official plugin jars automatically (plus AuctionHouse & SkyWarsReloaded manually)
+# 2. Download ALL official plugin jars + build CyberElementalSMP & CyberBootstrap
 ./setup/download-plugins.sh /opt/cybercraft --skip-purpur
 
-# 3. First boot - generates world folders and plugin configs
+# 3. Copy the staged per-world Paper configs into the world folders
+./setup/apply-per-world-configs.sh /opt/cybercraft
+
+# 4. Boot! CyberBootstrap automatically builds Cyber-Lobby, all 12 extra worlds,
+#    all 3 1.21 PvP arenas + 1.8 Duel arena, LuckPerms ranks, MV-Inventories,
+#    PlaceholderAPI expansions, Citizens NPCs, and Duels kits/arenas/queues!
 cd /opt/cybercraft && ./start.sh
-#    ... wait for "Done (X.XXXs)!" then type:  stop
-
-# 4. Copy the staged per-world Paper configs into the world folders
-/opt/cybercraft/../setup/apply-per-world-configs.sh /opt/cybercraft
-#    (or, from the repo: ./setup/apply-per-world-configs.sh /opt/cybercraft)
-
-# 5. Start again and paste the setup scripts into the CONSOLE, in order
-/opt/cybercraft/start.sh
 ```
 
 Then continue at **Step 6** below.
@@ -220,7 +217,7 @@ paste-in script, because arena setup is positional.
 Brief version:
 
 ```text
-# BedWars1058 - one arena group in the shared void world
+# BedWars2023 - one arena group in the shared void world
 bw create <name> bedwars_arena1 2 8 1
 bw setlobby <name>
 bw setspawn <name> RED      # stand on the red spawn
@@ -228,18 +225,14 @@ bw setbed <name> RED        # stand on the red bed
 bw setspawner <name> IRON   # stand on the iron generator
 ...
 
-# SkyWarsReloaded
-sw config setworld skywars_arena1
-sw createarena <name>
-sw setspawn <name> 1
+# RealSkywars (interactive GUI wizard inside skywars_arena1)
+mv tp skywars_arena1
+sw                          # opens RealSkywars setup GUI
 ...
 
-# Duels
-duel createarena <name> duels_arena1
-duel setspawn1 <name> Nodebuff
-duel setspawn2 <name> Nodebuff
-duel createkit Nodebuff
-<hold the kit items>
+# Duels (starter Nodebuff / Sumo / Boxing / BuildUHC / Mace / Spear / Elytra
+# kits, arenas, and queues are already pre-seeded by CyberBootstrap!)
+duels list
 duel setkitloadout Nodebuff true
 ...
 ```

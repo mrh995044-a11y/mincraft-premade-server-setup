@@ -395,7 +395,7 @@ world-settings:
             tick-inactive-villagers: false
             ignore-spectators: true
 
-    # --- SkyWars arenas (void worlds, managed by SkyWarsReloaded). ----------
+    # --- SkyWars arenas (void worlds, managed by RealSkywars). --------------
     skywars_arena1:
         view-distance: 5
         simulation-distance: 4

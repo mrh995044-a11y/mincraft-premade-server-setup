@@ -1,0 +1,40 @@
+# WorldGuard regions for pvp_elytra (Cyber-Elytra SKYFORGE + 1v1 court)
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      build: deny
+      block-break: deny
+      block-place: deny
+      mob-spawning: deny
+      fall-damage: allow
+      tnt: deny
+      item-drop: allow
+      item-pickup: allow
+    owners: {}
+    members: {}
+  elytra_spawn:
+    type: cuboid
+    min:
+      x: -4
+      y: 65
+      z: -4
+    max:
+      x: 4
+      y: 72
+      z: 4
+    priority: 15
+    flags:
+      pvp: deny
+      invincible: allow
+      feed-delay: 3
+      feed-amount: 20
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

@@ -15,8 +15,9 @@
 # ============================================================================
 
 # HOW TO PLACE THEM
-#   Option A (easiest): stand on the pedestal in-game, then run `/npc create`.
-#   Option B: use --at <x>,<y>,<z>,<world> as shown below and edit the numbers.
+#   CyberBootstrap places all 9 Cyber-Lobby NPCs automatically on first boot
+#   in a semicircle facing spawn (0.5, 65, 2.5). Use these commands only if
+#   you want to re-create or relocate them manually:
 #
 #   `lookclose --range 4` re-enables head tracking for THAT NPC only, at 4
 #   blocks. It is off globally in Citizens/config.yml because it is the
@@ -24,49 +25,48 @@
 #   actually looking at.
 
 # --- 1. BEDWARS -------------------------------------------------------------
-/npc create &d&lBEDWARS --type PLAYER --at 0,64,0,world
+/npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0
 /npc command add mv tp %player% bedwars_arena1
 /npc lookclose --range 4
-/npc playerlist --add false
 
 # --- 2. SKYWARS -------------------------------------------------------------
-/npc create &e&lSKYWARS --type PLAYER --at 4,64,0,world
-/npc command add mv tp %player% skywars_arena1
+/npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0
+/npc command add -p sw
 /npc lookclose --range 4
 
 # --- 3. DUELS ---------------------------------------------------------------
-/npc create &9&lDUELS --type PLAYER --at -4,64,0,world
-/npc command add mv tp %player% duels_arena1
+/npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0
+/npc command add -p queue
 /npc lookclose --range 4
 
-# --- 4. CYBER-SURVIVAL ------------------------------------------------------
-/npc create &a&lCYBER-SURVIVAL --type PLAYER --at 8,64,4,world
-/npc command add mv tp %player% cyber_survival
-/npc lookclose --range 4
-
-# --- 5. ELEMENTAL SMP -------------------------------------------------------
-/npc create &6&lELEMENTAL SMP --type PLAYER --at 10,64,4,world
-/npc command add mv tp %player% elemental_smp
-/npc lookclose --range 4
-
-# --- 6. CYBER-MACE (FFA arena; /queue join Mace 0 for 1v1) ------------------
-/npc create &5&lCYBER-MACE --type PLAYER --at 6,64,-4,world
+# --- 4. CYBER-MACE (FFA arena; /queue join Mace 0 for 1v1) ------------------
+/npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0
 /npc command add mv tp %player% pvp_mace
 /npc lookclose --range 4
 
-# --- 7. CYBER-SPEAR (FFA arena; /queue join Spear 0 for 1v1) ----------------
-/npc create &3&lCYBER-SPEAR --type PLAYER --at 0,64,-6,world
+# --- 5. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
+/npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0
+/npc command add -p dm open gameselector
+/npc lookclose --range 4
+
+# --- 6. CYBER-SPEAR (FFA arena; /queue join Spear 0 for 1v1) ----------------
+/npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0
 /npc command add mv tp %player% pvp_spear
 /npc lookclose --range 4
 
-# --- 8. CYBER-ELYTRA (FFA arena; /queue join Elytra 0 for 1v1) --------------
-/npc create &b&lCYBER-ELYTRA --type PLAYER --at -6,64,-4,world
+# --- 7. CYBER-ELYTRA (FFA arena; /queue join Elytra 0 for 1v1) --------------
+/npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0
 /npc command add mv tp %player% pvp_elytra
 /npc lookclose --range 4
 
-# --- 9. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
-/npc create &b&lSELECT &8&lGAME --type PLAYER --at -8,64,4,world
-/npc command add dm open gameselector
+# --- 8. ELEMENTAL SMP -------------------------------------------------------
+/npc create &6&lELEMENTAL SMP --type PLAYER --at 10.5:65:-9.5:world:0:0
+/npc command add mv tp %player% elemental_smp
+/npc lookclose --range 4
+
+# --- 9. CYBER-SURVIVAL ------------------------------------------------------
+/npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0
+/npc command add mv tp %player% cyber_survival
 /npc lookclose --range 4
 
 # --- 10. Verify --------------------------------------------------------------

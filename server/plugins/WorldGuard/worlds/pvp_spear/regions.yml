@@ -1,0 +1,41 @@
+# WorldGuard regions for pvp_spear (Cyber-Spear ABYSSAL TRENCH + 1v1 court)
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      build: deny
+      block-break: deny
+      block-place: deny
+      mob-spawning: deny
+      fall-damage: allow
+      tnt: deny
+      item-drop: allow
+      item-pickup: allow
+      water-flow: allow
+    owners: {}
+    members: {}
+  spear_spawn:
+    type: cuboid
+    min:
+      x: -3
+      y: 62
+      z: -20
+    max:
+      x: 3
+      y: 68
+      z: -16
+    priority: 15
+    flags:
+      pvp: deny
+      invincible: allow
+      feed-delay: 3
+      feed-amount: 20
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

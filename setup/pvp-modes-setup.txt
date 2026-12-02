@@ -34,7 +34,7 @@ rg flag -w pvp_mace __global__ fall-damage allow
 rg flag -w pvp_mace __global__ tnt deny
 rg flag -w pvp_mace __global__ item-drop allow
 rg flag -w pvp_mace __global__ item-pickup allow
-rg flag -w pvp_mace __global__ hunger allow
+rg flag -w pvp_mace __global__ natural-hunger-drain allow
 
 # --- pvp_spear (ABYSSAL TRENCH) ---
 rg flag -w pvp_spear __global__ pvp allow

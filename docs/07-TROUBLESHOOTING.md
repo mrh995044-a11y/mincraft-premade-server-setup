@@ -202,7 +202,7 @@ Also confirm `MemoryMax=7800M` in `setup/cybercraft.service` if you use systemd.
 |---|---|
 | `/balance` says "no economy" | Vault or EssentialsX missing. EssentialsX *is* the economy here — no separate eco plugin. |
 | Jobs pay nothing | `Jobs/config.yml → general.EconomyAsync: true` and Vault installed. Also check the job is enabled and the action is in the job's `config.yml`. |
-| Auction house is empty / broken | AuctionHouse needs Vault. Check `logs/latest.log`. |
+| Auction house is empty / broken | CrazyAuctions needs Vault. Check `logs/latest.log`. |
 | Rank shop takes money but does not promote | The `[console] lp user ... parent set ...` line is missing or the group name is wrong. Check `gui_menus/rankshop.yml`. |
 | Rank shop promotes but does not take money | `[takemoney]` comes **after** the `lp` command in `left_click_commands`. Reorder so the money check (`click_requirement`) gates the click. |
 | Money values look absurd | `Jobs/config.yml → MoneyLevelCurve` is above 1.0, or a job has no `MaxLevel`. |

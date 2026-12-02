@@ -58,7 +58,7 @@ default:
 # ---------------------------------------------------------------------------
 # PER-WORLD OVERRIDES
 #
-# In arena worlds the minigame plugin (BedWars1058 / Duels / SkyWarsReloaded)
+# In arena worlds the minigame plugin (BedWars2023 / Duels / RealSkywars)
 # owns the team colours. Showing a rank prefix there both looks wrong and
 # fights the plugin's own scoreboard-team writes, which causes visible
 # flicker. Strip the prefix to just the player name.

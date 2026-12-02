@@ -25,26 +25,35 @@ things** you must do differently from a raw Linux VPS:
 
 ---
 
-## Step 2 — Get the Server Files + Official Plugin Jars
+## Step 2 — Get the Turnkey Server Bundle (All Plugins Included)
 
 > **Why are `.jar` files not committed inside Git?**
-> Proprietary SpigotMC plugins (like **AuctionHouse**) prohibit re-hosting their
-> compiled jars in third-party GitHub repos, and downloading directly from
-> upstream (PurpurMC, Modrinth, Hangar, GitHub Releases, SpigotMC) guarantees
-> clean, non-tampered jars on an offline-mode server.
+> Keeping compiled binaries out of Git keeps the repository fast and lightweight,
+> while GitHub Actions (`Build CyberCraft Zampto Bundle`) and `setup/download-plugins.*`
+> fetch every official open-source plugin directly from upstream (PurpurMC,
+> Modrinth, Hangar, GitHub Releases, official Jenkins) and compile both
+> **`CyberElementalSMP`** and **`CyberBootstrap`**.
+>
+> **Zero manual SpigotMC browser downloads are required** — **CrazyAuctions**
+> (open-source MIT) and **RealSkywars** (open-source MIT) download automatically!
 
 Pick **either Option A (Browser-Only)** or **Option B (Your PC)**:
 
-### Option A — One-Click Bundle via GitHub Actions (No PC Tools Needed)
+### Option A — One-Click Turnkey Zip via GitHub Actions (No PC Tools Needed)
 
 1. Open your GitHub repository → **Actions** tab → **Build CyberCraft Zampto Bundle** → click **Run workflow**.
 2. Wait ~1 minute and download the generated **`cybercraft-zampto-bundle`** artifact (`.zip`).
-3. Unzip it (or upload the `.zip` directly to Zampto and click **Unarchive**).
-   - It already contains **`purpur.jar`**, compiled **`CyberElementalSMP-1.0.0.jar`**, all **API-hosted plugins**, all **`server/`** configs, and all 13 pre-placed **`<world>/paper-world.yml`** folders!
+3. Upload the `.zip` directly to Zampto and click **Unarchive** — it **already contains**:
+   - **`purpur.jar`** (Purpur 1.21.11)
+   - **ALL 24 external plugin jars** (including `CrazyAuctions`, `RealSkywars`, `BedWars2023`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `AuthMe`, `FastLogin`, etc.)
+   - Compiled **`CyberElementalSMP-1.0.0.jar`** + **`CyberBootstrap-1.0.0.jar`**
+   - Pre-staged **`server/plugins/WorldGuard/worlds/*/regions.yml`** safezones
+   - Pre-staged **`<world>/paper-world.yml`** overrides in all 13 world folders
 
-### Option B — Download on Your Own PC
+### Option B — Build on Your Own PC
 
-Run the included downloader script inside a clone/download of this repository:
+Run the included downloader script inside a clone/download of this repository
+(have JDK 21 + Maven installed so `CyberElementalSMP` and `CyberBootstrap` compile automatically):
 
 - **Windows (PowerShell):**
   ```powershell
@@ -57,19 +66,7 @@ Run the included downloader script inside a clone/download of this repository:
   cp -a server/. ./cybercraft-upload/
   ./setup/download-plugins.sh ./cybercraft-upload
   ```
-
-### Required 2 Manual Browser Downloads (SpigotMC)
-
-SpigotMC's Cloudflare protection blocks automated scripts, so click **Download Now**
-in your browser for these 2 plugins and put both `.jar` files in `plugins/`:
-
-1. **AuctionHouse** (by `klugemonkey`):
-   <https://www.spigotmc.org/resources/auctionhouse.61836/>
-2. **SkyWarsReloaded UPDATED** (by `lukasvdgaag`, 1.21+ support):
-   <https://www.spigotmc.org/resources/skywarsreloaded-updated-recoded-1-17-support-new-features-1-8x-1-17x.69436/>
-
-*(If you built via Option B on a machine without Maven/Java 21, also download
-`CyberElementalSMP-1.0.0.jar` from **GitHub → Actions → Build CyberElementalSMP**.)*
+  Then copy each `server/per-world/<world>/paper-world.yml` into `cybercraft-upload/<world>/paper-world.yml`.
 
 ---
 
@@ -122,23 +119,22 @@ Go to **Startup** in your Zampto panel and verify these settings:
 
 ---
 
-## Step 6 — First Boot, Per-World Configs & Console Setup
+## Step 6 — First Boot (100% Automatic via `CyberBootstrap`)
 
-1. Click **Start** in **Console**.
-2. Wait until you see `Done (X.XXXs)!` — `eula.txt` is already set to `true`.
-3. Type `stop` in the console.
-4. **Apply / verify per-world Paper configs:**
-   - If you used **Option A (`cybercraft-zampto-bundle.zip`)**, check via **Files** that `<world>/paper-world.yml` exists inside `world/`, `cyber_survival/`, `elemental_smp/`, etc.
-   - If you uploaded manually (**Option B**), upload each file from `server/per-world/<world>/paper-world.yml` into `/home/container/<world>/paper-world.yml` (the world folders won't exist until after `worlds-setup.txt` creates them — create the worlds first, stop, then upload the matching `paper-world.yml` files!).
-5. Start the server again and paste these setup files **one section at a time** into Zampto's **Console** (strip `#` comments if pasting multi-line, or paste block by block):
-   1. `setup/worlds-setup.txt` *(creates all 13 worlds & borders)*
-   2. `setup/luckperms-setup.txt` *(8 ranks + ~180 permissions)*
-   3. `setup/placeholderapi-setup.txt` *(then run `papi reload`)*
-   4. `setup/worldguard-setup.txt` *(lobby/survival/arena flags)*
-   5. `setup/lobby-npcs.txt` *(in-game / at NPC spots)*
-   6. `setup/pvp-modes-setup.txt` + `setup/arena-builds/*.txt` *(Cyber-Mace, Cyber-Spear, Cyber-Elytra)*
-   7. `setup/elemental-smp-setup.txt` *(Elemental SMP MV-Inventories isolation)*
-   8. `setup/minigames-setup.txt` *(BedWars, SkyWars, 1.8 Duels in-game positions)*
+1. Click **Start** in Zampto's **Console** (`eula=true` is already set).
+2. Watch the console! After `Done (X.XXXs)!`, **`CyberBootstrap`** runs automatically
+   on first boot (`plugins/CyberBootstrap/state.yml` starts at `completed: false`) and:
+   - Builds the **Cyber-Lobby Spawn Plaza** at `world (0, 65, 2)` with perimeter railings so players never fall into the void.
+   - Creates all **12 additional worlds** (`cyber_survival*`, `elemental_smp*`, `bedwars_arena1`, `skywars_arena1`, `duels_arena1`, `pvp_mace`, `pvp_spear`, `pvp_elytra`), applies borders, gamerules, and spawns.
+   - Builds **NEON COLOSSEUM** (`pvp_mace`), **ABYSSAL TRENCH** (`pvp_spear`), **SKYFORGE** (`pvp_elytra`) + isolated **1v1 Duel courts**, the **1.8 Duel Colosseum** (`duels_arena1`), and safe waiting platforms in `bedwars_arena1` / `skywars_arena1`.
+   - Applies all **8 LuckPerms ranks** & permissions (`setup/luckperms-setup.txt`).
+   - Configures **Multiverse-Inventories** isolation (`survival`, `elemental_smp`, `mace_ffa`, `spear_ffa`, `elytra_ffa`).
+   - Reloads **WorldGuard** with the pre-staged `regions.yml` safezones and downloads **PlaceholderAPI** expansions.
+   - Spawns all **9 Lobby Citizens NPCs**, **6 PvP Mode NPCs**, and **Elemental Master NPC**.
+   - Pre-seeds **7 Duels kits** (`Nodebuff`, `Sumo`, `Boxing`, `BuildUHC`, `Mace`, `Spear`, `Elytra`), **4 Duels arenas**, and **7 queues**.
+3. Wait until you see `[CyberBootstrap] [6/6] CyberCraft automatic setup COMPLETE!` — then join right away and play! Subsequent boots skip setup immediately (`state.yml` `completed: true`).
+
+*(Optional later in-game: design custom BedWars team islands/beds/shops inside `bedwars_arena1` via `/bw create` and SkyWars maps/chests inside `skywars_arena1` via `/sw`.)*
 
 ---
 

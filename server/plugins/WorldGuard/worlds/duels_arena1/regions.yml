@@ -1,0 +1,12 @@
+# WorldGuard regions for duels_arena1 (1.8 Classic Duels Colosseum)
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      mob-spawning: deny
+      passthrough: allow
+      tnt: deny
+    owners: {}
+    members: {}

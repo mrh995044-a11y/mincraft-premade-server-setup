@@ -59,7 +59,7 @@ items:
       - '&b&lFEATURES'
       - ' &8• &7Land claiming &8(&aGriefPrevention&8)'
       - ' &8• &7Player shops &8(&aQuickShop&8)'
-      - ' &8• &7Auction house &8(&aAuctionHouse&8)'
+      - ' &8• &7Auction house &8(&aCrazyAuctions&8)'
       - ' &8• &7Jobs &8(&aJobs Reborn&8)'
       - ''
       - '&e&lNETWORK ONLINE &8» &f%online%'
@@ -141,10 +141,10 @@ items:
       - '&e&lCLICK TO JOIN'
     left_click_commands:
       - '[close]'
-      - '[player] sw join'
+      - '[player] sw'
     right_click_commands:
       - '[close]'
-      - '[player] sw join'
+      - '[player] sw'
 
   # --- ROW 4: PvP MODES (1.8 DUELS + 1.21 MACE / SPEAR / ELYTRA) ----------
   'duels':

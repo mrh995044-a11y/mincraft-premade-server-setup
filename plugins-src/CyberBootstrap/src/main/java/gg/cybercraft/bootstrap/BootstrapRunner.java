@@ -1,0 +1,469 @@
+package gg.cybercraft.bootstrap;
+
+import org.bukkit.Bukkit;
+import org.bukkit.GameRules;
+import org.bukkit.World;
+import org.bukkit.Material;
+import org.bukkit.command.ConsoleCommandSender;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class BootstrapRunner {
+
+    private final CyberBootstrapPlugin plugin;
+    private final ArenaBuilder arenaBuilder;
+    private final DuelsSeeder duelsSeeder;
+
+    public BootstrapRunner(CyberBootstrapPlugin plugin) {
+        this.plugin = plugin;
+        this.arenaBuilder = new ArenaBuilder(plugin);
+        this.duelsSeeder = new DuelsSeeder(plugin);
+    }
+
+    public void start() {
+        plugin.getLogger().info("========================================================");
+        plugin.getLogger().info(" Starting CyberCraft automated first-boot setup...");
+        plugin.getLogger().info("========================================================");
+
+        phase1LobbyAndWorlds();
+    }
+
+    private void phase1LobbyAndWorlds() {
+        World lobby = Bukkit.getWorld("world");
+        if (lobby != null) {
+            arenaBuilder.buildCyberLobbyHub(lobby);
+            lobby.setSpawnLocation(0, 65, 2, 180.0f, 0.0f);
+            plugin.getLogger().info("[1/6] Cyber-Lobby hub plaza built at world (0, 65, 2).");
+        }
+
+        if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+            List<String> mvGlobal = List.of(
+                    "mv config world.enforce-access true",
+                    "mv config messaging.enable-chat-prefix false",
+                    "mv config teleport.teleport-intercept true",
+                    "mv config spawn.first-spawn-override true",
+                    "mv config spawn.first-spawn-location world",
+                    "mv config misc.debug-permissions false",
+                    "mv config misc.global-debug 0",
+                    "mv config misc.silent-start true",
+                    "mv import world normal --no-structures"
+            );
+            dispatchAll(mvGlobal);
+        }
+
+        List<String> createWorlds = new ArrayList<>();
+        addCreateIfMissing(createWorlds, "cyber_survival", "mv create cyber_survival normal");
+        addCreateIfMissing(createWorlds, "cyber_survival_nether", "mv create cyber_survival_nether nether");
+        addCreateIfMissing(createWorlds, "cyber_survival_the_end", "mv create cyber_survival_the_end end");
+        addCreateIfMissing(createWorlds, "elemental_smp", "mv create elemental_smp normal");
+        addCreateIfMissing(createWorlds, "elemental_smp_nether", "mv create elemental_smp_nether nether");
+        addCreateIfMissing(createWorlds, "elemental_smp_the_end", "mv create elemental_smp_the_end end");
+
+        String voidFlags = " normal -t FLAT --no-structures --no-adjust-spawn --generator-settings {\"layers\":[],\"biome\":\"minecraft:the_void\"}";
+        for (String arenaWorld : List.of("bedwars_arena1", "skywars_arena1", "duels_arena1",
+                "pvp_mace", "pvp_spear", "pvp_elytra")) {
+            addCreateIfMissing(createWorlds, arenaWorld, "mv create " + arenaWorld + voidFlags);
+        }
+
+        dispatchBatch(createWorlds, 1, 5L, this::phase2WorldSettingsAndArenas);
+    }
+
+    private void addCreateIfMissing(List<String> cmds, String worldName, String command) {
+        if (Bukkit.getWorld(worldName) == null) {
+            cmds.add(command);
+        }
+    }
+
+    private void phase2WorldSettingsAndArenas() {
+        plugin.getLogger().info("[2/6] Configuring world rules, borders, spawns, and building arenas...");
+
+        // Multiverse per-world properties
+        if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+            List<String> props = List.of(
+                    "mv entity-spawn-config modify cyber_survival animal set spawn true",
+                    "mv entity-spawn-config modify cyber_survival monster set spawn true",
+                    "mv modify cyber_survival set pvp true",
+                    "mv modify cyber_survival set gamemode survival",
+                    "mv modify cyber_survival set hunger true",
+
+                    "mv entity-spawn-config modify elemental_smp animal set spawn true",
+                    "mv entity-spawn-config modify elemental_smp monster set spawn true",
+                    "mv modify elemental_smp set pvp true",
+                    "mv modify elemental_smp set gamemode survival",
+                    "mv modify elemental_smp set hunger true",
+
+                    "mv entity-spawn-config modify elemental_smp_nether animal set spawn true",
+                    "mv entity-spawn-config modify elemental_smp_nether monster set spawn true",
+                    "mv modify elemental_smp_nether set pvp true",
+                    "mv modify elemental_smp_nether set gamemode survival",
+                    "mv modify elemental_smp_nether set hunger true",
+
+                    "mv entity-spawn-config modify elemental_smp_the_end animal set spawn true",
+                    "mv entity-spawn-config modify elemental_smp_the_end monster set spawn true",
+                    "mv modify elemental_smp_the_end set pvp true",
+                    "mv modify elemental_smp_the_end set gamemode survival",
+                    "mv modify elemental_smp_the_end set hunger true",
+
+                    "mv entity-spawn-config modify world animal set spawn false",
+                    "mv entity-spawn-config modify world monster set spawn false",
+                    "mv modify world set pvp false",
+                    "mv modify world set gamemode adventure",
+                    "mv modify world set hunger false",
+                    "mv modify world set auto-heal true",
+                    "mv setspawn world:0.5,65,2.5,180,0 --unsafe",
+
+                    "mv entity-spawn-config modify bedwars_arena1 animal set spawn false",
+                    "mv entity-spawn-config modify bedwars_arena1 monster set spawn false",
+                    "mv modify bedwars_arena1 set pvp true",
+                    "mv modify bedwars_arena1 set hunger false",
+
+                    "mv entity-spawn-config modify skywars_arena1 animal set spawn false",
+                    "mv entity-spawn-config modify skywars_arena1 monster set spawn false",
+                    "mv modify skywars_arena1 set pvp true",
+                    "mv modify skywars_arena1 set hunger false",
+
+                    "mv entity-spawn-config modify duels_arena1 animal set spawn false",
+                    "mv entity-spawn-config modify duels_arena1 monster set spawn false",
+                    "mv modify duels_arena1 set pvp true",
+                    "mv modify duels_arena1 set hunger false",
+
+                    "mv entity-spawn-config modify pvp_mace animal set spawn false",
+                    "mv entity-spawn-config modify pvp_mace monster set spawn false",
+                    "mv modify pvp_mace set pvp true",
+                    "mv modify pvp_mace set hunger false",
+                    "mv modify pvp_mace set respawn-world pvp_mace",
+                    "mv setspawn pvp_mace:0.5,68,0.5,0,0 --unsafe",
+
+                    "mv entity-spawn-config modify pvp_spear animal set spawn false",
+                    "mv entity-spawn-config modify pvp_spear monster set spawn false",
+                    "mv modify pvp_spear set pvp true",
+                    "mv modify pvp_spear set hunger false",
+                    "mv modify pvp_spear set respawn-world pvp_spear",
+                    "mv setspawn pvp_spear:0.5,63,-17.5,0,0 --unsafe",
+
+                    "mv entity-spawn-config modify pvp_elytra animal set spawn false",
+                    "mv entity-spawn-config modify pvp_elytra monster set spawn false",
+                    "mv modify pvp_elytra set pvp true",
+                    "mv modify pvp_elytra set hunger false",
+                    "mv modify pvp_elytra set respawn-world pvp_elytra",
+                    "mv setspawn pvp_elytra:0.5,66,0.5,0,0 --unsafe"
+            );
+            dispatchAll(props);
+        }
+
+        // World borders + GameRules via native Paper/Bukkit API
+        setBorder("world", 600);
+        setBorder("cyber_survival", 10000);
+        setBorder("cyber_survival_nether", 4000);
+        setBorder("cyber_survival_the_end", 4000);
+        setBorder("elemental_smp", 7000);
+        setBorder("elemental_smp_nether", 3000);
+        setBorder("elemental_smp_the_end", 3000);
+        setBorder("bedwars_arena1", 600);
+        setBorder("skywars_arena1", 600);
+        setBorder("duels_arena1", 600);
+        setBorder("pvp_mace", 600);
+        setBorder("pvp_spear", 600);
+        setBorder("pvp_elytra", 800);
+
+        configureLobbyAndArenaGameRules();
+
+        // Build safe waiting pads + 1.8 Duels Colosseum
+        arenaBuilder.buildClassicDuelsColosseum(Bukkit.getWorld("duels_arena1"));
+        arenaBuilder.buildSafeWaitingPad(Bukkit.getWorld("bedwars_arena1"), Material.RED_STAINED_GLASS);
+        arenaBuilder.buildSafeWaitingPad(Bukkit.getWorld("skywars_arena1"), Material.YELLOW_STAINED_GLASS);
+
+        // Set arena and survival spawns
+        setSpawn("pvp_mace", 0, 68, 0, 0.0f, 0.0f);
+        setSpawn("pvp_spear", 0, 63, -18, 0.0f, 0.0f);
+        setSpawn("pvp_elytra", 0, 66, 0, 0.0f, 0.0f);
+        setSpawn("duels_arena1", 0, 65, 0, 0.0f, 0.0f);
+        setSpawn("bedwars_arena1", 0, 65, 0, 0.0f, 0.0f);
+        setSpawn("skywars_arena1", 0, 65, 0, 0.0f, 0.0f);
+        setSurfaceSpawn("cyber_survival");
+        setSurfaceSpawn("elemental_smp");
+
+        // Build the 3 custom 1.21 PvP Arenas + 1v1 courts from setup/arena-builds/*.txt
+        List<ArenaBuilder.BlockOp> ops = arenaBuilder.loadBundledArenaOps();
+        arenaBuilder.executeBlockOpsAsyncTicked(ops, this::phase3RanksInventoriesPapi);
+    }
+
+    private void phase3RanksInventoriesPapi() {
+        plugin.getLogger().info("[3/6] Arena builds finished. Applying LuckPerms ranks, MV-Inventories, PAPI, WorldGuard...");
+
+        // Multiverse-Inventories v5 groups
+        if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Inventories")) {
+            dispatchAll(List.of(
+                    "mvinv create-group survival cyber_survival,cyber_survival_nether,cyber_survival_the_end all",
+                    "mvinv create-group elemental_smp elemental_smp,elemental_smp_nether,elemental_smp_the_end all",
+                    "mvinv create-group mace_ffa pvp_mace all",
+                    "mvinv create-group spear_ffa pvp_spear all",
+                    "mvinv create-group elytra_ffa pvp_elytra all"
+            ));
+        }
+
+        // WorldGuard reload so newly created worlds load pre-staged regions.yml
+        if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wg reload");
+        }
+
+        // PlaceholderAPI expansions
+        if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            dispatchAll(List.of(
+                    "papi ecloud download Vault",
+                    "papi ecloud download Player",
+                    "papi ecloud download Server",
+                    "papi ecloud download Statistic",
+                    "papi ecloud download Essentials",
+                    "papi ecloud download Multiverse-Core"
+            ));
+            Bukkit.getScheduler().runTaskLater(plugin, () ->
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "papi reload"), 120L);
+        }
+
+        // LuckPerms commands
+        List<String> lpCmds = new ArrayList<>();
+        if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+            lpCmds = loadBundledCommands("luckperms-setup.txt");
+        }
+        dispatchBatch(lpCmds, 25, 2L, this::phase4CitizensNpcs);
+    }
+
+    private void phase4CitizensNpcs() {
+        plugin.getLogger().info("[4/6] Spawning Citizens Lobby & Arena NPCs...");
+
+        if (Bukkit.getPluginManager().isPluginEnabled("Citizens") && citizensIsEmpty()) {
+            List<String> npcCmds = new ArrayList<>(List.of(
+                    // 9 Cyber-Lobby NPCs arranged in a semicircle facing spawn (0.5, 65, 2.5)
+                    "npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0",
+                    "npc command add mv tp %player% bedwars_arena1",
+                    "npc lookclose --range 4",
+
+                    "npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0",
+                    "npc command add -p sw",
+                    "npc lookclose --range 4",
+
+                    "npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0",
+                    "npc command add -p queue",
+                    "npc lookclose --range 4",
+
+                    "npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0",
+                    "npc command add mv tp %player% pvp_mace",
+                    "npc lookclose --range 4",
+
+                    "npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0",
+                    "npc command add -p dm open gameselector",
+                    "npc lookclose --range 4",
+
+                    "npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0",
+                    "npc command add mv tp %player% pvp_spear",
+                    "npc lookclose --range 4",
+
+                    "npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0",
+                    "npc command add mv tp %player% pvp_elytra",
+                    "npc lookclose --range 4",
+
+                    "npc create &6&lELEMENTAL SMP --type PLAYER --at 10.5:65:-9.5:world:0:0",
+                    "npc command add mv tp %player% elemental_smp",
+                    "npc lookclose --range 4",
+
+                    "npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0",
+                    "npc command add mv tp %player% cyber_survival",
+                    "npc lookclose --range 4",
+
+                    // PvP Mode FFA Kit + Back-to-Lobby NPCs
+                    "npc create &5&lGET MACE KIT --type PLAYER --at 2.5:68:2.5:pvp_mace:135:0",
+                    "npc command add clear %player%",
+                    "npc command add kit mace %player% --cooldown 15",
+                    "npc create &c&lBACK TO LOBBY --type PLAYER --at -1.5:68:2.5:pvp_mace:-135:0",
+                    "npc command add mv tp %player% world",
+
+                    "npc create &3&lGET SPEAR KIT --type PLAYER --at 2.5:63:-17.5:pvp_spear:135:0",
+                    "npc command add clear %player%",
+                    "npc command add kit spear %player% --cooldown 15",
+                    "npc create &c&lBACK TO LOBBY --type PLAYER --at -1.5:63:-17.5:pvp_spear:-135:0",
+                    "npc command add mv tp %player% world",
+
+                    "npc create &b&lGET ELYTRA KIT --type PLAYER --at 2.5:66:2.5:pvp_elytra:135:0",
+                    "npc command add clear %player%",
+                    "npc command add kit elytra %player% --cooldown 15",
+                    "npc create &c&lBACK TO LOBBY --type PLAYER --at -1.5:66:2.5:pvp_elytra:-135:0",
+                    "npc command add mv tp %player% world"
+            ));
+
+            World elementalWorld = Bukkit.getWorld("elemental_smp");
+            if (elementalWorld != null) {
+                int ex = elementalWorld.getSpawnLocation().getBlockX() + 3;
+                int ez = elementalWorld.getSpawnLocation().getBlockZ() + 3;
+                int ey = Math.max(64, elementalWorld.getHighestBlockYAt(ex, ez) + 1);
+                npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at "
+                        + (ex + 0.5) + ":" + ey + ":" + (ez + 0.5) + ":elemental_smp:135:0");
+                npcCmds.add("npc command add -p element");
+                npcCmds.add("npc lookclose --range 4");
+            }
+
+            npcCmds.add("citizens save");
+            dispatchBatch(npcCmds, 8, 2L, this::phase5DuelsAndFinish);
+            return;
+        }
+
+        phase5DuelsAndFinish();
+    }
+
+    private void phase5DuelsAndFinish() {
+        plugin.getLogger().info("[5/6] Seeding Duels 1.8 & 1.21 kits, arenas, and queues...");
+        duelsSeeder.seedAndReload();
+
+        plugin.markCompleted();
+        plugin.getLogger().info("========================================================");
+        plugin.getLogger().info(" [6/6] CyberCraft automatic setup COMPLETE!");
+        plugin.getLogger().info(" Lobby, 13 worlds, 1.21 PvP arenas, Duels, LuckPerms,");
+        plugin.getLogger().info(" MV-Inventories, WorldGuard, and NPCs are live.");
+        plugin.getLogger().info("========================================================");
+    }
+
+    private boolean citizensIsEmpty() {
+        File saves = new File(plugin.getDataFolder().getParentFile(), "Citizens/saves.yml");
+        if (!saves.exists() || saves.length() == 0) {
+            return true;
+        }
+        try {
+            String content = Files.readString(saves.toPath(), StandardCharsets.UTF_8);
+            return !content.contains("npc:");
+        } catch (IOException ex) {
+            return false;
+        }
+    }
+
+    private void configureLobbyAndArenaGameRules() {
+        World lobby = Bukkit.getWorld("world");
+        if (lobby != null) {
+            lobby.setGameRule(GameRules.ADVANCE_TIME, false);
+            lobby.setGameRule(GameRules.ADVANCE_WEATHER, false);
+            lobby.setGameRule(GameRules.SPAWN_MOBS, false);
+            lobby.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
+            lobby.setGameRule(GameRules.RESPAWN_RADIUS, 0);
+            lobby.setTime(6000L);
+            lobby.setStorm(false);
+        }
+
+        for (String arenaName : List.of("bedwars_arena1", "skywars_arena1", "duels_arena1",
+                "pvp_mace", "pvp_spear", "pvp_elytra")) {
+            World w = Bukkit.getWorld(arenaName);
+            if (w == null) continue;
+            w.setGameRule(GameRules.ADVANCE_TIME, false);
+            w.setGameRule(GameRules.ADVANCE_WEATHER, false);
+            w.setGameRule(GameRules.SPAWN_MOBS, false);
+            w.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
+            w.setGameRule(GameRules.IMMEDIATE_RESPAWN, true);
+            w.setGameRule(GameRules.RESPAWN_RADIUS, 0);
+            w.setTime(6000L);
+            w.setStorm(false);
+        }
+    }
+
+    private void setBorder(String worldName, double diameter) {
+        World w = Bukkit.getWorld(worldName);
+        if (w != null) {
+            w.getWorldBorder().setCenter(0.0, 0.0);
+            w.getWorldBorder().setSize(diameter);
+        }
+    }
+
+    private void setSpawn(String worldName, int x, int y, int z, float yaw, float pitch) {
+        World w = Bukkit.getWorld(worldName);
+        if (w != null) {
+            w.setSpawnLocation(x, y, z, yaw, pitch);
+        }
+    }
+
+    private void setSurfaceSpawn(String worldName) {
+        World w = Bukkit.getWorld(worldName);
+        if (w != null) {
+            int highest = w.getHighestBlockYAt(0, 0);
+            int spawnY = Math.max(64, highest + 1);
+            if (!w.getBlockAt(0, highest, 0).getType().isSolid()) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        w.getBlockAt(dx, spawnY - 1, dz).setType(Material.POLISHED_ANDESITE, false);
+                    }
+                }
+            }
+            w.setSpawnLocation(0, spawnY, 0, 0.0f, 0.0f);
+            if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        "mv setspawn " + worldName + ":0.5," + spawnY + ",0.5,0,0 --unsafe");
+            }
+        }
+    }
+
+    private List<String> loadBundledCommands(String resourcePath) {
+        List<String> cmds = new ArrayList<>();
+        try (InputStream in = plugin.getResource(resourcePath)) {
+            if (in == null) {
+                plugin.getLogger().warning("Missing resource: " + resourcePath);
+                return cmds;
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String trimmed = line.trim();
+                    if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                        continue;
+                    }
+                    if (trimmed.startsWith("/")) {
+                        trimmed = trimmed.substring(1);
+                    }
+                    cmds.add(trimmed);
+                }
+            }
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Failed reading " + resourcePath + ": " + ex.getMessage());
+        }
+        return cmds;
+    }
+
+    private void dispatchAll(List<String> commands) {
+        ConsoleCommandSender console = Bukkit.getConsoleSender();
+        for (String cmd : commands) {
+            try {
+                Bukkit.dispatchCommand(console, cmd);
+            } catch (Throwable ex) {
+                plugin.getLogger().warning("Command failed [" + cmd + "]: " + ex.getMessage());
+            }
+        }
+    }
+
+    private void dispatchBatch(List<String> commands, int perSlice, long periodTicks, Runnable onComplete) {
+        if (commands.isEmpty()) {
+            onComplete.run();
+            return;
+        }
+        final int[] idx = {0};
+        ConsoleCommandSender console = Bukkit.getConsoleSender();
+        Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            int count = 0;
+            while (idx[0] < commands.size() && count < perSlice) {
+                String cmd = commands.get(idx[0]++);
+                try {
+                    Bukkit.dispatchCommand(console, cmd);
+                } catch (Throwable ex) {
+                    plugin.getLogger().warning("Command failed [" + cmd + "]: " + ex.getMessage());
+                }
+                count++;
+            }
+            if (idx[0] >= commands.size()) {
+                task.cancel();
+                onComplete.run();
+            }
+        }, 2L, periodTicks);
+    }
+}

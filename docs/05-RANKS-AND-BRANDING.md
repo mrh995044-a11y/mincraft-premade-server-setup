@@ -247,7 +247,7 @@ command, and the amount is gated by DeluxeMenus' own `has money` requirement
 so nothing is taken if the click is denied.
 
 The economy loop that feeds it: **Jobs Reborn** (earn) → **QuickShop-Hikari**
-/ **AuctionHouse** (trade) → **rank shop** (spend). All three prices are
+/ **CrazyAuctions** (`/ah`, trade) → **rank shop** (spend). All three prices are
 calibrated against the job caps in `plugins/Jobs/config.yml`
 (`MaxLevel: 100`, `MoneyLevelCurve: 0.5`) so a dedicated player reaches
 `overlord` in weeks, not days.

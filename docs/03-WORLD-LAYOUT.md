@@ -107,9 +107,9 @@ Three separate arena worlds, all void:
   `unsupported-settings.disable-world-ticking-when-empty: true` in
   `server/per-world/<arena>/paper-world.yml`, an arena world with no players in
   it performs **zero** chunk ticking and **zero** block-entity ticking.
-- **One world per gamemode, not per arena.** BedWars1058 keeps every arena
+- **One world per gamemode, not per arena.** BedWars2023 keeps every arena
   inside a single world as sub-regions, so all your BedWars arenas share one
-  chunk cache. SkyWarsReloaded and Duels work the same way.
+  chunk cache. RealSkywars and Duels Optimised work the same way.
 
 ### Why separate Nether/End worlds
 
@@ -215,7 +215,7 @@ regenerates its own config from code, so CyberCraft does not ship a
 |---|---|---|
 | **DeluxeMenus** game selector | `/menu`, `/servers`, `/play` | `[console] mv tp %player_name% <world>` |
 | **Citizens NPCs** | The lobby's "portal" NPCs | `/npc command add mv tp %player% <world>` |
-| **Minigame plugins** | BedWars/SkyWars/Duels join | Their own `/bw join`, `/sw join`, `/duel` |
+| **Minigame plugins** | BedWars/SkyWars/Duels join | Their own `/bw join`, `/sw`, `/queue` or `/duel` |
 
 The selector and NPCs both use `[console] mv tp`, so **players need no
 Multiverse permissions at all**. The command is a fixed string with a

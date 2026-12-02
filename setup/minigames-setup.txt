@@ -17,14 +17,14 @@
 # ============================================================================
 
 # ---------------------------------------------------------------------------
-# BEDWARS - BedWars1058
+# BEDWARS - BedWars2023 (1.21.11 fork of BedWars1058)
 #
-# Why BedWars1058 over ScreamingBedWars on 2 vCores:
-#   * BedWars1058 keeps every arena inside ONE world (arena groups are
+# Why BedWars2023 over ScreamingBedWars on 2 vCores:
+#   * BedWars2023 keeps every arena inside ONE world (arena groups are
 #     sub-regions), so the chunk cache is shared across all arenas.
 #   * ScreamingBedWars creates one world PER arena, which multiplies your
 #     world count, your region-file handles and your per-world tick loops.
-#   * BedWars1058 ships its own shop, stats, holograms and leaderboard signs,
+#   * BedWars2023 ships its own shop, stats, holograms and leaderboard signs,
 #     so you install ONE jar instead of three.
 #
 # Create an arena (stand at the arena lobby spawn):
@@ -47,33 +47,27 @@ bw pause <arenaName>               # take it out of rotation while editing
 bw reload
 
 # ---------------------------------------------------------------------------
-# SKYWARS - SkyWarsReloaded
+# SKYWARS - RealSkywars (aliases: /sw, /rsw)
 #
-sw config setworld skywars_arena1
-sw createarena <arenaName>
-sw setspawn <arenaName> 1            # spawn point 1..N (one per player)
-sw setlobby <arenaName>
-sw setchest <arenaName>              # marks the chest you are looking at
-sw setmainlobby
+# CyberBootstrap builds a safe quartz waiting platform at (0, 64, 0) inside
+# `skywars_arena1`. To add playable SkyWars islands & chest tiers in-game:
+mv tp skywars_arena1
+sw                                 # opens the RealSkywars Admin setup menu
+# Or follow the in-game wizard to create/import maps, cages, chest tiers,
+# and set the return lobby to `world` (0, 65, 2).
+# Players open the SkyWars map selector with `/sw` or via `/menu`.
 sw reload
 
-# SkyWarsReloaded regenerates each arena world after every match. Point it at
-# the shared void world and keep the arena footprint SMALL (< 128 blocks) -
-# regeneration cost is proportional to arena size.
+# Keep arena footprints compact (< 128 blocks) so post-match schematic/block
+# resets stay instant on 2 vCores.
 
 # ---------------------------------------------------------------------------
-# DUELS - Duels (Realized)
+# DUELS - Duels Optimised (1.8 + 1.21 Mace/Spear/Elytra)
 #
-# First set the return lobby (stand in Cyber-Lobby):
-duels setlobby
-
-# Create a 1.8 duel arena while standing INSIDE duels_arena1:
-mv tp duels_arena1
-duels create arena1
-duels set arena1 1                       # stand at spawn 1
-duels set arena1 2                       # stand at spawn 2
-
-# Classic 1.8 kits (hold/equip the kit items in your inventory, then save):
+# NOTE: CyberBootstrap automatically seeds starter arenas (`arena1`, `mace1`,
+# `spear1`, `elytra1`), kits (`Nodebuff`, `Sumo`, `Boxing`, `BuildUHC`, `Mace`,
+# `Spear`, `Elytra`), and `/queue` entries on first boot!
+# Use the commands below only if you want to add MORE duel arenas or edit kits:
 duels savekit Nodebuff
 duels savekit Sumo
 duels savekit Boxing

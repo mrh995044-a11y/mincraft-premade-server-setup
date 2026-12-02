@@ -1,0 +1,29 @@
+# WorldGuard regions for cyber_survival (Spawn Town Safezone)
+regions:
+  survival_spawn:
+    type: cuboid
+    min:
+      x: -48
+      y: -64
+      z: -48
+    max:
+      x: 48
+      y: 319
+      z: 48
+    priority: 10
+    flags:
+      passthrough: deny
+      build: deny
+      pvp: deny
+      mob-spawning: deny
+      chest-access: deny
+      invincible: allow
+      feed-delay: 3
+      feed-amount: 20
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

@@ -344,6 +344,12 @@ def main() -> int:
         "plugins-src/CyberElementalSMP/pom.xml",
         "plugins-src/CyberElementalSMP/src/main/resources/plugin.yml",
         "plugins-src/CyberElementalSMP/src/main/java/gg/cybercraft/elementalsmp/ElementalSmpPlugin.java",
+        "plugins-src/CyberBootstrap/pom.xml",
+        "plugins-src/CyberBootstrap/src/main/resources/plugin.yml",
+        "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/CyberBootstrapPlugin.java",
+        "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/ArenaBuilder.java",
+        "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/DuelsSeeder.java",
+        "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/BootstrapRunner.java",
         "setup/arena-builds/README.md",
         "setup/arena-builds/mace-colosseum.txt",
         "setup/arena-builds/spear-abyss.txt",
@@ -402,6 +408,13 @@ def main() -> int:
         "server/plugins/ViaRewind/config.yml",
         "server/plugins/ViaVersion/config.yml",
         "server/plugins/WorldGuard/config.yml",
+        "server/plugins/WorldGuard/worlds/world/regions.yml",
+        "server/plugins/WorldGuard/worlds/cyber_survival/regions.yml",
+        "server/plugins/WorldGuard/worlds/elemental_smp/regions.yml",
+        "server/plugins/WorldGuard/worlds/pvp_mace/regions.yml",
+        "server/plugins/WorldGuard/worlds/pvp_spear/regions.yml",
+        "server/plugins/WorldGuard/worlds/pvp_elytra/regions.yml",
+        "server/plugins/WorldGuard/worlds/duels_arena1/regions.yml",
     ]
     for rel in expected_plugin_configs:
         if not (root / rel).exists():

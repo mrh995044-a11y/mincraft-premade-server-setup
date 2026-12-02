@@ -7,6 +7,8 @@ on:
       - 'server/**'
       - 'plugins-src/**'
       - 'setup/download-plugins.py'
+      - 'setup/luckperms-setup.txt'
+      - 'setup/arena-builds/**'
       - '.github/workflows/build-zampto-bundle.yml'
 
 jobs:
@@ -25,7 +27,7 @@ jobs:
         run: |
           mkdir -p zampto-bundle
           cp -a server/. zampto-bundle/
-          python3 setup/download-plugins.py zampto-bundle --allow-partial
+          python3 setup/download-plugins.py zampto-bundle
 
           # Pre-place per-world Paper configs into the 13 world folders (no SSH needed on Zampto)
           for wdir in zampto-bundle/per-world/*; do
@@ -36,20 +38,20 @@ jobs:
           rm -rf zampto-bundle/per-world
 
           cat > zampto-bundle/ZAMPTO-START-HERE.txt <<'TXT'
-          CyberCraft Ready-to-Upload Bundle for Zampto.net
-          ================================================
+          CyberCraft Turnkey Server Bundle (Purpur 1.21.11)
+          ==================================================
 
-          1. BEFORE STARTING:
+          EVERY plugin (26 jars) + Purpur 1.21.11 + CyberBootstrap + CyberElementalSMP
+          + pre-configured WorldGuard regions + per-world Paper configs are ALREADY
+          included in this archive. Zero manual SpigotMC downloads needed!
+
+          1. BEFORE OR AFTER EXTRACTING:
              - Open server.properties and change:
                  server-port=25565
                to your server's exact Port shown in Zampto Network / Allocations!
-             - Drop these 2 SpigotMC browser-download plugins into plugins/:
-                 1) AuctionHouse (klugemonkey):
-                    https://www.spigotmc.org/resources/auctionhouse.61836/
-                 2) SkyWarsReloaded UPDATED (lukasvdgaag):
-                    https://www.spigotmc.org/resources/skywarsreloaded-updated-recoded-1-17-support-new-features-1-8x-1-17x.69436/
+             - (eula.txt is already set to eula=true)
 
-          2. UPLOAD TO ZAMPTO:
+          2. UPLOAD & EXTRACT TO HOST:
              - Upload this zip via Zampto Files or SFTP to /home/container/
              - Unarchive in File Manager, then DELETE the .zip to save disk space!
 
@@ -57,10 +59,21 @@ jobs:
              - Docker Image: Java 21
              - Server Jar File: purpur.jar
 
-          4. FIRST BOOT & CONSOLE SETUP:
-             - Start once until "Done!", then stop and confirm <world>/paper-world.yml
-               remained intact. Start again and paste setup/*.txt scripts in Console.
-             - See docs/11-ZAMPTO-HOSTING-GUIDE.md in the repo for full steps + 10 GB disk tips.
+          4. PRESS START (100% AUTOMATIC FIRST-BOOT SETUP):
+             - CyberBootstrap runs ONCE on first boot and automatically:
+                 * Builds the Cyber-Lobby Spawn Plaza at world (0, 65, 2)
+                 * Creates all 12 extra worlds + borders + gamerules + spawns
+                 * Builds Neon Colosseum (pvp_mace), Abyssal Trench (pvp_spear),
+                   Skyforge (pvp_elytra) + 1v1 courts + 1.8 Duel Colosseum (duels_arena1)
+                 * Configures LuckPerms (8 ranks + permissions), MV-Inventories
+                   isolation, WorldGuard regions, PlaceholderAPI expansions,
+                   all Lobby & Arena Citizens NPCs, and 7 Duels kits/arenas/queues!
+             - Once console prints "CyberCraft automatic setup COMPLETE!", join and play!
+
+          5. OPTIONAL IN-GAME ADDITIONS LATER:
+             - BedWars & SkyWars maps: use `/bw create` in `bedwars_arena1` and `/sw`
+               in `skywars_arena1` when ready to design custom team islands/chests.
+             - World pre-generation: see docs/11-ZAMPTO-HOSTING-GUIDE.md for Chunky tips.
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 

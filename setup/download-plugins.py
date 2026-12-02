@@ -2,13 +2,10 @@
 """
 CyberCraft official plugin & server downloader.
 
-Downloads Purpur 1.21.11 plus all API-accessible official plugin jars straight
-from PurpurMC, LuckPerms metadata, GitHub Releases, Modrinth, Hangar, and
-official Jenkins servers, verifying every jar has a valid ZIP header.
-
-Proprietary / Cloudflare-gated SpigotMC plugins (AuctionHouse, SkyWarsReloaded)
-cannot be downloaded non-interactively and are printed at the end with their
-exact official SpigotMC links.
+Downloads Purpur 1.21.11 plus ALL 24 external API-accessible official plugin
+jars straight from PurpurMC, LuckPerms metadata, GitHub Releases, Modrinth,
+Hangar, and official Jenkins servers, and compiles CyberElementalSMP +
+CyberBootstrap when Maven + JDK 21 are available.
 
 Usage:
     python3 setup/download-plugins.py [server_dir] [--no-temp] [--skip-purpur]
@@ -119,16 +116,17 @@ def pick_jenkins_jar(job_url: str, pattern: str) -> tuple[str, str]:
     raise RuntimeError(f"No artifact matching /{pattern}/ at {job_url}")
 
 
-def build_elemental_smp(repo_root: Path, plugins_dir: Path) -> bool:
-    src = repo_root / "plugins-src" / "CyberElementalSMP"
+def build_maven_plugin(repo_root: Path, plugins_dir: Path, name: str) -> bool:
+    src = repo_root / "plugins-src" / name
     mvn = shutil.which("mvn")
     if not src.is_dir() or not mvn:
         return False
-    print("[BUILD] CyberElementalSMP-1.0.0.jar via Maven...")
+    jar_name = f"{name}-1.0.0.jar"
+    print(f"[BUILD] {jar_name} via Maven...")
     res = subprocess.run([mvn, "-B", "-q", "clean", "package"], cwd=str(src))
     if res.returncode != 0:
-        raise RuntimeError("Maven build failed for CyberElementalSMP")
-    jar = src / "target" / "CyberElementalSMP-1.0.0.jar"
+        raise RuntimeError(f"Maven build failed for {name}")
+    jar = src / "target" / jar_name
     if not jar.is_file():
         raise RuntimeError(f"Expected built jar not found: {jar}")
     shutil.copy2(jar, plugins_dir / jar.name)
@@ -160,14 +158,15 @@ def main() -> int:
             failures.append(f"purpur.jar: {exc}")
             print(f"  FAIL purpur.jar: {exc}", file=sys.stderr)
 
-    # Custom CyberElementalSMP plugin (builds locally if Maven + JDK 21 are installed)
-    try:
-        built = build_elemental_smp(repo_root, plugins_dir)
-        if not built:
-            print("[SKIP] CyberElementalSMP-1.0.0.jar (mvn not found — grab from GitHub Actions artifact or run 'mvn clean package')")
-    except Exception as exc:
-        failures.append(f"CyberElementalSMP: {exc}")
-        print(f"  FAIL CyberElementalSMP: {exc}", file=sys.stderr)
+    # Custom Java 21 plugins (build locally if Maven + JDK 21 are installed)
+    for custom_name in ("CyberElementalSMP", "CyberBootstrap"):
+        try:
+            built = build_maven_plugin(repo_root, plugins_dir, custom_name)
+            if not built:
+                print(f"[SKIP] {custom_name}-1.0.0.jar (mvn not found — grab from GitHub Actions bundle or run 'mvn clean package')")
+        except Exception as exc:
+            failures.append(f"{custom_name}: {exc}")
+            print(f"  FAIL {custom_name}: {exc}", file=sys.stderr)
 
     # Define download tasks: (label, resolver_callable)
     tasks: list[tuple[str, callable]] = [
@@ -196,7 +195,9 @@ def main() -> int:
         ("Citizens2", lambda: pick_jenkins_jar("https://ci.citizensnpcs.co/job/Citizens2", r"^Citizens-.*\.jar$")),
         ("Jobs", lambda: pick_github_asset("Zrips/Jobs", r"Jobs[\d.]+\.jar")),
         ("QuickShop-Hikari", lambda: pick_github_asset("QuickShop-Community/QuickShop-Hikari", r"QuickShop-Hikari-[\d.]+\.jar")),
+        ("CrazyAuctions", lambda: pick_github_asset("Crazy-Crew/CrazyAuctions", r"CrazyAuctions-.*\.jar")),
         ("BedWars2023", lambda: pick_github_asset("tomkeuper/BedWars2023", r"BedWars-[\d.]+\.jar")),
+        ("RealSkywars", lambda: pick_modrinth_jar("realskywars")),
         ("Duels-Optimised", lambda: pick_modrinth_jar("duels-optimised")),
         ("OldCombatMechanics", lambda: pick_github_asset("kernitus/BukkitOldCombatMechanics", r"OldCombatMechanics\.jar")),
     ]
@@ -227,19 +228,26 @@ def main() -> int:
                     continue
                 except Exception:
                     pass
+            if label == "CrazyAuctions":
+                try:
+                    fname, furl = pick_modrinth_jar("crazyauctions")
+                    download_file(furl, plugins_dir / fname)
+                    print(f"  OK   {fname} (Modrinth fallback)")
+                    continue
+                except Exception:
+                    pass
             failures.append(f"{label}: {exc}")
             print(f"  FAIL {label}: {exc}", file=sys.stderr)
 
     print("\n" + "=" * 70)
     print(f"Finished into: {plugins_dir}")
-    print("\nMANUAL BROWSER DOWNLOADS REQUIRED (SpigotMC blocks automated curl):")
-    print("  1. AuctionHouse (klugemonkey):")
-    print("     https://www.spigotmc.org/resources/auctionhouse.61836/")
-    print("  2. SkyWarsReloaded UPDATED (lukasvdgaag, 1.21 support):")
-    print("     https://www.spigotmc.org/resources/skywarsreloaded-updated-recoded-1-17-support-new-features-1-8x-1-17x.69436/")
+    print("All official plugins resolved automatically — zero manual SpigotMC downloads needed!")
     if not shutil.which("mvn"):
-        print("  3. CyberElementalSMP-1.0.0.jar:")
-        print("     Download from GitHub Actions ('Build CyberElementalSMP') or build with JDK 21 + Maven.")
+        print("\nNOTE: Maven ('mvn') was not found on PATH, so custom plugins were skipped:")
+        print("  - CyberElementalSMP-1.0.0.jar")
+        print("  - CyberBootstrap-1.0.0.jar")
+        print("  Download the ready-to-upload zip from GitHub Actions ('Build CyberCraft Zampto Bundle')")
+        print("  or compile both in plugins-src/ with JDK 21 + Maven.")
     print("=" * 70)
 
     if failures:

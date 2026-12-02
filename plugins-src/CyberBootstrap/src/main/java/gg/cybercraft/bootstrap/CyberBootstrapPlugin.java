@@ -1,0 +1,126 @@
+package gg.cybercraft.bootstrap;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.server.ServerLoadEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.Objects;
+
+public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, CommandExecutor {
+
+    private File stateFile;
+    private YamlConfiguration stateConfig;
+    private boolean bootstrapStarted;
+    private boolean bootstrapRunning;
+
+    @Override
+    public void onEnable() {
+        if (!getDataFolder().exists() && !getDataFolder().mkdirs()) {
+            getLogger().warning("Could not create plugin data directory: " + getDataFolder());
+        }
+        stateFile = new File(getDataFolder(), "state.yml");
+        reloadState();
+
+        if (getCommand("cyberbootstrap") != null) {
+            Objects.requireNonNull(getCommand("cyberbootstrap")).setExecutor(this);
+        }
+
+        if (isCompleted()) {
+            getLogger().info("First-boot setup already completed (state.yml completed=true). Idle.");
+            return;
+        }
+
+        Bukkit.getPluginManager().registerEvents(this, this);
+        getLogger().info("First boot detected - scheduled CyberCraft automatic setup after ServerLoadEvent.");
+    }
+
+    @EventHandler
+    public void onServerLoad(ServerLoadEvent event) {
+        if (bootstrapStarted || isCompleted()) {
+            return;
+        }
+        bootstrapStarted = true;
+        Bukkit.getScheduler().runTaskLater(this, this::startBootstrap, 40L);
+    }
+
+    public boolean isCompleted() {
+        return stateConfig != null && stateConfig.getBoolean("completed", false);
+    }
+
+    private void reloadState() {
+        if (!stateFile.exists()) {
+            stateConfig = new YamlConfiguration();
+            stateConfig.set("completed", false);
+            saveState();
+        } else {
+            stateConfig = YamlConfiguration.loadConfiguration(stateFile);
+        }
+    }
+
+    public void markCompleted() {
+        stateConfig.set("completed", true);
+        stateConfig.set("completedAt", Instant.now().toString());
+        stateConfig.set("version", getPluginMeta().getVersion());
+        saveState();
+        bootstrapRunning = false;
+    }
+
+    public void resetState() {
+        stateConfig.set("completed", false);
+        stateConfig.set("resetAt", Instant.now().toString());
+        saveState();
+    }
+
+    private void saveState() {
+        try {
+            stateConfig.save(stateFile);
+        } catch (IOException ex) {
+            getLogger().warning("Failed to save state.yml: " + ex.getMessage());
+        }
+    }
+
+    private void startBootstrap() {
+        if (bootstrapRunning || isCompleted()) {
+            return;
+        }
+        bootstrapRunning = true;
+        new BootstrapRunner(this).start();
+    }
+
+    @Override
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
+                             @NotNull String label, @NotNull String[] args) {
+        if (!sender.hasPermission("cyberbootstrap.admin")) {
+            sender.sendMessage("No permission.");
+            return true;
+        }
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("rerun")) {
+            if (bootstrapRunning) {
+                sender.sendMessage("[CyberBootstrap] Setup is already running.");
+                return true;
+            }
+            resetState();
+            bootstrapStarted = true;
+            sender.sendMessage("[CyberBootstrap] Re-running idempotent CyberCraft setup...");
+            startBootstrap();
+            return true;
+        }
+
+        sender.sendMessage("[CyberBootstrap] completed=" + isCompleted()
+                + ", running=" + bootstrapRunning
+                + ", completedAt=" + stateConfig.getString("completedAt", "never"));
+        sender.sendMessage("Usage: /cyberbootstrap [status|rerun]");
+        return true;
+    }
+}
