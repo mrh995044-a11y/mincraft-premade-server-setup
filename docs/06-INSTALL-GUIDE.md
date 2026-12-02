@@ -3,6 +3,10 @@
 Two paths: **automated** (`setup/install.sh`) or **manual** (copy the folders
 yourself). Both end in the same place.
 
+> **Using Zampto.net hosting (no SSH)?** Follow **`docs/11-ZAMPTO-HOSTING-GUIDE.md`**
+> — it covers Zampto's Control Panel, SFTP/Files upload, assigned ports, and the
+> 10 GB disk pre-generation limits.
+
 ---
 
 ## Path A — automated
@@ -14,9 +18,8 @@ cd cybercraft
 # 1. Lay out the server directory and fetch the Purpur jar
 ./setup/install.sh /opt/cybercraft
 
-# 2. Put the 25 plugin jars in place (incl. CyberElementalSMP-1.0.0.jar)
-#    (docs/02-PLUGIN-LIST.md has the exact list)
-cp ~/downloads/*.jar /opt/cybercraft/plugins/
+# 2. Download all API-accessible official plugin jars automatically (plus AuctionHouse & SkyWarsReloaded manually)
+./setup/download-plugins.sh /opt/cybercraft --skip-purpur
 
 # 3. First boot - generates world folders and plugin configs
 cd /opt/cybercraft && ./start.sh

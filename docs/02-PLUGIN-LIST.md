@@ -8,7 +8,10 @@ for every matching event.
 ****Budget used:** 25 plugin jars + Purpur → roughly 600–800 MB of heap and a handful of
 listener chains. This is comfortably inside the 6.5 GB heap.
 
-> **Where to download.** Get every plugin from its *official* page — SpigotMC,
+> **Automated official downloader & Zampto bundle.** Run `./setup/download-plugins.sh`
+> (Linux/macOS) or `.\setup\download-plugins.ps1` (Windows), or trigger **GitHub → Actions → Build CyberCraft Zampto Bundle**
+> to pull Purpur + all API-accessible official plugin jars automatically (plus compile `CyberElementalSMP-1.0.0.jar`).
+> Get every remaining browser-only plugin from its *official* page — SpigotMC,
 > Hangar, Modrinth, or the author's own site. Never from a "plugin pack" or a
 > rehost: those are the #1 source of backdoored jars on cracked servers.
 > CyberCraft runs in offline mode, so a malicious jar is a full server takeover.
@@ -180,7 +183,7 @@ of truth.
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 22 | **BedWars1058** | 1.0.x | BedWars arenas, shop, stats, auto-reset. | ~20 MB |
+| 22 | **BedWars2023** *(1.21.11 fork of BedWars1058)* | 5.x | BedWars arenas, shop, stats, auto-reset (`v1_21_r7` native support). | ~20 MB |
 | 23 | **SkyWarsReloaded** | 2025.x | SkyWars arenas, auto-reset. | ~18 MB |
 | 24 | **Duels** | 3.x | 1v1 arenas: Nodebuff / Sumo / Boxing / Build UHC. | ~10 MB |
 
@@ -202,8 +205,10 @@ SkyWarsReloaded must be the maintained fork (`lukasvdgaag/SkyWarsReloaded`,
 the one published on Modrinth/SpigotMC) — the original `wangjie0824` builds do
 not run on 1.21.
 
-Duels must be the original **Realized** build (SpigotMC / its own site). The
-various GitHub "duels" repos are unrelated projects.
+For **Purpur 1.21.11**, use **BedWars2023** (`tomkeuper/BedWars2023`, which
+includes `versionsupport_v1_21_r7`) and **Duels Optimised** (`dumbo-the-developer`
+on Modrinth) — both preserve the `/bw`, `/duel`, and `/queue` workflows while
+supporting 1.21.11 natively.
 
 **Why Duels instead of a full Practice/Queue plugin:** Duels is one jar that
 already implements the four kits you asked for plus queues, signs, stats and

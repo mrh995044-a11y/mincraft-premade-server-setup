@@ -363,6 +363,10 @@ def main() -> int:
         "docs/08-VERSIONS-AND-COMPATIBILITY.md",
         "docs/09-PVP-MODES.md",
         "docs/10-ELEMENTAL-SMP.md",
+        "docs/11-ZAMPTO-HOSTING-GUIDE.md",
+        "setup/download-plugins.py",
+        "setup/download-plugins.sh",
+        "setup/download-plugins.ps1",
         "README.md",
     ]
     for rel in must_exist:

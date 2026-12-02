@@ -20,6 +20,7 @@ networks: one server, many worlds, every config pre-tuned.
 | **5. World layout + install guide** | [`docs/03-WORLD-LAYOUT.md`](docs/03-WORLD-LAYOUT.md) · [`docs/06-INSTALL-GUIDE.md`](docs/06-INSTALL-GUIDE.md) |
 | **1.21 PvP Modes** — Mace, Spear & Elytra (FFA + 1v1 Duels, custom arenas & kits) | [`docs/09-PVP-MODES.md`](docs/09-PVP-MODES.md) · [`setup/arena-builds/`](setup/arena-builds) · [`setup/pvp-modes-setup.txt`](setup/pvp-modes-setup.txt) |
 | **Elemental SMP** — Fire/Water/Earth/Air selection, passives, abilities, Vault `/element` GUIs | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
+| **Zampto.net Hosting & Plugin Downloader** — SFTP/File Manager upload, port & 10 GB disk tips, auto-downloader + CI ZIP bundle | [`docs/11-ZAMPTO-HOSTING-GUIDE.md`](docs/11-ZAMPTO-HOSTING-GUIDE.md) · [`setup/download-plugins.sh`](setup/download-plugins.sh) · [`setup/download-plugins.ps1`](setup/download-plugins.ps1) |
 | **Bonus** — troubleshooting, version matrix, validator, backup, systemd unit | [`docs/07`](docs/07-TROUBLESHOOTING.md) · [`docs/08`](docs/08-VERSIONS-AND-COMPATIBILITY.md) · [`setup/`](setup) · [`tools/validate-configs.py`](tools/validate-configs.py) |
 
 ---
@@ -177,6 +178,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │
 ├── setup/                        ← console command scripts & shell helpers
 │   ├── install.sh                        lay out a server directory
+│   ├── download-plugins.sh / .ps1        fetch Purpur + official plugin jars
 │   ├── worlds-setup.txt                  create the 13 worlds
 │   ├── elemental-smp-setup.txt           Elemental SMP setup & MV-Inv isolation
 │   ├── pvp-modes-setup.txt               Mace, Spear & Elytra (FFA + 1v1 Duels)
@@ -192,7 +194,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │   └── cybercraft.service                hardened systemd unit
 │
 ├── plugins-src/CyberElementalSMP/ ← Maven source for CyberElementalSMP jar
-├── docs/                         ← 01 … 10
+├── docs/                         ← 01 … 11
 └── tools/validate-configs.py     ← lints every YAML in the repo
 ```
 

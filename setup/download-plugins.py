@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""
+CyberCraft official plugin & server downloader.
+
+Downloads Purpur 1.21.11 plus all API-accessible official plugin jars straight
+from PurpurMC, LuckPerms metadata, GitHub Releases, Modrinth, Hangar, and
+official Jenkins servers, verifying every jar has a valid ZIP header.
+
+Proprietary / Cloudflare-gated SpigotMC plugins (AuctionHouse, SkyWarsReloaded)
+cannot be downloaded non-interactively and are printed at the end with their
+exact official SpigotMC links.
+
+Usage:
+    python3 setup/download-plugins.py [server_dir] [--no-temp] [--skip-purpur]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+UA = "CyberCraft-Setup/1.0 (+https://github.com/mrh995044-a11y/mincraft-premade-server-setup)"
+MIN_JAR_BYTES = 1024  # catch empty or tiny error files
+
+
+def http_get_json(url: str) -> dict | list:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def download_file(url: str, dest: Path) -> None:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with urllib.request.urlopen(req, timeout=90) as resp, open(tmp, "wb") as out:
+        shutil.copyfileobj(resp, out)
+    size = tmp.stat().st_size
+    with open(tmp, "rb") as chk:
+        magic = chk.read(2)
+    if size < MIN_JAR_BYTES or magic != b"PK":
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"Downloaded file from {url} is not a valid JAR/ZIP (size={size}, magic={magic!r})")
+    tmp.replace(dest)
+
+
+def github_release_assets(repo: str) -> list[tuple[str, str]]:
+    data = http_get_json(f"https://api.github.com/repos/{repo}/releases/latest")
+    return [(a["name"], a["browser_download_url"]) for a in data.get("assets", [])]
+
+
+def pick_github_asset(repo: str, pattern: str, exclude: str | None = None) -> tuple[str, str]:
+    rx = re.compile(pattern)
+    ex = re.compile(exclude) if exclude else None
+    for name, url in github_release_assets(repo):
+        if rx.fullmatch(name) and (ex is None or not ex.search(name)):
+            return name, url
+    raise RuntimeError(f"No matching asset /{pattern}/ in {repo}")
+
+
+def pick_modrinth_jar(slug: str, prefer_mc: tuple[str, ...] = ("1.21.11", "1.21.10", "1.21.8", "1.21.4", "1.21.1", "1.21")) -> tuple[str, str]:
+    versions = http_get_json(f"https://api.modrinth.com/v2/project/{slug}/version")
+    bukkit_loaders = {"paper", "purpur", "spigot", "bukkit"}
+    candidates = [
+        v for v in versions
+        if bukkit_loaders.intersection(v.get("loaders", [])) and v.get("files")
+    ]
+    chosen = None
+    for mc in prefer_mc:
+        for v in candidates:
+            if mc in v.get("game_versions", []):
+                chosen = v
+                break
+        if chosen:
+            break
+    if not chosen:
+        for v in candidates:
+            if any(gv.startswith("1.21") or gv.startswith("1.20") for gv in v.get("game_versions", [])):
+                chosen = v
+                break
+    if not chosen and candidates:
+        chosen = candidates[0]
+    if not chosen:
+        raise RuntimeError(f"No Paper/Bukkit version found on Modrinth for {slug}")
+    files = chosen["files"]
+    primary = next((f for f in files if f.get("primary")), files[0])
+    return primary["filename"], primary["url"]
+
+
+def pick_hangar_jar(slug: str) -> tuple[str, str]:
+    data = http_get_json(f"https://hangar.papermc.io/api/v1/projects/{slug}/versions?limit=15")
+    for ver in data.get("result", []):
+        dl = ver.get("downloads", {}).get("PAPER")
+        if not dl:
+            continue
+        url = dl.get("downloadUrl") or dl.get("externalUrl")
+        if url:
+            fname = (dl.get("fileInfo") or {}).get("name") or f"{slug}-{ver.get('name', 'latest')}.jar"
+            return fname, url
+    raise RuntimeError(f"No PAPER download found on Hangar for {slug}")
+
+
+def pick_jenkins_jar(job_url: str, pattern: str) -> tuple[str, str]:
+    data = http_get_json(f"{job_url.rstrip('/')}/lastSuccessfulBuild/api/json")
+    rx = re.compile(pattern)
+    for art in data.get("artifacts", []):
+        rel = art.get("relativePath", "")
+        name = art.get("fileName", Path(rel).name)
+        if rx.search(name):
+            url = f"{job_url.rstrip('/')}/lastSuccessfulBuild/artifact/{rel}"
+            return name, url
+    raise RuntimeError(f"No artifact matching /{pattern}/ at {job_url}")
+
+
+def build_elemental_smp(repo_root: Path, plugins_dir: Path) -> bool:
+    src = repo_root / "plugins-src" / "CyberElementalSMP"
+    mvn = shutil.which("mvn")
+    if not src.is_dir() or not mvn:
+        return False
+    print("[BUILD] CyberElementalSMP-1.0.0.jar via Maven...")
+    res = subprocess.run([mvn, "-B", "-q", "clean", "package"], cwd=str(src))
+    if res.returncode != 0:
+        raise RuntimeError("Maven build failed for CyberElementalSMP")
+    jar = src / "target" / "CyberElementalSMP-1.0.0.jar"
+    if not jar.is_file():
+        raise RuntimeError(f"Expected built jar not found: {jar}")
+    shutil.copy2(jar, plugins_dir / jar.name)
+    print(f"  OK   {jar.name}")
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Download Purpur + official CyberCraft plugin jars")
+    parser.add_argument("target", nargs="?", default="./cybercraft-server", help="Server directory (default: ./cybercraft-server)")
+    parser.add_argument("--no-temp", action="store_true", help="Skip temporary tools (Chunky, FastAsyncWorldEdit)")
+    parser.add_argument("--skip-purpur", action="store_true", help="Skip downloading purpur.jar")
+    parser.add_argument("--allow-partial", action="store_true", help="Exit 0 even if an external mirror fails")
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parent.parent
+    target_dir = Path(args.target).resolve()
+    plugins_dir = target_dir / "plugins"
+    plugins_dir.mkdir(parents=True, exist_ok=True)
+
+    failures: list[str] = []
+
+    if not args.skip_purpur:
+        try:
+            print("[GET ] purpur.jar (Purpur 1.21.11)")
+            download_file("https://api.purpurmc.org/v2/purpur/1.21.11/latest/download", target_dir / "purpur.jar")
+            print("  OK   purpur.jar")
+        except Exception as exc:
+            failures.append(f"purpur.jar: {exc}")
+            print(f"  FAIL purpur.jar: {exc}", file=sys.stderr)
+
+    # Custom CyberElementalSMP plugin (builds locally if Maven + JDK 21 are installed)
+    try:
+        built = build_elemental_smp(repo_root, plugins_dir)
+        if not built:
+            print("[SKIP] CyberElementalSMP-1.0.0.jar (mvn not found — grab from GitHub Actions artifact or run 'mvn clean package')")
+    except Exception as exc:
+        failures.append(f"CyberElementalSMP: {exc}")
+        print(f"  FAIL CyberElementalSMP: {exc}", file=sys.stderr)
+
+    # Define download tasks: (label, resolver_callable)
+    tasks: list[tuple[str, callable]] = [
+        ("LuckPerms", lambda: (
+            f"LuckPerms-Bukkit.jar",
+            http_get_json("https://metadata.luckperms.net/data/all")["downloads"]["bukkit"],
+        )),
+        ("Vault", lambda: pick_github_asset("MilkBowl/Vault", r"Vault\.jar")),
+        ("EssentialsX", lambda: pick_github_asset("EssentialsX/Essentials", r"EssentialsX-[\d.]+\.jar")),
+        ("EssentialsXChat", lambda: pick_github_asset("EssentialsX/Essentials", r"EssentialsXChat-[\d.]+\.jar")),
+        ("PlaceholderAPI", lambda: pick_github_asset("PlaceholderAPI/PlaceholderAPI", r"PlaceholderAPI-[\d.]+\.jar")),
+        ("Multiverse-Core", lambda: pick_github_asset("Multiverse/Multiverse-Core", r"multiverse-core-[\d.]+\.jar")),
+        ("Multiverse-Inventories", lambda: pick_github_asset("Multiverse/Multiverse-Inventories", r"multiverse-inventories-[\d.]+\.jar")),
+        ("WorldGuard", lambda: pick_modrinth_jar("worldguard")),
+        ("GriefPrevention", lambda: pick_modrinth_jar("griefprevention")),
+        ("ViaVersion", lambda: pick_github_asset("ViaVersion/ViaVersion", r"ViaVersion-[\d.]+\.jar")),
+        ("ViaBackwards", lambda: pick_github_asset("ViaVersion/ViaBackwards", r"ViaBackwards-[\d.]+\.jar")),
+        ("ViaRewind", lambda: pick_github_asset("ViaVersion/ViaRewind", r"ViaRewind-[\d.]+\.jar")),
+        ("AuthMeReloaded", lambda: pick_github_asset("AuthMe/AuthMeReloaded", r"AuthMe-.*-Paper\.jar")),
+        ("FastLogin", lambda: (
+            "FastLoginBukkit.jar",
+            "https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar",
+        )),
+        ("TAB", lambda: pick_github_asset("NEZNAMY/TAB", r"TAB\.v[\d.]+\.jar", exclude=r"Paper\.1\.20\.5")),
+        ("DeluxeMenus", lambda: pick_hangar_jar("DeluxeMenus")),
+        ("Citizens2", lambda: pick_jenkins_jar("https://ci.citizensnpcs.co/job/Citizens2", r"^Citizens-.*\.jar$")),
+        ("Jobs", lambda: pick_github_asset("Zrips/Jobs", r"Jobs[\d.]+\.jar")),
+        ("QuickShop-Hikari", lambda: pick_github_asset("QuickShop-Community/QuickShop-Hikari", r"QuickShop-Hikari-[\d.]+\.jar")),
+        ("BedWars2023", lambda: pick_github_asset("tomkeuper/BedWars2023", r"BedWars-[\d.]+\.jar")),
+        ("Duels-Optimised", lambda: pick_modrinth_jar("duels-optimised")),
+        ("OldCombatMechanics", lambda: pick_github_asset("kernitus/BukkitOldCombatMechanics", r"OldCombatMechanics\.jar")),
+    ]
+
+    if not args.no_temp:
+        tasks.extend([
+            ("Chunky (temp)", lambda: pick_modrinth_jar("chunky")),
+            ("FAWE (temp)", lambda: pick_github_asset("IntellectualSites/FastAsyncWorldEdit", r"FastAsyncWorldEdit-Paper-[\d.]+\.jar")),
+        ])
+
+    for label, resolver in tasks:
+        try:
+            print(f"[GET ] {label}...")
+            filename, url = resolver()
+            # Keep LuckPerms real versioned filename if URL contains it
+            if label == "LuckPerms" and url.rsplit("/", 1)[-1].endswith(".jar"):
+                filename = url.rsplit("/", 1)[-1]
+            dest = plugins_dir / filename
+            download_file(url, dest)
+            print(f"  OK   {filename}")
+        except Exception as exc:
+            # FastLogin fallback to GitHub release if CodeMC is momentarily unavailable
+            if label == "FastLogin":
+                try:
+                    fname, furl = pick_github_asset("TuxCoding/FastLogin", r"FastLoginBukkit\.jar")
+                    download_file(furl, plugins_dir / fname)
+                    print(f"  OK   {fname} (GitHub fallback)")
+                    continue
+                except Exception:
+                    pass
+            failures.append(f"{label}: {exc}")
+            print(f"  FAIL {label}: {exc}", file=sys.stderr)
+
+    print("\n" + "=" * 70)
+    print(f"Finished into: {plugins_dir}")
+    print("\nMANUAL BROWSER DOWNLOADS REQUIRED (SpigotMC blocks automated curl):")
+    print("  1. AuctionHouse (klugemonkey):")
+    print("     https://www.spigotmc.org/resources/auctionhouse.61836/")
+    print("  2. SkyWarsReloaded UPDATED (lukasvdgaag, 1.21 support):")
+    print("     https://www.spigotmc.org/resources/skywarsreloaded-updated-recoded-1-17-support-new-features-1-8x-1-17x.69436/")
+    if not shutil.which("mvn"):
+        print("  3. CyberElementalSMP-1.0.0.jar:")
+        print("     Download from GitHub Actions ('Build CyberElementalSMP') or build with JDK 21 + Maven.")
+    print("=" * 70)
+
+    if failures:
+        print("\nSome downloads failed:", file=sys.stderr)
+        for item in failures:
+            print(f"  - {item}", file=sys.stderr)
+        return 0 if args.allow_partial else 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

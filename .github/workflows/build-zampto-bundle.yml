@@ -1,0 +1,75 @@
+name: Build CyberCraft Zampto Bundle
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'server/**'
+      - 'plugins-src/**'
+      - 'setup/download-plugins.py'
+      - '.github/workflows/build-zampto-bundle.yml'
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Assemble Zampto-ready server bundle
+        run: |
+          mkdir -p zampto-bundle
+          cp -a server/. zampto-bundle/
+          python3 setup/download-plugins.py zampto-bundle --allow-partial
+
+          # Pre-place per-world Paper configs into the 13 world folders (no SSH needed on Zampto)
+          for wdir in zampto-bundle/per-world/*; do
+            wname="$(basename "$wdir")"
+            mkdir -p "zampto-bundle/$wname"
+            cp -f "$wdir/paper-world.yml" "zampto-bundle/$wname/paper-world.yml"
+          done
+          rm -rf zampto-bundle/per-world
+
+          cat > zampto-bundle/ZAMPTO-START-HERE.txt <<'TXT'
+          CyberCraft Ready-to-Upload Bundle for Zampto.net
+          ================================================
+
+          1. BEFORE STARTING:
+             - Open server.properties and change:
+                 server-port=25565
+               to your server's exact Port shown in Zampto Network / Allocations!
+             - Drop these 2 SpigotMC browser-download plugins into plugins/:
+                 1) AuctionHouse (klugemonkey):
+                    https://www.spigotmc.org/resources/auctionhouse.61836/
+                 2) SkyWarsReloaded UPDATED (lukasvdgaag):
+                    https://www.spigotmc.org/resources/skywarsreloaded-updated-recoded-1-17-support-new-features-1-8x-1-17x.69436/
+
+          2. UPLOAD TO ZAMPTO:
+             - Upload this zip via Zampto Files or SFTP to /home/container/
+             - Unarchive in File Manager, then DELETE the .zip to save disk space!
+
+          3. ZAMPTO STARTUP TAB:
+             - Docker Image: Java 21
+             - Server Jar File: purpur.jar
+
+          4. FIRST BOOT & CONSOLE SETUP:
+             - Start once until "Done!", then stop and confirm <world>/paper-world.yml
+               remained intact. Start again and paste setup/*.txt scripts in Console.
+             - See docs/11-ZAMPTO-HOSTING-GUIDE.md in the repo for full steps + 10 GB disk tips.
+          TXT
+          sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
+
+      - name: Create zip archive
+        run: python3 -c 'import shutil; shutil.make_archive("cybercraft-zampto-bundle", "zip", "zampto-bundle")'
+
+      - name: Upload CyberCraft Zampto Bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cybercraft-zampto-bundle
+          path: cybercraft-zampto-bundle.zip
+          retention-days: 30
