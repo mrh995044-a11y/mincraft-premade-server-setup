@@ -27,7 +27,14 @@ jobs:
         run: mvn -B clean package -f plugins-src/CyberElementalSMP/pom.xml
 
       - name: Build CyberBootstrap plugin
-        run: mvn -B clean package -f plugins-src/CyberBootstrap/pom.xml
+        run: |
+          if ! mvn -B clean package -f plugins-src/CyberBootstrap/pom.xml > /tmp/mvn-bootstrap.log 2>&1; then
+            cat /tmp/mvn-bootstrap.log
+            grep -E '^\[ERROR\]' /tmp/mvn-bootstrap.log | head -n 20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Download Purpur and external official plugins
         run: |
