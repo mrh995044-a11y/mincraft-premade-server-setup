@@ -120,10 +120,9 @@ $Jobs = @(
     @{ Label = "FastLogin"; Get = { @{ Name = "FastLoginBukkit.jar"; Url = "https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar" } } },
     @{ Label = "TAB"; Get = { Get-GitHubAsset "NEZNAMY/TAB" "TAB\.v[\d.]+\.jar" "Paper\.1\.20\.5" } },
     @{ Label = "DeluxeMenus"; Get = { Get-HangarJar "DeluxeMenus" } },
+    # Build #4250 is the final Citizens2 build bundling v1_21_R7 (Minecraft 1.21.11)
     @{ Label = "Citizens2"; Get = {
-        $Data = Invoke-RestMethod -Uri "https://ci.citizensnpcs.co/job/Citizens2/lastSuccessfulBuild/api/json" -Headers $Headers
-        $Art = $Data.artifacts | Where-Object { $_.fileName -like "Citizens-*.jar" } | Select-Object -First 1
-        @{ Name = $Art.fileName; Url = "https://ci.citizensnpcs.co/job/Citizens2/lastSuccessfulBuild/artifact/$($Art.relativePath)" }
+        @{ Name = "Citizens-2.0.43-b4250.jar"; Url = "https://ci.citizensnpcs.co/job/Citizens2/4250/artifact/dist/target/Citizens-2.0.43-b4250.jar" }
     }},
     @{ Label = "Jobs"; Get = { Get-GitHubAsset "Zrips/Jobs" "Jobs[\d.]+\.jar" } },
     @{ Label = "QuickShop-Hikari"; Get = { Get-GitHubAsset "QuickShop-Community/QuickShop-Hikari" "QuickShop-Hikari-[\d.]+\.jar" } },

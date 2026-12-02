@@ -118,6 +118,7 @@ headline feature (OldCombatMechanics + Duels), but the trade is documented in
 | TAB | 5.0 | `config-version: 8`, `scoreboard.scoreboards` designs, `placeholder-refresh-intervals`. TAB 4.x has a completely different schema (`premiumconfig.yml`) — **do not** mix. |
 | DeluxeMenus | 1.14 | `register_command`, `click_requirement`, `[takemoney]`. |
 | EssentialsX | 2.20 | `essentials.sethome.multiple.<n>`, `essentials.joinfullserver`. |
+| Citizens2 | 2.0.43 (`#4250`) | Final Citizens2 CI build bundling `v1_21_R7` (Minecraft 1.21.11) by default (`#4251+` moved `spigot-release` to 26.x only). Pinned in `setup/download-plugins.{py,ps1}`. |
 | Vault | 1.7 | Chat + economy bridging. |
 | Multiverse-Core | 5.0 | MV4's config format is not compatible with MV5. |
 | WorldGuard | 7.0 | `use-player-move-event` exists in 7.x only. |

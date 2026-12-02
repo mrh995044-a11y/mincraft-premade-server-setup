@@ -69,9 +69,9 @@ jobs:
           CyberCraft Turnkey Server Bundle (Purpur 1.21.11)
           ==================================================
 
-          EVERY plugin (26 jars) + Purpur 1.21.11 + CyberBootstrap + CyberElementalSMP
-          + pre-configured WorldGuard regions + per-world Paper configs are ALREADY
-          included in this archive. Zero manual SpigotMC downloads needed!
+          EVERY plugin (27 permanent + Chunky) + Purpur 1.21.11 + CyberBootstrap
+          + CyberElementalSMP + pre-configured WorldGuard regions + per-world
+          Paper configs are ALREADY included in this archive. Zero manual downloads!
 
           1. BEFORE OR AFTER EXTRACTING:
              - Open server.properties and change:
@@ -106,7 +106,16 @@ jobs:
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
       - name: Create zip archive
-        run: python3 -c 'import shutil; shutil.make_archive("cybercraft-zampto-bundle", "zip", "zampto-bundle")'
+        run: |
+          python3 -c 'import shutil; shutil.make_archive("cybercraft-zampto-bundle", "zip", "zampto-bundle")'
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("zampto-bundle")
+          jars = sorted(p.name for p in (root / "plugins").glob("*.jar"))
+          purpur = (root / "purpur.jar").stat().st_size
+          zip_mb = Path("cybercraft-zampto-bundle.zip").stat().st_size / (1024 * 1024)
+          print(f"::notice::Bundle zip={zip_mb:.1f} MiB purpur={purpur//1024} KiB plugins({len(jars)}): {', '.join(jars)}")
+          PY
 
       - name: Upload CyberCraft Zampto Bundle artifact
         uses: actions/upload-artifact@v4

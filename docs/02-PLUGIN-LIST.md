@@ -1,20 +1,21 @@
-# 02 — Plugin List (25 plugin jars, all lightweight)
+# 02 — Plugin List (27 permanent plugin jars + Chunky, all lightweight)
 
 Every jar below earns its place. The list is deliberately short: **on 2 vCores
 the plugin count itself is a performance characteristic**, because every
 plugin registers event listeners and every listener runs on the main thread
 for every matching event.
 
-****Budget used:** 25 plugin jars + Purpur → roughly 600–800 MB of heap and a handful of
-listener chains. This is comfortably inside the 6.5 GB heap.
+**Budget used:** 27 permanent plugin jars (plus temporary Chunky) + Purpur → roughly
+600–800 MB of heap and a handful of listener chains. This is comfortably inside
+the 6.5 GB heap.
 
 > **Automated official downloader & Zampto bundle.** Run `./setup/download-plugins.sh`
-> (Linux/macOS) or `.\setup\download-plugins.ps1` (Windows), or trigger **GitHub → Actions → Build CyberCraft Zampto Bundle**
-> to pull Purpur + all API-accessible official plugin jars automatically (plus compile `CyberElementalSMP-1.0.0.jar`).
-> Get every remaining browser-only plugin from its *official* page — SpigotMC,
-> Hangar, Modrinth, or the author's own site. Never from a "plugin pack" or a
-> rehost: those are the #1 source of backdoored jars on cracked servers.
-> CyberCraft runs in offline mode, so a malicious jar is a full server takeover.
+> (Linux/macOS) or `.\setup\download-plugins.ps1` (Windows), or download the ready-to-upload
+> artifact from **GitHub → Actions → Build CyberCraft Zampto Bundle** to get Purpur 1.21.11,
+> all 25 external official plugin jars (pinned to verified 1.21.11-compatible builds such as
+> Citizens2 `#4250`), plus both compiled custom jars (`CyberElementalSMP-1.0.0.jar` and
+> `CyberBootstrap-1.0.0.jar`). Never grab jars from third-party "plugin packs" or rehosts:
+> CyberCraft runs in offline mode, so an untrusted jar is a full server takeover.
 
 ---
 
@@ -220,11 +221,13 @@ size and does per-tick scoreboard work you do not need.
 
 ---
 
-## Tier 7 — PvP feel
+## Tier 7 — Combat & custom CyberCraft features
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 26 | **OldCombatMechanics** | 1.20.x | Restores 1.8 combat: no attack cooldown, no sword sweep, 1.8 tool damage. | ~4 MB |
+| 25 | **OldCombatMechanics** | 1.20.x | Restores 1.8 combat in BedWars/SkyWars/Duels arenas only. | ~4 MB |
+| 26 | **CyberElementalSMP** *(custom)* | 1.0.0 | Custom Fire/Water/Earth/Wind/Lightning Elemental SMP abilities + HUD. | ~1 MB |
+| 27 | **CyberBootstrap** *(custom)* | 1.0.0 | Zero-touch first-boot hub/arena/worlds/NPCs/LuckPerms/Duels setup (`state.yml`). | ~1 MB |
 
 OCM is enabled **only in the 1.8 arena worlds** (`bedwars_arena1`, `skywars_arena1`,
 `duels_arena1` in `server/plugins/OldCombatMechanics/config.yml → worlds:`).
@@ -286,7 +289,7 @@ Order matters — several plugins depend on others being present at boot:
 10. Jobs Reborn, QuickShop-Hikari, CrazyAuctions
 11. BedWars2023, RealSkywars, Duels Optimised
 12. OldCombatMechanics, CyberElementalSMP, CyberBootstrap
-13. Chunky (temporary), FAWE (temporary)
+13. FastAsyncWorldEdit (required by RealSkywars), Chunky (temporary)
 ```
 
 Then follow `docs/06-INSTALL-GUIDE.md`.

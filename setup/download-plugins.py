@@ -104,16 +104,40 @@ def pick_hangar_jar(slug: str) -> tuple[str, str]:
     raise RuntimeError(f"No PAPER download found on Hangar for {slug}")
 
 
-def pick_jenkins_jar(job_url: str, pattern: str) -> tuple[str, str]:
-    data = http_get_json(f"{job_url.rstrip('/')}/lastSuccessfulBuild/api/json")
-    rx = re.compile(pattern)
-    for art in data.get("artifacts", []):
-        rel = art.get("relativePath", "")
-        name = art.get("fileName", Path(rel).name)
-        if rx.search(name):
-            url = f"{job_url.rstrip('/')}/lastSuccessfulBuild/artifact/{rel}"
-            return name, url
-    raise RuntimeError(f"No artifact matching /{pattern}/ at {job_url}")
+def pick_citizens2_1_21_11() -> tuple[str, str]:
+    """Return the last Citizens2 build containing v1_21_R7 (Minecraft 1.21.11).
+
+    Citizens2 dropped v1_21_R7 from its default spigot-release CI profile in
+    build #4251 (moving to 26.1+ only), and ci.citizensnpcs.co blocks /api/json.
+    """
+    primary = (
+        "Citizens-2.0.43-b4250.jar",
+        "https://ci.citizensnpcs.co/job/Citizens2/4250/artifact/dist/target/Citizens-2.0.43-b4250.jar",
+    )
+    req = urllib.request.Request(primary[1], method="HEAD", headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            if resp.status == 200:
+                return primary
+    except Exception:
+        pass
+    # Fallback: parse latest build number from the v1_21_R7 module page HTML
+    mod_url = "https://ci.citizensnpcs.co/job/Citizens2/net.citizensnpcs$citizens-v1_21_R7/"
+    html_req = urllib.request.Request(mod_url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(html_req, timeout=20) as resp:
+        html = resp.read().decode("utf-8", errors="ignore")
+    m = re.search(r"/job/Citizens2/net\.citizensnpcs\$citizens-v1_21_R7/(\d+)/", html)
+    if not m:
+        return primary
+    build = m.group(1)
+    build_url = f"https://ci.citizensnpcs.co/job/Citizens2/{build}/"
+    build_req = urllib.request.Request(build_url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(build_req, timeout=20) as resp:
+        bhtml = resp.read().decode("utf-8", errors="ignore")
+    art = re.search(r'artifact/(dist/target/(Citizens-[^"\']+\.jar))', bhtml)
+    if art:
+        return art.group(2), f"https://ci.citizensnpcs.co/job/Citizens2/{build}/artifact/{art.group(1)}"
+    return primary
 
 
 def build_maven_plugin(repo_root: Path, plugins_dir: Path, name: str) -> bool:
@@ -198,7 +222,7 @@ def main() -> int:
         )),
         ("TAB", lambda: pick_github_asset("NEZNAMY/TAB", r"TAB\.v[\d.]+\.jar", exclude=r"Paper\.1\.20\.5")),
         ("DeluxeMenus", lambda: pick_hangar_jar("DeluxeMenus")),
-        ("Citizens2", lambda: pick_jenkins_jar("https://ci.citizensnpcs.co/job/Citizens2", r"^Citizens-.*\.jar$")),
+        ("Citizens2", pick_citizens2_1_21_11),
         ("Jobs", lambda: pick_github_asset("Zrips/Jobs", r"Jobs[\d.]+\.jar")),
         ("QuickShop-Hikari", lambda: pick_github_asset("QuickShop-Community/QuickShop-Hikari", r"QuickShop-Hikari-[\d.]+\.jar")),
         ("CrazyAuctions", lambda: pick_github_asset("Crazy-Crew/CrazyAuctions", r"CrazyAuctions-.*\.jar")),
