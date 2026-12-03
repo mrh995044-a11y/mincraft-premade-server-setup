@@ -136,6 +136,9 @@ lp group default permission set cybercraft.menu.gameselector true
 lp group default permission set cybercraft.menu.rankshop true
 lp group default permission set cybercraft.menu.profile true
 lp group default permission set cybercraft.menu.serverinfo true
+lp group default permission set cybercraft.lobby true
+lp group default permission set cybercraft.rate true
+lp group default permission set cybercraft.staff.view true
 
 # --- Survival: land claiming, shops, auctions, jobs -------------------------
 lp group default permission set griefprevention.createclaims true
@@ -292,6 +295,7 @@ lp group helper permission set essentials.socialspy true
 lp group helper permission set essentials.vanish true
 # See vanished players in the Tab list (TAB per-world-playerlist bypass)
 lp group helper permission set tab.staff true
+lp group helper permission set cybercraft.staff true
 # Check other players' claims / inventories (read-only)
 lp group helper permission set essentials.invsee true
 lp group helper permission set essentials.whois true

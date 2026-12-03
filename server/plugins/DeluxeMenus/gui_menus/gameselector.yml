@@ -76,19 +76,19 @@ items:
     material: BLAZE_POWDER
     slot: 12
     priority: 1
-    display_name: '&6&lELEMENTAL SMP'
+    display_name: '&6&lELEMENTAL SMP &8(&e8 Elements&8)'
     lore:
-      - '&7Choose &cFire&7, &bWater&7, &aEarth&7, or &fAir'
-      - '&7on first entry. Unlock passive buffs,'
-      - '&7right-click abilities & Lv.1-3 upgrades!'
+      - '&7Bond with &cFire&7, &bWater&7, &aEarth&7, &fAir&7,'
+      - '&eLightning&7, &3Ice&7, or rare &e★Light &7/ &5★Shadow&7!'
+      - '&7Dual passives (e.g. &cFire Aspect II&7), &a3 Skills'
+      - '&7per element, Mana HUD, Custom Recipes & Clans!'
       - ''
-      - '&b&lELEMENTS'
-      - ' &8• &cFire   &8| &7Fire Res + Fireball'
-      - ' &8• &bWater  &8| &7Conduit/Dolphin + Tidal Dash'
-      - ' &8• &aEarth  &8| &7Resistance I + Seismic Trap'
-      - ' &8• &fAir    &8| &7Speed I + No Fall + Wind Leap'
+      - '&b&lFEATURES'
+      - ' &8• &72 Passives + 3 Unlockable Skills (Lv.1-3)'
+      - ' &8• &7Custom Crafting: Reroller, Mana Crystal & Cores'
+      - ' &8• &7Elemental Clans & Convergence / Heist Events'
       - ''
-      - '&7Manage: &f/element &8| &f/element upgrade &8| &f/element shop'
+      - '&7Manage: &f/element &8| &f/element recipes &8| &f/element clan'
       - ''
       - '&6&lCLICK TO PLAY'
     left_click_commands:

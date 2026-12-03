@@ -57,10 +57,12 @@ public final class BootstrapRunner {
 
     private void phase1LobbyAndWorlds() {
         World lobby = Bukkit.getWorld("world");
+        List<ArenaBuilder.BlockOp> lobbyOps = List.of();
         if (lobby != null) {
-            arenaBuilder.buildCyberLobbyHub(lobby);
+            lobbyOps = arenaBuilder.buildCyberLobbyHub(lobby);
             lobby.setSpawnLocation(0, 65, 2, 180.0f);
-            plugin.getLogger().info("[1/6] Cyber-Lobby hub plaza built at world (0, 65, 2).");
+            arenaBuilder.spawnLobbyHolograms(lobby);
+            plugin.getLogger().info("[1/6] Cyber-Lobby central plaza & holograms placed at world (0, 65, 2); queuing skyline/willows/islands (" + lobbyOps.size() + " ops)...");
         }
 
         List<WorldSpec> toCreate = new ArrayList<>();
@@ -70,7 +72,8 @@ public final class BootstrapRunner {
             }
         }
 
-        createWorldsSequentially(toCreate, 0, this::importWorldsIntoMultiverse);
+        arenaBuilder.executeBlockOpsAsyncTicked(lobbyOps,
+                () -> createWorldsSequentially(toCreate, 0, this::importWorldsIntoMultiverse));
     }
 
     private void createWorldsSequentially(List<WorldSpec> list, int index, Runnable onDone) {
@@ -236,6 +239,11 @@ public final class BootstrapRunner {
         setSpawn("skywars_arena1", 0, 65, 0, 0.0f, 0.0f);
         setSurfaceSpawn("cyber_survival");
         setSurfaceSpawn("elemental_smp");
+        World elemental = Bukkit.getWorld("elemental_smp");
+        if (elemental != null) {
+            arenaBuilder.buildElementalSanctuarySpawn(elemental, elemental.getSpawnLocation().getBlockY());
+            plugin.getLogger().info("[2/6] Built Elemental SMP 8-Element Convergence Sanctuary at (0, " + elemental.getSpawnLocation().getBlockY() + ", 0).");
+        }
 
         // Build the 3 custom 1.21 PvP Arenas + 1v1 courts from setup/arena-builds/*.txt
         List<ArenaBuilder.BlockOp> ops = arenaBuilder.loadBundledArenaOps();
@@ -355,9 +363,9 @@ public final class BootstrapRunner {
 
             World elementalWorld = Bukkit.getWorld("elemental_smp");
             if (elementalWorld != null) {
-                int ex = elementalWorld.getSpawnLocation().getBlockX() + 3;
-                int ez = elementalWorld.getSpawnLocation().getBlockZ() + 3;
-                int ey = Math.max(64, elementalWorld.getHighestBlockYAt(ex, ez) + 1);
+                int ex = 3;
+                int ez = -3;
+                int ey = elementalWorld.getSpawnLocation().getBlockY();
                 npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at "
                         + (ex + 0.5) + ":" + ey + ":" + (ez + 0.5) + ":elemental_smp:135:0");
                 npcCmds.add("npc command add -p element");
@@ -449,7 +457,7 @@ public final class BootstrapRunner {
             lobby.setGameRule(GameRules.SPAWN_MOBS, false);
             lobby.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
             lobby.setGameRule(GameRules.RESPAWN_RADIUS, 0);
-            lobby.setTime(6000L);
+            lobby.setTime(12650L);
             lobby.setStorm(false);
         }
 

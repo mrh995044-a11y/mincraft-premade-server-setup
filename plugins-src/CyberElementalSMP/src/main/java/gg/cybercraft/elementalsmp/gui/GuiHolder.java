@@ -10,7 +10,8 @@ public final class GuiHolder implements InventoryHolder {
         SELECT,
         MAIN,
         UPGRADE,
-        SHOP
+        SHOP,
+        RECIPES
     }
 
     private final GuiType type;

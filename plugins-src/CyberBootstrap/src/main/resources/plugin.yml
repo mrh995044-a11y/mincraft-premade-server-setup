@@ -4,7 +4,7 @@ main: gg.cybercraft.bootstrap.CyberBootstrapPlugin
 api-version: '1.21'
 load: POSTWORLD
 author: CyberCraft
-description: Automatic idempotent first-boot world, arena, rank, NPC, and Duels setup for CyberCraft.
+description: Automatic idempotent first-boot world, arena, rank, NPC, Lobby hotbar, and Duels setup for CyberCraft.
 softdepend:
   - Multiverse-Core
   - Multiverse-Inventories
@@ -12,6 +12,7 @@ softdepend:
   - Citizens
   - PlaceholderAPI
   - Essentials
+  - DeluxeMenus
   - WorldGuard
   - Duels
   - CyberElementalSMP
@@ -21,8 +22,40 @@ commands:
     description: Inspect or re-run CyberCraft first-boot setup
     usage: /cyberbootstrap [status|rerun]
     permission: cyberbootstrap.admin
+  lobby:
+    description: Return to Cyber-Lobby spawn plaza
+    usage: /lobby
+    aliases: [hub, l, spawnlobby]
+    permission: cybercraft.lobby
+  rate:
+    description: Rate CyberCraft 1 to 5 stars
+    usage: /rate
+    aliases: [rateserver, vote]
+    permission: cybercraft.rate
+  staff:
+    description: View online staff and server tools
+    usage: /staff
+    aliases: [stafflist, staffpanel]
+    permission: cybercraft.staff.view
+  lobbyitems:
+    description: Refresh your Cyber-Lobby hotbar items
+    usage: /lobbyitems
+    aliases: [hubitems]
+    permission: cybercraft.lobby
 
 permissions:
   cyberbootstrap.admin:
     description: Manage CyberBootstrap first-boot setup
+    default: op
+  cybercraft.lobby:
+    description: Teleport back to Cyber-Lobby and use Lobby hotbar items
+    default: true
+  cybercraft.rate:
+    description: Rate the server 1-5 stars in /rate
+    default: true
+  cybercraft.staff.view:
+    description: View live online staff and server info in /staff
+    default: true
+  cybercraft.staff:
+    description: Access Staff Quick-Tools inside /staff and appear on online staff list
     default: op

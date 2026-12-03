@@ -19,13 +19,13 @@ regions:
   lobby_spawn:
     type: cuboid
     min:
-      x: -32
+      x: -56
       y: -64
-      z: -32
+      z: -56
     max:
-      x: 32
+      x: 56
       y: 319
-      z: 32
+      z: 56
     priority: 10
     flags:
       passthrough: deny

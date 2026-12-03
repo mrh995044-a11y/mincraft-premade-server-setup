@@ -51,9 +51,14 @@ rg addowner elemental_spawn g:owner
 
 # --- 4. VERIFY --------------------------------------------------------------
 # * Enter elemental_smp with a fresh test account -> Element Selection GUI
-#   opens automatically (Fire, Water, Earth, Air).
-# * Pick an element -> verify plugins/CyberElementalSMP/players.yml saved it.
-# * Right-click with an empty hand -> confirm active ability + cooldown.
-# * Run /element upgrade -> verify Vault deducts $25,000 for Lv.2 & $75,000 Lv.3.
-# * Run /element shop -> buy a Reroll Token ($15,000) and test rerolling.
+#   opens automatically (6 starter elements: Fire, Water, Earth, Air,
+#   Lightning, Ice; plus unlockable Rare Light & Shadow).
+# * Pick an element -> verify plugins/CyberElementalSMP/players.yml saved it,
+#   ActionBar displays [ELEMENT Lv.1] Mana & skill cooldowns, and both
+#   Passives function (e.g. Fire Resistance + Fire Aspect II on Fire).
+# * Right-click (Lv.1), Sneak+Right-Click (Lv.2), Press F / /cast 3 (Lv.3).
+# * Run /element upgrade -> verify Vault ($25k/$75k) OR Core Fragments (4/8).
+# * Run /element recipes -> craft Reroller, Mana Crystal, Core Fragment,
+#   Elemental Talisman, Light Core & Shadow Core.
+# * Run /element event start convergence  (or heist) -> verify server events.
 # * As admin: /element reroll <player> -> resets player & opens GUI.

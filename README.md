@@ -14,12 +14,12 @@ networks: one server, many worlds, every config pre-tuned.
 | Deliverable | Where |
 |---|---|
 | **1. RAM allocation plan + startup command** | [`docs/01-RAM-AND-STARTUP.md`](docs/01-RAM-AND-STARTUP.md) · [`server/start.sh`](server/start.sh) · [`server/start.bat`](server/start.bat) · [`server/start-safe.sh`](server/start-safe.sh) |
-| **2. Lightweight plugin list (26 jars)** | [`docs/02-PLUGIN-LIST.md`](docs/02-PLUGIN-LIST.md) — includes *CyberBootstrap* auto-setup + *deliberately not installed* table |
+| **2. Lightweight plugin list (30 jars)** | [`docs/02-PLUGIN-LIST.md`](docs/02-PLUGIN-LIST.md) — includes *CyberBootstrap* auto-setup + *deliberately not installed* table |
 | **3. Optimisation configs** | [`server/server.properties`](server/server.properties) · [`bukkit.yml`](server/bukkit.yml) · [`spigot.yml`](server/spigot.yml) · [`config/paper-world-defaults.yml`](server/config/paper-world-defaults.yml) · [`config/paper-global.yml`](server/config/paper-global.yml) · [`purpur.yml`](server/purpur.yml) — reasoning in [`docs/04-PERFORMANCE-TUNING.md`](docs/04-PERFORMANCE-TUNING.md) |
 | **4. Ready-to-use YAML** — DeluxeMenus, TAB, LuckPerms | [`server/plugins/DeluxeMenus/`](server/plugins/DeluxeMenus) · [`server/plugins/TAB/`](server/plugins/TAB) · [`server/plugins/LuckPerms/`](server/plugins/LuckPerms) · [`setup/luckperms-setup.txt`](setup/luckperms-setup.txt) · branding in [`docs/05-RANKS-AND-BRANDING.md`](docs/05-RANKS-AND-BRANDING.md) |
 | **5. World layout + install guide** | [`docs/03-WORLD-LAYOUT.md`](docs/03-WORLD-LAYOUT.md) · [`docs/06-INSTALL-GUIDE.md`](docs/06-INSTALL-GUIDE.md) |
 | **1.21 PvP Modes** — Mace, Spear & Elytra (FFA + 1v1 Duels, custom arenas & kits) | [`docs/09-PVP-MODES.md`](docs/09-PVP-MODES.md) · [`setup/arena-builds/`](setup/arena-builds) · [`setup/pvp-modes-setup.txt`](setup/pvp-modes-setup.txt) |
-| **Elemental SMP** — Fire/Water/Earth/Air selection, passives, abilities, Vault `/element` GUIs | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
+| **Elemental SMP** — 8 Elements (6 starter + Light/Shadow), 3 Skills, Passives, Custom Recipes, Clans & Events | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
 | **Turnkey Zampto.net Hosting & Plugin Downloader** — 100% auto-downloader, CI ZIP bundle, `CyberBootstrap` first-boot automation, port & 10 GB disk tips | [`docs/11-ZAMPTO-HOSTING-GUIDE.md`](docs/11-ZAMPTO-HOSTING-GUIDE.md) · [`plugins-src/CyberBootstrap/`](plugins-src/CyberBootstrap) · [`setup/download-plugins.sh`](setup/download-plugins.sh) · [`setup/download-plugins.ps1`](setup/download-plugins.ps1) |
 | **Bonus** — troubleshooting, version matrix, validator, backup, systemd unit | [`docs/07`](docs/07-TROUBLESHOOTING.md) · [`docs/08`](docs/08-VERSIONS-AND-COMPATIBILITY.md) · [`setup/`](setup) · [`tools/validate-configs.py`](tools/validate-configs.py) |
 
@@ -59,11 +59,11 @@ Full walkthrough with a 15-point final checklist:
 ```
 Single Purpur JVM — 6.5 GB heap — 2 vCores
 │
-├── world                    Cyber-Lobby       void hub, NPCs, parkour, /menu
+├── world                    Cyber-Lobby       biophilic-cyberpunk hub, join hotbar, portals, NPCs, /menu
 ├── cyber_survival           Cyber-Survival    SMP: claims, shops, auctions, jobs
 ├── cyber_survival_nether    Survival Nether
 ├── cyber_survival_the_end   Survival End
-├── elemental_smp            Elemental SMP     SMP + Fire/Water/Earth/Air powers
+├── elemental_smp            Elemental SMP     SMP + 8 Elements, passives, skills, recipes, clans & events
 ├── elemental_smp_nether     Elemental Nether
 ├── elemental_smp_the_end    Elemental End
 ├── bedwars_arena1           BEDWARS           void, all arenas in one world

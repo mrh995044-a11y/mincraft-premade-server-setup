@@ -6,9 +6,11 @@ import gg.cybercraft.elementalsmp.data.PlayerDataManager;
 import gg.cybercraft.elementalsmp.gui.ElementGui;
 import gg.cybercraft.elementalsmp.listener.ElementListener;
 import gg.cybercraft.elementalsmp.listener.GuiListener;
+import gg.cybercraft.elementalsmp.manager.ClanManager;
 import gg.cybercraft.elementalsmp.manager.CooldownManager;
+import gg.cybercraft.elementalsmp.manager.EventManager;
+import gg.cybercraft.elementalsmp.manager.ItemManager;
 import gg.cybercraft.elementalsmp.manager.TemporaryBlockManager;
-import gg.cybercraft.elementalsmp.model.Element;
 import gg.cybercraft.elementalsmp.service.AbilityService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -32,6 +34,9 @@ public final class ElementalSmpPlugin extends JavaPlugin {
     private PlayerDataManager dataManager;
     private CooldownManager cooldownManager;
     private TemporaryBlockManager tempBlockManager;
+    private ItemManager itemManager;
+    private ClanManager clanManager;
+    private EventManager eventManager;
     private AbilityService abilityService;
     private ElementGui elementGui;
     private Economy economy;
@@ -53,20 +58,31 @@ public final class ElementalSmpPlugin extends JavaPlugin {
 
         this.cooldownManager = new CooldownManager();
         this.tempBlockManager = new TemporaryBlockManager(this);
+        this.itemManager = new ItemManager(this);
+        this.itemManager.registerRecipes();
+
+        this.clanManager = new ClanManager(this);
+        this.clanManager.load();
+
+        this.eventManager = new EventManager(this);
+        this.eventManager.startScheduler();
+
         this.abilityService = new AbilityService(this, cooldownManager, tempBlockManager);
         this.elementGui = new ElementGui(this);
 
-        PluginCommand cmd = getCommand("element");
-        if (cmd != null) {
-            ElementCommand executor = new ElementCommand(this);
-            cmd.setExecutor(executor);
-            cmd.setTabCompleter(executor);
+        ElementCommand executor = new ElementCommand(this);
+        for (String cmdName : new String[]{"element", "cast"}) {
+            PluginCommand cmd = getCommand(cmdName);
+            if (cmd != null) {
+                cmd.setExecutor(executor);
+                cmd.setTabCompleter(executor);
+            }
         }
 
         getServer().getPluginManager().registerEvents(new ElementListener(this), this);
         getServer().getPluginManager().registerEvents(new GuiListener(this), this);
 
-        // Lightweight passive loop (every 20 ticks = 1s), scoped strictly to enabled worlds
+        // Passive loop every 20 ticks (1s)
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (isEnabledWorld(player.getWorld())) {
@@ -76,13 +92,30 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             }
         }, 20L, 20L);
 
-        getLogger().info("CyberElementalSMP enabled for worlds: " + enabledWorlds);
+        // Lightweight Mana regen & ActionBar HUD every 10 ticks (0.5s)
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                if (isEnabledWorld(player.getWorld())) {
+                    PlayerData data = dataManager.getOrCreate(player.getUniqueId());
+                    abilityService.tickHudAndMana(player, data);
+                }
+            }
+        }, 10L, 10L);
+
+        getLogger().info("CyberElementalSMP (8 Elements, 24 Skills, Recipes, Clans & Events) enabled for: " + enabledWorlds);
     }
 
     @Override
     public void onDisable() {
+        if (eventManager != null) {
+            eventManager.stopScheduler();
+            eventManager.stopEvent(false);
+        }
         if (tempBlockManager != null) {
             tempBlockManager.restoreAll();
+        }
+        if (clanManager != null) {
+            clanManager.saveSync();
         }
         if (dataManager != null) {
             dataManager.saveSync();
@@ -117,21 +150,6 @@ public final class ElementalSmpPlugin extends JavaPlugin {
         return enabledWorlds.contains(world.getName());
     }
 
-    public double getAbilityCooldown(Element element, int level) {
-        String key = "elements." + element.getConfigKey() + ".cooldown-seconds.level-" + PlayerData.clampLevel(level);
-        return getConfig().getDouble(key, switch (element) {
-            case FIRE -> 15.0;
-            case WATER -> 20.0;
-            case EARTH -> 25.0;
-            case AIR -> 12.0;
-        });
-    }
-
-    public double getAbilityDamage(Element element, int level) {
-        String key = "elements." + element.getConfigKey() + ".damage.level-" + PlayerData.clampLevel(level);
-        return getConfig().getDouble(key, 0.0);
-    }
-
     public double getUpgradeCost(int targetLevel) {
         return getConfig().getDouble("economy.upgrade-costs.level-" + targetLevel, targetLevel == 2 ? 25000.0 : 75000.0);
     }
@@ -149,27 +167,13 @@ public final class ElementalSmpPlugin extends JavaPlugin {
         sender.sendMessage(color(prefix + message));
     }
 
-    public PlayerDataManager getDataManager() {
-        return dataManager;
-    }
-
-    public CooldownManager getCooldownManager() {
-        return cooldownManager;
-    }
-
-    public TemporaryBlockManager getTempBlockManager() {
-        return tempBlockManager;
-    }
-
-    public AbilityService getAbilityService() {
-        return abilityService;
-    }
-
-    public ElementGui getElementGui() {
-        return elementGui;
-    }
-
-    public @Nullable Economy getEconomy() {
-        return economy;
-    }
+    public PlayerDataManager getDataManager() { return dataManager; }
+    public CooldownManager getCooldownManager() { return cooldownManager; }
+    public TemporaryBlockManager getTempBlockManager() { return tempBlockManager; }
+    public ItemManager getItemManager() { return itemManager; }
+    public ClanManager getClanManager() { return clanManager; }
+    public EventManager getEventManager() { return eventManager; }
+    public AbilityService getAbilityService() { return abilityService; }
+    public ElementGui getElementGui() { return elementGui; }
+    public @Nullable Economy getEconomy() { return economy; }
 }

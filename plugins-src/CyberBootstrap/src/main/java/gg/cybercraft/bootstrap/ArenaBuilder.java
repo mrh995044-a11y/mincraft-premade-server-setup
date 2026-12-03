@@ -1,9 +1,20 @@
 package gg.cybercraft.bootstrap;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.CaveVines;
+import org.bukkit.block.data.type.CaveVinesPlant;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.util.Transformation;
+import org.joml.Vector3f;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,8 +27,15 @@ import java.util.Locale;
 
 public final class ArenaBuilder {
 
+    private static final LegacyComponentSerializer AMPERSAND = LegacyComponentSerializer.legacyAmpersand();
+
     public record BlockOp(String worldName, int x1, int y1, int z1,
-                          int x2, int y2, int z2, Material material) {
+                          int x2, int y2, int z2, Material material, boolean applyPhysics) {
+        public BlockOp(String worldName, int x1, int y1, int z1,
+                       int x2, int y2, int z2, Material material) {
+            this(worldName, x1, y1, z1, x2, y2, z2, material, false);
+        }
+
         public long volume() {
             return (long) (Math.abs(x2 - x1) + 1)
                     * (Math.abs(y2 - y1) + 1)
@@ -31,72 +49,501 @@ public final class ArenaBuilder {
         this.plugin = plugin;
     }
 
-    public void buildCyberLobbyHub(World world) {
+    /**
+     * Synchronously lays down the core spawn plaza so anyone spawning on boot 1 is safe,
+     * and returns async-ticked ops for the 4 towering cyberpunk skyscrapers, giant glowing
+     * willow trees, cascading waterfalls, 4 floating holographic islands, and 5 beacon portals.
+     */
+    public List<BlockOp> buildCyberLobbyHub(World world) {
+        List<BlockOp> asyncOps = new ArrayList<>();
         if (world == null) {
-            return;
+            return asyncOps;
         }
+        String w = world.getName();
 
-        // Clear generous air volume above platform before building
-        fill(world, -20, 65, -20, 20, 76, 20, Material.AIR);
+        // Clear generous sky volume synchronously across core plaza
+        fill(world, -24, 65, -24, 24, 84, 24, Material.AIR);
 
-        // Structural underside and base deck
-        fill(world, -16, 61, -16, 16, 61, 16, Material.BLACK_CONCRETE);
-        fill(world, -18, 62, -18, 18, 62, 18, Material.POLISHED_DEEPSLATE);
-        fill(world, -18, 63, -18, 18, 63, 18, Material.POLISHED_BLACKSTONE_BRICKS);
-        fill(world, -18, 64, -18, 18, 64, 18, Material.POLISHED_BLACKSTONE_BRICKS);
+        // 1. GRAND CENTRAL SPAWN PLAZA (dark basalt, polished deepslate & cyan/magenta neon sea lanterns)
+        fill(world, -23, 60, -23, 23, 60, 23, Material.BLACK_CONCRETE);
+        fill(world, -23, 61, -23, 23, 61, 23, Material.SMOOTH_BASALT);
+        fill(world, -23, 62, -23, 23, 62, 23, Material.POLISHED_BASALT);
+        fill(world, -23, 63, -23, 23, 63, 23, Material.POLISHED_DEEPSLATE);
+        fill(world, -23, 64, -23, 23, 64, 23, Material.DEEPSLATE_TILES);
 
-        // Smooth quartz main walkways
-        fill(world, -2, 64, -15, 3, 64, 15, Material.SMOOTH_QUARTZ);
-        fill(world, -15, 64, -2, 15, 64, 3, Material.SMOOTH_QUARTZ);
-
-        // Central spawn medallion around (0, 64, 2)
-        fill(world, -5, 64, -4, 5, 64, 6, Material.SMOOTH_QUARTZ);
-        fill(world, -3, 64, -1, 3, 64, 5, Material.CYAN_STAINED_GLASS);
-        fill(world, -3, 63, -1, 3, 63, 5, Material.SEA_LANTERN);
-        fill(world, -1, 64, 1, 1, 64, 3, Material.QUARTZ_BLOCK);
-        world.getBlockAt(0, 63, 2).setType(Material.SEA_LANTERN, false);
-        world.getBlockAt(0, 64, 2).setType(Material.AMETHYST_BLOCK, false);
-
-        // Neon trim strips
-        fill(world, -14, 64, -14, 14, 64, -14, Material.MAGENTA_STAINED_GLASS);
-        fill(world, -14, 63, -14, 14, 63, -14, Material.SEA_LANTERN);
-        fill(world, -14, 64, 14, 14, 64, 14, Material.CYAN_STAINED_GLASS);
-        fill(world, -14, 63, 14, 14, 63, 14, Material.SEA_LANTERN);
-
-        // Protective glass-pane perimeter railings so players cannot walk into void
-        for (int i = -18; i <= 18; i++) {
-            world.getBlockAt(i, 65, -18).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            world.getBlockAt(i, 65, 18).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            world.getBlockAt(-18, 65, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            world.getBlockAt(18, 65, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+        // Recessed under-floor illuminated aqua channels with glass walkways above
+        for (int z = -20; z <= 20; z++) {
+            for (int side : new int[]{-7, 7}) {
+                world.getBlockAt(side, 62, z).setType(Material.PRISMARINE_BRICKS, false);
+                world.getBlockAt(side, 63, z).setType(Material.SEA_LANTERN, false);
+                world.getBlockAt(side, 64, z).setType(Material.CYAN_STAINED_GLASS, false);
+            }
         }
-
-        // Corner beacon pillars
-        int[] corners = {-18, 18};
-        for (int cx : corners) {
-            for (int cz : corners) {
-                world.getBlockAt(cx, 64, cz).setType(Material.AMETHYST_BLOCK, false);
-                world.getBlockAt(cx, 65, cz).setType(Material.SEA_LANTERN, false);
-                world.getBlockAt(cx, 66, cz).setType(Material.SEA_LANTERN, false);
-                world.getBlockAt(cx, 67, cz).setType(Material.AMETHYST_BLOCK, false);
+        for (int x = -20; x <= 20; x++) {
+            for (int side : new int[]{-7, 7}) {
+                world.getBlockAt(x, 62, side).setType(Material.PRISMARINE_BRICKS, false);
+                world.getBlockAt(x, 63, side).setType(Material.SEA_LANTERN, false);
+                world.getBlockAt(x, 64, side).setType(Material.MAGENTA_STAINED_GLASS, false);
             }
         }
 
-        // 9 NPC pedestals matching setup/lobby-npcs.txt coordinates (north arc)
+        // Main deepslate & basalt crossroads trimmed with neon sea lantern conduits
+        fill(world, -2, 64, -21, 3, 64, 21, Material.POLISHED_DEEPSLATE);
+        fill(world, -21, 64, -2, 21, 64, 3, Material.POLISHED_DEEPSLATE);
+        fill(world, -1, 64, -18, 1, 64, 18, Material.POLISHED_BASALT);
+        fill(world, -18, 64, -1, 18, 64, 1, Material.POLISHED_BASALT);
+
+        // Neon light veins along main avenues
+        for (int i = -19; i <= 19; i++) {
+            if (Math.abs(i) > 5) {
+                world.getBlockAt(-3, 63, i).setType(Material.SEA_LANTERN, false);
+                world.getBlockAt(-3, 64, i).setType(Material.CYAN_STAINED_GLASS, false);
+                world.getBlockAt(4, 63, i).setType(Material.SEA_LANTERN, false);
+                world.getBlockAt(4, 64, i).setType(Material.MAGENTA_STAINED_GLASS, false);
+
+                world.getBlockAt(i, 63, -3).setType(Material.SEA_LANTERN, false);
+                world.getBlockAt(i, 64, -3).setType(Material.CYAN_STAINED_GLASS, false);
+                world.getBlockAt(i, 63, 4).setType(Material.SEA_LANTERN, false);
+                world.getBlockAt(i, 64, 4).setType(Material.MAGENTA_STAINED_GLASS, false);
+            }
+        }
+
+        // Central concentric cyber-lotus spawn medallion around (0, 64, 2)
+        fill(world, -6, 63, -4, 6, 63, 8, Material.SEA_LANTERN);
+        fill(world, -6, 64, -4, 6, 64, 8, Material.POLISHED_DEEPSLATE);
+        fill(world, -4, 64, -2, 4, 64, 6, Material.MAGENTA_STAINED_GLASS);
+        fill(world, -3, 64, -1, 3, 64, 5, Material.CYAN_STAINED_GLASS);
+        fill(world, -1, 64, 1, 1, 64, 3, Material.POLISHED_BASALT);
+        world.getBlockAt(0, 63, 2).setType(Material.SEA_LANTERN, false);
+        world.getBlockAt(0, 64, 2).setType(Material.AMETHYST_BLOCK, false);
+
+        // Perimeter glowing balustrades (leave wide portal doorways at cardinal centers)
+        for (int i = -23; i <= 23; i++) {
+            boolean northOpen = Math.abs(i) <= 4;
+            boolean southOpen = Math.abs(i) <= 3;
+            boolean sideOpen = Math.abs(i) <= 3;
+            if (!northOpen) {
+                Material pane = (Math.floorMod(i, 2) == 0) ? Material.CYAN_STAINED_GLASS_PANE : Material.MAGENTA_STAINED_GLASS_PANE;
+                world.getBlockAt(i, 65, -23).setType(pane, false);
+            }
+            if (!southOpen) {
+                Material pane = (Math.floorMod(i, 2) == 0) ? Material.MAGENTA_STAINED_GLASS_PANE : Material.CYAN_STAINED_GLASS_PANE;
+                world.getBlockAt(i, 65, 23).setType(pane, false);
+            }
+            if (!sideOpen) {
+                world.getBlockAt(-23, 65, i).setType(Material.CYAN_STAINED_GLASS_PANE, false);
+                world.getBlockAt(23, 65, i).setType(Material.MAGENTA_STAINED_GLASS_PANE, false);
+            }
+        }
+
+        // 9 NPC pedestals matching setup/lobby-npcs.txt coordinates (north arc facing spawn)
         int[][] pedestals = {
                 {-13, -8}, {-10, -10}, {-7, -11}, {-4, -12}, {0, -13},
                 {4, -12}, {7, -11}, {10, -10}, {13, -8}
         };
-        for (int[] p : pedestals) {
+        for (int idx = 0; idx < pedestals.length; idx++) {
+            int[] p = pedestals[idx];
             world.getBlockAt(p[0], 63, p[1]).setType(Material.SEA_LANTERN, false);
             world.getBlockAt(p[0], 64, p[1]).setType(Material.CHISELED_POLISHED_BLACKSTONE, false);
+            Material trim = (idx % 2 == 0) ? Material.CYAN_STAINED_GLASS_PANE : Material.MAGENTA_STAINED_GLASS_PANE;
+            world.getBlockAt(p[0] - 1, 64, p[1]).setType(Material.POLISHED_DEEPSLATE, false);
+            world.getBlockAt(p[0] + 1, 64, p[1]).setType(Material.POLISHED_DEEPSLATE, false);
+            world.getBlockAt(p[0] - 1, 65, p[1] - 1).setType(trim, false);
+            world.getBlockAt(p[0] + 1, 65, p[1] - 1).setType(trim, false);
         }
 
-        // Mini lobby parkour lane inside east plaza
-        world.getBlockAt(8, 65, 6).setType(Material.CYAN_CONCRETE, false);
-        world.getBlockAt(10, 66, 8).setType(Material.MAGENTA_CONCRETE, false);
-        world.getBlockAt(12, 67, 10).setType(Material.CYAN_CONCRETE, false);
-        world.getBlockAt(14, 68, 12).setType(Material.GOLD_BLOCK, false);
+        // Mini cyber parkour spire inside east plaza leading toward NE skyscraper terrace
+        world.getBlockAt(11, 65, 8).setType(Material.CYAN_CONCRETE, false);
+        world.getBlockAt(13, 66, 10).setType(Material.SEA_LANTERN, false);
+        world.getBlockAt(15, 67, 12).setType(Material.MAGENTA_CONCRETE, false);
+        world.getBlockAt(17, 68, 14).setType(Material.SEA_LANTERN, false);
+        world.getBlockAt(19, 69, 16).setType(Material.AMETHYST_BLOCK, false);
+
+        // 2. BIOPHILIC FLOWER / MOSS PLANTER COURTYARDS around plaza corners
+        for (int[] corner : new int[][]{{-16, 15}, {16, 15}, {-16, -15}, {16, -15}}) {
+            addMossPlanterOps(asyncOps, w, corner[0], 64, corner[1]);
+        }
+
+        // 3. FOUR TOWERING FUTURISTIC SKYSCRAPERS WITH CASCADING WATERFALLS & GIANT WILLOWS
+        addSkyscraperOps(asyncOps, w, -28, -28, true, true);
+        addSkyscraperOps(asyncOps, w, 28, -28, false, true);
+        addSkyscraperOps(asyncOps, w, -28, 28, true, false);
+        addSkyscraperOps(asyncOps, w, 28, 28, false, false);
+
+        // High neon sky-bridges linking skyscraper terraces at y=86
+        addSkyBridgeX(asyncOps, w, -21, 21, -28, 86);
+        addSkyBridgeX(asyncOps, w, -21, 21, 28, 86);
+        addSkyBridgeZ(asyncOps, w, -28, -21, 21, 86);
+        addSkyBridgeZ(asyncOps, w, 28, -21, 21, 86);
+
+        // Giant glowing biophilic willow trees intertwined around all 4 skyscrapers + inner terraces
+        addGiantGlowingWillowOps(asyncOps, w, -20, 65, -20, 16);
+        addGiantGlowingWillowOps(asyncOps, w, 20, 65, -20, 17);
+        addGiantGlowingWillowOps(asyncOps, w, -20, 65, 20, 18);
+        addGiantGlowingWillowOps(asyncOps, w, 20, 65, 20, 16);
+
+        // 4. CUSTOM FUTURISTIC OBSIDIAN + STAINED GLASS + BEACON PORTALS
+        addCyberPortalOps(asyncOps, w, 0, 65, -23, true, Material.CYAN_STAINED_GLASS_PANE, Material.CYAN_STAINED_GLASS);
+        addCyberPortalOps(asyncOps, w, 0, 65, 23, true, Material.MAGENTA_STAINED_GLASS_PANE, Material.MAGENTA_STAINED_GLASS);
+        addCyberPortalOps(asyncOps, w, -23, 65, 0, false, Material.LIME_STAINED_GLASS_PANE, Material.LIME_STAINED_GLASS);
+        addCyberPortalOps(asyncOps, w, 23, 65, 0, false, Material.ORANGE_STAINED_GLASS_PANE, Material.ORANGE_STAINED_GLASS);
+
+        // Central Spawn Plaza Beacon at (0, 60, -4) shooting purple beam
+        addBeaconOps(asyncOps, w, 0, 60, -4, Material.PURPLE_STAINED_GLASS);
+
+        // 5. FOUR FLOATING HOLOGRAPHIC ISLANDS AROUND THE SKYLINE
+        addFloatingHolographicIslandOps(asyncOps, w, -37, 86, 0, Material.CYAN_STAINED_GLASS_PANE);
+        addFloatingHolographicIslandOps(asyncOps, w, 37, 86, 0, Material.MAGENTA_STAINED_GLASS_PANE);
+        addFloatingHolographicIslandOps(asyncOps, w, 0, 90, 37, Material.CYAN_STAINED_GLASS_PANE);
+        addFloatingHolographicIslandOps(asyncOps, w, 0, 92, -37, Material.MAGENTA_STAINED_GLASS_PANE);
+
+        return asyncOps;
+    }
+
+    /**
+     * Builds the Elemental SMP 8-Element Convergence Sanctuary around (0, spawnY, 0).
+     */
+    public void buildElementalSanctuarySpawn(World world, int spawnY) {
+        if (world == null) {
+            return;
+        }
+        int floorY = spawnY - 1;
+        // Clear dome above courtyard
+        for (int dx = -19; dx <= 19; dx++) {
+            for (int dz = -19; dz <= 19; dz++) {
+                if (dx * dx + dz * dz <= 361) {
+                    for (int y = floorY + 1; y <= floorY + 16; y++) {
+                        world.getBlockAt(dx, y, dz).setType(Material.AIR, false);
+                    }
+                }
+            }
+        }
+
+        // Solidify circular basalt/deepslate courtyard & earth skirt underneath
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                int r2 = dx * dx + dz * dz;
+                if (r2 > 324) {
+                    continue;
+                }
+                for (int y = floorY - 5; y <= floorY - 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.DEEPSLATE_BRICKS, false);
+                }
+                Material floorMat;
+                if (r2 <= 12) {
+                    floorMat = Material.POLISHED_BASALT;
+                } else if (r2 <= 42) {
+                    floorMat = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? Material.CYAN_STAINED_GLASS : Material.POLISHED_DEEPSLATE;
+                    if (floorMat == Material.CYAN_STAINED_GLASS) {
+                        world.getBlockAt(dx, floorY - 1, dz).setType(Material.SEA_LANTERN, false);
+                    }
+                } else if (r2 >= 270) {
+                    floorMat = Material.CHISELED_DEEPSLATE;
+                } else {
+                    floorMat = ((Math.abs(dx) == Math.abs(dz)) || dx == 0 || dz == 0)
+                            ? Material.POLISHED_BASALT
+                            : Material.DEEPSLATE_TILES;
+                }
+                world.getBlockAt(dx, floorY, dz).setType(floorMat, false);
+
+                // Moss & azalea border ring at edge of safezone sanctuary
+                if (r2 >= 285 && (Math.abs(dx) > 4 && Math.abs(dz) > 4)) {
+                    world.getBlockAt(dx, floorY + 1, dz).setType(Material.DEEPSLATE_TILE_WALL, false);
+                }
+            }
+        }
+
+        // Central Convergence Beacon at (0, floorY - 4, -5) so players spawn comfortably at (0, spawnY, 0)
+        fill(world, -1, floorY - 4, -6, 1, floorY - 4, -4, Material.IRON_BLOCK);
+        world.getBlockAt(0, floorY - 3, -5).setType(Material.BEACON, false);
+        world.getBlockAt(0, floorY - 2, -5).setType(Material.SEA_LANTERN, false);
+        world.getBlockAt(0, floorY - 1, -5).setType(Material.SEA_LANTERN, false);
+        world.getBlockAt(0, floorY, -5).setType(Material.AMETHYST_BLOCK, false);
+        world.getBlockAt(0, floorY + 1, -5).setType(Material.MAGENTA_STAINED_GLASS, false);
+
+        // 8 Elemental Pillar Shrines around the courtyard circle
+        Object[][] shrines = {
+                {-10, -10, Material.MAGMA_BLOCK, Material.SHROOMLIGHT, Material.RED_STAINED_GLASS, "&c&lFIRE SHRINE"},
+                {0, -13, Material.DARK_PRISMARINE, Material.SEA_LANTERN, Material.CYAN_STAINED_GLASS, "&b&lWATER SHRINE"},
+                {10, -10, Material.MOSS_BLOCK, Material.EMERALD_BLOCK, Material.LIME_STAINED_GLASS, "&a&lEARTH SHRINE"},
+                {13, 0, Material.QUARTZ_PILLAR, Material.END_ROD, Material.WHITE_STAINED_GLASS, "&f&lAIR SHRINE"},
+                {10, 10, Material.WAXED_COPPER_BLOCK, Material.GOLD_BLOCK, Material.YELLOW_STAINED_GLASS, "&e&lLIGHTNING SHRINE"},
+                {0, 13, Material.BLUE_ICE, Material.SEA_LANTERN, Material.LIGHT_BLUE_STAINED_GLASS, "&3&lICE SHRINE"},
+                {-10, 10, Material.GOLD_BLOCK, Material.GLOWSTONE, Material.YELLOW_STAINED_GLASS, "&e&l★ LIGHT SHRINE &7(Rare)"},
+                {-13, 0, Material.CRYING_OBSIDIAN, Material.AMETHYST_BLOCK, Material.PURPLE_STAINED_GLASS, "&5&l★ SHADOW SHRINE &7(Rare)"}
+        };
+        for (Object[] s : shrines) {
+            int sx = (int) s[0];
+            int sz = (int) s[1];
+            Material base = (Material) s[2];
+            Material core = (Material) s[3];
+            Material cap = (Material) s[4];
+            String title = (String) s[5];
+            world.getBlockAt(sx, floorY, sz).setType(Material.CHISELED_POLISHED_BLACKSTONE, false);
+            world.getBlockAt(sx, floorY + 1, sz).setType(base, false);
+            world.getBlockAt(sx, floorY + 2, sz).setType(core, false);
+            world.getBlockAt(sx, floorY + 3, sz).setType(base, false);
+            world.getBlockAt(sx, floorY + 4, sz).setType(cap, false);
+            spawnHologram(world, sx + 0.5, floorY + 5.3, sz + 0.5, title);
+        }
+
+        // Survival & Elemental Crafting Forge Station on East Wing
+        world.getBlockAt(5, floorY + 1, 3).setType(Material.CRAFTING_TABLE, false);
+        world.getBlockAt(5, floorY + 1, 4).setType(Material.ANVIL, false);
+        world.getBlockAt(6, floorY + 1, 3).setType(Material.SMITHING_TABLE, false);
+        world.getBlockAt(6, floorY + 1, 4).setType(Material.ENCHANTING_TABLE, false);
+        world.getBlockAt(5, floorY + 1, 5).setType(Material.ENDER_CHEST, false);
+        world.getBlockAt(6, floorY + 1, 5).setType(Material.LANTERN, false);
+
+        // Sanctuary Hologram Banner
+        spawnHologram(world, 0.5, floorY + 4.2, -4.5,
+                "&6&lELEMENTAL SMP SANCTUARY\n&f/element &8· &b/element recipes &8· &d/element clan &8· &e/element event\n&7Right-Click Empty Hand: &aSkill 1 &8| &7Sneak+Right-Click: &bSkill 2 &8| &7F / /cast 3: &dUlt");
+    }
+
+    public void spawnLobbyHolograms(World world) {
+        if (world == null) {
+            return;
+        }
+        // Clear any old holographic TextDisplay entities near spawn to stay idempotent
+        for (Entity e : world.getEntities()) {
+            if (e instanceof TextDisplay && e.getLocation().distanceSquared(new Location(world, 0, 70, 0)) < 2500) {
+                e.remove();
+            }
+        }
+
+        spawnHologram(world, 0.5, 68.8, -3.5,
+                "&b&lCYBER&d&lCRAFT &fNETWORK\n&7Purpur 1.21.11 &8· &f1.8 – 1.21+ Crossplay\n&eUse Hotbar Items, Portals, or &b/menu");
+
+        spawnHologram(world, 0.5, 72.2, -22.5,
+                "&d&l★ GRAND NETWORK STARGATE ★\n&7Walk to NPCs or use &b/menu &7to Launch!");
+        spawnHologram(world, 22.5, 70.5, 0.5,
+                "&6&lELEMENTAL SMP\n&e8 Elements · 3 Skills · Passives & Clans\n&7/mv tp elemental_smp");
+        spawnHologram(world, -22.5, 70.5, 0.5,
+                "&a&lCYBER-SURVIVAL\n&7Claims · QuickShop · Auctions · Jobs\n&7/mv tp cyber_survival");
+        spawnHologram(world, 0.5, 70.5, 22.5,
+                "&5&l1.21 PvP & 1.8 DUELS\n&dMace &8· &bSpear &8· &fElytra &8· &9Classic Duels");
+        spawnHologram(world, 19.5, 71.0, 16.5,
+                "&d&lCYBER PARKOUR\n&7Use &fCyber Wings (Feather) &7to Explore Skyscrapers!");
+    }
+
+    private void spawnHologram(World world, double x, double y, double z, String legacyText) {
+        Location loc = new Location(world, x, y, z);
+        world.spawn(loc, TextDisplay.class, td -> {
+            td.text(AMPERSAND.deserialize(legacyText));
+            td.setBillboard(Display.Billboard.CENTER);
+            td.setShadowed(true);
+            td.setBackgroundColor(Color.fromARGB(135, 10, 12, 24));
+            td.setLineWidth(240);
+            td.setTransformation(new Transformation(
+                    new Vector3f(0f, 0f, 0f),
+                    td.getTransformation().getLeftRotation(),
+                    new Vector3f(1.1f, 1.1f, 1.1f),
+                    td.getTransformation().getRightRotation()
+            ));
+        });
+    }
+
+    private void addMossPlanterOps(List<BlockOp> ops, String w, int cx, int y, int cz) {
+        ops.add(new BlockOp(w, cx - 2, y, cz - 2, cx + 2, y, cz + 2, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, cx - 1, y, cz - 1, cx + 1, y, cz + 1, Material.MOSS_BLOCK));
+        ops.add(new BlockOp(w, cx - 1, y + 1, cz - 1, cx - 1, y + 1, cz - 1, Material.FLOWERING_AZALEA));
+        ops.add(new BlockOp(w, cx + 1, y + 1, cz + 1, cx + 1, y + 1, cz + 1, Material.PINK_PETALS));
+        ops.add(new BlockOp(w, cx, y + 1, cz, cx, y + 1, cz, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, cx, y + 2, cz, cx, y + 2, cz, Material.CYAN_STAINED_GLASS));
+    }
+
+    private void addSkyscraperOps(List<BlockOp> ops, String w, int cx, int cz, boolean cyanPrimary, boolean northSide) {
+        int baseY = 54;
+        int topY = 98;
+        Material neonA = cyanPrimary ? Material.CYAN_STAINED_GLASS : Material.MAGENTA_STAINED_GLASS;
+        Material neonB = cyanPrimary ? Material.MAGENTA_STAINED_GLASS : Material.CYAN_STAINED_GLASS;
+
+        // Tower foundation + lower plaza collar
+        ops.add(new BlockOp(w, cx - 5, baseY, cz - 5, cx + 5, 64, cz + 5, Material.POLISHED_BASALT));
+        ops.add(new BlockOp(w, cx - 4, 65, cz - 4, cx + 4, 84, cz + 4, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, cx - 3, 65, cz - 3, cx + 3, 84, cz + 3, Material.AIR));
+
+        // Window bands & cyberpunk recessed frames
+        for (int y = 66; y <= 82; y += 4) {
+            ops.add(new BlockOp(w, cx - 4, y, cz - 3, cx - 4, y + 2, cz + 3, Material.TINTED_GLASS));
+            ops.add(new BlockOp(w, cx + 4, y, cz - 3, cx + 4, y + 2, cz + 3, Material.TINTED_GLASS));
+            ops.add(new BlockOp(w, cx - 3, y, cz - 4, cx + 3, y + 2, cz - 4, Material.TINTED_GLASS));
+            ops.add(new BlockOp(w, cx - 3, y, cz + 4, cx + 3, y + 2, cz + 4, Material.TINTED_GLASS));
+        }
+
+        // Upper tapered tower section (y=85..topY)
+        ops.add(new BlockOp(w, cx - 3, 85, cz - 3, cx + 3, topY, cz + 3, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, cx - 2, 85, cz - 2, cx + 2, topY - 1, cz + 2, Material.AIR));
+        for (int y = 87; y <= topY - 3; y += 3) {
+            ops.add(new BlockOp(w, cx - 3, y, cz - 2, cx - 3, y + 1, cz + 2, Material.CYAN_STAINED_GLASS));
+            ops.add(new BlockOp(w, cx + 3, y, cz - 2, cx + 3, y + 1, cz + 2, Material.CYAN_STAINED_GLASS));
+            ops.add(new BlockOp(w, cx - 2, y, cz - 3, cx + 2, y + 1, cz - 3, Material.MAGENTA_STAINED_GLASS));
+            ops.add(new BlockOp(w, cx - 2, y, cz + 3, cx + 2, y + 1, cz + 3, Material.MAGENTA_STAINED_GLASS));
+        }
+
+        // Vertical glowing neon corner ribs backed by Sea Lanterns
+        int[][] corners = {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
+        for (int i = 0; i < corners.length; i++) {
+            int rx = cx + corners[i][0];
+            int rz = cz + corners[i][1];
+            Material glass = (i % 2 == 0) ? neonA : neonB;
+            ops.add(new BlockOp(w, rx, 65, rz, rx, 84, rz, glass));
+        }
+        for (int y = 68; y <= 84; y += 4) {
+            ops.add(new BlockOp(w, cx - 4, y, cz, cx - 4, y, cz, Material.SEA_LANTERN));
+            ops.add(new BlockOp(w, cx + 4, y, cz, cx + 4, y, cz, Material.SEA_LANTERN));
+            ops.add(new BlockOp(w, cx, y, cz - 4, cx, y, cz - 4, Material.SEA_LANTERN));
+            ops.add(new BlockOp(w, cx, y, cz + 4, cx, y, cz + 4, Material.SEA_LANTERN));
+        }
+
+        // Biophilic terrace ring at y=76
+        ops.add(new BlockOp(w, cx - 5, 75, cz - 5, cx + 5, 75, cz + 5, Material.POLISHED_BASALT));
+        ops.add(new BlockOp(w, cx - 4, 75, cz - 4, cx + 4, 75, cz + 4, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, cx - 5, 76, cz - 5, cx - 4, 76, cz - 4, Material.MOSS_BLOCK));
+        ops.add(new BlockOp(w, cx + 4, 76, cz + 4, cx + 5, 76, cz + 5, Material.MOSS_BLOCK));
+
+        // Rooftop neon crown + glowing spire antenna
+        ops.add(new BlockOp(w, cx - 3, topY, cz - 3, cx + 3, topY, cz + 3, Material.POLISHED_BASALT));
+        ops.add(new BlockOp(w, cx - 2, topY + 1, cz - 2, cx + 2, topY + 1, cz + 2, neonA));
+        ops.add(new BlockOp(w, cx - 1, topY + 2, cz - 1, cx + 1, topY + 2, cz + 1, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, cx, topY + 3, cz, cx, topY + 8, cz, Material.END_ROD));
+        ops.add(new BlockOp(w, cx, topY + 9, cz, cx, topY + 9, cz, Material.AMETHYST_BLOCK));
+
+        // CASCADING WATERFALL down inner-facing wall into walled Prismarine Catch Basin!
+        int wfX = cx + (cx < 0 ? 5 : -5);
+        int wfZ = cz + (northSide ? 4 : -4);
+        int sideStep = cx < 0 ? 1 : -1;
+        // Backing & containment chute so water drops cleanly inside channel
+        ops.add(new BlockOp(w, wfX, 62, wfZ - 1, wfX, 81, wfZ - 1, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, wfX, 62, wfZ + 1, wfX, 81, wfZ + 1, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, wfX + sideStep, 63, wfZ - 1, wfX + sideStep, 80, wfZ + 1, Material.CYAN_STAINED_GLASS_PANE));
+        ops.add(new BlockOp(w, wfX + sideStep, 63, wfZ, wfX + sideStep, 80, wfZ, Material.LIGHT_BLUE_STAINED_GLASS_PANE));
+        // Illuminated Sea Lantern wall behind water column
+        for (int y = 64; y <= 80; y += 3) {
+            ops.add(new BlockOp(w, wfX - sideStep, y, wfZ, wfX - sideStep, y, wfZ, Material.SEA_LANTERN));
+        }
+        // Catch basin at ground level
+        ops.add(new BlockOp(w, wfX - 1, 61, wfZ - 2, wfX + 1, 61, wfZ + 2, Material.PRISMARINE_BRICKS));
+        ops.add(new BlockOp(w, wfX, 62, wfZ, wfX, 62, wfZ, Material.SEA_LANTERN));
+        // Water column inside contained chute
+        ops.add(new BlockOp(w, wfX, 63, wfZ, wfX, 81, wfZ, Material.WATER, false));
+    }
+
+    private void addSkyBridgeX(List<BlockOp> ops, String w, int x1, int x2, int z, int y) {
+        ops.add(new BlockOp(w, x1, y, z - 1, x2, y, z + 1, Material.CYAN_STAINED_GLASS));
+        ops.add(new BlockOp(w, x1, y, z, x2, y, z, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, x1, y + 1, z - 1, x2, y + 1, z - 1, Material.MAGENTA_STAINED_GLASS_PANE));
+        ops.add(new BlockOp(w, x1, y + 1, z + 1, x2, y + 1, z + 1, Material.MAGENTA_STAINED_GLASS_PANE));
+    }
+
+    private void addSkyBridgeZ(List<BlockOp> ops, String w, int x, int z1, int z2, int y) {
+        ops.add(new BlockOp(w, x - 1, y, z1, x + 1, y, z2, Material.MAGENTA_STAINED_GLASS));
+        ops.add(new BlockOp(w, x, y, z1, x, y, z2, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, x - 1, y + 1, z1, x - 1, y + 1, z2, Material.CYAN_STAINED_GLASS_PANE));
+        ops.add(new BlockOp(w, x + 1, y + 1, z1, x + 1, y + 1, z2, Material.CYAN_STAINED_GLASS_PANE));
+    }
+
+    private void addGiantGlowingWillowOps(List<BlockOp> ops, String w, int tx, int baseY, int tz, int height) {
+        // Twisted mangrove wood trunk & spreading root buttresses
+        ops.add(new BlockOp(w, tx - 1, baseY, tz - 1, tx + 1, baseY, tz + 1, Material.MANGROVE_ROOTS));
+        for (int dy = 0; dy < height; dy++) {
+            int ox = (dy > height / 2) ? (tx < 0 ? 1 : -1) : 0;
+            int oz = (dy > height * 2 / 3) ? (tz < 0 ? 1 : -1) : 0;
+            ops.add(new BlockOp(w, tx + ox, baseY + dy, tz + oz, tx + ox, baseY + dy, tz + oz, Material.MANGROVE_WOOD));
+            if (dy < height / 2) {
+                ops.add(new BlockOp(w, tx, baseY + dy, tz, tx, baseY + dy, tz, Material.DARK_OAK_WOOD));
+            }
+        }
+        int cx = tx + (tx < 0 ? 1 : -1);
+        int cz = tz + (tz < 0 ? 1 : -1);
+        int crownY = baseY + height;
+
+        // Lush flowering azalea dome canopy
+        ops.add(new BlockOp(w, cx - 4, crownY - 1, cz - 4, cx + 4, crownY + 1, cz + 4, Material.AZALEA_LEAVES));
+        ops.add(new BlockOp(w, cx - 3, crownY + 1, cz - 3, cx + 3, crownY + 2, cz + 3, Material.FLOWERING_AZALEA_LEAVES));
+        ops.add(new BlockOp(w, cx - 1, crownY, cz - 1, cx + 1, crownY, cz + 1, Material.SHROOMLIGHT));
+
+        // Hanging glowing willow tendrils around the rim (glow berries / shroomlights / lanterns)
+        int[][] rims = {
+                {-4, -2}, {-4, 2}, {4, -2}, {4, 2},
+                {-2, -4}, {2, -4}, {-2, 4}, {2, 4},
+                {-3, -3}, {3, -3}, {-3, 3}, {3, 3}
+        };
+        for (int i = 0; i < rims.length; i++) {
+            int vx = cx + rims[i][0];
+            int vz = cz + rims[i][1];
+            int len = 3 + (i % 4);
+            ops.add(new BlockOp(w, vx, crownY - 1 - len, vz, vx, crownY - 2, vz, Material.CAVE_VINES_PLANT));
+            ops.add(new BlockOp(w, vx, crownY - 2 - len, vz, vx, crownY - 2 - len, vz, Material.CAVE_VINES));
+            if (i % 3 == 0) {
+                ops.add(new BlockOp(w, vx, crownY - 1, vz, vx, crownY - 1, vz, Material.SHROOMLIGHT));
+            } else if (i % 3 == 1) {
+                ops.add(new BlockOp(w, vx, crownY - 2, vz, vx, crownY - 2, vz, Material.SPORE_BLOSSOM));
+            }
+        }
+    }
+
+    private void addCyberPortalOps(List<BlockOp> ops, String w, int px, int baseY, int pz,
+                                   boolean alongX, Material paneMat, Material beaconTint) {
+        if (alongX) {
+            // Obsidian + Crying Obsidian + Glass portal frame with transparent center for beacon beam
+            ops.add(new BlockOp(w, px - 4, baseY - 1, pz, px + 4, baseY - 1, pz, Material.POLISHED_BASALT));
+            ops.add(new BlockOp(w, px - 4, baseY, pz, px - 4, baseY + 6, pz, Material.OBSIDIAN));
+            ops.add(new BlockOp(w, px + 4, baseY, pz, px + 4, baseY + 6, pz, Material.OBSIDIAN));
+            ops.add(new BlockOp(w, px - 3, baseY, pz, px - 3, baseY + 5, pz, Material.CRYING_OBSIDIAN));
+            ops.add(new BlockOp(w, px + 3, baseY, pz, px + 3, baseY + 5, pz, Material.CRYING_OBSIDIAN));
+            ops.add(new BlockOp(w, px - 3, baseY + 6, pz, px + 3, baseY + 6, pz, Material.CRYING_OBSIDIAN));
+            ops.add(new BlockOp(w, px - 2, baseY + 7, pz, px + 2, baseY + 7, pz, Material.OBSIDIAN));
+            ops.add(new BlockOp(w, px - 2, baseY + 1, pz, px + 2, baseY + 5, pz, paneMat));
+            ops.add(new BlockOp(w, px, baseY + 6, pz, px, baseY + 7, pz, beaconTint));
+            ops.add(new BlockOp(w, px - 4, baseY + 7, pz, px - 4, baseY + 8, pz, Material.END_ROD));
+            ops.add(new BlockOp(w, px + 4, baseY + 7, pz, px + 4, baseY + 8, pz, Material.END_ROD));
+        } else {
+            ops.add(new BlockOp(w, px, baseY - 1, pz - 4, px, baseY - 1, pz + 4, Material.POLISHED_BASALT));
+            ops.add(new BlockOp(w, px, baseY, pz - 4, px, baseY + 6, pz - 4, Material.OBSIDIAN));
+            ops.add(new BlockOp(w, px, baseY, pz + 4, px, baseY + 6, pz + 4, Material.OBSIDIAN));
+            ops.add(new BlockOp(w, px, baseY, pz - 3, px, baseY + 5, pz - 3, Material.CRYING_OBSIDIAN));
+            ops.add(new BlockOp(w, px, baseY, pz + 3, px, baseY + 5, pz + 3, Material.CRYING_OBSIDIAN));
+            ops.add(new BlockOp(w, px, baseY + 6, pz - 3, px, baseY + 6, pz + 3, Material.CRYING_OBSIDIAN));
+            ops.add(new BlockOp(w, px, baseY + 7, pz - 2, px, baseY + 7, pz + 2, Material.OBSIDIAN));
+            ops.add(new BlockOp(w, px, baseY + 1, pz - 2, px, baseY + 5, pz + 2, paneMat));
+            ops.add(new BlockOp(w, px, baseY + 6, pz, px, baseY + 7, pz, beaconTint));
+            ops.add(new BlockOp(w, px, baseY + 7, pz - 4, px, baseY + 8, pz - 4, Material.END_ROD));
+            ops.add(new BlockOp(w, px, baseY + 7, pz + 4, px, baseY + 8, pz + 4, Material.END_ROD));
+        }
+        // Live Beacon Beam piercing straight up through the transparent portal field & keystone
+        addBeaconOps(ops, w, px, baseY - 5, pz, beaconTint);
+    }
+
+    private void addBeaconOps(List<BlockOp> ops, String w, int x, int beaconBaseY, int z, Material glassTint) {
+        ops.add(new BlockOp(w, x - 1, beaconBaseY, z - 1, x + 1, beaconBaseY, z + 1, Material.IRON_BLOCK));
+        ops.add(new BlockOp(w, x, beaconBaseY + 1, z, x, beaconBaseY + 1, z, Material.BEACON));
+        ops.add(new BlockOp(w, x, beaconBaseY + 2, z, x, beaconBaseY + 4, z, glassTint));
+    }
+
+    private void addFloatingHolographicIslandOps(List<BlockOp> ops, String w, int cx, int cy, int cz, Material ringPane) {
+        // Tapered crystal & deepslate underside
+        ops.add(new BlockOp(w, cx, cy - 5, cz, cx, cy - 4, cz, Material.AMETHYST_CLUSTER));
+        ops.add(new BlockOp(w, cx, cy - 3, cz, cx, cy - 3, cz, Material.AMETHYST_BLOCK));
+        ops.add(new BlockOp(w, cx - 1, cy - 2, cz - 1, cx + 1, cy - 2, cz + 1, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, cx - 2, cy - 1, cz - 2, cx + 2, cy - 1, cz + 2, Material.POLISHED_BASALT));
+        // Mossy grass cap + central lantern
+        ops.add(new BlockOp(w, cx - 3, cy, cz - 3, cx + 3, cy, cz + 3, Material.MOSS_BLOCK));
+        ops.add(new BlockOp(w, cx, cy, cz, cx, cy, cz, Material.SEA_LANTERN));
+        // Miniature glowing tree
+        ops.add(new BlockOp(w, cx, cy + 1, cz, cx, cy + 3, cz, Material.MANGROVE_WOOD));
+        ops.add(new BlockOp(w, cx - 2, cy + 3, cz - 2, cx + 2, cy + 4, cz + 2, Material.FLOWERING_AZALEA_LEAVES));
+        ops.add(new BlockOp(w, cx, cy + 4, cz, cx, cy + 4, cz, Material.SHROOMLIGHT));
+        // Holographic stained glass orbit nodes around the island
+        int[][] holoPts = {{-5, 0}, {5, 0}, {0, -5}, {0, 5}, {-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
+        for (int i = 0; i < holoPts.length; i++) {
+            int hx = cx + holoPts[i][0];
+            int hz = cz + holoPts[i][1];
+            ops.add(new BlockOp(w, hx, cy + 1, hz, hx, cy + 1, hz, ringPane));
+            if (i % 2 == 0) {
+                ops.add(new BlockOp(w, hx, cy, hz, hx, cy, hz, Material.END_ROD));
+            }
+        }
     }
 
     public void buildClassicDuelsColosseum(World world) {
@@ -110,7 +557,6 @@ public final class ArenaBuilder {
         fill(world, -3, 64, -3, 3, 64, 3, Material.CYAN_TERRACOTTA);
         world.getBlockAt(0, 64, 0).setType(Material.SEA_LANTERN, false);
 
-        // Arena perimeter walls
         for (int i = -17; i <= 17; i++) {
             for (int y = 65; y <= 69; y++) {
                 Material wall = (y == 69) ? Material.IRON_BARS
@@ -122,7 +568,6 @@ public final class ArenaBuilder {
             }
         }
 
-        // Spawn pad indicators at (-10, 64, 0) and (10, 64, 0)
         fill(world, -11, 64, -1, -9, 64, 1, Material.LIGHT_BLUE_CONCRETE);
         fill(world, 9, 64, -1, 11, 64, 1, Material.RED_CONCRETE);
     }
@@ -131,7 +576,6 @@ public final class ArenaBuilder {
         if (world == null) {
             return;
         }
-        // Preserve existing builds if center already has blocks at y=64
         if (world.getBlockAt(0, 64, 0).getType() != Material.AIR) {
             return;
         }
@@ -194,7 +638,8 @@ public final class ArenaBuilder {
                 }
                 World world = Bukkit.getWorld(op.worldName());
                 if (world != null) {
-                    fill(world, op.x1(), op.y1(), op.z1(), op.x2(), op.y2(), op.z2(), op.material());
+                    fillWithSpecials(world, op.x1(), op.y1(), op.z1(),
+                            op.x2(), op.y2(), op.z2(), op.material(), op.applyPhysics());
                 }
                 blocksPlaced += vol;
                 index[0]++;
@@ -211,9 +656,6 @@ public final class ArenaBuilder {
         if (line.isEmpty() || line.startsWith("#")) {
             return null;
         }
-        // Supported forms:
-        // execute in <world> run fill x1 y1 z1 x2 y2 z2 <material>
-        // execute in <world> run setblock x y z <material>
         String[] parts = line.split("\\s+");
         if (parts.length < 9 || !parts[0].equals("execute") || !parts[1].equals("in") || !parts[3].equals("run")) {
             return null;
@@ -229,7 +671,7 @@ public final class ArenaBuilder {
                 int z2 = Integer.parseInt(parts[10]);
                 Material mat = parseMaterial(parts[11]);
                 if (mat != null) {
-                    return new BlockOp(worldName, x1, y1, z1, x2, y2, z2, mat);
+                    return new BlockOp(worldName, x1, y1, z1, x2, y2, z2, mat, false);
                 }
             } else if (parts[4].equals("setblock") && parts.length >= 9) {
                 int x = Integer.parseInt(parts[5]);
@@ -237,7 +679,7 @@ public final class ArenaBuilder {
                 int z = Integer.parseInt(parts[7]);
                 Material mat = parseMaterial(parts[8]);
                 if (mat != null) {
-                    return new BlockOp(worldName, x, y, z, x, y, z, mat);
+                    return new BlockOp(worldName, x, y, z, x, y, z, mat, false);
                 }
             }
         } catch (NumberFormatException ex) {
@@ -256,6 +698,11 @@ public final class ArenaBuilder {
     }
 
     private void fill(World world, int x1, int y1, int z1, int x2, int y2, int z2, Material material) {
+        fillWithSpecials(world, x1, y1, z1, x2, y2, z2, material, false);
+    }
+
+    private void fillWithSpecials(World world, int x1, int y1, int z1,
+                                  int x2, int y2, int z2, Material material, boolean applyPhysics) {
         int minX = Math.min(x1, x2);
         int maxX = Math.max(x1, x2);
         int minY = Math.max(world.getMinHeight(), Math.min(y1, y2));
@@ -268,7 +715,14 @@ public final class ArenaBuilder {
                 for (int y = minY; y <= maxY; y++) {
                     Block block = world.getBlockAt(x, y, z);
                     if (block.getType() != material) {
-                        block.setType(material, false);
+                        block.setType(material, applyPhysics);
+                    }
+                    if (material == Material.CAVE_VINES && block.getBlockData() instanceof CaveVines cv) {
+                        cv.setBerries(true);
+                        block.setBlockData(cv, false);
+                    } else if (material == Material.CAVE_VINES_PLANT && block.getBlockData() instanceof CaveVinesPlant cvp) {
+                        cvp.setBerries(true);
+                        block.setBlockData(cvp, false);
                     }
                 }
             }

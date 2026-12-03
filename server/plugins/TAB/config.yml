@@ -81,13 +81,13 @@ header-footer:
         - "&8&m                                                "
         - ""
         - "&b&l  C Y B E R &d&l C R A F T &8— &6&lELEMENTAL SMP"
-        - "&7&lChoose Fire, Water, Earth or Air · /element"
+        - "&7&l8 Elements · 3 Skills · Passives · Clans & Events"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Menu: &b/element   &8|   &7Upgrades: &a/element upgrade   &8|   &7Shop: &d/element shop"
+        - "&7Hub: &b/element   &8|   &7Recipes: &e/element recipes   &8|   &7Clans: &d/element clan"
         - "&8&m                                                "
 
     default:

@@ -6,34 +6,90 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class CooldownManager {
 
-    private final Map<UUID, Long> expirations = new ConcurrentHashMap<>();
+    private final Map<String, Long> skillExpirations = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> manaCrystalExpirations = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> combatTags = new ConcurrentHashMap<>();
+    private final Map<String, Long> killFarmGuards = new ConcurrentHashMap<>();
 
-    public boolean isOnCooldown(UUID uuid) {
-        return getRemainingMillis(uuid) > 0L;
+    private static String skillKey(UUID uuid, int slot) {
+        return uuid + ":" + slot;
     }
 
-    public long getRemainingMillis(UUID uuid) {
-        Long until = expirations.get(uuid);
+    public long getRemainingMillis(UUID uuid, int slot) {
+        String key = skillKey(uuid, slot);
+        Long until = skillExpirations.get(key);
         if (until == null) {
             return 0L;
         }
         long remaining = until - System.currentTimeMillis();
         if (remaining <= 0L) {
-            expirations.remove(uuid, until);
+            skillExpirations.remove(key, until);
             return 0L;
         }
         return remaining;
     }
 
-    public void setCooldownSeconds(UUID uuid, double seconds) {
+    public void setCooldownSeconds(UUID uuid, int slot, double seconds) {
+        String key = skillKey(uuid, slot);
         if (seconds <= 0.0) {
-            expirations.remove(uuid);
+            skillExpirations.remove(key);
             return;
         }
-        expirations.put(uuid, System.currentTimeMillis() + Math.round(seconds * 1000.0));
+        skillExpirations.put(key, System.currentTimeMillis() + Math.round(seconds * 1000.0));
     }
 
     public void clear(UUID uuid) {
-        expirations.remove(uuid);
+        for (int slot = 1; slot <= 3; slot++) {
+            skillExpirations.remove(skillKey(uuid, slot));
+        }
+    }
+
+    public long getManaCrystalRemainingMillis(UUID uuid) {
+        Long until = manaCrystalExpirations.get(uuid);
+        if (until == null) {
+            return 0L;
+        }
+        long remaining = until - System.currentTimeMillis();
+        if (remaining <= 0L) {
+            manaCrystalExpirations.remove(uuid, until);
+            return 0L;
+        }
+        return remaining;
+    }
+
+    public void setManaCrystalCooldown(UUID uuid, double seconds) {
+        manaCrystalExpirations.put(uuid, System.currentTimeMillis() + Math.round(seconds * 1000.0));
+    }
+
+    public void tagCombat(UUID uuid, int seconds) {
+        combatTags.put(uuid, System.currentTimeMillis() + (seconds * 1000L));
+    }
+
+    public long getCombatRemainingMillis(UUID uuid) {
+        Long until = combatTags.get(uuid);
+        if (until == null) {
+            return 0L;
+        }
+        long remaining = until - System.currentTimeMillis();
+        if (remaining <= 0L) {
+            combatTags.remove(uuid, until);
+            return 0L;
+        }
+        return remaining;
+    }
+
+    public void clearCombat(UUID uuid) {
+        combatTags.remove(uuid);
+    }
+
+    public boolean canGrantKillReward(UUID killer, UUID victim, long guardSeconds) {
+        String key = killer + "->" + victim;
+        long now = System.currentTimeMillis();
+        Long until = killFarmGuards.get(key);
+        if (until != null && until > now) {
+            return false;
+        }
+        killFarmGuards.put(key, now + (guardSeconds * 1000L));
+        return true;
     }
 }

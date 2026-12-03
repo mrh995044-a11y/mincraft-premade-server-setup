@@ -90,8 +90,12 @@ jobs:
 
           4. PRESS START (100% AUTOMATIC FIRST-BOOT SETUP):
              - CyberBootstrap runs ONCE on first boot and automatically:
-                 * Builds the Cyber-Lobby Spawn Plaza at world (0, 65, 2)
-                 * Creates all 12 extra worlds + borders + gamerules + spawns
+                 * Builds the Biophilic-Cyberpunk Cyber-Lobby at world (0, 65, 2)
+                   (Basalt/Deepslate Neon Plaza, 4 Skyscrapers, Glowing Willows,
+                   Waterfalls, Floating Islands, Obsidian Beacon Portals & Sunset Sky)
+                 * Equips Join Hotbar (Game Selector, Elemental SMP, Cyber Wings,
+                   Go to Lobby, Rate Server 1-5★, Online Staff/Tools, Profile/Ranks)
+                 * Creates all 12 extra worlds + Elemental 8-Element Sanctuary
                  * Builds Neon Colosseum (pvp_mace), Abyssal Trench (pvp_spear),
                    Skyforge (pvp_elytra) + 1v1 courts + 1.8 Duel Colosseum (duels_arena1)
                  * Configures LuckPerms (8 ranks + permissions), MV-Inventories
@@ -132,7 +136,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 5
-            printf "plugins\nmv list\nlp listgroups\nduels list\ncitizens list\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\ncitizens list\nelement guide\nrate\n" >&3
             sleep 5
           fi
           printf "stop\n" >&3 2>/dev/null || true

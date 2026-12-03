@@ -20,6 +20,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
 
     private File stateFile;
     private YamlConfiguration stateConfig;
+    private LobbyFeatureManager lobbyFeatureManager;
     private boolean bootstrapStarted;
     private boolean bootstrapRunning;
 
@@ -31,12 +32,20 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         stateFile = new File(getDataFolder(), "state.yml");
         reloadState();
 
+        this.lobbyFeatureManager = new LobbyFeatureManager(this);
+        Bukkit.getPluginManager().registerEvents(lobbyFeatureManager, this);
+        for (String cmdName : new String[]{"lobby", "rate", "staff", "lobbyitems"}) {
+            if (getCommand(cmdName) != null) {
+                Objects.requireNonNull(getCommand(cmdName)).setExecutor(lobbyFeatureManager);
+            }
+        }
+
         if (getCommand("cyberbootstrap") != null) {
             Objects.requireNonNull(getCommand("cyberbootstrap")).setExecutor(this);
         }
 
         if (isCompleted()) {
-            getLogger().info("First-boot setup already completed (state.yml completed=true). Idle.");
+            getLogger().info("First-boot setup already completed (state.yml completed=true). Lobby items & GUIs active.");
             return;
         }
 
