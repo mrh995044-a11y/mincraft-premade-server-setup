@@ -202,11 +202,14 @@ jobs:
 
           tail_cmds = [l for l in lines if any(x in l for x in (
               "Server Plugins", "CyberCraft automatic setup COMPLETE",
-              "[CyberBootstrap]", "=== Worlds ===", "LuckPerms", "state:", "Done (",
-              "Arena", "Duels", "Citizens", "Multiverse"
+              "Verified all 13 CyberCraft worlds", "[CyberBootstrap]",
+              "LuckPerms", "state:", "Done (", "OldCombatMechanics",
+              "DeluxeMenus", "PlaceholderAPI", "Duels", "Citizens"
           ))]
           emit_batched("notice", [f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} state={state_txt.replace(chr(10), ';')}"] + tail_cmds, per_batch=5)
-          if "CyberCraft automatic setup COMPLETE!" not in log_text or errors:
+          if ("CyberCraft automatic setup COMPLETE!" not in log_text
+                  or "Verified all 13 CyberCraft worlds loaded." not in log_text
+                  or errors):
               raise SystemExit(1)
           PY
 

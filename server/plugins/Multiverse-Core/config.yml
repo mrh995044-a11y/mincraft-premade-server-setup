@@ -7,7 +7,7 @@
 
 world:
   auto-import-default-worlds: false
-  auto-import-3rd-party-worlds: true
+  auto-import-3rd-party-worlds: false
   enforce-access: true
   enforce-gamemode: true
   enforce-flight: true

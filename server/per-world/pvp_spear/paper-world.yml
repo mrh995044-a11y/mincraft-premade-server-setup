@@ -5,6 +5,8 @@
 #  Per-world Paper overrides. Installed by: setup/apply-per-world-configs.sh
 # ============================================================================
 
+_version: 31
+
 anticheat:
     anti-xray:
         # Nothing to hide in a void arena.

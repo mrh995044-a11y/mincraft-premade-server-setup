@@ -5,6 +5,8 @@
 #  Installed by:  setup/apply-per-world-configs.sh
 # ============================================================================
 
+_version: 31
+
 # The lobby is a true void world with no terrain generation at all.
 environment:
     # No weather in a void hub. Weather ticking is pure waste here.

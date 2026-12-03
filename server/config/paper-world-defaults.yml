@@ -5,9 +5,9 @@
 #
 #  Every key here is validated against PaperMC's published reference config,
 #  so nothing is silently dropped.
-#
-#  Do NOT add a `config-version` line - Paper writes it on first boot.
 # ============================================================================
+
+_version: 31
 
 anticheat:
     anti-xray:

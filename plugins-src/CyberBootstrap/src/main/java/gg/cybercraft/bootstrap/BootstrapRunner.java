@@ -3,6 +3,8 @@ package gg.cybercraft.bootstrap;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRules;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.WorldType;
 import org.bukkit.Material;
 import org.bukkit.command.ConsoleCommandSender;
 
@@ -36,6 +38,23 @@ public final class BootstrapRunner {
         phase1LobbyAndWorlds();
     }
 
+    private record WorldSpec(String name, World.Environment env, boolean voidFlat) {}
+
+    private static final List<WorldSpec> EXTRA_WORLDS = List.of(
+            new WorldSpec("cyber_survival", World.Environment.NORMAL, false),
+            new WorldSpec("cyber_survival_nether", World.Environment.NETHER, false),
+            new WorldSpec("cyber_survival_the_end", World.Environment.THE_END, false),
+            new WorldSpec("elemental_smp", World.Environment.NORMAL, false),
+            new WorldSpec("elemental_smp_nether", World.Environment.NETHER, false),
+            new WorldSpec("elemental_smp_the_end", World.Environment.THE_END, false),
+            new WorldSpec("bedwars_arena1", World.Environment.NORMAL, true),
+            new WorldSpec("skywars_arena1", World.Environment.NORMAL, true),
+            new WorldSpec("duels_arena1", World.Environment.NORMAL, true),
+            new WorldSpec("pvp_mace", World.Environment.NORMAL, true),
+            new WorldSpec("pvp_spear", World.Environment.NORMAL, true),
+            new WorldSpec("pvp_elytra", World.Environment.NORMAL, true)
+    );
+
     private void phase1LobbyAndWorlds() {
         World lobby = Bukkit.getWorld("world");
         if (lobby != null) {
@@ -44,44 +63,69 @@ public final class BootstrapRunner {
             plugin.getLogger().info("[1/6] Cyber-Lobby hub plaza built at world (0, 65, 2).");
         }
 
-        if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
-            List<String> mvGlobal = new ArrayList<>(List.of(
-                    "mv config enforce-access true",
-                    "mv config enable-chat-prefix false",
-                    "mv config teleport-intercept true",
-                    "mv config first-spawn-override true",
-                    "mv config first-spawn-location world",
-                    "mv config debug-permissions false",
-                    "mv config global-debug 0",
-                    "mv config silent-start true"
-            ));
-            if (mvWorldMissing("world")) {
-                mvGlobal.add("mv import world normal --no-adjust-spawn");
+        List<WorldSpec> toCreate = new ArrayList<>();
+        for (WorldSpec spec : EXTRA_WORLDS) {
+            if (Bukkit.getWorld(spec.name()) == null) {
+                toCreate.add(spec);
             }
-            dispatchAll(mvGlobal);
         }
 
-        List<String> createWorlds = new ArrayList<>();
-        addCreateIfMissing(createWorlds, "cyber_survival", "mv create cyber_survival normal");
-        addCreateIfMissing(createWorlds, "cyber_survival_nether", "mv create cyber_survival_nether nether");
-        addCreateIfMissing(createWorlds, "cyber_survival_the_end", "mv create cyber_survival_the_end end");
-        addCreateIfMissing(createWorlds, "elemental_smp", "mv create elemental_smp normal");
-        addCreateIfMissing(createWorlds, "elemental_smp_nether", "mv create elemental_smp_nether nether");
-        addCreateIfMissing(createWorlds, "elemental_smp_the_end", "mv create elemental_smp_the_end end");
-
-        String voidFlags = " normal -t FLAT --no-structures --no-adjust-spawn --generator-settings {\"layers\":[],\"biome\":\"minecraft:the_void\"}";
-        for (String arenaWorld : List.of("bedwars_arena1", "skywars_arena1", "duels_arena1",
-                "pvp_mace", "pvp_spear", "pvp_elytra")) {
-            addCreateIfMissing(createWorlds, arenaWorld, "mv create " + arenaWorld + voidFlags);
-        }
-
-        dispatchBatch(createWorlds, 1, 5L, this::phase2WorldSettingsAndArenas);
+        createWorldsSequentially(toCreate, 0, this::importWorldsIntoMultiverse);
     }
 
-    private void addCreateIfMissing(List<String> cmds, String worldName, String command) {
-        if (Bukkit.getWorld(worldName) == null) {
-            cmds.add(command);
+    private void createWorldsSequentially(List<WorldSpec> list, int index, Runnable onDone) {
+        if (index >= list.size()) {
+            onDone.run();
+            return;
         }
+        WorldSpec spec = list.get(index);
+        if (Bukkit.getWorld(spec.name()) == null) {
+            WorldCreator wc = new WorldCreator(spec.name()).environment(spec.env());
+            if (spec.voidFlat()) {
+                wc.type(WorldType.FLAT)
+                        .generateStructures(false)
+                        .generatorSettings("{\"layers\":[],\"biome\":\"minecraft:the_void\"}");
+            }
+            World created = Bukkit.createWorld(wc);
+            if (created == null) {
+                plugin.getLogger().severe("Failed to create world: " + spec.name());
+            } else {
+                plugin.getLogger().info("Created world " + spec.name() + " (" + spec.env() + (spec.voidFlat() ? ", void" : "") + ")");
+            }
+        }
+        Bukkit.getScheduler().runTaskLater(plugin,
+                () -> createWorldsSequentially(list, index + 1, onDone), 2L);
+    }
+
+    private void importWorldsIntoMultiverse() {
+        if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+            List<String> mvCmds = new ArrayList<>();
+            if (mvWorldMissing("world")) {
+                mvCmds.add("mv import world normal --no-adjust-spawn");
+            }
+            for (WorldSpec spec : EXTRA_WORLDS) {
+                if (mvWorldMissing(spec.name())) {
+                    String envName = switch (spec.env()) {
+                        case NETHER -> "nether";
+                        case THE_END -> "end";
+                        default -> "normal";
+                    };
+                    mvCmds.add("mv import " + spec.name() + " " + envName + " --no-adjust-spawn");
+                }
+            }
+            mvCmds.add("mv config enforce-access true");
+            mvCmds.add("mv config enable-chat-prefix false");
+            mvCmds.add("mv config teleport-intercept true");
+            mvCmds.add("mv config first-spawn-override true");
+            mvCmds.add("mv config first-spawn-location world");
+            mvCmds.add("mv config debug-permissions false");
+            mvCmds.add("mv config global-debug 0");
+            mvCmds.add("mv config silent-start true");
+            mvCmds.add("mv config auto-import-3rd-party-worlds true");
+            dispatchBatch(mvCmds, 4, 2L, this::phase2WorldSettingsAndArenas);
+            return;
+        }
+        phase2WorldSettingsAndArenas();
     }
 
     private void phase2WorldSettingsAndArenas() {
@@ -331,6 +375,21 @@ public final class BootstrapRunner {
     private void phase5DuelsAndFinish() {
         plugin.getLogger().info("[5/6] Seeding Duels 1.8 & 1.21 kits, arenas, and queues...");
         duelsSeeder.seedAndReload();
+
+        int missingWorlds = 0;
+        if (Bukkit.getWorld("world") == null) {
+            plugin.getLogger().severe("Missing CyberCraft world: world");
+            missingWorlds++;
+        }
+        for (WorldSpec spec : EXTRA_WORLDS) {
+            if (Bukkit.getWorld(spec.name()) == null) {
+                plugin.getLogger().severe("Missing CyberCraft world: " + spec.name());
+                missingWorlds++;
+            }
+        }
+        if (missingWorlds == 0) {
+            plugin.getLogger().info("Verified all 13 CyberCraft worlds loaded.");
+        }
 
         plugin.markCompleted();
         plugin.getLogger().info("========================================================");

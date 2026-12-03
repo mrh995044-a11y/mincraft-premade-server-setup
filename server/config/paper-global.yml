@@ -2,8 +2,9 @@
 #  CyberCraft - config/paper-global.yml
 #  Server-wide Paper settings (not per-world). Every key is validated against
 #  PaperMC's published reference config.
-#  Do NOT add a `config-version` line - Paper writes it on first boot.
 # ============================================================================
+
+_version: 31
 
 chunk-loading-basic:
     # Max chunks/sec SENT to one player. -1 = unlimited. Leave unlimited:
