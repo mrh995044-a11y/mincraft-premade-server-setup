@@ -213,7 +213,7 @@ jobs:
           bw_arena = Path("/tmp/smoke-server/plugins/BedWars/arenas/CyberBedWars.yml")
           rsw_maps = Path("/tmp/smoke-server/plugins/RealSkywars/maps.yml")
           rsw_tpl = Path("/tmp/smoke-server/plugins/RealSkywars/maps/skywars_arena1/region")
-          authme_db = Path("/tmp/smoke-server/plugins/AuthMe/authme.db")
+          authme_db = Path("/tmp/smoke-server/plugins/AuthMe/cybercraft_authme.db")
           authme_registered = False
           if authme_db.exists():
               import sqlite3
@@ -230,7 +230,12 @@ jobs:
               and "enableAntiBot: false" in authme_cfg
               and "denyCommandsBeforeMilliseconds: 0" in authme_cfg
           )
-          print(f"=== minigames & auth === bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} rsw_tpl_regions={rsw_tpl.exists()} authme_db={authme_db.exists()} authme_registered={authme_registered} auth_flags_ok={auth_flags_ok}")
+          auth_summary = (
+              f"bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} "
+              f"rsw_tpl_regions={rsw_tpl.exists()} authme_db={authme_db.exists()} "
+              f"authme_registered={authme_registered} auth_flags_ok={auth_flags_ok}"
+          )
+          print("=== minigames & auth ===", auth_summary)
 
           # Pack into <=8 error annotations, <=8 warn annotations, <=8 notice annotations
           def emit_batched(level, items, per_batch=5):
@@ -245,9 +250,12 @@ jobs:
               "Server Plugins", "CyberCraft automatic setup COMPLETE",
               "Verified all 13 CyberCraft worlds", "[CyberBootstrap]",
               "LuckPerms", "state:", "Done (", "OldCombatMechanics",
-              "DeluxeMenus", "PlaceholderAPI", "Duels", "Citizens"
+              "DeluxeMenus", "PlaceholderAPI", "Duels", "Citizens",
+              "AuthMe", "FastLogin", "smoketest", "registered"
           ))]
-          emit_batched("notice", [f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} state={state_txt.replace(chr(10), ';')}"] + tail_cmds, per_batch=5)
+          emit_batched("notice", [
+              f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} {auth_summary} state={state_txt.replace(chr(10), ';')}"
+          ] + tail_cmds, per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
                   or "Verified all 13 CyberCraft worlds loaded." not in log_text
                   or not bw_arena.exists()
