@@ -105,6 +105,107 @@ jobs:
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
+      - name: Live-boot smoke test Purpur 1.21.11 + all 28 plugins
+        run: |
+          rm -rf /tmp/smoke-server /tmp/mc-in /tmp/mc-out.log
+          cp -a zampto-bundle /tmp/smoke-server
+          mkfifo /tmp/mc-in
+          exec 3<>/tmp/mc-in
+          (
+            cd /tmp/smoke-server
+            java -Xms1500M -Xmx3G -XX:+UseG1GC -jar purpur.jar --nogui < /tmp/mc-in > /tmp/mc-out.log 2>&1
+          ) &
+          MC_PID=$!
+
+          DONE=0
+          for i in $(seq 1 150); do
+            if ! kill -0 "$MC_PID" 2>/dev/null; then
+              break
+            fi
+            if grep -q "CyberCraft automatic setup COMPLETE!" /tmp/mc-out.log 2>/dev/null; then
+              DONE=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$DONE" -eq 1 ]; then
+            sleep 5
+            printf "plugins\nmv list\nlp listgroups\nduels list\ncitizens list\n" >&3
+            sleep 5
+          fi
+          printf "stop\n" >&3 2>/dev/null || true
+
+          for i in $(seq 1 30); do
+            if ! kill -0 "$MC_PID" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          kill -9 "$MC_PID" 2>/dev/null || true
+          exec 3>&- || true
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          log_text = Path("/tmp/mc-out.log").read_text(errors="replace")
+          lines = [re.sub(r"\x1b\[[0-9;]*[mK]", "", l).strip() for l in log_text.splitlines()]
+          lines = [l for l in lines if l]
+
+          errors = []
+          warns = []
+          seen_e = set()
+          seen_w = set()
+          interesting = []
+
+          for clean in lines:
+              # Capture plugin load / CyberBootstrap / command results
+              if any(k in clean for k in (
+                  "[CyberBootstrap]", "Server Plugins (", "Enabled ", "Done (",
+                  "Multiverse", "Duels", "Citizens", "RealSkywars", "BedWars",
+                  "CrazyAuctions", "FastLogin", "AuthMe", "QuickShop", "Jobs",
+                  "WorldGuard", "LuckPerms", "CyberElementalSMP", "OldCombatMechanics",
+                  "DeluxeMenus", "TAB", "GriefPrevention", "Essentials"
+              )) and " INFO]" in clean:
+                  interesting.append(clean)
+              if (" ERROR]" in clean or " FATAL]" in clean or "Caused by:" in clean
+                      or "Exception" in clean or "Could not load" in clean
+                      or "Error occurred while enabling" in clean or "Failed to" in clean):
+                  key = clean[:140]
+                  if key not in seen_e:
+                      seen_e.add(key)
+                      errors.append(clean)
+              elif " WARN]" in clean:
+                  key = clean[:140]
+                  if key not in seen_w:
+                      seen_w.add(key)
+                      warns.append(clean)
+
+          print("=== SUMMARY ===", len(lines), "lines;", len(errors), "unique errors;", len(warns), "unique warns")
+          for l in lines[-60:]:
+              print("TAIL:", l)
+
+          state_file = Path("/tmp/smoke-server/plugins/CyberBootstrap/state.yml")
+          state_txt = state_file.read_text().strip() if state_file.exists() else "MISSING"
+          print("=== state.yml ===\n" + state_txt)
+
+          # Pack into <=8 error annotations, <=8 warn annotations, <=8 notice annotations
+          def emit_batched(level, items, per_batch=5):
+              for i in range(0, min(len(items), per_batch * 8), per_batch):
+                  chunk = " || ".join(x[:220] for x in items[i:i+per_batch])
+                  print(f"::{level}::{chunk}")
+
+          emit_batched("error", errors, per_batch=4)
+          emit_batched("warning", warns, per_batch=5)
+
+          tail_cmds = [l for l in lines if any(x in l for x in (
+              "Server Plugins", "CyberCraft automatic setup COMPLETE",
+              "[CyberBootstrap]", "=== Worlds ===", "LuckPerms", "state:", "Done ("
+          ))]
+          emit_batched("notice", [f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} state={state_txt.replace(chr(10), ';')}"] + tail_cmds, per_batch=5)
+          PY
+
       - name: Create zip archive
         run: |
           python3 -c 'import shutil; shutil.make_archive("cybercraft-zampto-bundle", "zip", "zampto-bundle")'
