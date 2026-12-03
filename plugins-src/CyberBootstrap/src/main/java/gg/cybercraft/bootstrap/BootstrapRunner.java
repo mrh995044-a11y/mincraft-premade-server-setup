@@ -55,14 +55,15 @@ public final class BootstrapRunner {
             new WorldSpec("pvp_elytra", World.Environment.NORMAL, true)
     );
 
+    private List<ArenaBuilder.BlockOp> pendingLobbyOps = List.of();
+
     private void phase1LobbyAndWorlds() {
         World lobby = Bukkit.getWorld("world");
-        List<ArenaBuilder.BlockOp> lobbyOps = List.of();
         if (lobby != null) {
-            lobbyOps = arenaBuilder.buildCyberLobbyHub(lobby);
+            pendingLobbyOps = arenaBuilder.buildCyberLobbyHub(lobby);
             lobby.setSpawnLocation(0, 65, 2, 180.0f);
             arenaBuilder.spawnLobbyHolograms(lobby);
-            plugin.getLogger().info("[1/6] Cyber-Lobby central plaza & holograms placed at world (0, 65, 2); queuing skyline/willows/islands (" + lobbyOps.size() + " ops)...");
+            plugin.getLogger().info("[1/6] Cyber-Lobby central plaza & holograms placed at world (0, 65, 2); queued " + pendingLobbyOps.size() + " skyline/willow/island ops for post-world-init build.");
         }
 
         List<WorldSpec> toCreate = new ArrayList<>();
@@ -72,8 +73,7 @@ public final class BootstrapRunner {
             }
         }
 
-        arenaBuilder.executeBlockOpsAsyncTicked(lobbyOps,
-                () -> createWorldsSequentially(toCreate, 0, this::importWorldsIntoMultiverse));
+        createWorldsSequentially(toCreate, 0, this::importWorldsIntoMultiverse);
     }
 
     private void createWorldsSequentially(List<WorldSpec> list, int index, Runnable onDone) {
@@ -97,7 +97,7 @@ public final class BootstrapRunner {
             }
         }
         Bukkit.getScheduler().runTaskLater(plugin,
-                () -> createWorldsSequentially(list, index + 1, onDone), 2L);
+                () -> createWorldsSequentially(list, index + 1, onDone), 5L);
     }
 
     private void importWorldsIntoMultiverse() {
@@ -245,8 +245,10 @@ public final class BootstrapRunner {
             plugin.getLogger().info("[2/6] Built Elemental SMP 8-Element Convergence Sanctuary at (0, " + elemental.getSpawnLocation().getBlockY() + ", 0).");
         }
 
-        // Build the 3 custom 1.21 PvP Arenas + 1v1 courts from setup/arena-builds/*.txt
-        List<ArenaBuilder.BlockOp> ops = arenaBuilder.loadBundledArenaOps();
+        // Build the Biophilic-Cyberpunk Lobby Skyline/Willows/Islands + 3 custom 1.21 PvP Arenas
+        List<ArenaBuilder.BlockOp> ops = new ArrayList<>(pendingLobbyOps);
+        ops.addAll(arenaBuilder.loadBundledArenaOps());
+        pendingLobbyOps = List.of();
         arenaBuilder.executeBlockOpsAsyncTicked(ops, this::phase3RanksInventoriesPapi);
     }
 

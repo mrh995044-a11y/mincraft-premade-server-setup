@@ -626,14 +626,17 @@ public final class ArenaBuilder {
             return;
         }
         final int[] index = {0};
-        final int maxBlocksPerSlice = 20000;
+        final int maxBlocksPerSlice = 4000;
+        final long maxNanosPerSlice = 28_000_000L; // keep every tick well below Paper's 10s watchdog
 
         Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            long start = System.nanoTime();
             long blocksPlaced = 0;
             while (index[0] < ops.size()) {
                 BlockOp op = ops.get(index[0]);
                 long vol = op.volume();
-                if (blocksPlaced > 0 && blocksPlaced + vol > maxBlocksPerSlice) {
+                if (blocksPlaced > 0 && (blocksPlaced + vol > maxBlocksPerSlice
+                        || (System.nanoTime() - start) >= maxNanosPerSlice)) {
                     break;
                 }
                 World world = Bukkit.getWorld(op.worldName());
@@ -643,13 +646,16 @@ public final class ArenaBuilder {
                 }
                 blocksPlaced += vol;
                 index[0]++;
+                if ((System.nanoTime() - start) >= maxNanosPerSlice) {
+                    break;
+                }
             }
 
             if (index[0] >= ops.size()) {
                 task.cancel();
-                onComplete.run();
+                Bukkit.getScheduler().runTaskLater(plugin, onComplete, 5L);
             }
-        }, 1L, 2L);
+        }, 2L, 2L);
     }
 
     private BlockOp parseArenaLine(String line) {
