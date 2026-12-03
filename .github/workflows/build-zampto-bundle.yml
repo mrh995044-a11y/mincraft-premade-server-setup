@@ -170,7 +170,12 @@ jobs:
                   "DeluxeMenus", "TAB", "GriefPrevention", "Essentials"
               )) and " INFO]" in clean:
                   interesting.append(clean)
-              if (" ERROR]" in clean or " FATAL]" in clean or "Caused by:" in clean
+              is_benign_qs_lang = (
+                  " WARN]" in clean
+                  and "[QuickShop-Hikari] Failed to load translation for " in clean
+              )
+              if not is_benign_qs_lang and (
+                      " ERROR]" in clean or " FATAL]" in clean or "Caused by:" in clean
                       or "Exception" in clean or "Could not load" in clean
                       or "Error occurred while enabling" in clean or "Failed to" in clean):
                   key = clean[:140]
