@@ -124,7 +124,8 @@ headline feature (OldCombatMechanics + Duels), but the trade is documented in
 | WorldGuard | 7.0 | `use-player-move-event` exists in 7.x only. |
 | GriefPrevention | 16.x | 1.21 support. |
 | ScreamingBedWars *(Modrinth)* | 0.2.42+ | Native 1.21.11 Purpur/Paper support, bounded arenas inside `bedwars_arena1`. |
-| OldCombatMechanics | 1.20.x | 1.21 support. |
+| OldCombatMechanics | 2.8.1+ | Modular 1.21+ config (`modesets` + `worlds`), enabled only in `bedwars_arena1`/`skywars_arena1`/`duels_arena1`. |
+| ProtocolLib *(dev-build)* | 5.4.x | 1.21.11 packet hook for FastLogin & QuickShop-Hikari. |
 | ViaVersion / ViaBackwards / ViaRewind | current | All three must be from the same generation. |
 
 ---

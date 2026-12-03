@@ -60,7 +60,7 @@ settings:
     allowMovement: false
     # Cap registrations per IP. Cracked servers get registration-bot floods.
     maxRegPerIp: 3
-    ProtectInventoryBeforeLogIn: true
+    ProtectInventoryBeforeLogIn: false
     minNicknameLength: 3
     maxNicknameLength: 16
     # Regex pattern of allowed characters in the player name (MUST include [...]*).

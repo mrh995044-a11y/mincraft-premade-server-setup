@@ -69,9 +69,10 @@ jobs:
           CyberCraft Turnkey Server Bundle (Purpur 1.21.11)
           ==================================================
 
-          EVERY plugin (27 permanent + Chunky) + Purpur 1.21.11 + CyberBootstrap
-          + CyberElementalSMP + pre-configured WorldGuard regions + per-world
-          Paper configs are ALREADY included in this archive. Zero manual downloads!
+          EVERY plugin (29 permanent + Chunky) + Purpur 1.21.11 + CyberBootstrap
+          + CyberElementalSMP + pre-installed PlaceholderAPI expansions +
+          pre-configured WorldGuard regions + per-world Paper configs are
+          ALREADY included in this archive. Zero manual downloads!
 
           1. BEFORE OR AFTER EXTRACTING:
              - Open server.properties and change:
@@ -105,7 +106,7 @@ jobs:
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
-      - name: Live-boot smoke test Purpur 1.21.11 + all 29 plugins
+      - name: Live-boot smoke test Purpur 1.21.11 + all 30 plugins
         run: |
           rm -rf /tmp/smoke-server /tmp/mc-in /tmp/mc-out.log
           cp -a zampto-bundle /tmp/smoke-server

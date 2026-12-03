@@ -26,19 +26,19 @@ cloud_allow_unverified_expansions: false
 #   /papi ecloud download Server
 #   /papi ecloud download Statistic
 #   /papi ecloud download Essentials
-#   /papi ecloud download Multiverse-Core
 #   /papi reload
 #
 # Plugin-bundled expansions (no download needed):
-#   LuckPerms  -> %luckperms_prefix%, %luckperms_suffix%, %vault_prefix%
-#   TAB        -> %online%, %maxplayers%, %staffonline%, %ping%,
-#                 %server_tps_1_colored%, %player-version-id%, %world%,
-#                 %animation:<name>%
-#   ScreamingBedWars -> %bedwars_stats_wins%, %bedwars_stats_kills%, %bedwars_all_games_players%
-#   RealSkywars      -> %rsw_wins%, %rsw_kills%
-#   Duels            -> %duels_wins%, %duels_losses%
+#   Multiverse-Core v5 -> %multiverse-core_alias%, %multiverse-core_name%
+#   LuckPerms          -> %luckperms_prefix%, %luckperms_suffix%, %vault_prefix%
+#   TAB                -> %online%, %maxplayers%, %staffonline%, %ping%,
+#                         %server_tps_1_colored%, %player-version-id%, %world%,
+#                         %animation:<name>%
+#   ScreamingBedWars   -> %bedwars_stats_wins%, %bedwars_stats_kills%, %bedwars_all_games_players%
+#   RealSkywars        -> %rsw_wins%, %rsw_kills%
+#   Duels              -> %duels_wins%, %duels_losses%
 #
-# Total: 6 downloaded expansions. That is deliberately few.
+# Total: 5 downloaded expansions (auto-installed by download-plugins.{py,ps1}).
 #
 # ---------------------------------------------------------------------------
 # EXPANSIONS TO AVOID ON 2 vCORES

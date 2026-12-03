@@ -158,6 +158,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │       ├── Essentials/           (config, kits, motd, rules)
 │       ├── EssentialsChat/config.yml          ← the chat format
 │       ├── PlaceholderAPI/config.yml
+│       ├── Multiverse-Core/config.yml
 │       ├── WorldGuard/config.yml
 │       ├── GriefPreventionData/config.yml
 │       ├── Jobs/config.yml

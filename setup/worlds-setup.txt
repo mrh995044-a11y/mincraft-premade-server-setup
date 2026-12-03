@@ -22,14 +22,14 @@
 # 0. GLOBAL MULTIVERSE SETTINGS (Multiverse-Core v5 syntax)
 #    NOTE: CyberBootstrap applies all of these automatically on first boot!
 # ---------------------------------------------------------------------------
-mv config world.enforce-access true          # only worlds you grant access to are joinable
-mv config messaging.enable-chat-prefix false # EssentialsChat formats chat, not Multiverse
-mv config teleport.teleport-intercept true   # block /tp between worlds without permission
-mv config spawn.first-spawn-override true
-mv config spawn.first-spawn-location world   # brand-new players land in the Cyber-Lobby
-mv config misc.debug-permissions false       # stop permission errors flooding the console
-mv config misc.global-debug 0
-mv config misc.silent-start true
+mv config enforce-access true          # only worlds you grant access to are joinable
+mv config enable-chat-prefix false     # EssentialsChat formats chat, not Multiverse
+mv config teleport-intercept true      # block /tp between worlds without permission
+mv config first-spawn-override true
+mv config first-spawn-location world   # brand-new players land in the Cyber-Lobby
+mv config debug-permissions false      # stop permission errors flooding the console
+mv config global-debug 0
+mv config silent-start true
 
 # ---------------------------------------------------------------------------
 # 1. IMPORT THE DEFAULT WORLD (already exists -> it IS the Cyber-Lobby)
@@ -40,7 +40,7 @@ mv config misc.silent-start true
 #    That gives a true void world with zero terrain generation and zero
 #    chunk-generator overhead - no VoidGen plugin required.
 # ---------------------------------------------------------------------------
-mv import world normal --no-structures
+mv import world normal --no-adjust-spawn
 
 # ---------------------------------------------------------------------------
 # 2. CYBER-SURVIVAL  (normal terrain)

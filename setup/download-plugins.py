@@ -2,10 +2,11 @@
 """
 CyberCraft official plugin & server downloader.
 
-Downloads Purpur 1.21.11 plus ALL 25 external API-accessible official plugin
+Downloads Purpur 1.21.11 plus ALL 26 external API-accessible official plugin
 jars straight from PurpurMC, LuckPerms metadata, GitHub Releases, Modrinth,
-Hangar, and official Jenkins servers, and compiles CyberElementalSMP +
-CyberBootstrap when Maven + JDK 21 are available.
+Hangar, and official Jenkins servers, pre-installs the 5 PlaceholderAPI
+expansions, and compiles CyberElementalSMP + CyberBootstrap when Maven + JDK 21
+are available.
 
 Usage:
     python3 setup/download-plugins.py [server_dir] [--no-temp] [--skip-purpur]
@@ -67,6 +68,50 @@ def pick_github_asset(repo: str, pattern: str, exclude: str | None = None) -> tu
             if rx.fullmatch(name) and (ex is None or not ex.search(name)):
                 return name, a["browser_download_url"]
     raise RuntimeError(f"No matching asset /{pattern}/ in {repo}")
+
+
+def pick_github_tag_asset(repo: str, tag: str, pattern: str) -> tuple[str, str]:
+    rx = re.compile(pattern)
+    data = http_get_json(f"https://api.github.com/repos/{repo}/releases/tags/{tag}")
+    for a in data.get("assets", []):
+        if rx.fullmatch(a["name"]):
+            return a["name"], a["browser_download_url"]
+    raise RuntimeError(f"No matching asset /{pattern}/ in {repo} tag {tag}")
+
+
+PAPI_EXPANSION_FALLBACKS: dict[str, tuple[str, str]] = {
+    "Vault": ("Expansion-Vault-1.8.3.jar", "https://dl.placeholderapi.com/Expansion-Vault-1.8.3.jar"),
+    "Player": ("PAPI-Expansion-Player_R5xV754.jar", "https://dl.placeholderapi.com/PAPI-Expansion-Player_R5xV754.jar"),
+    "Server": ("PAPI-Expansion-Server-2.7.3.jar", "https://dl.placeholderapi.com/PAPI-Expansion-Server-2.7.3.jar"),
+    "Statistic": ("PAPI-Expansion-Statistic-2.0.2.jar", "https://dl.placeholderapi.com/PAPI-Expansion-Statistic-2.0.2.jar"),
+    "Essentials": ("PAPI-Expansion-Essentials_EY69iDy.jar", "https://dl.placeholderapi.com/PAPI-Expansion-Essentials_EY69iDy.jar"),
+}
+
+
+def download_papi_expansions(expansions_dir: Path, report_failure: callable) -> None:
+    expansions_dir.mkdir(parents=True, exist_ok=True)
+    index: dict[str, dict] = {}
+    try:
+        raw = http_get_json("https://api.extendedclip.com/v2/")
+        if isinstance(raw, dict):
+            index = raw
+    except Exception:
+        index = {}
+
+    for name, fallback in PAPI_EXPANSION_FALLBACKS.items():
+        try:
+            url = fallback[1]
+            fname = fallback[0]
+            entry = index.get(name) or {}
+            versions = entry.get("versions") or []
+            if versions and versions[0].get("url"):
+                url = versions[0]["url"]
+                fname = url.rsplit("/", 1)[-1] or fname
+            print(f"[GET ] PAPI Expansion {name}...")
+            download_file(url, expansions_dir / fname)
+            print(f"  OK   {fname}")
+        except Exception as exc:
+            report_failure(f"PAPI Expansion {name}: {exc}")
 
 
 def pick_modrinth_jar(slug: str, prefer_mc: tuple[str, ...] = ("1.21.11", "1.21.10", "1.21.8", "1.21.4", "1.21.1", "1.21")) -> tuple[str, str]:
@@ -215,6 +260,7 @@ def main() -> int:
         ("EssentialsX", lambda: pick_github_asset("EssentialsX/Essentials", r"EssentialsX-[\d.]+\.jar")),
         ("EssentialsXChat", lambda: pick_github_asset("EssentialsX/Essentials", r"EssentialsXChat-[\d.]+\.jar")),
         ("PlaceholderAPI", lambda: pick_github_asset("PlaceholderAPI/PlaceholderAPI", r"PlaceholderAPI-[\d.]+\.jar")),
+        ("ProtocolLib", lambda: pick_github_tag_asset("dmulloy2/ProtocolLib", "dev-build", r"ProtocolLib\.jar")),
         ("Multiverse-Core", lambda: pick_github_asset("Multiverse/Multiverse-Core", r"multiverse-core-[\d.]+\.jar")),
         ("Multiverse-Inventories", lambda: pick_github_asset("Multiverse/Multiverse-Inventories", r"multiverse-inventories-[\d.]+\.jar")),
         ("WorldGuard", lambda: pick_modrinth_jar("worldguard")),
@@ -274,6 +320,8 @@ def main() -> int:
                 except Exception:
                     pass
             report_failure(f"{label}: {exc}")
+
+    download_papi_expansions(plugins_dir / "PlaceholderAPI" / "expansions", report_failure)
 
     print("\n" + "=" * 70)
     print(f"Finished into: {plugins_dir}")

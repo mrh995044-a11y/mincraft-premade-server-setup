@@ -262,6 +262,7 @@ Order matters — several plugins depend on others being present at boot:
 1. Vault                       (needed by EssentialsX, LuckPerms chat, TAB, QuickShop, CrazyAuctions, Jobs)
 2. LuckPerms
 3. PlaceholderAPI              (needed by TAB, DeluxeMenus)
+3b. ProtocolLib                (needed by FastLogin & QuickShop-Hikari display items)
 4. EssentialsX + EssentialsX Chat
 5. Multiverse-Core, Multiverse-Inventories
 6. WorldGuard, GriefPrevention

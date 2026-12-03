@@ -45,7 +45,7 @@ Pick **either Option A (Browser-Only)** or **Option B (Your PC)**:
 2. Wait ~1 minute and download the generated **`cybercraft-zampto-bundle`** artifact (`.zip`).
 3. Upload the `.zip` directly to Zampto and click **Unarchive** — it **already contains**:
    - **`purpur.jar`** (Purpur 1.21.11)
-   - **ALL 25 external plugin jars** (including `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `CMILib`, `Jobs`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `AuthMe`, `FastLogin`, etc.)
+   - **ALL 26 external plugin jars** (including `ProtocolLib`, `CMILib`, `Jobs`, `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `AuthMe`, `FastLogin`, etc.) + pre-installed PlaceholderAPI expansions
    - Compiled **`CyberElementalSMP-1.0.0.jar`** + **`CyberBootstrap-1.0.0.jar`**
    - Pre-staged **`server/plugins/WorldGuard/worlds/*/regions.yml`** safezones
    - Pre-staged **`<world>/paper-world.yml`** overrides in all 13 world folders

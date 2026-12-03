@@ -45,17 +45,19 @@ public final class BootstrapRunner {
         }
 
         if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
-            List<String> mvGlobal = List.of(
-                    "mv config world.enforce-access true",
-                    "mv config messaging.enable-chat-prefix false",
-                    "mv config teleport.teleport-intercept true",
-                    "mv config spawn.first-spawn-override true",
-                    "mv config spawn.first-spawn-location world",
-                    "mv config misc.debug-permissions false",
-                    "mv config misc.global-debug 0",
-                    "mv config misc.silent-start true",
-                    "mv import world normal --no-structures"
-            );
+            List<String> mvGlobal = new ArrayList<>(List.of(
+                    "mv config enforce-access true",
+                    "mv config enable-chat-prefix false",
+                    "mv config teleport-intercept true",
+                    "mv config first-spawn-override true",
+                    "mv config first-spawn-location world",
+                    "mv config debug-permissions false",
+                    "mv config global-debug 0",
+                    "mv config silent-start true"
+            ));
+            if (mvWorldMissing("world")) {
+                mvGlobal.add("mv import world normal --no-adjust-spawn");
+            }
             dispatchAll(mvGlobal);
         }
 
@@ -215,18 +217,26 @@ public final class BootstrapRunner {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wg reload");
         }
 
-        // PlaceholderAPI expansions
+        // OldCombatMechanics reload so newly created arena worlds bind to 'old' modeset
+        if (Bukkit.getPluginManager().isPluginEnabled("OldCombatMechanics")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ocm reload");
+        }
+
+        // PlaceholderAPI expansions (already pre-downloaded into expansions/ when built via bundle/downloader)
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            dispatchAll(List.of(
-                    "papi ecloud download Vault",
-                    "papi ecloud download Player",
-                    "papi ecloud download Server",
-                    "papi ecloud download Statistic",
-                    "papi ecloud download Essentials",
-                    "papi ecloud download Multiverse-Core"
-            ));
-            Bukkit.getScheduler().runTaskLater(plugin, () ->
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "papi reload"), 120L);
+            List<String> missingPapi = new ArrayList<>();
+            for (String exp : List.of("Vault", "Player", "Server", "Statistic", "Essentials")) {
+                if (!papiExpansionExists(exp)) {
+                    missingPapi.add("papi ecloud download " + exp);
+                }
+            }
+            if (!missingPapi.isEmpty()) {
+                dispatchAll(missingPapi);
+                Bukkit.getScheduler().runTaskLater(plugin, () ->
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "papi reload"), 120L);
+            } else {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "papi reload");
+            }
         }
 
         // LuckPerms commands
@@ -328,6 +338,35 @@ public final class BootstrapRunner {
         plugin.getLogger().info(" Lobby, 13 worlds, 1.21 PvP arenas, Duels, LuckPerms,");
         plugin.getLogger().info(" MV-Inventories, WorldGuard, and NPCs are live.");
         plugin.getLogger().info("========================================================");
+    }
+
+    private boolean mvWorldMissing(String worldName) {
+        File worldsFile = new File(plugin.getDataFolder().getParentFile(), "Multiverse-Core/worlds.yml");
+        if (!worldsFile.exists()) {
+            return true;
+        }
+        try {
+            String content = Files.readString(worldsFile.toPath(), StandardCharsets.UTF_8);
+            return !content.contains("\n" + worldName + ":") && !content.startsWith(worldName + ":");
+        } catch (IOException ex) {
+            return true;
+        }
+    }
+
+    private boolean papiExpansionExists(String name) {
+        File expDir = new File(plugin.getDataFolder().getParentFile(), "PlaceholderAPI/expansions");
+        File[] files = expDir.listFiles();
+        if (files == null) {
+            return false;
+        }
+        String needle = name.toLowerCase(java.util.Locale.ROOT);
+        for (File f : files) {
+            if (f.isFile() && f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".jar")
+                    && f.getName().toLowerCase(java.util.Locale.ROOT).contains(needle)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean citizensIsEmpty() {

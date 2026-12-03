@@ -4,7 +4,8 @@
 #
 #  Keep this list SHORT. Every expansion is code that runs whenever one of its
 #  placeholders is requested, and TAB requests scoreboard placeholders on a
-#  timer for every player. Six expansions is the CyberCraft budget.
+#  timer for every player. Five eCloud expansions (plus built-in plugin hooks)
+#  are the CyberCraft budget; `setup/download-plugins.{py,ps1}` pre-installs all 5.
 # ============================================================================
 
 papi ecloud download Vault
@@ -12,7 +13,6 @@ papi ecloud download Player
 papi ecloud download Server
 papi ecloud download Statistic
 papi ecloud download Essentials
-papi ecloud download Multiverse-Core
 
 papi reload
 papi list

@@ -117,6 +117,7 @@ $Jobs = @(
     @{ Label = "EssentialsX"; Get = { Get-GitHubAsset "EssentialsX/Essentials" "EssentialsX-[\d.]+\.jar" } },
     @{ Label = "EssentialsXChat"; Get = { Get-GitHubAsset "EssentialsX/Essentials" "EssentialsXChat-[\d.]+\.jar" } },
     @{ Label = "PlaceholderAPI"; Get = { Get-GitHubAsset "PlaceholderAPI/PlaceholderAPI" "PlaceholderAPI-[\d.]+\.jar" } },
+    @{ Label = "ProtocolLib"; Get = { @{ Name = "ProtocolLib.jar"; Url = "https://github.com/dmulloy2/ProtocolLib/releases/download/dev-build/ProtocolLib.jar" } } },
     @{ Label = "Multiverse-Core"; Get = { Get-GitHubAsset "Multiverse/Multiverse-Core" "multiverse-core-[\d.]+\.jar" } },
     @{ Label = "Multiverse-Inventories"; Get = { Get-GitHubAsset "Multiverse/Multiverse-Inventories" "multiverse-inventories-[\d.]+\.jar" } },
     @{ Label = "WorldGuard"; Get = { Get-ModrinthJar "worldguard" } },
@@ -157,6 +158,27 @@ foreach ($Job in $Jobs) {
         Write-Host "  OK   $($Info.Name)"
     } catch {
         Write-Warning "FAIL $($Job.Label): $_"
+    }
+}
+
+$PapiDir = Join-Path $PluginsDir "PlaceholderAPI\expansions"
+New-Item -ItemType Directory -Force -Path $PapiDir | Out-Null
+$PapiExpansions = @{
+    "Vault"      = "https://dl.placeholderapi.com/Expansion-Vault-1.8.3.jar"
+    "Player"     = "https://dl.placeholderapi.com/PAPI-Expansion-Player_R5xV754.jar"
+    "Server"     = "https://dl.placeholderapi.com/PAPI-Expansion-Server-2.7.3.jar"
+    "Statistic"  = "https://dl.placeholderapi.com/PAPI-Expansion-Statistic-2.0.2.jar"
+    "Essentials" = "https://dl.placeholderapi.com/PAPI-Expansion-Essentials_EY69iDy.jar"
+}
+foreach ($Name in $PapiExpansions.Keys) {
+    try {
+        $Url = $PapiExpansions[$Name]
+        $Fname = $Url.Split("/")[-1]
+        Write-Host "[GET ] PAPI Expansion $Name..."
+        Download-Jar $Url (Join-Path $PapiDir $Fname)
+        Write-Host "  OK   $Fname"
+    } catch {
+        Write-Warning "FAIL PAPI Expansion ${Name}: $_"
     }
 }
 

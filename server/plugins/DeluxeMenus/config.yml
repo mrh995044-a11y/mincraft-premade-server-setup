@@ -14,11 +14,11 @@ check_updates: false
 debug: false
 
 gui_menus:
-  gameselector.yml:
+  gameselector:
     file: 'gameselector.yml'
-  rankshop.yml:
+  rankshop:
     file: 'rankshop.yml'
-  profile.yml:
+  profile:
     file: 'profile.yml'
-  serverinfo.yml:
+  serverinfo:
     file: 'serverinfo.yml'

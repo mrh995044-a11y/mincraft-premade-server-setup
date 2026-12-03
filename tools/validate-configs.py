@@ -402,6 +402,7 @@ def main() -> int:
         "server/plugins/FastLogin/config.yml",
         "server/plugins/GriefPreventionData/config.yml",
         "server/plugins/Jobs/config.yml",
+        "server/plugins/Multiverse-Core/config.yml",
         "server/plugins/OldCombatMechanics/config.yml",
         "server/plugins/PlaceholderAPI/config.yml",
         "server/plugins/ViaBackwards/config.yml",
@@ -460,10 +461,19 @@ def main() -> int:
     if ocm_cfg.exists() and HAVE_YAML:
         try:
             ocm_data = yaml.safe_load(ocm_cfg.read_text(encoding="utf-8")) or {}
-            ocm_worlds = set(ocm_data.get("worlds") or [])
-            for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra", "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end"):
-                if modern_world in ocm_worlds:
-                    err(ocm_cfg, f"{modern_world!r} must NOT be in OCM worlds (breaks 1.21 mechanics)")
+            ocm_worlds = ocm_data.get("worlds") or {}
+            if isinstance(ocm_worlds, dict):
+                default_modes = [str(m).lower() for m in (ocm_worlds.get("__default__") or [])]
+                if "old" in default_modes:
+                    err(ocm_cfg, "__default__ modeset must NOT start with 'old' (breaks 1.21 mechanics)")
+                for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra", "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end"):
+                    modes = [str(m).lower() for m in (ocm_worlds.get(modern_world) or [])]
+                    if "old" in modes:
+                        err(ocm_cfg, f"{modern_world!r} must NOT use 'old' OCM modeset (breaks 1.21 mechanics)")
+            else:
+                for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra", "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end"):
+                    if modern_world in set(ocm_worlds):
+                        err(ocm_cfg, f"{modern_world!r} must NOT be in OCM worlds (breaks 1.21 mechanics)")
         except Exception as exc:
             err(ocm_cfg, f"could not analyse: {exc}")
 
