@@ -1,0 +1,27 @@
+# ============================================================================
+#  BerryCore Configuration (Paper 1.20.4+ / Velocity Network)
+# ============================================================================
+
+server-display-name: 'Lobby #1'
+next-default-target: 'bedwars'
+next-server-pool:
+  - bedwars
+  - skywars
+  - kitpvp-duels
+
+auth:
+  # Set true on Auth/Hub servers without AuthMeReloaded, or false if AuthMe handles auth
+  builtin-auth-enabled: true
+  min-password-length: 4
+
+scoreboard:
+  title: '&6&lBERRY&e&lMC &7NETWORK'
+  header: '\n&6&lBERRY&e&lMC &8» &fNetwork &8(&a%online%&8)\n'
+  footer: '\n&7Server: &e%server% &8| &7Rank: %rank%\n&6play.berrymc.net\n'
+
+airdrop:
+  enabled: true
+  world: 'anarchy'
+  interval-minutes: 60
+  min-radius: 250
+  max-radius: 2000

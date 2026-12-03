@@ -1,0 +1,18 @@
+# Parties Network Config (MySQL shared across Velocity backends)
+storage:
+  type: mysql
+  mysql:
+    host: 127.0.0.1
+    port: 3306
+    database: berry_parties
+    username: berry
+    password: CHANGE_ME
+parties:
+  max-members: 8
+  follow-party:
+    enabled: true
+    allow-cross-server: true
+  friendly-fire: false
+  commands:
+    party: 'p'
+    chat: 'pc'

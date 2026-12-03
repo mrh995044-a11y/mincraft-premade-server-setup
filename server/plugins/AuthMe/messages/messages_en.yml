@@ -23,7 +23,7 @@ password:
 
 # Login
 login:
-  command_usage: '&cUsage: /login <password>'
+  command_usage: '&b&lCYBER&d&lCRAFT &8» &cUsage: &b/login <password>'
   wrong_password: '&cWrong password!'
   success: '&b&lCYBER&d&lCRAFT &8» &aSuccessfully logged in!'
   login_request: '&b&lCYBER&d&lCRAFT &8» &ePlease login with: &b/login <password>'

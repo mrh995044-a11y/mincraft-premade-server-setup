@@ -23,6 +23,11 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Validate all repository YAML and server configs
+        run: |
+          pip install --quiet pyyaml
+          python3 tools/validate-configs.py
+
       - name: Build CyberElementalSMP plugin
         run: |
           for attempt in 1 2; do
@@ -141,7 +146,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 5
-            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nrate\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nauthme register smoketest TestPass1234\nrate\n" >&3
             sleep 5
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -208,7 +213,24 @@ jobs:
           bw_arena = Path("/tmp/smoke-server/plugins/BedWars/arenas/CyberBedWars.yml")
           rsw_maps = Path("/tmp/smoke-server/plugins/RealSkywars/maps.yml")
           rsw_tpl = Path("/tmp/smoke-server/plugins/RealSkywars/maps/skywars_arena1/region")
-          print(f"=== minigames === bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} rsw_tpl_regions={rsw_tpl.exists()}")
+          authme_db = Path("/tmp/smoke-server/plugins/AuthMe/authme.db")
+          authme_registered = False
+          if authme_db.exists():
+              import sqlite3
+              with sqlite3.connect(str(authme_db)) as conn:
+                  rows = conn.execute("SELECT username FROM authme WHERE LOWER(username) = 'smoketest'").fetchall()
+                  authme_registered = len(rows) == 1
+          fastlogin_cfg = Path("/tmp/smoke-server/plugins/FastLogin/config.yml").read_text(errors="replace")
+          authme_cfg = Path("/tmp/smoke-server/plugins/AuthMe/config.yml").read_text(errors="replace")
+          auth_flags_ok = (
+              "autoRegister: false" in fastlogin_cfg
+              and "secondAttemptCracked: false" in fastlogin_cfg
+              and "nameChangeCheck: false" in fastlogin_cfg
+              and "perPlayerLocale: false" in authme_cfg
+              and "enableAntiBot: false" in authme_cfg
+              and "denyCommandsBeforeMilliseconds: 0" in authme_cfg
+          )
+          print(f"=== minigames & auth === bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} rsw_tpl_regions={rsw_tpl.exists()} authme_db={authme_db.exists()} authme_registered={authme_registered} auth_flags_ok={auth_flags_ok}")
 
           # Pack into <=8 error annotations, <=8 warn annotations, <=8 notice annotations
           def emit_batched(level, items, per_batch=5):
@@ -231,6 +253,9 @@ jobs:
                   or not bw_arena.exists()
                   or not rsw_maps.exists()
                   or not rsw_tpl.exists()
+                  or not authme_db.exists()
+                  or not authme_registered
+                  or not auth_flags_ok
                   or errors):
               raise SystemExit(1)
           PY

@@ -1,0 +1,97 @@
+menu_title: '&6&lBERRY&e&lMC &8» &fGame Selector'
+open_command:
+  - games
+  - selector
+size: 27
+items:
+  border:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [0,1,2,3,4,5,6,7,8,9,17,18,19,20,21,23,24,25,26]
+    display_name: ' '
+  bedwars:
+    material: RED_BED
+    slot: 10
+    display_name: '&c&lBEDWARS'
+    lore:
+      - '&7Defend your bed & crush enemy teams!'
+      - '&7Online: &a%bungee_bedwars% players'
+      - ''
+      - '&eClick to connect!'
+    click_commands:
+      - '[close]'
+      - '[connect] bedwars'
+  skywars:
+    material: ENDER_EYE
+    slot: 11
+    display_name: '&e&lSKYWARS'
+    lore:
+      - '&7Loot sky islands & claim the mid chest!'
+      - '&7Online: &a%bungee_skywars% players'
+      - ''
+      - '&eClick to connect!'
+    click_commands:
+      - '[close]'
+      - '[connect] skywars'
+  survival:
+    material: GRASS_BLOCK
+    slot: 12
+    display_name: '&a&lSURVIVAL'
+    lore:
+      - '&7Classic land-claiming economy survival.'
+      - '&7Online: &a%bungee_survival% players'
+      - ''
+      - '&eClick to connect!'
+    click_commands:
+      - '[close]'
+      - '[connect] survival'
+  opsurvival:
+    material: NETHERITE_CHESTPLATE
+    slot: 13
+    display_name: '&d&lOP SURVIVAL'
+    lore:
+      - '&7Custom enchants, multipliers & bosses!'
+      - '&7Online: &a%bungee_op-survival% players'
+      - ''
+      - '&eClick to connect!'
+    click_commands:
+      - '[close]'
+      - '[connect] op-survival'
+  anarchy:
+    material: TNT
+    slot: 14
+    display_name: '&4&lANARCHY &8(&760m Airdrops&8)'
+    lore:
+      - '&7No rules, raiding & hourly Airdrop chests!'
+      - '&7Online: &a%bungee_anarchy% players'
+      - ''
+      - '&eClick to connect!'
+    click_commands:
+      - '[close]'
+      - '[connect] anarchy'
+  kitpvp:
+    material: DIAMOND_SWORD
+    slot: 15
+    display_name: '&b&lKITPVP & DUELS'
+    lore:
+      - '&71.8 & 1.21 Ranked Duels & FFA Arena.'
+      - '&7Online: &a%bungee_kitpvp-duels% players'
+      - ''
+      - '&eClick to connect!'
+    click_commands:
+      - '[close]'
+      - '[connect] kitpvp-duels'
+  nexthop:
+    material: FEATHER
+    slot: 16
+    display_name: '&a&lQUICK QUEUE (/next)'
+    lore:
+      - '&7Hop immediately into the next open minigame!'
+    click_commands:
+      - '[close]'
+      - '[player] next'
+  close:
+    material: BARRIER
+    slot: 22
+    display_name: '&cClose Menu'
+    click_commands:
+      - '[close]'

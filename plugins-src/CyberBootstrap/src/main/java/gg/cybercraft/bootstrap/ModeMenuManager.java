@@ -5,10 +5,13 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -16,54 +19,68 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ModeMenuManager implements Listener, CommandExecutor {
 
     private static final LegacyComponentSerializer AMP = LegacyComponentSerializer.legacyAmpersand();
 
-    private enum MenuType { BEDWARS, SKYWARS, DUELS, MACE, SPEAR, ELYTRA }
+    private enum MenuType { BEDWARS, SKYWARS, DUELS, MACE, SPEAR, ELYTRA, CRATE }
 
     private static final class ModeHolder implements InventoryHolder {
         private final MenuType type;
+        private final String crateModeWorld;
         private Inventory inventory;
 
         private ModeHolder(MenuType type) {
+            this(type, "");
+        }
+
+        private ModeHolder(MenuType type, String crateModeWorld) {
             this.type = type;
+            this.crateModeWorld = crateModeWorld;
         }
 
-        private MenuType getType() {
-            return type;
-        }
-
-        private void setInventory(Inventory inventory) {
-            this.inventory = inventory;
-        }
+        private MenuType getType() { return type; }
+        private String getCrateModeWorld() { return crateModeWorld; }
+        private void setInventory(Inventory inventory) { this.inventory = inventory; }
 
         @Override
-        public @NotNull Inventory getInventory() {
-            return inventory;
-        }
+        public @NotNull Inventory getInventory() { return inventory; }
     }
 
     private final CyberBootstrapPlugin plugin;
+    private final NamespacedKey crateCooldownKey;
+    private final NamespacedKey homeBedKey;
+    private final Map<UUID, Long> jumpCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> padCooldowns = new ConcurrentHashMap<>();
 
     public ModeMenuManager(CyberBootstrapPlugin plugin) {
         this.plugin = plugin;
+        this.crateCooldownKey = new NamespacedKey(plugin, "last_crate_claim");
+        this.homeBedKey = new NamespacedKey(plugin, "return_home_bed");
     }
 
     @Override
@@ -81,9 +98,171 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             case "mace", "pvp_mace" -> openPvpModeMenu(player, MenuType.MACE);
             case "spear", "pvp_spear" -> openPvpModeMenu(player, MenuType.SPEAR);
             case "elytra", "pvp_elytra" -> openPvpModeMenu(player, MenuType.ELYTRA);
+            case "crate" -> openCrateMenu(player, player.getWorld().getName());
             default -> Bukkit.dispatchCommand(player, "menu");
         }
         return true;
+    }
+
+    public void tickModeSkyLobbies() {
+        long now = System.currentTimeMillis();
+        // Particle rings on active mode jump holes
+        spawnHoleRing("cyber_survival", 0.5, 147.8, 0.5, Particle.HAPPY_VILLAGER);
+        spawnHoleRing("bedwars_arena1", 0.5, 120.8, 0.5, Particle.PORTAL);
+        spawnHoleRing("skywars_arena1", 0.5, 94.8, 0.5, Particle.END_ROD);
+        spawnHoleRing("duels_arena1", 0.5, 84.8, 0.5, Particle.ENCHANT);
+        spawnHoleRing("pvp_mace", 0.5, 83.8, 2.5, Particle.WITCH);
+        spawnHoleRing("pvp_spear", 0.5, 83.8, -15.5, Particle.BUBBLE_POP);
+        spawnHoleRing("pvp_elytra", 0.5, 86.8, 2.5, Particle.CLOUD);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            String w = player.getWorld().getName();
+            Location loc = player.getLocation();
+
+            // Check emerald Return-to-Home-Lobby Pad underneath player in Sky Lobbies
+            Block below = loc.clone().add(0, -0.35, 0).getBlock();
+            if (below.getType() == Material.EMERALD_BLOCK && !"world".equals(w) && loc.getY() >= 80.0) {
+                long lastPad = padCooldowns.getOrDefault(player.getUniqueId(), 0L);
+                if (now - lastPad > 2500L) {
+                    padCooldowns.put(player.getUniqueId(), now);
+                    player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
+                    Bukkit.dispatchCommand(player, "lobby");
+                    continue;
+                }
+            }
+
+            long lastJump = jumpCooldowns.getOrDefault(player.getUniqueId(), 0L);
+            if (now - lastJump < 3000L) {
+                continue;
+            }
+
+            if ("cyber_survival".equals(w)
+                    && loc.getY() >= 142.0 && loc.getY() <= 147.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 220, 0, true, false, true));
+                player.playSound(loc, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.9f, 1.1f);
+                player.sendMessage(AMP.deserialize("&a&lCYBER-SURVIVAL &8» &aDropping into Spawn Town! Run &e/rtp &ato explore or claim with a Golden Shovel!"));
+            } else if ("bedwars_arena1".equals(w)
+                    && loc.getY() >= 112.0 && loc.getY() <= 119.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
+                Bukkit.dispatchCommand(player, "bw autojoin");
+            } else if ("skywars_arena1".equals(w)
+                    && loc.getY() >= 86.0 && loc.getY() <= 93.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
+                Bukkit.dispatchCommand(player, "sw play SOLO");
+            } else if ("duels_arena1".equals(w)
+                    && loc.getY() >= 76.0 && loc.getY() <= 83.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 100, 0, true, false, false));
+                Location arena = new Location(player.getWorld(), 0.5, 65.5, 0.5, 0.0f, 0.0f);
+                player.teleport(arena);
+                player.playSound(arena, Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
+                openDuelsMenu(player);
+            } else if ("pvp_mace".equals(w)
+                    && loc.getY() >= 76.0 && loc.getY() <= 82.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 2.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 0.9f, 1.1f);
+                player.sendMessage(AMP.deserialize("&5&lCYBER-MACE &8» &dEntered the Neon Colosseum! Fight!"));
+            } else if ("pvp_spear".equals(w)
+                    && loc.getY() >= 76.0 && loc.getY() <= 82.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() + 15.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ITEM_TRIDENT_RIPTIDE_2, 0.9f, 1.1f);
+                player.sendMessage(AMP.deserialize("&3&lCYBER-SPEAR &8» &bDived into the Abyssal Trench! Fight!"));
+            } else if ("pvp_elytra".equals(w)
+                    && loc.getY() >= 79.0 && loc.getY() <= 85.3
+                    && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 2.5) <= 2.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ITEM_ELYTRA_FLYING, 0.8f, 1.2f);
+                player.sendMessage(AMP.deserialize("&b&lCYBER-ELYTRA &8» &fLaunched into SkyForge! Fight!"));
+            }
+        }
+    }
+
+    private void spawnHoleRing(String worldName, double cx, double y, double cz, Particle particle) {
+        World w = Bukkit.getWorld(worldName);
+        if (w == null || w.getPlayers().isEmpty()) {
+            return;
+        }
+        double angle = (System.currentTimeMillis() / 220.0);
+        for (int i = 0; i < 4; i++) {
+            double a = angle + (i * Math.PI * 0.5);
+            w.spawnParticle(particle, cx + Math.cos(a) * 1.45, y, cz + Math.sin(a) * 1.45, 2, 0.06, 0.1, 0.06, 0.01);
+        }
+    }
+
+    @EventHandler
+    public void onCrateOrBedClick(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        Action action = event.getAction();
+        Player player = event.getPlayer();
+
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if ((action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)
+                && held.hasItemMeta()
+                && held.getItemMeta().getPersistentDataContainer().has(homeBedKey, PersistentDataType.BYTE)) {
+            event.setCancelled(true);
+            Bukkit.dispatchCommand(player, "lobby");
+            return;
+        }
+
+        if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
+                && event.getClickedBlock().getType() == Material.ENDER_CHEST) {
+            Location bLoc = event.getClickedBlock().getLocation();
+            String w = player.getWorld().getName();
+            if ("world".equals(w)
+                    || ("elemental_smp".equals(w) && bLoc.getY() >= 195)
+                    || ("cyber_survival".equals(w) && bLoc.getY() >= 145)
+                    || ("bedwars_arena1".equals(w) && bLoc.getY() >= 118)
+                    || ("skywars_arena1".equals(w) && bLoc.getY() >= 92)
+                    || ("duels_arena1".equals(w) && bLoc.getY() >= 82)
+                    || "pvp_mace".equals(w) || "pvp_spear".equals(w) || "pvp_elytra".equals(w)) {
+                event.setCancelled(true);
+                player.playSound(bLoc, Sound.BLOCK_ENDER_CHEST_OPEN, 0.9f, 1.2f);
+                openCrateMenu(player, w);
+            }
+        }
+    }
+
+    private void openCrateMenu(Player player, String modeWorld) {
+        ModeHolder holder = new ModeHolder(MenuType.CRATE, modeWorld);
+        Inventory inv = Bukkit.createInventory(holder, 27, AMP.deserialize("&6&lMODE CRATE &8» &eRewards & Launch"));
+        holder.setInventory(inv);
+        fillBorder(inv, Material.ORANGE_STAINED_GLASS_PANE);
+
+        long last = player.getPersistentDataContainer().getOrDefault(crateCooldownKey, PersistentDataType.LONG, 0L);
+        long remMs = Math.max(0L, (last + 43_200_000L) - System.currentTimeMillis());
+        inv.setItem(11, makeItem(Material.NETHER_STAR, "&6&lCLAIM DAILY CRATE REWARD", List.of(
+                "&7Open this Mystery Mode Crate for",
+                "&a+$1,500 Coins &7+ &b+150 XP &7every 12 hours!",
+                "",
+                remMs <= 0L ? "&a&lREADY — CLICK TO OPEN CRATE!"
+                        : "&eReady in &f" + (remMs / 3_600_000L) + "h " + ((remMs % 3_600_000L) / 60_000L) + "m"
+        ), remMs <= 0L));
+
+        inv.setItem(13, makeItem(Material.COMPASS, "&b&lOPEN MODE MENU / KIT", List.of(
+                "&7Inspect Kits, Stats, or Queue directly",
+                "&7for &f" + modeWorld,
+                "",
+                "&b&lCLICK TO OPEN MODE MENU"
+        ), true));
+
+        inv.setItem(15, makeItem(Material.RED_BED, "&c&l◀ RETURN TO HOME LOBBY", List.of(
+                "&7Teleport safely back to Cyber-Lobby (/lobby).",
+                "",
+                "&c&lCLICK TO RETURN HOME"
+        ), false));
+
+        player.openInventory(inv);
     }
 
     private void openBedWarsMenu(Player player) {
@@ -231,8 +410,8 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         fillBorder(inv, accent);
 
         inv.setItem(11, makeItem(Material.IRON_AXE, "&a&lJOIN FFA ARENA &8(&fAuto-Kit&8)", List.of(
-                "&7Drop straight into " + arenaTitle + "!",
-                "&7Safe Glass Spawn Balcony -> Jump into PvP!",
+                "&7Drop into " + arenaTitle + " Sky Crate Lobby!",
+                "&7Jump through the center Hole into PvP!",
                 "&a&lFull Kit equipped automatically on spawn!",
                 "",
                 "&a&lCLICK TO JOIN FFA"
@@ -268,6 +447,37 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);
 
         switch (holder.getType()) {
+            case CRATE -> {
+                if (slot == 11) {
+                    long last = player.getPersistentDataContainer().getOrDefault(crateCooldownKey, PersistentDataType.LONG, 0L);
+                    long remMs = Math.max(0L, (last + 43_200_000L) - System.currentTimeMillis());
+                    if (remMs > 0L) {
+                        player.sendMessage(AMP.deserialize("&6&lCRATE &8» &eAlready claimed! Come back in &f" + (remMs / 3_600_000L) + "h " + ((remMs % 3_600_000L) / 60_000L) + "m."));
+                        return;
+                    }
+                    player.getPersistentDataContainer().set(crateCooldownKey, PersistentDataType.LONG, System.currentTimeMillis());
+                    player.closeInventory();
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "eco give " + player.getName() + " 1500");
+                    player.giveExp(150);
+                    player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.2f);
+                    player.sendMessage(AMP.deserialize("&6&lCRATE REWARD &8» &aClaimed &e+$1,500 Coins &a+ &b+150 XP&a!"));
+                } else if (slot == 13) {
+                    player.closeInventory();
+                    switch (holder.getCrateModeWorld()) {
+                        case "bedwars_arena1" -> openBedWarsMenu(player);
+                        case "skywars_arena1" -> openSkyWarsMenu(player);
+                        case "duels_arena1" -> openDuelsMenu(player);
+                        case "pvp_mace" -> openPvpModeMenu(player, MenuType.MACE);
+                        case "pvp_spear" -> openPvpModeMenu(player, MenuType.SPEAR);
+                        case "pvp_elytra" -> openPvpModeMenu(player, MenuType.ELYTRA);
+                        case "elemental_smp" -> Bukkit.dispatchCommand(player, "element");
+                        default -> Bukkit.dispatchCommand(player, "menu");
+                    }
+                } else if (slot == 15) {
+                    player.closeInventory();
+                    Bukkit.dispatchCommand(player, "lobby");
+                }
+            }
             case BEDWARS -> {
                 if (slot == 11) {
                     player.closeInventory();
@@ -341,7 +551,20 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
 
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
-        scheduleAutoKitIfFfa(event.getPlayer(), 3L);
+        Player player = event.getPlayer();
+        scheduleAutoKitIfFfa(player, 3L);
+        String w = player.getWorld().getName();
+        if ("bedwars_arena1".equals(w) || "skywars_arena1".equals(w) || "duels_arena1".equals(w)) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline() || !player.getWorld().getName().equals(w)) return;
+                ItemStack bed = makeItem(Material.RED_BED, "&c&lRETURN TO HOME LOBBY &7(Right-Click)",
+                        List.of("&7Teleport safely back to Main Cyber-Lobby (/lobby)", "&7Or jump into the center Portal Hole to Play!"), false);
+                ItemMeta meta = bed.getItemMeta();
+                meta.getPersistentDataContainer().set(homeBedKey, PersistentDataType.BYTE, (byte) 1);
+                bed.setItemMeta(meta);
+                player.getInventory().setItem(8, bed);
+            }, 4L);
+        }
     }
 
     @EventHandler
@@ -359,7 +582,6 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 return;
             }
             Location loc = player.getLocation();
-            // 1v1 Duel courts sit at x >= 145; only auto-equip FFA kit in the FFA arena zone!
             if (Math.abs(loc.getX()) >= 115.0 || Math.abs(loc.getZ()) >= 115.0) {
                 return;
             }
@@ -399,7 +621,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 inv.setItem(6, new ItemStack(Material.COOKED_BEEF, 16));
                 inv.setItem(7, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
                 inv.setItem(8, new ItemStack(Material.WIND_CHARGE, 64));
-                player.sendMessage(AMP.deserialize("&5&lCYBER-MACE &8» &aFull Mace FFA Kit equipped! &7Jump off the Glass Balcony into combat! &8(/lobby to leave)"));
+                player.sendMessage(AMP.deserialize("&5&lCYBER-MACE &8» &aFull Mace FFA Kit equipped! &7Jump into the Portal Hole to Fight! &8(/lobby to return)"));
             }
             case "pvp_spear" -> {
                 inv.setHelmet(enchanted(Material.NETHERITE_HELMET, "&3&lVANGUARD Helm", Map.of(Enchantment.PROTECTION, 4, Enchantment.RESPIRATION, 3, Enchantment.AQUA_AFFINITY, 1, Enchantment.UNBREAKING, 3)));
@@ -415,7 +637,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 inv.setItem(5, new ItemStack(Material.GOLDEN_APPLE, 12));
                 inv.setItem(6, new ItemStack(Material.COOKED_BEEF, 16));
                 inv.setItem(7, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
-                player.sendMessage(AMP.deserialize("&3&lCYBER-SPEAR &8» &aFull 1.21.11 Spear FFA Kit equipped! &7Leap into the Abyssal Trench! &8(/lobby to leave)"));
+                player.sendMessage(AMP.deserialize("&3&lCYBER-SPEAR &8» &aFull 1.21.11 Spear FFA Kit equipped! &7Jump into the Trench Hole! &8(/lobby to return)"));
             }
             case "pvp_elytra" -> {
                 inv.setHelmet(enchanted(Material.NETHERITE_HELMET, "&d&lSKYFORGE Helm", Map.of(Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3)));
@@ -432,7 +654,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 inv.setItem(6, new ItemStack(Material.COOKED_BEEF, 16));
                 inv.setItem(7, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
                 inv.setItem(8, new ItemStack(Material.FIREWORK_ROCKET, 64));
-                player.sendMessage(AMP.deserialize("&b&lCYBER-ELYTRA &8» &aFull SkyForge Elytra Kit equipped! &7Dive off the Launch Pad! &8(/lobby to leave)"));
+                player.sendMessage(AMP.deserialize("&b&lCYBER-ELYTRA &8» &aFull SkyForge Elytra Kit equipped! &7Dive into the Launch Hole! &8(/lobby to return)"));
             }
             default -> { }
         }

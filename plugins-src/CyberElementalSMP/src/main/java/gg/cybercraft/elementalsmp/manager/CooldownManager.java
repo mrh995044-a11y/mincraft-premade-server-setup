@@ -9,6 +9,8 @@ public final class CooldownManager {
     private final Map<String, Long> skillExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> manaCrystalExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> combatTags = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> silenceTags = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> tempInvuln = new ConcurrentHashMap<>();
     private final Map<String, Long> killFarmGuards = new ConcurrentHashMap<>();
 
     private static String skillKey(UUID uuid, int slot) {
@@ -80,6 +82,39 @@ public final class CooldownManager {
 
     public void clearCombat(UUID uuid) {
         combatTags.remove(uuid);
+    }
+
+    public void silence(UUID uuid, int seconds) {
+        silenceTags.put(uuid, System.currentTimeMillis() + (seconds * 1000L));
+    }
+
+    public long getSilenceRemainingMillis(UUID uuid) {
+        Long until = silenceTags.get(uuid);
+        if (until == null) {
+            return 0L;
+        }
+        long remaining = until - System.currentTimeMillis();
+        if (remaining <= 0L) {
+            silenceTags.remove(uuid, until);
+            return 0L;
+        }
+        return remaining;
+    }
+
+    public void grantTempInvuln(UUID uuid, long millis) {
+        tempInvuln.put(uuid, System.currentTimeMillis() + millis);
+    }
+
+    public boolean hasTempInvuln(UUID uuid) {
+        Long until = tempInvuln.get(uuid);
+        if (until == null) {
+            return false;
+        }
+        if (until <= System.currentTimeMillis()) {
+            tempInvuln.remove(uuid, until);
+            return false;
+        }
+        return true;
     }
 
     public boolean canGrantKillReward(UUID killer, UUID victim, long guardSeconds) {

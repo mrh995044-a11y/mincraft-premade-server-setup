@@ -1,0 +1,63 @@
+name: BerryCore
+version: '${project.version}'
+main: gg.berrymc.core.BerryCorePlugin
+api-version: '1.20'
+description: MineBerry-style Network Core Plugin (Scoreboard, TAB, /next, Anarchy Airdrop, Perks & Auth)
+authors:
+  - BerryMC
+softdepend:
+  - Vault
+  - LuckPerms
+  - PlaceholderAPI
+
+commands:
+  next:
+    description: Hop to the next available minigame server on Velocity
+    usage: /next [server]
+    permission: berrycore.next
+  register:
+    description: Register your password
+    usage: /register <password>
+  login:
+    description: Log in to your account
+    usage: /login <password>
+  dance:
+    description: Toggle lobby dance particles & music
+    usage: /dance
+    permission: berrycore.perk.dance
+  chatcolor:
+    description: Select your custom chat color
+    usage: /chatcolor <color|reset>
+    permission: berrycore.perk.chatcolor
+  jm:
+    description: Toggle VIP join broadcast message
+    usage: /jm
+    permission: berrycore.perk.jm
+  resetstats:
+    description: Reset your minigame stats (Gold+ perk)
+    usage: /resetstats
+    permission: berrycore.perk.resetstats
+  editbwshop:
+    description: Customize your BedWars quick-buy layout (Diamond perk)
+    usage: /editbwshop
+    permission: berrycore.perk.editbwshop
+  airdrop:
+    description: Trigger or check the 60-minute Anarchy Airdrop
+    usage: /airdrop [now]
+    permission: berrycore.admin
+
+permissions:
+  berrycore.next:
+    default: true
+  berrycore.perk.dance:
+    default: op
+  berrycore.perk.chatcolor:
+    default: op
+  berrycore.perk.jm:
+    default: op
+  berrycore.perk.resetstats:
+    default: op
+  berrycore.perk.editbwshop:
+    default: op
+  berrycore.admin:
+    default: op

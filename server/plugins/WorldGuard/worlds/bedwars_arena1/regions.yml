@@ -1,4 +1,4 @@
-# WorldGuard regions for bedwars_arena1 (ScreamingBedWars CyberBedWars arena)
+# WorldGuard regions for bedwars_arena1 (Sky Waiting Lobby Y=121 + Open BedWars Arena)
 regions:
   __global__:
     type: global
@@ -13,3 +13,28 @@ regions:
       tnt: allow
     owners: {}
     members: {}
+  bw_skylobby:
+    type: cuboid
+    min:
+      x: -14
+      y: 117
+      z: -14
+    max:
+      x: 14
+      y: 132
+      z: 14
+    priority: 10
+    flags:
+      passthrough: deny
+      build: deny
+      pvp: deny
+      fall-damage: deny
+      invincible: allow
+      interact: allow
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

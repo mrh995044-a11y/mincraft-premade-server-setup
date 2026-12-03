@@ -1,40 +1,28 @@
 # ============================================================================
 #  CyberCraft - FastLogin config.yml   (PARTIAL OVERRIDE)
 #
-#  FastLogin sits on top of AuthMe and helps verify premium (paid) Minecraft
-#  accounts when ProtocolLib is present, while letting cracked players fall
-#  through cleanly to AuthMe's /register and /login flow.
-#
-#  Keys verified against Games647/FastLogin core config.yml.
+#  Configured for ZERO false Mojang kicks on cracked/offline players:
+#  - Every cracked player joins immediately on Attempt #1 with ANY username
+#    and goes straight to AuthMe's single-argument /register <password>.
+#  - Real Mojang-paid players can run /premium after registering to enable
+#    automatic passwordless login on future joins.
 # ============================================================================
 
-# Ask Mojang for the premium UUID and use it for premium players.
-premiumUuid: true
+# Do NOT overwrite offline UUIDs globally unless a player explicitly opts in.
+premiumUuid: false
 
-# Auto-register premium players into AuthMe's database with an unguessable
-# password, so their data (inventory, claims, economy) is stored consistently.
-autoRegister: true
-
-# CRITICAL FOR CRACKED PLAYERS: if a cracked player joins with a username that
-# happens to match an existing Mojang account, attempt #1 fails Mojang's online
-# check, and setting this true lets them join as a cracked player on attempt #2!
-secondAttemptCracked: true
-
-# Auto-login verified premium players on join.
-autoLogin: true
-
-# Apply Mojang skin for verified premium players.
-forwardSkin: true
-
-# Check Mojang UUID only for existing database records if false.
+# CRITICAL FOR CRACKED PLAYERS: Do NOT try Mojang encryption on unknown
+# usernames — otherwise any cracked player using an existing Mojang name
+# gets disconnected with "Invalid session" / "Failed to verify username".
+autoRegister: false
+secondAttemptCracked: false
 nameChangeCheck: false
-
-# Do NOT auto-register unknown players without verification.
 auto-register-unknown: false
 
-# Warn players that /premium should only be run by real paid-account owners.
+# Auto-login players who explicitly opted in via /premium.
+autoLogin: true
+forwardSkin: true
 premium-warning: true
 
-# Local SQLite database (no MySQL needed on a single server).
 driver: 'sqlite'
 database: '{pluginDir}/FastLogin.db'

@@ -1,0 +1,50 @@
+# ============================================================================
+#  Spigot 1.20.4+ / 1.21+ spigot.yml (Tuned for 1,000+ Concurrent Players)
+# ============================================================================
+config-version: 12
+settings:
+  bungeecord: false
+  player-shuffle: 0
+  netty-threads: 8
+  attribute:
+    maxHealth:
+      max: 2048.0
+    movementSpeed:
+      max: 2048.0
+    attackDamage:
+      max: 2048.0
+world-settings:
+  default:
+    verbose: false
+    merge-radius:
+      item: 4.5
+      exp: 6.0
+    view-distance: 6
+    simulation-distance: 4
+    mob-spawn-range: 5
+    entity-activation-range:
+      animals: 16
+      monsters: 24
+      raiders: 32
+      misc: 8
+      water: 8
+      villagers: 16
+      flying-monsters: 32
+      tick-inactive-villagers: false
+    entity-tracking-range:
+      players: 48
+      animals: 32
+      monsters: 40
+      misc: 24
+      display: 64
+      other: 32
+    ticks-per:
+      hopper-transfer: 16
+      hopper-check: 8
+    hopper-amount: 3
+    max-tick-time:
+      tile: 25
+      entity: 35
+    nerf-spawner-mobs: true
+    arrow-despawn-rate: 600
+    trident-despawn-rate: 600

@@ -1,0 +1,14 @@
+# GadgetsMenu Hub Lobby Cosmetics
+Cosmetics-Item:
+  Slot: 5
+  Material: CHEST
+  Name: '&d&lCosmetics & Gadgets'
+Enabled-Worlds:
+  - world
+Menu:
+  Allow-Close-On-Equip: false
+Disable-Damage: true
+Disable-Hunger: true
+Mystery-Boxes:
+  Enabled: true
+  Allow-Multiple-Open: false

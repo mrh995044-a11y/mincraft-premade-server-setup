@@ -1,0 +1,25 @@
+# ViaVersion Proxy Config (1.8.9 -> 1.21.11 Crossplay)
+checkforupdates: false
+send-supported-versions: true
+bungee-ping-interval: 60
+bungee-ping-save: true
+velocity-ping-interval: 60
+velocity-ping-save: true
+shield-blocking: true
+no-delay-shield-blocking: true
+show-shield-when-sword-in-hand: true
+item-cache: true
+nms-player-ticking: false
+max-pps: 800
+max-pps-kick-msg: '&cYou are sending too many packets!'
+tracking-period: 6
+tracking-warning-pps: 450
+tracking-max-warnings: 4
+tracking-max-kick-msg: '&cDisconnected for excessive packet rate.'
+fix-infested-block-breaking: true
+fix-non-full-blocklight: true
+fix-low-snow-collision: true
+shield-blocking-delay: 0
+player-collisions: false
+ignore-long-1_16-channel-names: true
+enforce-secure-chat: false

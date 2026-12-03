@@ -1,4 +1,4 @@
-# WorldGuard regions for duels_arena1 (1.8 Classic Duels Colosseum)
+# WorldGuard regions for duels_arena1 (Sky Waiting Lobby Y=84 + Open 1.8 Colosseum)
 regions:
   __global__:
     type: global
@@ -13,3 +13,28 @@ regions:
       tnt: deny
     owners: {}
     members: {}
+  duels_skylobby:
+    type: cuboid
+    min:
+      x: -14
+      y: 80
+      z: -14
+    max:
+      x: 14
+      y: 96
+      z: 14
+    priority: 10
+    flags:
+      passthrough: deny
+      build: deny
+      pvp: deny
+      fall-damage: deny
+      invincible: allow
+      interact: allow
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

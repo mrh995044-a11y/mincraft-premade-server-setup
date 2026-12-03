@@ -1,0 +1,33 @@
+# ============================================================================
+#  Hub Citizens NPC Setup (7 Mode NPCs in semicircle around Hub Spawn)
+# ============================================================================
+
+npc create &c&lBEDWARS --type PLAYER --at -9.5:65:-8.5:world:0:0
+npc command add -p next bedwars
+npc lookclose --range 5
+
+npc create &e&lSKYWARS --type PLAYER --at -6.5:65:-9.5:world:0:0
+npc command add -p next skywars
+npc lookclose --range 5
+
+npc create &a&lSURVIVAL --type PLAYER --at -3.5:65:-10.5:world:0:0
+npc command add -p next survival
+npc lookclose --range 5
+
+npc create &d&lOP SURVIVAL --type PLAYER --at 0.5:65:-11.0:world:0:0
+npc command add -p next op-survival
+npc lookclose --range 5
+
+npc create &4&lANARCHY --type PLAYER --at 4.5:65:-10.5:world:0:0
+npc command add -p next anarchy
+npc lookclose --range 5
+
+npc create &b&lKITPVP & DUELS --type PLAYER --at 7.5:65:-9.5:world:0:0
+npc command add -p next kitpvp-duels
+npc lookclose --range 5
+
+npc create &6&lGAME SELECTOR --type PLAYER --at 10.5:65:-8.5:world:0:0
+npc command add -p dm open gameselector
+npc lookclose --range 5
+
+citizens save

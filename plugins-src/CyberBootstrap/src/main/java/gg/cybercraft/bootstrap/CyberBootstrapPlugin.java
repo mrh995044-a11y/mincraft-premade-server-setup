@@ -46,6 +46,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         if (getCommand("cybermenu") != null) {
             Objects.requireNonNull(getCommand("cybermenu")).setExecutor(modeMenuManager);
         }
+        Bukkit.getScheduler().runTaskTimer(this, modeMenuManager::tickModeSkyLobbies, 40L, 6L);
 
         if (getCommand("cyberbootstrap") != null) {
             Objects.requireNonNull(getCommand("cyberbootstrap")).setExecutor(this);

@@ -302,9 +302,12 @@ def main() -> int:
     if not HAVE_YAML:
         warnings.append("<self>: PyYAML not installed - run 'pip install pyyaml' for full checks")
 
-    # 1. Every YAML file under server/ and setup/
+    # 1. Every YAML file under server/, setup/, network-blueprint/, and plugins-src/
     yaml_files = sorted(
-        list((root / "server").rglob("*.yml")) + list((root / "setup").rglob("*.yml"))
+        list((root / "server").rglob("*.yml"))
+        + list((root / "setup").rglob("*.yml"))
+        + list((root / "network-blueprint").rglob("*.yml"))
+        + list((root / "plugins-src").rglob("*.yml"))
     )
     for path in yaml_files:
         check_yaml_file(path)
@@ -350,6 +353,10 @@ def main() -> int:
         "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/ArenaBuilder.java",
         "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/DuelsSeeder.java",
         "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/BootstrapRunner.java",
+        "plugins-src/BerryCore/pom.xml",
+        "plugins-src/BerryCore/src/main/resources/plugin.yml",
+        "network-blueprint/README.md",
+        "network-blueprint/proxy/velocity.toml",
         "setup/arena-builds/README.md",
         "setup/arena-builds/mace-colosseum.txt",
         "setup/arena-builds/spear-abyss.txt",

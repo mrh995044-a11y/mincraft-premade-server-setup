@@ -1,0 +1,38 @@
+# ============================================================================
+#  GrimAC Config — Packet-Accurate Reach & Velocity without Bridge Falses
+# ============================================================================
+alerts:
+  print-to-console: false
+  proxy:
+    send: true
+    receive: true
+Prediction:
+  setback-decay-multiplier: 0.999
+  max-setback-for-movement-simulation: 12
+Simulation:
+  # Slightly tolerant hitbox expansion to eliminate false flags on ViaVersion 1.8->1.21 crossplay
+  hit-box-expansion: 0.05
+Reach:
+  max-reach: 3.05
+  threshold: 0.005
+  block-reach: 4.55
+Scaffold:
+  # Prevent false flags when butterfly/jitter bridging in BedWars & SkyWars
+  max-place-streak: 8
+  setback-on-fail: false
+Knockback:
+  setback-decay: 0.99
+  ignore-knockback-on-explosion: true
+Punishments:
+  Reach:
+    remove-violations-after: 300
+    checks: ['Reach']
+    commands:
+      - '10:5 [alert]'
+      - '25:0 kick %player% Unfair Combat Advantage (Reach)'
+  Simulation:
+    remove-violations-after: 300
+    checks: ['Simulation', 'GroundSpoof']
+    commands:
+      - '15:10 [alert]'
+      - '40:0 kick %player% Unfair Movement Advantage'

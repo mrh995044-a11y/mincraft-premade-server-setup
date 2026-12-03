@@ -1,0 +1,16 @@
+location: world:13.5:68.0:4.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 200
+facing: 0.0
+down-origin: false
+pages:
+  - lines:
+      - content: '&d&l★ ALL-TIME LEGENDS ★'
+      - content: '&e1. &f%ajlb_lb_statistic_player_kills_1_alltime_name% &8- &d%ajlb_lb_statistic_player_kills_1_alltime_value%'
+      - content: '&e2. &f%ajlb_lb_statistic_player_kills_2_alltime_name% &8- &d%ajlb_lb_statistic_player_kills_2_alltime_value%'
+      - content: '&e3. &f%ajlb_lb_statistic_player_kills_3_alltime_name% &8- &d%ajlb_lb_statistic_player_kills_3_alltime_value%'
+      - content: '&74. &f%ajlb_lb_statistic_player_kills_4_alltime_name% &8- &d%ajlb_lb_statistic_player_kills_4_alltime_value%'
+      - content: '&75. &f%ajlb_lb_statistic_player_kills_5_alltime_name% &8- &d%ajlb_lb_statistic_player_kills_5_alltime_value%'
+    actions: {}

@@ -1,4 +1,4 @@
-# WorldGuard regions for skywars_arena1 (RealSkywars CyberSky arena)
+# WorldGuard regions for skywars_arena1 (Sky Waiting Lobby Y=94 + Open SkyWars Arena)
 regions:
   __global__:
     type: global
@@ -13,3 +13,28 @@ regions:
       tnt: allow
     owners: {}
     members: {}
+  sw_skylobby:
+    type: cuboid
+    min:
+      x: -12
+      y: 90
+      z: -12
+    max:
+      x: 12
+      y: 106
+      z: 12
+    priority: 10
+    flags:
+      passthrough: deny
+      build: deny
+      pvp: deny
+      fall-damage: deny
+      invincible: allow
+      interact: allow
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

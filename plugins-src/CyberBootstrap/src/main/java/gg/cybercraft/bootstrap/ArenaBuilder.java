@@ -209,17 +209,17 @@ public final class ArenaBuilder {
     }
 
     /**
-     * Builds the Elemental SMP 8-Element Convergence Sanctuary around (0, spawnY, 0).
+     * Builds the Elemental SMP Unbreakable Floating Sky Temple at Y=200 around (0, 200, 0)
+     * with a glowing swirling portal pit ("The Elemental Drop") at its center!
      */
-    public void buildElementalSanctuarySpawn(World world, int spawnY) {
+    public void buildElementalSanctuarySpawn(World world, int templeY) {
         if (world == null) {
             return;
         }
-        int floorY = spawnY - 1;
-        // Clear dome above courtyard
-        for (int dx = -19; dx <= 19; dx++) {
-            for (int dz = -19; dz <= 19; dz++) {
-                if (dx * dx + dz * dz <= 361) {
+        int floorY = templeY - 1;
+        for (int dx = -20; dx <= 20; dx++) {
+            for (int dz = -20; dz <= 20; dz++) {
+                if (dx * dx + dz * dz <= 400) {
                     for (int y = floorY + 1; y <= floorY + 16; y++) {
                         world.getBlockAt(dx, y, dz).setType(Material.AIR, false);
                     }
@@ -227,58 +227,58 @@ public final class ArenaBuilder {
             }
         }
 
-        // Solidify circular basalt/deepslate courtyard & earth skirt underneath
         for (int dx = -18; dx <= 18; dx++) {
             for (int dz = -18; dz <= 18; dz++) {
                 int r2 = dx * dx + dz * dz;
                 if (r2 > 324) {
                     continue;
                 }
-                for (int y = floorY - 5; y <= floorY - 1; y++) {
-                    world.getBlockAt(dx, y, dz).setType(Material.DEEPSLATE_BRICKS, false);
+                for (int y = floorY - 3; y <= floorY - 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.POLISHED_DEEPSLATE, false);
                 }
                 Material floorMat;
-                if (r2 <= 12) {
-                    floorMat = Material.POLISHED_BASALT;
-                } else if (r2 <= 42) {
-                    floorMat = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? Material.CYAN_STAINED_GLASS : Material.POLISHED_DEEPSLATE;
-                    if (floorMat == Material.CYAN_STAINED_GLASS) {
-                        world.getBlockAt(dx, floorY - 1, dz).setType(Material.SEA_LANTERN, false);
-                    }
-                } else if (r2 >= 270) {
-                    floorMat = Material.CHISELED_DEEPSLATE;
+                if (Math.abs(dx) <= 3 && Math.abs(dz) <= 3) {
+                    floorMat = Material.AMETHYST_BLOCK;
+                } else if (r2 >= 285) {
+                    floorMat = Material.CHISELED_QUARTZ_BLOCK;
                 } else {
                     floorMat = ((Math.abs(dx) == Math.abs(dz)) || dx == 0 || dz == 0)
-                            ? Material.POLISHED_BASALT
+                            ? Material.SMOOTH_QUARTZ
                             : Material.DEEPSLATE_TILES;
                 }
                 world.getBlockAt(dx, floorY, dz).setType(floorMat, false);
 
-                // Moss & azalea border ring at edge of safezone sanctuary
-                if (r2 >= 285 && (Math.abs(dx) > 4 && Math.abs(dz) > 4)) {
-                    world.getBlockAt(dx, floorY + 1, dz).setType(Material.DEEPSLATE_TILE_WALL, false);
+                if (r2 >= 289) {
+                    world.getBlockAt(dx, floorY + 1, dz).setType(Material.PURPLE_STAINED_GLASS_PANE, false);
                 }
             }
         }
 
-        // Central Convergence Beacon at (0, floorY - 4, -5) so players spawn comfortably at (0, spawnY, 0)
-        fill(world, -1, floorY - 4, -6, 1, floorY - 4, -4, Material.IRON_BLOCK);
-        world.getBlockAt(0, floorY - 3, -5).setType(Material.BEACON, false);
-        world.getBlockAt(0, floorY - 2, -5).setType(Material.SEA_LANTERN, false);
-        world.getBlockAt(0, floorY - 1, -5).setType(Material.SEA_LANTERN, false);
-        world.getBlockAt(0, floorY, -5).setType(Material.AMETHYST_BLOCK, false);
-        world.getBlockAt(0, floorY + 1, -5).setType(Material.MAGENTA_STAINED_GLASS, false);
+        // Carve "THE ELEMENTAL DROP" center portal pit (-2..2, y=199 down to 189)
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int y = floorY - 10; y <= floorY + 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.AIR, false);
+                }
+            }
+        }
+        for (int i = -3; i <= 3; i++) {
+            world.getBlockAt(i, floorY, -3).setType(Material.PURPLE_STAINED_GLASS, false);
+            world.getBlockAt(i, floorY, 3).setType(Material.PURPLE_STAINED_GLASS, false);
+            world.getBlockAt(-3, floorY, i).setType(Material.PURPLE_STAINED_GLASS, false);
+            world.getBlockAt(3, floorY, i).setType(Material.PURPLE_STAINED_GLASS, false);
+        }
+        for (int[] corner : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
+            world.getBlockAt(corner[0], floorY + 1, corner[1]).setType(Material.END_ROD, false);
+        }
 
-        // 8 Elemental Pillar Shrines around the courtyard circle
         Object[][] shrines = {
-                {-10, -10, Material.MAGMA_BLOCK, Material.SHROOMLIGHT, Material.RED_STAINED_GLASS, "&c&lFIRE SHRINE"},
-                {0, -13, Material.DARK_PRISMARINE, Material.SEA_LANTERN, Material.CYAN_STAINED_GLASS, "&b&lWATER SHRINE"},
-                {10, -10, Material.MOSS_BLOCK, Material.EMERALD_BLOCK, Material.LIME_STAINED_GLASS, "&a&lEARTH SHRINE"},
-                {13, 0, Material.QUARTZ_PILLAR, Material.END_ROD, Material.WHITE_STAINED_GLASS, "&f&lAIR SHRINE"},
-                {10, 10, Material.WAXED_COPPER_BLOCK, Material.GOLD_BLOCK, Material.YELLOW_STAINED_GLASS, "&e&lLIGHTNING SHRINE"},
-                {0, 13, Material.BLUE_ICE, Material.SEA_LANTERN, Material.LIGHT_BLUE_STAINED_GLASS, "&3&lICE SHRINE"},
-                {-10, 10, Material.GOLD_BLOCK, Material.GLOWSTONE, Material.YELLOW_STAINED_GLASS, "&e&l★ LIGHT SHRINE &7(Rare)"},
-                {-13, 0, Material.CRYING_OBSIDIAN, Material.AMETHYST_BLOCK, Material.PURPLE_STAINED_GLASS, "&5&l★ SHADOW SHRINE &7(Rare)"}
+                {-10, -10, Material.MAGMA_BLOCK, Material.SHROOMLIGHT, Material.RED_STAINED_GLASS, "&c&lFIRE PILLAR"},
+                {10, -10, Material.DARK_PRISMARINE, Material.SEA_LANTERN, Material.CYAN_STAINED_GLASS, "&b&lWATER PILLAR"},
+                {10, 10, Material.MOSS_BLOCK, Material.EMERALD_BLOCK, Material.LIME_STAINED_GLASS, "&a&lEARTH PILLAR"},
+                {-10, 10, Material.QUARTZ_PILLAR, Material.END_ROD, Material.WHITE_STAINED_GLASS, "&f&lAIR PILLAR"},
+                {13, 0, Material.WAXED_COPPER_BLOCK, Material.GOLD_BLOCK, Material.YELLOW_STAINED_GLASS, "&e&lLIGHTNING ALTAR"},
+                {-13, 0, Material.CRYING_OBSIDIAN, Material.AMETHYST_BLOCK, Material.PURPLE_STAINED_GLASS, "&5&l★ SHADOW ALTAR"}
         };
         for (Object[] s : shrines) {
             int sx = (int) s[0];
@@ -295,21 +295,20 @@ public final class ArenaBuilder {
             spawnHologram(world, sx + 0.5, floorY + 5.3, sz + 0.5, title);
         }
 
-        // Survival & Elemental Crafting Forge Station on East Wing
-        world.getBlockAt(5, floorY + 1, 3).setType(Material.CRAFTING_TABLE, false);
-        world.getBlockAt(5, floorY + 1, 4).setType(Material.ANVIL, false);
-        world.getBlockAt(6, floorY + 1, 3).setType(Material.SMITHING_TABLE, false);
-        world.getBlockAt(6, floorY + 1, 4).setType(Material.ENCHANTING_TABLE, false);
-        world.getBlockAt(5, floorY + 1, 5).setType(Material.ENDER_CHEST, false);
-        world.getBlockAt(6, floorY + 1, 5).setType(Material.LANTERN, false);
+        world.getBlockAt(-5, floorY + 1, -10).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -4.5, floorY + 2.8, -9.5, "&6&lELEMENTAL CRATE\n&eClick for Rewards & /element");
+        world.getBlockAt(5, floorY, -10).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(5, floorY - 1, -10).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 5.5, floorY + 2.2, -9.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
 
-        // Sanctuary Hologram Banner
-        spawnHologram(world, 0.5, floorY + 4.2, -4.5,
-                "&6&lELEMENTAL SMP SANCTUARY\n&f/element &8· &b/element recipes &8· &d/element clan &8· &e/element event\n&7Right-Click Empty Hand: &aSkill 1 &8| &7Sneak+Right-Click: &bSkill 2 &8| &7F / /cast 3: &dUlt");
+        spawnHologram(world, 0.5, floorY + 3.8, 0.5,
+                "&d&l▼ THE ELEMENTAL DROP ▼\n&fPick/Roll Element (&b/element&f) then JUMP IN!\n&aSlow Falling + Random Overworld + 15m Grace!");
+        spawnHologram(world, 0.5, floorY + 4.4, -12.5,
+                "&6&lELEMENTAL SKY TEMPLE\n&fRMB: Tier 1 &8| &fShift+RMB: Tier 2 &8| &fF: Tier 3 Ultimate");
     }
 
     /**
-     * Builds a sleek Cyber-Survival Spawn Town pavilion around (0, spawnY, 0) inside ±20 Safezone.
+     * Builds Cyber-Survival Spawn Town around (0, spawnY, 0) PLUS the floating Sky Crate Lobby at Y=148.
      */
     public void buildSurvivalSpawnPlaza(World world, int spawnY) {
         if (world == null) {
@@ -346,7 +345,99 @@ public final class ArenaBuilder {
         world.getBlockAt(4, floorY + 1, -1).setType(Material.ANVIL, false);
         world.getBlockAt(-4, floorY + 1, 0).setType(Material.ENCHANTING_TABLE, false);
         spawnHologram(world, 0.5, floorY + 3.8, -3.5,
-                "&a&lCYBER-SURVIVAL SPAWN\n&7Golden Shovel: &eClaim Land &8| &7/jobs: &aEarn Money &8| &7/ah &7& &7QuickShop\n&cSafezone ±20 blocks — Open PvP & Wilderness Beyond!");
+                "&a&lCYBER-SURVIVAL SPAWN TOWN\n&7Golden Shovel: &eClaim Land &8| &7/jobs: &aEarn Money &8| &7/ah &7& &7QuickShop\n&cSafezone ±20 blocks — Open PvP & Wilderness Beyond!");
+
+        buildSkyModeLobby(world, 148, 0, 0, Material.LIME_STAINED_GLASS, Material.OAK_PLANKS,
+                "&a&lCYBER-SURVIVAL CRATE LOBBY", "&a&l▼ JUMP IN TO START SURVIVAL ▼");
+    }
+
+    public void buildAllModeSkyLobbies() {
+        World home = Bukkit.getWorld("world");
+        if (home != null) {
+            home.getBlockAt(-6, 65, -2).setType(Material.ENDER_CHEST, false);
+            home.getBlockAt(6, 65, -2).setType(Material.ENDER_CHEST, false);
+            spawnHologram(home, -5.5, 66.8, -1.5, "&6&lMYSTERY CRATE\n&eClick for Daily Reward!");
+            spawnHologram(home, 6.5, 66.8, -1.5, "&b&lSERVER CRATE\n&eClick for Kits & Selector!");
+        }
+
+        buildSkyModeLobby(Bukkit.getWorld("bedwars_arena1"), 121, 0, 0,
+                Material.MAGENTA_STAINED_GLASS, Material.CYAN_STAINED_GLASS,
+                "&d&lBEDWARS CRATE LOBBY", "&d&l▼ JUMP TO START BEDWARS ▼");
+        buildSkyModeLobby(Bukkit.getWorld("skywars_arena1"), 95, 0, 0,
+                Material.YELLOW_STAINED_GLASS, Material.SMOOTH_QUARTZ,
+                "&e&lSKYWARS CRATE LOBBY", "&e&l▼ JUMP TO START SKYWARS ▼");
+        buildSkyModeLobby(Bukkit.getWorld("duels_arena1"), 85, 0, 0,
+                Material.BLUE_STAINED_GLASS, Material.SMOOTH_QUARTZ,
+                "&9&l1.8 DUELS CRATE LOBBY", "&9&l▼ JUMP INTO DUELS ARENA ▼");
+
+        addBalconyCrateAndHole(Bukkit.getWorld("pvp_mace"), 84, 0, 2, 0, -3, "&5&lMACE CRATE LOBBY");
+        addBalconyCrateAndHole(Bukkit.getWorld("pvp_spear"), 84, 0, -16, 0, -21, "&3&lSPEAR CRATE LOBBY");
+        addBalconyCrateAndHole(Bukkit.getWorld("pvp_elytra"), 87, 0, 2, 0, -3, "&b&lELYTRA CRATE LOBBY");
+    }
+
+    private void buildSkyModeLobby(World world, int standY, int holeX, int holeZ,
+                                   Material trimMat, Material deckMat,
+                                   String lobbyTitle, String holeTitle) {
+        if (world == null) {
+            return;
+        }
+        int floorY = standY - 1;
+        fill(world, -9, floorY + 1, -9, 9, floorY + 7, 9, Material.AIR);
+        fill(world, -9, floorY, -9, 9, floorY, 9, deckMat);
+        for (int i = -9; i <= 9; i++) {
+            world.getBlockAt(i, floorY, -9).setType(trimMat, false);
+            world.getBlockAt(i, floorY, 9).setType(trimMat, false);
+            world.getBlockAt(-9, floorY, i).setType(trimMat, false);
+            world.getBlockAt(9, floorY, i).setType(trimMat, false);
+            world.getBlockAt(i, floorY + 1, -9).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            world.getBlockAt(i, floorY + 1, 9).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            world.getBlockAt(-9, floorY + 1, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            world.getBlockAt(9, floorY + 1, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+        }
+        for (int[] c : new int[][]{{-9, -9}, {9, -9}, {-9, 9}, {9, 9}}) {
+            world.getBlockAt(c[0], floorY + 2, c[1]).setType(Material.SEA_LANTERN, false);
+        }
+
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                    for (int y = floorY - 3; y <= floorY + 1; y++) {
+                        world.getBlockAt(holeX + dx, y, holeZ + dz).setType(Material.AIR, false);
+                    }
+                } else {
+                    world.getBlockAt(holeX + dx, floorY, holeZ + dz).setType(Material.SEA_LANTERN, false);
+                }
+            }
+        }
+
+        world.getBlockAt(-5, floorY + 1, -6).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -4.5, floorY + 2.8, -5.5, "&6&lMODE CRATE\n&eClick for Daily Reward & Menu!");
+        world.getBlockAt(5, floorY, -6).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(5, floorY - 1, -6).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 5.5, floorY + 2.2, -5.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+
+        spawnHologram(world, holeX + 0.5, floorY + 3.2, holeZ + 0.5, holeTitle);
+        spawnHologram(world, 0.5, floorY + 3.5, -7.2, lobbyTitle);
+    }
+
+    private void addBalconyCrateAndHole(World world, int standY, int holeX, int holeZ,
+                                        int backCenterX, int backCenterZ, String title) {
+        if (world == null) {
+            return;
+        }
+        int floorY = standY - 1;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                world.getBlockAt(holeX + dx, floorY, holeZ + dz).setType(Material.AIR, false);
+                world.getBlockAt(holeX + dx, floorY + 1, holeZ + dz).setType(Material.AIR, false);
+            }
+        }
+        world.getBlockAt(backCenterX - 3, floorY + 1, backCenterZ).setType(Material.ENDER_CHEST, false);
+        world.getBlockAt(backCenterX + 3, floorY, backCenterZ).setType(Material.EMERALD_BLOCK, false);
+        spawnHologram(world, backCenterX - 2.5, floorY + 2.7, backCenterZ + 0.5, "&6&lMODE CRATE");
+        spawnHologram(world, backCenterX + 3.5, floorY + 2.2, backCenterZ + 0.5, "&a&l◀ HOME LOBBY");
+        spawnHologram(world, holeX + 0.5, floorY + 2.9, holeZ + 0.5, "&b&l▼ JUMP TO FIGHT ▼");
+        spawnHologram(world, backCenterX + 0.5, floorY + 3.6, backCenterZ + 0.5, title);
     }
 
     public void spawnLobbyHolograms(World world) {

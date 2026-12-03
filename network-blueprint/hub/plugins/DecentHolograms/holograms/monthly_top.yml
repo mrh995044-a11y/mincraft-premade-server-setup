@@ -1,0 +1,16 @@
+location: world:0.5:68.0:10.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 200
+facing: 0.0
+down-origin: false
+pages:
+  - lines:
+      - content: '&b&l★ MONTHLY TOP KILLS ★'
+      - content: '&e1. &f%ajlb_lb_statistic_player_kills_1_monthly_name% &8- &c%ajlb_lb_statistic_player_kills_1_monthly_value%'
+      - content: '&e2. &f%ajlb_lb_statistic_player_kills_2_monthly_name% &8- &c%ajlb_lb_statistic_player_kills_2_monthly_value%'
+      - content: '&e3. &f%ajlb_lb_statistic_player_kills_3_monthly_name% &8- &c%ajlb_lb_statistic_player_kills_3_monthly_value%'
+      - content: '&74. &f%ajlb_lb_statistic_player_kills_4_monthly_name% &8- &c%ajlb_lb_statistic_player_kills_4_monthly_value%'
+      - content: '&75. &f%ajlb_lb_statistic_player_kills_5_monthly_name% &8- &c%ajlb_lb_statistic_player_kills_5_monthly_value%'
+    actions: {}

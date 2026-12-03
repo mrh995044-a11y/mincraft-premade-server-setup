@@ -156,20 +156,58 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            if (isLobbyWorld(player.getWorld())) {
-                equipLobbyHotbar(player);
-                player.showTitle(Title.title(
-                        AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT"),
-                        AMPERSAND.deserialize("&7Welcome! Use &bCompass &7or &6NPCs &7to play &8· &e/rate ★"),
-                        Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2200), Duration.ofMillis(500))
-                ));
-            }
-            sendQuickActionChatBar(player);
-        }, 12L);
+        if (!isPlayerAuthenticated(player)) {
+            player.showTitle(Title.title(
+                    AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT"),
+                    AMPERSAND.deserialize("&eRegister: &a/register <password>  &8|  &7Login: &a/login <password>"),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(4500), Duration.ofMillis(400))
+            ));
+            waitForAuthThenWelcome(player, 0);
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> finishLobbyWelcome(player), 6L);
+    }
+
+    private void waitForAuthThenWelcome(Player player, int checks) {
+        if (!player.isOnline() || checks >= 240) { // up to 120s
+            return;
+        }
+        if (isPlayerAuthenticated(player)) {
+            finishLobbyWelcome(player);
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> waitForAuthThenWelcome(player, checks + 1), 10L);
+    }
+
+    private void finishLobbyWelcome(Player player) {
+        if (!player.isOnline()) {
+            return;
+        }
+        // Clear AuthMe's 1200-tick limbo noDamageTicks immediately upon login so combat works right away.
+        player.setNoDamageTicks(0);
+        if (isLobbyWorld(player.getWorld())) {
+            equipLobbyHotbar(player);
+            player.showTitle(Title.title(
+                    AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT"),
+                    AMPERSAND.deserialize("&7Welcome! Use &bCompass &7or &6NPCs &7to play &8· &e/rate ★"),
+                    Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2200), Duration.ofMillis(500))
+            ));
+        }
+        sendQuickActionChatBar(player);
+    }
+
+    private boolean isPlayerAuthenticated(Player player) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("AuthMe")) {
+            return true;
+        }
+        try {
+            Class<?> apiClass = Class.forName("fr.xephi.authme.api.v3.AuthMeApi");
+            Object api = apiClass.getMethod("getInstance").invoke(null);
+            Object res = apiClass.getMethod("isAuthenticated", Player.class).invoke(api, player);
+            return Boolean.TRUE.equals(res);
+        } catch (Throwable ignored) {
+            return true;
+        }
     }
 
     @EventHandler

@@ -195,21 +195,21 @@ public final class BootstrapRunner {
                     "mv modify pvp_mace set pvp true",
                     "mv modify pvp_mace set hunger false",
                     "mv modify pvp_mace set respawn-world pvp_mace",
-                    "mv setspawn pvp_mace:0.5,84,0.5,0,0 --unsafe",
+                    "mv setspawn pvp_mace:0.5,84,-2.5,0,0 --unsafe",
 
                     "mv entity-spawn-config modify pvp_spear animal set spawn false",
                     "mv entity-spawn-config modify pvp_spear monster set spawn false",
                     "mv modify pvp_spear set pvp true",
                     "mv modify pvp_spear set hunger false",
                     "mv modify pvp_spear set respawn-world pvp_spear",
-                    "mv setspawn pvp_spear:0.5,84,-18.5,0,0 --unsafe",
+                    "mv setspawn pvp_spear:0.5,84,-20.5,0,0 --unsafe",
 
                     "mv entity-spawn-config modify pvp_elytra animal set spawn false",
                     "mv entity-spawn-config modify pvp_elytra monster set spawn false",
                     "mv modify pvp_elytra set pvp true",
                     "mv modify pvp_elytra set hunger false",
                     "mv modify pvp_elytra set respawn-world pvp_elytra",
-                    "mv setspawn pvp_elytra:0.5,87,0.5,0,0 --unsafe"
+                    "mv setspawn pvp_elytra:0.5,87,-2.5,0,0 --unsafe"
             );
             dispatchAll(props);
         }
@@ -234,24 +234,27 @@ public final class BootstrapRunner {
         // Build 1.8 Duels Colosseum (BedWars & SkyWars multi-island arenas are built asynchronously right below)
         arenaBuilder.buildClassicDuelsColosseum(Bukkit.getWorld("duels_arena1"));
 
-        // Set arena and survival spawns (Elevated Drop-Down Balconies for PvP arenas)
-        setSpawn("pvp_mace", 0, 84, 0, 0.0f, 0.0f);
-        setSpawn("pvp_spear", 0, 84, -18, 0.0f, 0.0f);
-        setSpawn("pvp_elytra", 0, 87, 0, 0.0f, 0.0f);
-        setSpawn("duels_arena1", 0, 65, 0, 0.0f, 0.0f);
-        setSpawn("bedwars_arena1", 0, 121, 0, 0.0f, 0.0f);
-        setSpawn("skywars_arena1", 0, 94, 0, 0.0f, 0.0f);
+        // Set Sky Waiting Lobby spawns across ALL modes so every player arrives at a Crate Lobby + Jump Hole
+        setSpawn("pvp_mace", 0, 84, -2, 0.0f, 0.0f);
+        setSpawn("pvp_spear", 0, 84, -20, 0.0f, 0.0f);
+        setSpawn("pvp_elytra", 0, 87, -2, 0.0f, 0.0f);
+        setSpawn("duels_arena1", 0, 85, -5, 0.0f, 0.0f);
+        setSpawn("bedwars_arena1", 0, 121, -5, 0.0f, 0.0f);
+        setSpawn("skywars_arena1", 0, 95, -4, 0.0f, 0.0f);
+
         setSurfaceSpawn("cyber_survival");
         World survival = Bukkit.getWorld("cyber_survival");
         if (survival != null) {
-            arenaBuilder.buildSurvivalSpawnPlaza(survival, survival.getSpawnLocation().getBlockY());
-            plugin.getLogger().info("[2/6] Built Cyber-Survival Spawn Town at (0, " + survival.getSpawnLocation().getBlockY() + ", 0).");
+            int groundY = survival.getSpawnLocation().getBlockY();
+            arenaBuilder.buildSurvivalSpawnPlaza(survival, groundY);
+            setSpawn("cyber_survival", 0, 148, -5, 0.0f, 0.0f);
+            plugin.getLogger().info("[2/6] Built Cyber-Survival Spawn Town (Y=" + groundY + ") + Sky Crate Lobby (Y=148).");
         }
-        setSurfaceSpawn("elemental_smp");
         World elemental = Bukkit.getWorld("elemental_smp");
         if (elemental != null) {
-            arenaBuilder.buildElementalSanctuarySpawn(elemental, elemental.getSpawnLocation().getBlockY());
-            plugin.getLogger().info("[2/6] Built Elemental SMP 8-Element Convergence Sanctuary at (0, " + elemental.getSpawnLocation().getBlockY() + ", 0).");
+            arenaBuilder.buildElementalSanctuarySpawn(elemental, 200);
+            setSpawn("elemental_smp", 0, 200, -9, 0.0f, 0.0f);
+            plugin.getLogger().info("[2/6] Built Elemental SMP Floating Sky Temple at Y=200 with The Elemental Drop.");
         }
 
         // Build Biophilic-Cyberpunk Lobby + 1.21 PvP Arenas + BedWars/SkyWars Multi-Island Arenas
@@ -262,7 +265,8 @@ public final class BootstrapRunner {
     }
 
     private void phase3RanksInventoriesPapi() {
-        plugin.getLogger().info("[3/6] Arena builds finished. Applying LuckPerms ranks, MV-Inventories, PAPI, WorldGuard & GP...");
+        plugin.getLogger().info("[3/6] Arena builds finished. Building mode Crate Lobbies & applying LuckPerms/PAPI/WG...");
+        arenaBuilder.buildAllModeSkyLobbies();
 
         // Multiverse-Inventories v5 groups
         if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Inventories")) {
@@ -357,11 +361,7 @@ public final class BootstrapRunner {
 
             World elementalWorld = Bukkit.getWorld("elemental_smp");
             if (elementalWorld != null) {
-                int ex = 3;
-                int ez = -3;
-                int ey = elementalWorld.getSpawnLocation().getBlockY();
-                npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at "
-                        + (ex + 0.5) + ":" + ey + ":" + (ez + 0.5) + ":elemental_smp:135:0");
+                npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at 3.5:200.0:-6.5:elemental_smp:135:0");
                 npcCmds.add("npc command add -p element");
                 npcCmds.add("npc lookclose --range 4");
             }

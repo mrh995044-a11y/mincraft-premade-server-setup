@@ -1,0 +1,37 @@
+# ============================================================================
+#  Vulcan Anti-Cheat — BedWars Fast-Bridging & KitPvP 1.8/1.21 Tuned
+# ============================================================================
+alerts:
+  format: '&c[Vulcan] &f%player% &7failed &c%check% &7(%type%) &8[VL: %vl%/%max-vl%]'
+settings:
+  ghost-block-fix: true
+  ignore-creative: true
+  enable-via-version-hook: true
+checks:
+  combat:
+    killaura:
+      a: { enabled: true, max-violations: 10, setback: false }
+      c: { enabled: true, max-violations: 12, setback: false }
+    reach:
+      a: { enabled: true, max-reach: 3.18, max-violations: 12, setback: false }
+    autoclicker:
+      a: { enabled: true, max-cps: 22, max-violations: 16 }
+    velocity:
+      a: { enabled: true, max-violations: 12, setback: false }
+  movement:
+    scaffold:
+      # Allow ninja/god/speed bridging up to ~8 blocks/sec without false flags
+      a: { enabled: true, max-violations: 12, setback: false, cancel: false }
+      b: { enabled: true, max-violations: 14, setback: false }
+    speed:
+      a: { enabled: true, max-violations: 15, setback: true }
+    fly:
+      a: { enabled: true, max-violations: 12, setback: true }
+    jesus:
+      a: { enabled: true, max-violations: 12, setback: true }
+  player:
+    fastbreak:
+      a: { enabled: true, max-violations: 8, setback: false }
+    fastplace:
+      # High threshold so BedWars fast bridging / wool spam never cancels
+      a: { enabled: true, max-blocks-per-tick: 4, max-violations: 16 }

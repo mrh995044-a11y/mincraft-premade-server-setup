@@ -1,0 +1,16 @@
+location: world:-12.5:68.0:4.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 200
+facing: 0.0
+down-origin: false
+pages:
+  - lines:
+      - content: '&6&l★ WEEKLY TOP WINS ★'
+      - content: '&e1. &f%ajlb_lb_bedwars_wins_1_weekly_name% &8- &a%ajlb_lb_bedwars_wins_1_weekly_value%'
+      - content: '&e2. &f%ajlb_lb_bedwars_wins_2_weekly_name% &8- &a%ajlb_lb_bedwars_wins_2_weekly_value%'
+      - content: '&e3. &f%ajlb_lb_bedwars_wins_3_weekly_name% &8- &a%ajlb_lb_bedwars_wins_3_weekly_value%'
+      - content: '&74. &f%ajlb_lb_bedwars_wins_4_weekly_name% &8- &a%ajlb_lb_bedwars_wins_4_weekly_value%'
+      - content: '&75. &f%ajlb_lb_bedwars_wins_5_weekly_name% &8- &a%ajlb_lb_bedwars_wins_5_weekly_value%'
+    actions: {}

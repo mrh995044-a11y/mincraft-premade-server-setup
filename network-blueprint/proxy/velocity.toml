@@ -1,0 +1,70 @@
+# ============================================================================
+#  Velocity 3.3+ Proxy Configuration — MineBerry-Style Network
+# ============================================================================
+
+config-version = "2.7"
+bind = "0.0.0.0:25565"
+motd = "&#FFB300&lBERRY&#FFD54F&lMC &8» &f1.8 – 1.21.11 Crossplay Network\n&aBedWars &8· &eSkyWars &8· &bSurvival &8· &5Anarchy &8· &cKitPvP & Duels"
+show-max-players = 1500
+online-mode = false
+force-key-authentication = true
+prevent-client-proxy-connections = false
+player-info-forwarding-mode = "modern"
+forwarding-secret-file = "forwarding.secret"
+announce-forge = false
+kick-existing-players = true
+ping-passthrough = "mods"
+enable-player-address-logging = true
+
+[servers]
+hub = "127.0.0.1:25566"
+bedwars = "127.0.0.1:25567"
+skywars = "127.0.0.1:25568"
+survival = "127.0.0.1:25569"
+op-survival = "127.0.0.1:25570"
+anarchy = "127.0.0.1:25571"
+kitpvp-duels = "127.0.0.1:25572"
+
+try = [
+    "hub"
+]
+
+[forced-hosts]
+"bw.berrymc.net" = [
+    "bedwars",
+    "hub"
+]
+"sw.berrymc.net" = [
+    "skywars",
+    "hub"
+]
+"anarchy.berrymc.net" = [
+    "anarchy",
+    "hub"
+]
+"pvp.berrymc.net" = [
+    "kitpvp-duels",
+    "hub"
+]
+
+[advanced]
+compression-threshold = 256
+compression-level = 4
+login-ratelimit = 1500
+connection-timeout = 5000
+read-timeout = 30000
+haproxy-protocol = false
+tcp-fast-open = true
+bungee-plugin-message-channel = true
+show-ping-requests = false
+failover-on-unexpected-server-disconnect = true
+announce-proxy-commands = true
+log-command-executions = false
+log-player-connections = true
+accepts-transfers = true
+
+[query]
+enabled = false
+port = 25577
+map = "BerryMC"
+show-plugins = false

@@ -79,8 +79,12 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             }
         }
 
-        getServer().getPluginManager().registerEvents(new ElementListener(this), this);
+        ElementListener listener = new ElementListener(this);
+        getServer().getPluginManager().registerEvents(listener, this);
         getServer().getPluginManager().registerEvents(new GuiListener(this), this);
+
+        // Sky Temple portal swirl + Elemental Drop detector every 4 ticks (0.2s)
+        Bukkit.getScheduler().runTaskTimer(this, listener::tickSkyTempleAndDrops, 10L, 4L);
 
         // Passive loop every 20 ticks (1s)
         Bukkit.getScheduler().runTaskTimer(this, () -> {

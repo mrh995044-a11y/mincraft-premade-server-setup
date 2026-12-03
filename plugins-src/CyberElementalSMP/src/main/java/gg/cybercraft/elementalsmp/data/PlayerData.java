@@ -18,9 +18,17 @@ public final class PlayerData {
     private volatile int kills;
     private volatile int deaths;
     private volatile boolean receivedCodex;
+    private volatile long graceUntilMillis;
+    private volatile int questMobKills;
+    private volatile int questOresMined;
+    private volatile int questSkillCasts;
+    private volatile boolean questMobClaimed;
+    private volatile boolean questOreClaimed;
+    private volatile boolean questCastClaimed;
     private final Set<Element> unlockedElements = Collections.synchronizedSet(EnumSet.noneOf(Element.class));
+    private final Set<Element> masteredElements = Collections.synchronizedSet(EnumSet.noneOf(Element.class));
 
-    // Runtime transient state (reset safely on death / reconnect)
+    // Runtime transient state
     private volatile double mana = 100.0;
     private volatile int meleeHitCounter = 0;
 
@@ -46,7 +54,13 @@ public final class PlayerData {
 
     public boolean hasElement() { return element != null; }
     public int getLevel() { return level; }
-    public void setLevel(int level) { this.level = clampLevel(level); }
+
+    public void setLevel(int level) {
+        this.level = clampLevel(level);
+        if (this.level == 3 && this.element != null) {
+            masteredElements.add(this.element);
+        }
+    }
 
     public int getRerollTokens() { return rerollTokens; }
     public void setRerollTokens(int rerollTokens) { this.rerollTokens = Math.max(0, rerollTokens); }
@@ -64,6 +78,13 @@ public final class PlayerData {
     public boolean hasReceivedCodex() { return receivedCodex; }
     public void setReceivedCodex(boolean receivedCodex) { this.receivedCodex = receivedCodex; }
 
+    public long getGraceUntilMillis() { return graceUntilMillis; }
+    public void setGraceUntilMillis(long graceUntilMillis) { this.graceUntilMillis = Math.max(0L, graceUntilMillis); }
+    public long getRemainingGraceMillis() {
+        long rem = graceUntilMillis - System.currentTimeMillis();
+        return Math.max(0L, rem);
+    }
+
     public boolean hasUnlocked(Element el) {
         if (!el.isRare()) {
             return true;
@@ -79,9 +100,51 @@ public final class PlayerData {
 
     public Set<Element> getUnlockedElements() {
         synchronized (unlockedElements) {
-            return EnumSet.copyOf(unlockedElements);
+            return unlockedElements.isEmpty() ? EnumSet.noneOf(Element.class) : EnumSet.copyOf(unlockedElements);
         }
     }
+
+    public void markMastered(Element el) {
+        if (el != null) {
+            masteredElements.add(el);
+        }
+    }
+
+    public boolean hasMasteredAllBase() {
+        synchronized (masteredElements) {
+            return masteredElements.contains(Element.FIRE)
+                    && masteredElements.contains(Element.WATER)
+                    && masteredElements.contains(Element.EARTH)
+                    && masteredElements.contains(Element.AIR);
+        }
+    }
+
+    public Set<Element> getMasteredElements() {
+        synchronized (masteredElements) {
+            return masteredElements.isEmpty() ? EnumSet.noneOf(Element.class) : EnumSet.copyOf(masteredElements);
+        }
+    }
+
+    public int getQuestMobKills() { return questMobKills; }
+    public void setQuestMobKills(int v) { this.questMobKills = Math.max(0, v); }
+    public void incrementQuestMobKills() { this.questMobKills++; }
+
+    public int getQuestOresMined() { return questOresMined; }
+    public void setQuestOresMined(int v) { this.questOresMined = Math.max(0, v); }
+    public void incrementQuestOresMined() { this.questOresMined++; }
+
+    public int getQuestSkillCasts() { return questSkillCasts; }
+    public void setQuestSkillCasts(int v) { this.questSkillCasts = Math.max(0, v); }
+    public void incrementQuestSkillCasts() { this.questSkillCasts++; }
+
+    public boolean isQuestMobClaimed() { return questMobClaimed; }
+    public void setQuestMobClaimed(boolean v) { this.questMobClaimed = v; }
+
+    public boolean isQuestOreClaimed() { return questOreClaimed; }
+    public void setQuestOreClaimed(boolean v) { this.questOreClaimed = v; }
+
+    public boolean isQuestCastClaimed() { return questCastClaimed; }
+    public void setQuestCastClaimed(boolean v) { this.questCastClaimed = v; }
 
     public double getMana() { return mana; }
     public void setMana(double mana) { this.mana = Math.max(0.0, mana); }

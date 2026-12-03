@@ -1,0 +1,9 @@
+# LibsDisguises Hub VIP Disguises Config
+ViewSelfDisguises: false
+ModifyBoundingBox: false
+ShowNamesAboveDisguises: true
+MaxClonedDisguises: 50
+DisabledWorlds:
+  - bedwars
+  - skywars
+  - kitpvp

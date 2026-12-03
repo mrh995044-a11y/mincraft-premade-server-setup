@@ -1,0 +1,66 @@
+# ============================================================================
+#  Paper 1.20.4+ / 1.21+ paper-world-defaults.yml (Tuned for 1,000+ Players)
+# ============================================================================
+_version: 31
+anticheat:
+  anti-xray:
+    enabled: true
+    engine-mode: 2
+    max-block-height: 64
+    update-radius: 2
+chunks:
+  auto-save-interval: default
+  delay-chunk-unloads-by: 5s
+  entity-per-chunk-save-limit:
+    arrow: 16
+    ender_pearl: 8
+    experience_orb: 16
+    fireball: 8
+    snowball: 8
+  max-auto-save-chunks-per-tick: 8
+  prevent-moving-into-unloaded-chunks: true
+entities:
+  armor-stands:
+    do-collision-entity-lookups: false
+    tick: false
+  behavior:
+    allow-spider-world-border-climbing: false
+    disable-creeper-lingering-effect: true
+    disable-player-crits: false
+    nerf-pigmen-from-nether-portals: true
+    parrots-are-unaffected-by-player-movement: true
+    pillager-patrols:
+      disable: true
+  spawning:
+    all-chunks-are-slime-chunks: false
+    alt-item-despawn-rate:
+      enabled: true
+      items:
+        cobblestone: 300
+        netherrack: 300
+        dirt: 300
+    despawn-ranges:
+      ambient: { hard: 72, soft: 28 }
+      monster: { hard: 96, soft: 30 }
+      creature: { hard: 96, soft: 30 }
+    per-player-mob-spawns: true
+    wandering-trader:
+      spawn-chance-max: 0
+environment:
+  optimize-explosions: true
+  treasure-maps:
+    enabled: false
+hopper:
+  cooldown-when-full: true
+  disable-move-event: true
+  ignore-occluding-blocks: true
+misc:
+  max-joins-per-tick: 5
+  redstone-implementation: ALTERNATE_CURRENT
+tick-rates:
+  behavior:
+    villager:
+      validatenearbypoi: 120
+  container-update: 2
+  grass-spread: 4
+  mob-spawner: 2

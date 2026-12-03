@@ -6,8 +6,10 @@ import gg.cybercraft.elementalsmp.manager.ClanManager;
 import gg.cybercraft.elementalsmp.manager.EventManager;
 import gg.cybercraft.elementalsmp.manager.ItemManager;
 import gg.cybercraft.elementalsmp.model.Element;
+import gg.cybercraft.elementalsmp.service.AbilityService;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -20,11 +22,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.UUID;
 
 public final class ElementCommand implements CommandExecutor, TabCompleter {
 
     private final ElementalSmpPlugin plugin;
+    private final Random random = new Random();
+    private static final Element[] BASE_ELEMENTS = {
+            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR
+    };
 
     public ElementCommand(ElementalSmpPlugin plugin) {
         this.plugin = plugin;
@@ -63,6 +70,48 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                 String[] sliced = args.length > 1 ? new String[]{args[1]} : new String[0];
                 return handleCast(player, sliced);
             }
+            case "random" -> {
+                if (!(sender instanceof Player player)) return true;
+                if (!checkEnabledWorld(player)) return true;
+                PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+                if (data.hasElement()) {
+                    plugin.sendPrefixed(player, "&cYou already have an Element! Use an Elemental Swapper to reroll.");
+                    return true;
+                }
+                Element rolled = BASE_ELEMENTS[random.nextInt(BASE_ELEMENTS.length)];
+                data.setElement(rolled);
+                data.setLevel(1);
+                data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+                plugin.getAbilityService().applyPassives(player, data);
+                plugin.getDataManager().saveAsync();
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
+                plugin.sendPrefixed(player, "&dRandom Roll &8» &aBonded with " + rolled.getColoredName()
+                        + "&a! Jump into &dThe Elemental Drop &7pit at the center of Sky Temple!");
+                return true;
+            }
+            case "grace" -> {
+                if (!(sender instanceof Player player)) return true;
+                PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+                if (args.length >= 2 && args[1].equalsIgnoreCase("off")) {
+                    data.setGraceUntilMillis(0L);
+                    plugin.getDataManager().saveAsync();
+                    plugin.sendPrefixed(player, "&cYour PvP Grace Period has been disabled early. PvP is now ACTIVE!");
+                    return true;
+                }
+                long rem = data.getRemainingGraceMillis();
+                if (rem <= 0L) {
+                    plugin.sendPrefixed(player, "&7You do not have an active PvP Grace Period.");
+                } else {
+                    plugin.sendPrefixed(player, "&aPvP Grace remaining: &f" + AbilityService.formatDuration(rem)
+                            + " &7(Disable anytime with &e/element grace off&7)");
+                }
+                return true;
+            }
+            case "quests" -> {
+                if (!(sender instanceof Player player)) return true;
+                handleQuests(player);
+                return true;
+            }
             case "upgrade" -> {
                 if (!(sender instanceof Player player)) return true;
                 if (!player.hasPermission("elementalsmp.upgrade")) {
@@ -91,7 +140,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                 if (!checkEnabledWorld(player)) return true;
                 PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
                 if (data.hasElement()) {
-                    plugin.sendPrefixed(player, "&cYou already have an element! Craft or buy an Elemental Reroller.");
+                    plugin.sendPrefixed(player, "&cYou already have an element! Craft or buy an Elemental Swapper.");
                     return true;
                 }
                 plugin.getElementGui().openSelectGui(player, false);
@@ -116,13 +165,13 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (args.length < 3) {
-                    plugin.sendPrefixed(sender, "&cUsage: /element unlock <player> <light|shadow>");
+                    plugin.sendPrefixed(sender, "&cUsage: /element unlock <player> <lightning|ice|light|shadow>");
                     return true;
                 }
                 Player target = Bukkit.getPlayerExact(args[1]);
                 Element el = Element.fromString(args[2]);
                 if (target == null || el == null || !el.isRare()) {
-                    plugin.sendPrefixed(sender, "&cSpecify an online player and &elight&c or &5shadow&c.");
+                    plugin.sendPrefixed(sender, "&cSpecify an online player and &elightning&c, &3ice&c, &elight&c, or &5shadow&c.");
                     return true;
                 }
                 PlayerData data = plugin.getDataManager().getOrCreate(target.getUniqueId());
@@ -150,7 +199,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (args.length < 2) {
-                    plugin.sendPrefixed(sender, "&cUsage: /element give <player> [reroll|mana|fragment|talisman|lightcore|shadowcore|shard|codex] [amount]");
+                    plugin.sendPrefixed(sender, "&cUsage: /element give <player> [reroll|essence|mana|talisman|lightningcore|icecore|lightcore|shadowcore|shard|codex] [amount]");
                     return true;
                 }
                 handleGiveItem(sender, args);
@@ -166,10 +215,42 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             default -> {
-                plugin.sendPrefixed(sender, "&cUsage: /element [upgrade|shop|recipes|guide|clan|event|cast <1-3>]");
+                plugin.sendPrefixed(sender, "&cUsage: /element [upgrade|shop|recipes|quests|grace|random|guide|clan|event|cast <1-3>]");
                 return true;
             }
         }
+    }
+
+    private void handleQuests(Player player) {
+        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        int claimed = 0;
+        if (!data.isQuestMobClaimed() && data.getQuestMobKills() >= 20) {
+            data.setQuestMobClaimed(true);
+            claimed++;
+        }
+        if (!data.isQuestOreClaimed() && data.getQuestOresMined() >= 32) {
+            data.setQuestOreClaimed(true);
+            claimed++;
+        }
+        if (!data.isQuestCastClaimed() && data.getQuestSkillCasts() >= 25) {
+            data.setQuestCastClaimed(true);
+            claimed++;
+        }
+        if (claimed > 0) {
+            ItemStack essence = plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, claimed);
+            var rem = player.getInventory().addItem(essence);
+            for (ItemStack r : rem.values()) player.getWorld().dropItemNaturally(player.getLocation(), r);
+            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
+            plugin.getDataManager().saveAsync();
+            plugin.sendPrefixed(player, "&6&lQUEST COMPLETE! &aClaimed &f" + claimed + "x Elemental Essence&a!");
+        }
+        plugin.sendPrefixed(player, "&6&l=== ELEMENTAL QUESTS (Each awards 1x Elemental Essence) ===");
+        plugin.sendPrefixed(player, (data.isQuestMobClaimed() ? "&a[✓] " : "&e[ ] ")
+                + "&fMonster Hunter: &e" + Math.min(20, data.getQuestMobKills()) + "&7/20 Hostile Mobs");
+        plugin.sendPrefixed(player, (data.isQuestOreClaimed() ? "&a[✓] " : "&e[ ] ")
+                + "&fDeep Prospector: &e" + Math.min(32, data.getQuestOresMined()) + "&7/32 Ores Mined");
+        plugin.sendPrefixed(player, (data.isQuestCastClaimed() ? "&a[✓] " : "&e[ ] ")
+                + "&fMaster Caster: &e" + Math.min(25, data.getQuestSkillCasts()) + "&7/25 Skills Cast");
     }
 
     private boolean handleCast(Player player, String[] args) {
@@ -269,7 +350,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                     mine.getWars().remove(other.getKey());
                     mine.getAllies().add(other.getKey());
                     cm.saveSync();
-                    plugin.sendPrefixed(player, "&aMarked &b" + other.getName() + " &aas Ally (mutual friendly-fire off when reciprocated).");
+                    plugin.sendPrefixed(player, "&aMarked &b" + other.getName() + " &aas Ally (friendly-fire off).");
                 } else {
                     mine.getAllies().remove(other.getKey());
                     mine.getWars().add(other.getKey());
@@ -279,7 +360,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             }
             case "list" -> {
                 if (cm.getAllClans().isEmpty()) {
-                    plugin.sendPrefixed(player, "&7No clans exist yet. Start the first via &f/element clan create&7!");
+                    plugin.sendPrefixed(player, "&7No clans exist yet. Start one via &f/element clan create&7!");
                     return;
                 }
                 StringBuilder sb = new StringBuilder("&bClans: ");
@@ -316,12 +397,12 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendGuide(CommandSender sender) {
-        plugin.sendPrefixed(sender, "&6&l=== ELEMENTAL SMP GUIDE (8 ELEMENTS) ===");
-        plugin.sendPrefixed(sender, "&fElements: &cFire &8· &bWater &8· &aEarth &8· &fAir &8· &eLightning &8· &3Ice &8· &e★Light &8· &5★Shadow");
-        plugin.sendPrefixed(sender, "&fCast Skills: &a[Lv.1] Right-Click Empty &8| &b[Lv.2] Sneak+Right-Click &8| &d[Lv.3] Press F / /cast 3");
-        plugin.sendPrefixed(sender, "&fPassives: &7Fire Aspect II + Auto-Smelt, Haste II, Conduit/Regen, Static Shock, Frostbite, Smite II, Soul Leech");
-        plugin.sendPrefixed(sender, "&fProgression: &7Mine &dElemental Shards &7(8%), kill rivals for &6Core Fragments&7, craft in &e/element recipes");
-        plugin.sendPrefixed(sender, "&fClans & Events: &f/element clan &8| &f/element event &8| &c15s Combat Tag &8| &7Claiming via Golden Shovel");
+        plugin.sendPrefixed(sender, "&6&l=== ELEMENTAL SMP GUIDE ===");
+        plugin.sendPrefixed(sender, "&fSky Temple: &7Pick/Random-Roll your Element, then jump into &dThe Elemental Drop &7for 15m Grace + Survival RTP!");
+        plugin.sendPrefixed(sender, "&fBase Elements: &cFire &8· &bWater &8· &aEarth &8· &fAir  &8|  &fRare/Secret: &eLightning &8· &3Ice &8· &eLight &8· &5★Shadow");
+        plugin.sendPrefixed(sender, "&fControls: &a[T1] Right-Click Empty &8| &b[T2] Shift+Right-Click &8| &d[T3] Press F / /cast 3");
+        plugin.sendPrefixed(sender, "&fProgression: &7PvP kills & &e/element quests &7drop &6Elemental Essence &7(T1→T2→T3); PvP death loses 1 Tier.");
+        plugin.sendPrefixed(sender, "&fUnlock Shadow: &7Craft Shadow Core (Netherite+Dragon Breath) OR master all 4 Base Elements to Tier 3!");
     }
 
     private boolean checkEnabledWorld(Player player) {
@@ -370,10 +451,12 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
         if (args.length >= 3) {
             String raw = args[2].toLowerCase(Locale.ROOT);
             switch (raw) {
-                case "reroll", "token" -> itemId = ItemManager.ID_REROLL;
+                case "reroll", "swapper", "token" -> itemId = ItemManager.ID_REROLL;
                 case "mana", "crystal" -> itemId = ItemManager.ID_MANA_CRYSTAL;
-                case "fragment", "core" -> itemId = ItemManager.ID_CORE_FRAGMENT;
+                case "fragment", "core", "essence" -> itemId = ItemManager.ID_CORE_FRAGMENT;
                 case "talisman" -> itemId = ItemManager.ID_TALISMAN;
+                case "lightningcore", "lightning" -> itemId = ItemManager.ID_LIGHTNING_CORE;
+                case "icecore", "ice" -> itemId = ItemManager.ID_ICE_CORE;
                 case "lightcore", "light" -> itemId = ItemManager.ID_LIGHT_CORE;
                 case "shadowcore", "shadow" -> itemId = ItemManager.ID_SHADOW_CORE;
                 case "shard" -> itemId = ItemManager.ID_SHARD;
@@ -411,12 +494,15 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             return args.length == 1 ? List.of("1", "2", "3") : List.of();
         }
         if (args.length == 1) {
-            List<String> out = new ArrayList<>(List.of("upgrade", "shop", "recipes", "guide", "select", "cast", "clan", "event"));
+            List<String> out = new ArrayList<>(List.of("upgrade", "shop", "recipes", "quests", "grace", "random", "guide", "select", "cast", "clan", "event"));
             if (sender.hasPermission("elementalsmp.admin")) {
                 out.addAll(List.of("reroll", "give", "unlock", "reload"));
             }
             String prefix = args[0].toLowerCase(Locale.ROOT);
             return out.stream().filter(s -> s.startsWith(prefix)).toList();
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("grace")) {
+            return List.of("off");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("clan")) {
             return List.of("create", "invite", "accept", "leave", "ally", "war", "info", "list");
@@ -429,10 +515,10 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             return Bukkit.getOnlinePlayers().stream().map(Player::getName).filter(n -> n.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("give")) {
-            return List.of("reroll", "mana", "fragment", "talisman", "lightcore", "shadowcore", "shard", "codex");
+            return List.of("reroll", "essence", "mana", "talisman", "lightningcore", "icecore", "lightcore", "shadowcore", "shard", "codex");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("unlock")) {
-            return List.of("light", "shadow");
+            return List.of("lightning", "ice", "light", "shadow");
         }
         return List.of();
     }

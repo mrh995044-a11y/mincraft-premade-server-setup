@@ -1,0 +1,6 @@
+# ViaBackwards Config
+always-show-original-mob-name: true
+fix-1_13-face-player: true
+handle-pings-as-inv-acknowledgements: true
+suppress-conversion-warnings: true
+allow-custom-particles: true

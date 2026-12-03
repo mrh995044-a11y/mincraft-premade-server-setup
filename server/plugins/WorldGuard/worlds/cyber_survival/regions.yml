@@ -1,4 +1,4 @@
-# WorldGuard regions for cyber_survival (Spawn Town Safezone ±20 blocks)
+# WorldGuard regions for cyber_survival (Sky Lobby Y=148 + Spawn Town Safezone ±20 blocks)
 regions:
   __global__:
     type: global
@@ -24,7 +24,9 @@ regions:
       passthrough: deny
       build: deny
       pvp: deny
+      fall-damage: deny
       mob-spawning: deny
+      interact: allow
       chest-access: deny
       tnt: deny
       feed-delay: 3

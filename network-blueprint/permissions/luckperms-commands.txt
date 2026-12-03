@@ -1,0 +1,84 @@
+# ============================================================================
+#  LuckPerms Rank Hierarchy (Network-Wide via MySQL)
+#  Tiers: Default -> Bronze -> Silver -> Gold -> Diamond -> Moderator -> Admin
+# ============================================================================
+
+lp creategroup default
+lp creategroup bronze
+lp creategroup silver
+lp creategroup gold
+lp creategroup diamond
+lp creategroup moderator
+lp creategroup admin
+
+# Inheritance chain
+lp group bronze parent add default
+lp group silver parent add bronze
+lp group gold parent add silver
+lp group diamond parent add gold
+lp group moderator parent add diamond
+lp group admin parent add moderator
+
+# Rank weights & prefixes
+lp group default setweight 10
+lp group default meta setprefix 10 "&7"
+
+lp group bronze setweight 20
+lp group bronze meta setprefix 20 "&6[Bronze] &f"
+
+lp group silver setweight 30
+lp group silver meta setprefix 30 "&f[Silver] &f"
+
+lp group gold setweight 40
+lp group gold meta setprefix 40 "&e[Gold] &f"
+
+lp group diamond setweight 50
+lp group diamond meta setprefix 50 "&b[Diamond] &f"
+
+lp group moderator setweight 80
+lp group moderator meta setprefix 80 "&2&l[Mod] &a"
+
+lp group admin setweight 100
+lp group admin meta setprefix 100 "&c&l[Admin] &f"
+
+# Default permissions (every player)
+lp group default permission set berrycore.next true
+lp group default permission set deluxemenus.open true
+lp group default permission set parties.user true
+lp group default permission set essentials.spawn true
+lp group default permission set essentials.msg true
+
+# Bronze perks (/dance, /chatcolor basic, 2 parties max)
+lp group bronze permission set berrycore.perk.dance true
+lp group bronze permission set berrycore.perk.chatcolor true
+lp group bronze permission set gadgetsmenu.cosmetics.trail.flame true
+lp group bronze permission set deluxechat.color true
+
+# Silver perks (/jm VIP join broadcast + disguises)
+lp group silver permission set berrycore.perk.jm true
+lp group silver permission set libsdisguises.disguise.cow true
+lp group silver permission set libsdisguises.disguise.pig true
+lp group silver permission set essentials.fly.lobby true
+
+# Gold perks (/resetstats + more disguises & extra homes)
+lp group gold permission set berrycore.perk.resetstats true
+lp group gold permission set libsdisguises.disguise.blaze true
+lp group gold permission set libsdisguises.disguise.enderman true
+lp group gold permission set essentials.sethome.multiple.gold true
+
+# Diamond perks (/editbwshop + priority queue + full gadgets)
+lp group diamond permission set berrycore.perk.editbwshop true
+lp group diamond permission set queue.priority true
+lp group diamond permission set gadgetsmenu.cosmetics.* true
+lp group diamond permission set essentials.sethome.multiple.diamond true
+
+# Moderator permissions
+lp group moderator permission set litebans.kick true
+lp group moderator permission set litebans.mute true
+lp group moderator permission set litebans.tempban true
+lp group moderator permission set vulcan.alerts true
+lp group moderator permission set grim.alerts true
+lp group moderator permission set essentials.vanish true
+
+# Admin permissions
+lp group admin permission set * true

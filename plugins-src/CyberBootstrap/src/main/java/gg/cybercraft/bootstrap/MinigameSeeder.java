@@ -57,7 +57,7 @@ public final class MinigameSeeder {
             cfg.set("lobbyPos1", "-10;119;-10;0;0");
             cfg.set("lobbyPos2", "10;126;10;0;0");
             cfg.set("lobbySpawnWorld", "bedwars_arena1");
-            cfg.set("lobbySpawn", "0.5;121.0;0.5;0.0;0.0");
+            cfg.set("lobbySpawn", "0.5;121.0;-5.5;0.0;0.0");
             cfg.set("specSpawn", "0.5;94.0;0.5;0.0;40.0");
             cfg.set("minPlayers", 2);
             cfg.set("arenaTime", "DAY");
@@ -157,8 +157,8 @@ public final class MinigameSeeder {
             cfg.set(key + ".Settings.Unregistered", false);
 
             cfg.set(key + ".Locations.Spectator.X", 0.5);
-            cfg.set(key + ".Locations.Spectator.Y", 94.0);
-            cfg.set(key + ".Locations.Spectator.Z", 0.5);
+            cfg.set(key + ".Locations.Spectator.Y", 95.0);
+            cfg.set(key + ".Locations.Spectator.Z", -4.5);
             cfg.set(key + ".Locations.Spectator.Yaw", 0.0);
             cfg.set(key + ".Locations.Spectator.Pitch", 0.0);
 

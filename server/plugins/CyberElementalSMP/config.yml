@@ -1,8 +1,5 @@
 # ============================================================================
-#  CyberElementalSMP - config.yml (8 Elements · 24 Skills · Clans · Events)
-#
-#  Powers are scoped ONLY to the Elemental SMP worlds so abilities never leak
-#  into Cyber-Lobby, Cyber-Survival, BedWars, SkyWars, or PvP Duels.
+#  CyberElementalSMP - config.yml (6 Core + 2 Bonus Elements · Sky Temple Drop)
 # ============================================================================
 
 enabled-worlds:
@@ -10,30 +7,35 @@ enabled-worlds:
   - elemental_smp_nether
   - elemental_smp_the_end
 
-# Only prompt new players to pick an element when they enter an enabled world
-# (prevents popping a GUI over AuthMe's login screen in Cyber-Lobby).
 prompt-only-in-enabled-worlds: true
 
 abilities:
   give-codex-on-entry: true
 
 reroll:
-  # Reset element level back to 1 when using an Elemental Reroller or /element reroll
   reset-level-on-reroll: true
+
+grace-period-seconds: 900
+
+rtp:
+  min-radius: 350
+  max-radius: 2200
+
+shadow:
+  unique-one-of-one: true
 
 combat-tag-seconds: 15
 
 death:
   lose-level-on-pvp-death: true
   drop-core-fragment: true
-  anti-farm-cooldown-seconds: 600
+  anti-farm-cooldown-seconds: 60
 
 clans:
   max-members: 8
 
 events:
   enabled: true
-  # Wait 30m after boot before auto-starting so restarts & smoke tests stay calm
   first-delay-minutes: 30
   interval-minutes: 180
 
@@ -47,47 +49,47 @@ economy:
 elements:
   fire:
     skills:
-      '1': { damage: 6.0, cooldown: 10.0, mana: 25.0 }
-      '2': { damage: 5.0, cooldown: 14.0, mana: 35.0 }
-      '3': { damage: 11.0, cooldown: 26.0, mana: 65.0 }
+      '1': { damage: 6.0, cooldown: 9.0, mana: 20.0 }
+      '2': { damage: 5.5, cooldown: 14.0, mana: 35.0 }
+      '3': { damage: 11.5, cooldown: 25.0, mana: 60.0 }
   water:
     skills:
-      '1': { damage: 4.0, cooldown: 12.0, mana: 25.0 }
-      '2': { damage: 6.5, cooldown: 16.0, mana: 40.0 }
-      '3': { damage: 9.5, cooldown: 28.0, mana: 60.0 }
+      '1': { damage: 5.5, cooldown: 9.0, mana: 20.0 }
+      '2': { damage: 0.0, cooldown: 16.0, mana: 35.0 }
+      '3': { damage: 9.5, cooldown: 26.0, mana: 60.0 }
   earth:
     skills:
-      '1': { damage: 5.0, cooldown: 14.0, mana: 30.0 }
-      '2': { damage: 4.5, cooldown: 18.0, mana: 40.0 }
-      '3': { damage: 10.5, cooldown: 28.0, mana: 65.0 }
+      '1': { damage: 6.5, cooldown: 9.0, mana: 20.0 }
+      '2': { damage: 6.5, cooldown: 15.0, mana: 35.0 }
+      '3': { damage: 9.0, cooldown: 26.0, mana: 60.0 }
   air:
     skills:
-      '1': { damage: 3.5, cooldown: 8.0, mana: 20.0 }
-      '2': { damage: 5.5, cooldown: 14.0, mana: 35.0 }
-      '3': { damage: 10.0, cooldown: 26.0, mana: 60.0 }
+      '1': { damage: 4.5, cooldown: 8.0, mana: 20.0 }
+      '2': { damage: 5.0, cooldown: 14.0, mana: 35.0 }
+      '3': { damage: 10.0, cooldown: 25.0, mana: 60.0 }
   lightning:
     skills:
-      '1': { damage: 6.5, cooldown: 11.0, mana: 25.0 }
-      '2': { damage: 6.0, cooldown: 15.0, mana: 40.0 }
-      '3': { damage: 13.5, cooldown: 30.0, mana: 70.0 }
+      '1': { damage: 7.0, cooldown: 10.0, mana: 25.0 }
+      '2': { damage: 6.5, cooldown: 15.0, mana: 35.0 }
+      '3': { damage: 13.5, cooldown: 28.0, mana: 65.0 }
   ice:
     skills:
-      '1': { damage: 6.0, cooldown: 11.0, mana: 25.0 }
-      '2': { damage: 5.0, cooldown: 18.0, mana: 40.0 }
-      '3': { damage: 9.5, cooldown: 28.0, mana: 65.0 }
+      '1': { damage: 6.0, cooldown: 10.0, mana: 20.0 }
+      '2': { damage: 5.0, cooldown: 16.0, mana: 35.0 }
+      '3': { damage: 9.5, cooldown: 26.0, mana: 60.0 }
   light:
     skills:
-      '1': { damage: 6.5, cooldown: 11.0, mana: 25.0 }
-      '2': { damage: 4.5, cooldown: 18.0, mana: 45.0 }
-      '3': { damage: 11.5, cooldown: 30.0, mana: 70.0 }
+      '1': { damage: 6.5, cooldown: 10.0, mana: 25.0 }
+      '2': { damage: 4.5, cooldown: 16.0, mana: 40.0 }
+      '3': { damage: 11.5, cooldown: 28.0, mana: 65.0 }
   shadow:
     skills:
-      '1': { damage: 6.0, cooldown: 11.0, mana: 25.0 }
-      '2': { damage: 6.5, cooldown: 16.0, mana: 40.0 }
-      '3': { damage: 11.0, cooldown: 30.0, mana: 70.0 }
+      '1': { damage: 6.5, cooldown: 10.0, mana: 25.0 }
+      '2': { damage: 6.0, cooldown: 16.0, mana: 40.0 }
+      '3': { damage: 11.0, cooldown: 28.0, mana: 65.0 }
 
 messages:
   prefix: '&b&lCYBER&d&lCRAFT &8» '
   no-element: '&cYou have not chosen an element yet! Opening selection menu...'
   wrong-world: '&cElemental powers are only active inside &6Elemental SMP&c!'
-  closed-without-select: '&eReminder: Run &f/element &eto choose your Element!'
+  closed-without-select: '&eReminder: Run &f/element &eto pick or roll an Element before jumping into &dThe Elemental Drop&e!'

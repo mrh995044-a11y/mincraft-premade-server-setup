@@ -1,4 +1,4 @@
-# WorldGuard regions for elemental_smp (Convergence Sanctuary Safezone ±20 blocks)
+# WorldGuard regions for elemental_smp (Unbreakable Floating Sky Temple at Y=200 + Open Overworld below)
 regions:
   __global__:
     type: global
@@ -12,19 +12,22 @@ regions:
   elemental_spawn:
     type: cuboid
     min:
-      x: -20
-      y: -64
-      z: -20
+      x: -24
+      y: 185
+      z: -24
     max:
-      x: 20
-      y: 319
-      z: 20
+      x: 24
+      y: 240
+      z: 24
     priority: 10
     flags:
       passthrough: deny
       build: deny
       pvp: deny
+      invincible: allow
+      fall-damage: deny
       mob-spawning: deny
+      interact: allow
       chest-access: deny
       tnt: deny
       feed-delay: 3
