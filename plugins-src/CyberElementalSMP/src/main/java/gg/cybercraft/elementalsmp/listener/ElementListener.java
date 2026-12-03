@@ -5,6 +5,7 @@ import gg.cybercraft.elementalsmp.data.PlayerData;
 import gg.cybercraft.elementalsmp.manager.ItemManager;
 import gg.cybercraft.elementalsmp.model.Element;
 import gg.cybercraft.elementalsmp.service.AbilityService;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -13,6 +14,7 @@ import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LargeFireball;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -25,6 +27,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -33,6 +36,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
@@ -42,7 +46,9 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
 
+import java.time.Duration;
 import java.util.Locale;
 import java.util.Random;
 import java.util.UUID;
@@ -101,6 +107,7 @@ public final class ElementListener implements Listener {
             player.getPersistentDataContainer().remove(combatTagKey);
             player.setHealth(0.0);
         }
+        plugin.getAbilityService().clearPassives(player);
         plugin.getDataManager().saveAsync();
     }
 
@@ -116,6 +123,15 @@ public final class ElementListener implements Listener {
         } else {
             data.setMana(plugin.getAbilityService().getMaxMana(player, data));
             plugin.getAbilityService().applyPassives(player, data);
+            Element el = data.getElement();
+            if (el != null) {
+                player.showTitle(Title.title(
+                        plugin.color(el.getColoredName() + " &8[&eLv." + data.getLevel() + "&8]"),
+                        plugin.color("&7Passives Active &8• &fRMB / Shift+RMB / F or Codex LMB"),
+                        Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(400))));
+                plugin.sendPrefixed(player, el.getColoredName() + " &7Active Passives: &f" + el.getPassiveSummary()
+                        + " &8| &7Hub: &b/element");
+            }
         }
     }
 
@@ -140,13 +156,28 @@ public final class ElementListener implements Listener {
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Action action = event.getAction();
-        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
-
         Player player = event.getPlayer();
         if (!plugin.isEnabledWorld(player.getWorld())) return;
 
         ItemStack mainHand = player.getInventory().getItemInMainHand();
         String customId = plugin.getItemManager().getCustomId(mainHand);
+
+        // Left-clicking with the Elemental Codex smart-casts the next ready skill!
+        if ((action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK)
+                && ItemManager.ID_CODEX.equals(customId)
+                && player.hasPermission("elementalsmp.use")) {
+            event.setCancelled(true);
+            PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+            if (player.isSneaking()) {
+                plugin.getAbilityService().activateSkill(player, data, 2);
+            } else {
+                plugin.getAbilityService().activateSmartCodexSkill(player, data);
+            }
+            return;
+        }
+
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+
         if (customId != null) {
             event.setCancelled(true);
             handleCustomItemUse(player, mainHand, customId);
@@ -163,6 +194,23 @@ public final class ElementListener implements Listener {
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         int slot = player.isSneaking() ? 2 : 1;
         plugin.getAbilityService().activateSkill(player, data, slot);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        if (event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockY() == event.getTo().getBlockY()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!player.isSneaking() || !plugin.isEnabledWorld(player.getWorld())) {
+            return;
+        }
+        Element el = plugin.getDataManager().getOrCreate(player.getUniqueId()).getElement();
+        if (el == Element.ICE) {
+            plugin.getAbilityService().applyFrostWalkBridge(player);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -291,6 +339,22 @@ public final class ElementListener implements Listener {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 40, 0));
                     target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation().add(0, 1, 0), 16, 0.3, 0.4, 0.3, 0.08);
                     target.getWorld().playSound(target.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 0.6f, 1.8f);
+                    for (Entity near : target.getNearbyEntities(4.5, 3.0, 4.5)) {
+                        if (near instanceof LivingEntity chained && !chained.getUniqueId().equals(target.getUniqueId())
+                                && plugin.getAbilityService().canHarm(chained, attacker)) {
+                            plugin.getAbilityService().damageWithProtectionCheck(chained, attacker, 2.0);
+                            chained.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, chained.getLocation().add(0, 1, 0), 10, 0.2, 0.3, 0.2, 0.05);
+                            break;
+                        }
+                    }
+                }
+            } else if (atkEl == Element.AIR) {
+                if (attacker.getFallDistance() > 0.0f && !attacker.isOnGround()) {
+                    // Gale Reflex: crits grant quick wind-step Speed II burst
+                    attacker.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 40, 1, true, false, true));
+                }
+                if (attacker.getLocation().getY() < 32.0) {
+                    dmg *= 0.85;
                 }
             } else if (atkEl == Element.LIGHT && AbilityService.isUndead(target)) {
                 dmg *= 1.35; // Smite II
@@ -303,8 +367,6 @@ public final class ElementListener implements Listener {
                     plugin.getAbilityService().heal(attacker, 1.5);
                 }
             } else if (atkEl == Element.EARTH && !target.isOnGround()) {
-                dmg *= 0.85;
-            } else if (atkEl == Element.AIR && attacker.getLocation().getY() < 32.0) {
                 dmg *= 0.85;
             }
         }
@@ -348,6 +410,16 @@ public final class ElementListener implements Listener {
         EntityDamageEvent.DamageCause cause = event.getCause();
         if (el == Element.AIR && cause == EntityDamageEvent.DamageCause.FALL) {
             event.setCancelled(true);
+        } else if (el == Element.EARTH && cause == EntityDamageEvent.DamageCause.FALL && player.getFallDistance() >= 4.0f) {
+            player.getWorld().spawnParticle(Particle.BLOCK, player.getLocation(), 24, 1.5, 0.2, 1.5,
+                    Material.STONE.createBlockData());
+            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 0.8f, 0.7f);
+            for (Entity near : player.getNearbyEntities(3.5, 2.0, 3.5)) {
+                if (near instanceof LivingEntity enemy && plugin.getAbilityService().canHarm(enemy, player)) {
+                    Vector push = enemy.getLocation().toVector().subtract(player.getLocation().toVector()).setY(0).normalize().multiply(0.6).setY(0.35);
+                    enemy.setVelocity(push);
+                }
+            }
         } else if (el == Element.LIGHTNING && cause == EntityDamageEvent.DamageCause.LIGHTNING) {
             event.setCancelled(true);
         } else if (el == Element.ICE && cause == EntityDamageEvent.DamageCause.FREEZE) {
@@ -421,10 +493,17 @@ public final class ElementListener implements Listener {
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         boolean noSilk = !player.getInventory().getItemInMainHand().containsEnchantment(Enchantment.SILK_TOUCH);
 
-        // Elemental Shard rare drop (8%) from high-tier ores
+        // Elemental Shard drops from ores (12% high-tier, 3% mid-tier)
         if (noSilk && (type == Material.DIAMOND_ORE || type == Material.DEEPSLATE_DIAMOND_ORE
                 || type == Material.EMERALD_ORE || type == Material.DEEPSLATE_EMERALD_ORE
-                || type == Material.ANCIENT_DEBRIS) && random.nextInt(100) < 8) {
+                || type == Material.ANCIENT_DEBRIS) && random.nextInt(100) < 12) {
+            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
+                    plugin.getItemManager().createItem(ItemManager.ID_SHARD, 1));
+            plugin.sendPrefixed(player, "&dYou discovered an &fElemental Shard &dwhile mining!");
+        } else if (noSilk && (type == Material.IRON_ORE || type == Material.DEEPSLATE_IRON_ORE
+                || type == Material.GOLD_ORE || type == Material.DEEPSLATE_GOLD_ORE
+                || type == Material.LAPIS_ORE || type == Material.DEEPSLATE_LAPIS_ORE
+                || type == Material.REDSTONE_ORE || type == Material.DEEPSLATE_REDSTONE_ORE) && random.nextInt(100) < 3) {
             event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
                     plugin.getItemManager().createItem(ItemManager.ID_SHARD, 1));
             plugin.sendPrefixed(player, "&dYou discovered an &fElemental Shard &dwhile mining!");
@@ -443,6 +522,27 @@ public final class ElementListener implements Listener {
                 event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), smelted);
                 event.getBlock().getWorld().spawnParticle(Particle.FLAME, event.getBlock().getLocation().add(0.5, 0.5, 0.5), 6, 0.2, 0.2, 0.2, 0.01);
             }
+        }
+    }
+
+    @EventHandler
+    public void onEntityDeath(EntityDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity instanceof Player || !plugin.isEnabledWorld(entity.getWorld())) {
+            return;
+        }
+        Player killer = entity.getKiller();
+        if (killer == null) {
+            return;
+        }
+        EntityType type = entity.getType();
+        if (type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN) {
+            event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
+            event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_SHARD, 2));
+            plugin.sendPrefixed(killer, "&6Boss slain! Dropped &f1x Core Fragment &6& &d2x Elemental Shards&6!");
+        } else if ((type == EntityType.BLAZE || type == EntityType.ENDERMAN || type == EntityType.RAVAGER)
+                && random.nextInt(100) < 25) {
+            event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_SHARD, 1));
         }
     }
 

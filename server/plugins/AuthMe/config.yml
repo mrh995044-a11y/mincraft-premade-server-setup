@@ -50,8 +50,15 @@ settings:
     messageInterval: 5
     # Players must register before doing anything else.
     force: true
-    # /register <pw> <pw> confirmation style - prevents typos locking players out.
-    secondArg: CONFIRMATION
+    type: PASSWORD
+    # Single-argument registration: players simply run `/register <password>`.
+    secondArg: NONE
+    # Disable Paper 1.21.11 modal dialogs so players register cleanly in chat.
+    dialog:
+      preJoin:
+        enable: false
+      postJoin:
+        enable: false
 
   restrictions:
     # Chat is OFF until logged in. Non-negotiable - this is what stops an
@@ -78,7 +85,7 @@ settings:
     # thread at login. On 2 vCores, SHA256 + a real minimum length is the
     # correct trade.
     passwordHash: SHA256
-    minPasswordLength: 6
+    minPasswordLength: 4
     passwordMaxLength: 30
     unsafePasswords:
       - 'help'

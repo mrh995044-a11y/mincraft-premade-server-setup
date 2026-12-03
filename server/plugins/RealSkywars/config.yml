@@ -1,0 +1,127 @@
+# ============================================================================
+#  CyberCraft - RealSkywars config.yml
+#  Verified against joserodpt/RealSkywars config.yml (Version 17)
+# ============================================================================
+
+Version: 17
+Debug-Mode: false
+Lobby:
+  World: world
+  X: 0.5
+  Y: 65.0
+  Z: 2.5
+  Yaw: 180.0
+  Pitch: 0.0
+Config:
+  Prefix: "&b&lCYBER&e&lSKYWARS &8» &r"
+  Languages:
+    Default-Language: en_us
+    Strings:
+      Events:
+        REFILL: "&aRefill"
+        TNTRAIN: "&cTNT &fRain"
+        BORDERSHRINK: "&5End"
+        LUCKYBLOCK_SPAWN: "&eLucky &fBlocks"
+        LUCKYBLOCK_RAIN: "&eLucky &fRain"
+        LUCKYBLOCK_TREASURE: "&eLucky &fTreasure"
+      Boss-Bar:
+        Wait: "&fWaiting for players..."
+        End: "&fMatch ended!"
+        DeathMatch: "&5Deathmatch"
+        Run-Time: "&fTime left: &b%time%"
+        Starting: "&fStarting in &b%time% &fs"
+      Admin-Shutdown: "&cAn admin shut down all SkyWars matches."
+      BungeeCord:
+        Full: "&cThis arena is full. &7Try again shortly."
+        No-Available-Maps: "&cNo SkyWars arenas available right now."
+        Kick-Message: "&7Returning to Cyber-Lobby..."
+        Resetting: "&cArena is resetting. &7Please wait a moment."
+      Search:
+        Not-Found: "&aEmpty"
+      Menus:
+        Filter-Button:
+          Title: "&bFilter"
+          Description: "&fClick to filter arenas."
+        Next-Button:
+          Title: "&aNext"
+          Description: "&fGo to next page."
+        Back-Button:
+          Title: "&ePrevious"
+          Description: "&fGo back."
+        Main-Menu-Button:
+          Title: "&9Menu"
+          Description: "&fReturn to main menu."
+  Bungeecord:
+    Enabled: false
+    Kick-Player: false
+    Lobby-Server: lobby
+    Map-State-As-Motd: false
+  Use-Vault-As-Currency: true
+  MiniMessage:
+    Enabled: true
+  Scoreboard:
+    Enabled: true
+    Update-Interval: 20
+    Max-Lines: 15
+  Invincibility-Seconds: 3
+  Auto-Teleport-To-Lobby: false
+  Scoreboard-In-Lobby: false
+  Use-Dialogs: false
+  Enable-Tab-Formatting: false
+  Enable-Chat-Per-Map: false
+  Disable-Chest-Animation: false
+  Pressure-Plate-Join-Game: true
+  Teams:
+    Cage-Transfer-Seconds: 3
+  Shops:
+    Enable-Shop: true
+    Enable-Spectator-Shop: true
+    Enable-Kit-Shop: true
+    Only-Buy-Kits-Per-Match: false
+    Enable-Cage-Block-Shop: true
+    Enable-Win-Block-Shop: true
+    Enable-Bow-Particles-Shop: true
+  Right-Click-Player-Info: false
+  PlaceholderAPI-In-Scoreboard: true
+  PlaceholderAPI-In-Tab: false
+  Disable-Player-Reset: false
+  Disable-Language-Selection: true
+  Disable-Lobby-Items: true
+  Disable-Lobby-Void-Teleport: true
+  Disable-Map-Starting-Countdown:
+    Message: false
+    Actionbar: false
+  Time:
+    Formatting: dd-MM-yyyy HH:mm:ss
+    Offset: 0
+  Time-To-Start: 10
+  Min-Players-ToStart: 2
+  Time-EndGame: 8
+  Refresh-Leaderboards: 600
+  Vote-Before-Seconds: 3
+  Death-Match-Shrink-Factor: 2
+  Maximum-Game-Time:
+    Solo: 300
+    Teams: 500
+  Shuffle-Items-In-Chest: true
+  Kits:
+    Ender-Pearl-Perk-Give-Interval: 120
+  Default-Refill-Time: 180
+  Events:
+    Solo:
+      - REFILL@60
+      - REFILL@120
+    Teams:
+      - REFILL@120
+      - REFILL@260
+  Coins:
+    Per-Win: 25
+    Per-Kill: 10
+    Per-Death: 0
+  Allowed-Commands:
+    - sw
+    - rsw
+    - realskywars
+    - lobby
+    - msg
+    - r

@@ -1,0 +1,156 @@
+# ============================================================================
+#  CYBER-BEDWARS (4-Team Void Arena - world: bedwars_arena1)
+#  Built automatically by CyberBootstrap ArenaBuilder on first boot.
+# ============================================================================
+
+# Pre-game Waiting Skybox (y=120..124, -9..9)
+execute in bedwars_arena1 run fill -9 120 -9 9 120 9 minecraft:cyan_stained_glass
+execute in bedwars_arena1 run fill -9 120 -9 9 120 -9 minecraft:purple_stained_glass
+execute in bedwars_arena1 run fill -9 120 9 9 120 9 minecraft:purple_stained_glass
+execute in bedwars_arena1 run fill -9 120 -8 -9 120 8 minecraft:purple_stained_glass
+execute in bedwars_arena1 run fill 9 120 -8 9 120 8 minecraft:purple_stained_glass
+execute in bedwars_arena1 run fill -2 120 -2 2 120 2 minecraft:sea_lantern
+execute in bedwars_arena1 run fill -9 121 -9 9 123 -9 minecraft:light_blue_stained_glass_pane
+execute in bedwars_arena1 run fill -9 121 9 9 123 9 minecraft:light_blue_stained_glass_pane
+execute in bedwars_arena1 run fill -9 121 -8 -9 123 8 minecraft:light_blue_stained_glass_pane
+execute in bedwars_arena1 run fill 9 121 -8 9 123 8 minecraft:light_blue_stained_glass_pane
+
+# Center Emerald / Gold Monument Island (y=70..72, -8..8)
+execute in bedwars_arena1 run fill -8 72 -8 8 72 8 minecraft:polished_deepslate
+execute in bedwars_arena1 run fill -6 71 -6 6 71 6 minecraft:deepslate_bricks
+execute in bedwars_arena1 run fill -4 70 -4 4 70 4 minecraft:black_concrete
+execute in bedwars_arena1 run fill -8 72 -8 8 72 -8 minecraft:cyan_concrete
+execute in bedwars_arena1 run fill -8 72 8 8 72 8 minecraft:cyan_concrete
+execute in bedwars_arena1 run fill -8 72 -7 -8 72 7 minecraft:cyan_concrete
+execute in bedwars_arena1 run fill 8 72 -7 8 72 7 minecraft:cyan_concrete
+execute in bedwars_arena1 run fill -2 72 -2 2 72 2 minecraft:gold_block
+execute in bedwars_arena1 run fill -1 73 -1 1 73 1 minecraft:polished_blackstone_slab
+execute in bedwars_arena1 run setblock 0 73 0 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock 0 74 0 minecraft:beacon
+# 4 Corner spires + gold forge pads at (0,73,±4) and (±4,73,0)
+execute in bedwars_arena1 run fill -6 73 -6 -6 78 -6 minecraft:quartz_pillar
+execute in bedwars_arena1 run setblock -6 79 -6 minecraft:emerald_block
+execute in bedwars_arena1 run fill 6 73 -6 6 78 -6 minecraft:quartz_pillar
+execute in bedwars_arena1 run setblock 6 79 -6 minecraft:emerald_block
+execute in bedwars_arena1 run fill -6 73 6 -6 78 6 minecraft:quartz_pillar
+execute in bedwars_arena1 run setblock -6 79 6 minecraft:emerald_block
+execute in bedwars_arena1 run fill 6 73 6 6 78 6 minecraft:quartz_pillar
+execute in bedwars_arena1 run setblock 6 79 6 minecraft:emerald_block
+execute in bedwars_arena1 run setblock 0 72 -4 minecraft:gold_block
+execute in bedwars_arena1 run setblock 0 72 4 minecraft:gold_block
+execute in bedwars_arena1 run setblock -4 72 0 minecraft:gold_block
+execute in bedwars_arena1 run setblock 4 72 0 minecraft:gold_block
+
+# 4 Diagonal Resource / Diamond Islands at (±32, 72, ±32)
+execute in bedwars_arena1 run fill 29 72 29 35 72 35 minecraft:smooth_quartz
+execute in bedwars_arena1 run fill 30 71 30 34 71 34 minecraft:cyan_stained_glass
+execute in bedwars_arena1 run fill 31 70 31 33 70 33 minecraft:polished_deepslate
+execute in bedwars_arena1 run setblock 32 72 32 minecraft:diamond_block
+execute in bedwars_arena1 run setblock 32 76 32 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock 32 77 32 minecraft:diamond_block
+execute in bedwars_arena1 run fill -35 72 29 -29 72 35 minecraft:smooth_quartz
+execute in bedwars_arena1 run fill -34 71 30 -30 71 34 minecraft:cyan_stained_glass
+execute in bedwars_arena1 run fill -33 70 31 -31 70 33 minecraft:polished_deepslate
+execute in bedwars_arena1 run setblock -32 72 32 minecraft:diamond_block
+execute in bedwars_arena1 run setblock -32 76 32 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock -32 77 32 minecraft:diamond_block
+execute in bedwars_arena1 run fill -35 72 -35 -29 72 -29 minecraft:smooth_quartz
+execute in bedwars_arena1 run fill -34 71 -34 -30 71 -30 minecraft:cyan_stained_glass
+execute in bedwars_arena1 run fill -33 70 -33 -31 70 -31 minecraft:polished_deepslate
+execute in bedwars_arena1 run setblock -32 72 -32 minecraft:diamond_block
+execute in bedwars_arena1 run setblock -32 76 -32 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock -32 77 -32 minecraft:diamond_block
+execute in bedwars_arena1 run fill 29 72 -35 35 72 -29 minecraft:smooth_quartz
+execute in bedwars_arena1 run fill 30 71 -34 34 71 -30 minecraft:cyan_stained_glass
+execute in bedwars_arena1 run fill 31 70 -33 33 70 -31 minecraft:polished_deepslate
+execute in bedwars_arena1 run setblock 32 72 -32 minecraft:diamond_block
+execute in bedwars_arena1 run setblock 32 76 -32 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock 32 77 -32 minecraft:diamond_block
+
+# Team Base: RED centered at (0, 72, -44)
+execute in bedwars_arena1 run fill -6 72 -50 6 72 -38 minecraft:smooth_stone
+execute in bedwars_arena1 run fill -5 71 -49 5 71 -39 minecraft:stone_bricks
+execute in bedwars_arena1 run fill -4 70 -48 4 70 -40 minecraft:deepslate_bricks
+execute in bedwars_arena1 run fill -2 69 -46 2 69 -42 minecraft:polished_deepslate
+execute in bedwars_arena1 run fill -6 72 -50 6 72 -50 minecraft:red_concrete
+execute in bedwars_arena1 run fill -6 72 -38 6 72 -38 minecraft:red_concrete
+execute in bedwars_arena1 run fill -6 72 -49 -6 72 -39 minecraft:red_concrete
+execute in bedwars_arena1 run fill 6 72 -49 6 72 -39 minecraft:red_concrete
+execute in bedwars_arena1 run fill -1 72 -45 1 72 -43 minecraft:red_wool
+execute in bedwars_arena1 run fill -6 73 -50 -6 76 -50 minecraft:red_concrete
+execute in bedwars_arena1 run setblock -6 77 -50 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 6 73 -50 6 76 -50 minecraft:red_concrete
+execute in bedwars_arena1 run setblock 6 77 -50 minecraft:sea_lantern
+execute in bedwars_arena1 run fill -6 73 -38 -6 76 -38 minecraft:red_concrete
+execute in bedwars_arena1 run setblock -6 77 -38 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 6 73 -38 6 76 -38 minecraft:red_concrete
+execute in bedwars_arena1 run setblock 6 77 -38 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock 0 72 -48 minecraft:iron_block
+execute in bedwars_arena1 run setblock 0 73 -44 minecraft:red_bed[part=foot,facing=south]
+execute in bedwars_arena1 run setblock 0 73 -43 minecraft:red_bed[part=head,facing=south]
+
+# Team Base: BLUE centered at (0, 72, 44)
+execute in bedwars_arena1 run fill -6 72 38 6 72 50 minecraft:smooth_stone
+execute in bedwars_arena1 run fill -5 71 39 5 71 49 minecraft:stone_bricks
+execute in bedwars_arena1 run fill -4 70 40 4 70 48 minecraft:deepslate_bricks
+execute in bedwars_arena1 run fill -2 69 42 2 69 46 minecraft:polished_deepslate
+execute in bedwars_arena1 run fill -6 72 38 6 72 38 minecraft:blue_concrete
+execute in bedwars_arena1 run fill -6 72 50 6 72 50 minecraft:blue_concrete
+execute in bedwars_arena1 run fill -6 72 39 -6 72 49 minecraft:blue_concrete
+execute in bedwars_arena1 run fill 6 72 39 6 72 49 minecraft:blue_concrete
+execute in bedwars_arena1 run fill -1 72 43 1 72 45 minecraft:blue_wool
+execute in bedwars_arena1 run fill -6 73 38 -6 76 38 minecraft:blue_concrete
+execute in bedwars_arena1 run setblock -6 77 38 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 6 73 38 6 76 38 minecraft:blue_concrete
+execute in bedwars_arena1 run setblock 6 77 38 minecraft:sea_lantern
+execute in bedwars_arena1 run fill -6 73 50 -6 76 50 minecraft:blue_concrete
+execute in bedwars_arena1 run setblock -6 77 50 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 6 73 50 6 76 50 minecraft:blue_concrete
+execute in bedwars_arena1 run setblock 6 77 50 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock 0 72 48 minecraft:iron_block
+execute in bedwars_arena1 run setblock 0 73 44 minecraft:blue_bed[part=foot,facing=north]
+execute in bedwars_arena1 run setblock 0 73 43 minecraft:blue_bed[part=head,facing=north]
+
+# Team Base: GREEN centered at (44, 72, 0)
+execute in bedwars_arena1 run fill 38 72 -6 50 72 6 minecraft:smooth_stone
+execute in bedwars_arena1 run fill 39 71 -5 49 71 5 minecraft:stone_bricks
+execute in bedwars_arena1 run fill 40 70 -4 48 70 4 minecraft:deepslate_bricks
+execute in bedwars_arena1 run fill 42 69 -2 46 69 2 minecraft:polished_deepslate
+execute in bedwars_arena1 run fill 38 72 -6 50 72 -6 minecraft:lime_concrete
+execute in bedwars_arena1 run fill 38 72 6 50 72 6 minecraft:lime_concrete
+execute in bedwars_arena1 run fill 38 72 -5 38 72 5 minecraft:lime_concrete
+execute in bedwars_arena1 run fill 50 72 -5 50 72 5 minecraft:lime_concrete
+execute in bedwars_arena1 run fill 43 72 -1 45 72 1 minecraft:lime_wool
+execute in bedwars_arena1 run fill 38 73 -6 38 76 -6 minecraft:lime_concrete
+execute in bedwars_arena1 run setblock 38 77 -6 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 50 73 -6 50 76 -6 minecraft:lime_concrete
+execute in bedwars_arena1 run setblock 50 77 -6 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 38 73 6 38 76 6 minecraft:lime_concrete
+execute in bedwars_arena1 run setblock 38 77 6 minecraft:sea_lantern
+execute in bedwars_arena1 run fill 50 73 6 50 76 6 minecraft:lime_concrete
+execute in bedwars_arena1 run setblock 50 77 6 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock 48 72 0 minecraft:iron_block
+execute in bedwars_arena1 run setblock 44 73 0 minecraft:lime_bed[part=foot,facing=west]
+execute in bedwars_arena1 run setblock 43 73 0 minecraft:lime_bed[part=head,facing=west]
+
+# Team Base: YELLOW centered at (-44, 72, 0)
+execute in bedwars_arena1 run fill -50 72 -6 -38 72 6 minecraft:smooth_stone
+execute in bedwars_arena1 run fill -49 71 -5 -39 71 5 minecraft:stone_bricks
+execute in bedwars_arena1 run fill -48 70 -4 -40 70 4 minecraft:deepslate_bricks
+execute in bedwars_arena1 run fill -46 69 -2 -42 69 2 minecraft:polished_deepslate
+execute in bedwars_arena1 run fill -50 72 -6 -38 72 -6 minecraft:yellow_concrete
+execute in bedwars_arena1 run fill -50 72 6 -38 72 6 minecraft:yellow_concrete
+execute in bedwars_arena1 run fill -50 72 -5 -50 72 5 minecraft:yellow_concrete
+execute in bedwars_arena1 run fill -38 72 -5 -38 72 5 minecraft:yellow_concrete
+execute in bedwars_arena1 run fill -45 72 -1 -43 72 1 minecraft:yellow_wool
+execute in bedwars_arena1 run fill -50 73 -6 -50 76 -6 minecraft:yellow_concrete
+execute in bedwars_arena1 run setblock -50 77 -6 minecraft:sea_lantern
+execute in bedwars_arena1 run fill -38 73 -6 -38 76 -6 minecraft:yellow_concrete
+execute in bedwars_arena1 run setblock -38 77 -6 minecraft:sea_lantern
+execute in bedwars_arena1 run fill -50 73 6 -50 76 6 minecraft:yellow_concrete
+execute in bedwars_arena1 run setblock -50 77 6 minecraft:sea_lantern
+execute in bedwars_arena1 run fill -38 73 6 -38 76 6 minecraft:yellow_concrete
+execute in bedwars_arena1 run setblock -38 77 6 minecraft:sea_lantern
+execute in bedwars_arena1 run setblock -48 72 0 minecraft:iron_block
+execute in bedwars_arena1 run setblock -44 73 0 minecraft:yellow_bed[part=foot,facing=east]
+execute in bedwars_arena1 run setblock -43 73 0 minecraft:yellow_bed[part=head,facing=east]

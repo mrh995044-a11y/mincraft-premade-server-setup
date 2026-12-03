@@ -157,26 +157,29 @@ public final class DuelsSeeder {
                 maceInv,
                 new ItemStack(Material.TOTEM_OF_UNDYING, 1)));
 
-        // 6. Spear (1.21 arena-specific)
+        // 6. Spear (1.21.11 native Spears + Tridents)
         Map<Integer, ItemStack> spearInv = new LinkedHashMap<>();
-        spearInv.put(0, enchanted(Material.TRIDENT, "&b&lABYSSAL SPEAR", Map.of(Enchantment.IMPALING, 5, Enchantment.LOYALTY, 3, Enchantment.UNBREAKING, 3)));
-        spearInv.put(1, enchanted(Material.TRIDENT, "&d&lRIPTIDE LANCE", Map.of(Enchantment.RIPTIDE, 3, Enchantment.IMPALING, 5, Enchantment.UNBREAKING, 3)));
-        spearInv.put(2, new ItemStack(Material.GOLDEN_APPLE, 12));
-        spearInv.put(3, new ItemStack(Material.COOKED_BEEF, 16));
-        spearInv.put(4, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
+        spearInv.put(0, enchanted(Material.NETHERITE_SPEAR, "&b&lCYBER LUNGE SPEAR", Map.of(Enchantment.SHARPNESS, 5, Enchantment.LUNGE, 3, Enchantment.FIRE_ASPECT, 2, Enchantment.UNBREAKING, 3)));
+        spearInv.put(1, enchanted(Material.DIAMOND_SPEAR, "&d&lTEMPEST SPEAR", Map.of(Enchantment.SHARPNESS, 4, Enchantment.LUNGE, 2, Enchantment.KNOCKBACK, 1, Enchantment.UNBREAKING, 3)));
+        spearInv.put(2, enchanted(Material.TRIDENT, "&3&lABYSSAL TRIDENT", Map.of(Enchantment.IMPALING, 5, Enchantment.LOYALTY, 3, Enchantment.UNBREAKING, 3)));
+        spearInv.put(3, enchanted(Material.TRIDENT, "&b&lRIPTIDE LANCE", Map.of(Enchantment.RIPTIDE, 3, Enchantment.IMPALING, 5, Enchantment.UNBREAKING, 3)));
+        spearInv.put(4, new ItemStack(Material.WIND_CHARGE, 64));
+        spearInv.put(5, new ItemStack(Material.GOLDEN_APPLE, 12));
+        spearInv.put(6, new ItemStack(Material.COOKED_BEEF, 16));
+        spearInv.put(7, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
         kits.put("Spear", kit("Spear",
-                enchanted(Material.TRIDENT, "&3&lSpear 1v1", Map.of(Enchantment.IMPALING, 5)),
+                enchanted(Material.NETHERITE_SPEAR, "&3&lSpear 1v1", Map.of(Enchantment.LUNGE, 3, Enchantment.SHARPNESS, 5)),
                 true,
                 List.of(),
-                armorSet(Material.DIAMOND_HELMET, Material.DIAMOND_CHESTPLATE, Material.DIAMOND_LEGGINGS, Material.DIAMOND_BOOTS,
+                armorSet(Material.NETHERITE_HELMET, Material.NETHERITE_CHESTPLATE, Material.NETHERITE_LEGGINGS, Material.NETHERITE_BOOTS,
                         Map.of(Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3)),
                 spearInv,
                 enchanted(Material.SHIELD, "&7Shield", Map.of(Enchantment.UNBREAKING, 3))));
 
-        // 7. Elytra (1.21 arena-specific)
+        // 7. Elytra (1.21.11 arena-specific)
         Map<Integer, ItemStack> elytraInv = new LinkedHashMap<>();
         elytraInv.put(0, enchanted(Material.MACE, "&b&lSKYSMASH MACE", Map.of(Enchantment.WIND_BURST, 2, Enchantment.DENSITY, 5, Enchantment.UNBREAKING, 3)));
-        elytraInv.put(1, enchanted(Material.MACE, "&d&lDIVE BREAKER MACE", Map.of(Enchantment.BREACH, 4, Enchantment.WIND_BURST, 1, Enchantment.UNBREAKING, 3)));
+        elytraInv.put(1, enchanted(Material.NETHERITE_SPEAR, "&d&lSKY LANCER SPEAR", Map.of(Enchantment.SHARPNESS, 5, Enchantment.LUNGE, 3, Enchantment.UNBREAKING, 3)));
         elytraInv.put(2, new ItemStack(Material.FIREWORK_ROCKET, 64));
         elytraInv.put(3, new ItemStack(Material.WIND_CHARGE, 64));
         elytraInv.put(4, new ItemStack(Material.GOLDEN_APPLE, 12));
@@ -245,6 +248,10 @@ public final class DuelsSeeder {
             }
         }
         cfg.set("duel.blacklisted-worlds", blacklist);
+        cfg.set("duel.limit-teleportation.enabled", false);
+        cfg.set("duel.force-allow-combat", true);
+        cfg.set("duel.protect-kit-items", true);
+        cfg.set("duel.teleport-delay", 0);
         try {
             cfg.save(configFile);
         } catch (IOException ex) {

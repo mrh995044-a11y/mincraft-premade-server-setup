@@ -1,0 +1,154 @@
+# ============================================================================
+#  CYBER-SKY (8-Player Solo SkyWars Void Arena - world: skywars_arena1)
+#  Built automatically by CyberBootstrap ArenaBuilder on first boot.
+# ============================================================================
+
+# Center Mid Island (-8..8, y=71..74)
+execute in skywars_arena1 run fill -8 74 -8 8 74 8 minecraft:stone_bricks
+execute in skywars_arena1 run fill -7 73 -7 7 73 7 minecraft:polished_deepslate
+execute in skywars_arena1 run fill -5 72 -5 5 72 5 minecraft:deepslate_bricks
+execute in skywars_arena1 run fill -3 71 -3 3 71 3 minecraft:black_concrete
+execute in skywars_arena1 run fill -8 74 -8 8 74 -8 minecraft:cyan_concrete
+execute in skywars_arena1 run fill -8 74 8 8 74 8 minecraft:cyan_concrete
+execute in skywars_arena1 run fill -8 74 -7 -8 74 7 minecraft:cyan_concrete
+execute in skywars_arena1 run fill 8 74 -7 8 74 7 minecraft:cyan_concrete
+execute in skywars_arena1 run fill -3 74 -3 3 74 3 minecraft:smooth_quartz
+execute in skywars_arena1 run fill -1 74 -1 1 74 1 minecraft:diamond_block
+execute in skywars_arena1 run setblock 0 74 0 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 0 75 0 minecraft:enchanting_table
+execute in skywars_arena1 run setblock 2 75 0 minecraft:anvil
+execute in skywars_arena1 run setblock -2 75 0 minecraft:brewing_stand
+execute in skywars_arena1 run setblock -4 75 -4 minecraft:chest[facing=south]
+execute in skywars_arena1 run setblock 4 75 -4 minecraft:chest[facing=south]
+execute in skywars_arena1 run setblock -4 75 4 minecraft:chest[facing=north]
+execute in skywars_arena1 run setblock 4 75 4 minecraft:chest[facing=north]
+
+# 4 Inner Ring Mini-Islands at (±18, 72, 0) and (0, 72, ±18)
+execute in skywars_arena1 run fill 16 72 -2 20 72 2 minecraft:stone_bricks
+execute in skywars_arena1 run fill 17 71 -1 19 71 1 minecraft:deepslate_bricks
+execute in skywars_arena1 run setblock 18 72 0 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 18 73 0 minecraft:chest[facing=west]
+execute in skywars_arena1 run fill -20 72 -2 -16 72 2 minecraft:stone_bricks
+execute in skywars_arena1 run fill -19 71 -1 -17 71 1 minecraft:deepslate_bricks
+execute in skywars_arena1 run setblock -18 72 0 minecraft:sea_lantern
+execute in skywars_arena1 run setblock -18 73 0 minecraft:chest[facing=east]
+execute in skywars_arena1 run fill -2 72 16 2 72 20 minecraft:stone_bricks
+execute in skywars_arena1 run fill -1 71 17 1 71 19 minecraft:deepslate_bricks
+execute in skywars_arena1 run setblock 0 72 18 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 0 73 18 minecraft:chest[facing=north]
+execute in skywars_arena1 run fill -2 72 -20 2 72 -16 minecraft:stone_bricks
+execute in skywars_arena1 run fill -1 71 -19 1 71 -17 minecraft:deepslate_bricks
+execute in skywars_arena1 run setblock 0 72 -18 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 0 73 -18 minecraft:chest[facing=south]
+
+# Spawn Island 1 centered at (0, 73, -36)
+execute in skywars_arena1 run fill -3 73 -39 3 73 -33 minecraft:grass_block
+execute in skywars_arena1 run fill -3 72 -39 3 72 -33 minecraft:stone
+execute in skywars_arena1 run fill -2 71 -38 2 71 -34 minecraft:stone
+execute in skywars_arena1 run fill -1 70 -37 1 70 -35 minecraft:cobblestone
+execute in skywars_arena1 run setblock 0 73 -36 minecraft:sea_lantern
+execute in skywars_arena1 run setblock -1 72 -36 minecraft:iron_ore
+execute in skywars_arena1 run setblock 1 72 -36 minecraft:diamond_ore
+execute in skywars_arena1 run fill -2 74 -38 -2 77 -38 minecraft:oak_log
+execute in skywars_arena1 run fill -3 77 -39 -1 78 -37 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -2 79 -38 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 2 74 -36 minecraft:chest[facing=south]
+execute in skywars_arena1 run setblock 0 74 -34 minecraft:chest[facing=south]
+
+# Spawn Island 2 centered at (25, 73, -25)
+execute in skywars_arena1 run fill 22 73 -28 28 73 -22 minecraft:grass_block
+execute in skywars_arena1 run fill 22 72 -28 28 72 -22 minecraft:stone
+execute in skywars_arena1 run fill 23 71 -27 27 71 -23 minecraft:stone
+execute in skywars_arena1 run fill 24 70 -26 26 70 -24 minecraft:cobblestone
+execute in skywars_arena1 run setblock 25 73 -25 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 24 72 -25 minecraft:iron_ore
+execute in skywars_arena1 run setblock 26 72 -25 minecraft:diamond_ore
+execute in skywars_arena1 run fill 23 74 -27 23 77 -27 minecraft:oak_log
+execute in skywars_arena1 run fill 22 77 -28 24 78 -26 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 23 79 -27 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 27 74 -25 minecraft:chest[facing=south]
+execute in skywars_arena1 run setblock 25 74 -23 minecraft:chest[facing=south]
+
+# Spawn Island 3 centered at (36, 73, 0)
+execute in skywars_arena1 run fill 33 73 -3 39 73 3 minecraft:grass_block
+execute in skywars_arena1 run fill 33 72 -3 39 72 3 minecraft:stone
+execute in skywars_arena1 run fill 34 71 -2 38 71 2 minecraft:stone
+execute in skywars_arena1 run fill 35 70 -1 37 70 1 minecraft:cobblestone
+execute in skywars_arena1 run setblock 36 73 0 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 35 72 0 minecraft:iron_ore
+execute in skywars_arena1 run setblock 37 72 0 minecraft:diamond_ore
+execute in skywars_arena1 run fill 34 74 -2 34 77 -2 minecraft:oak_log
+execute in skywars_arena1 run fill 33 77 -3 35 78 -1 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 34 79 -2 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 38 74 0 minecraft:chest[facing=west]
+execute in skywars_arena1 run setblock 36 74 2 minecraft:chest[facing=west]
+
+# Spawn Island 4 centered at (25, 73, 25)
+execute in skywars_arena1 run fill 22 73 22 28 73 28 minecraft:grass_block
+execute in skywars_arena1 run fill 22 72 22 28 72 28 minecraft:stone
+execute in skywars_arena1 run fill 23 71 23 27 71 27 minecraft:stone
+execute in skywars_arena1 run fill 24 70 24 26 70 26 minecraft:cobblestone
+execute in skywars_arena1 run setblock 25 73 25 minecraft:sea_lantern
+execute in skywars_arena1 run setblock 24 72 25 minecraft:iron_ore
+execute in skywars_arena1 run setblock 26 72 25 minecraft:diamond_ore
+execute in skywars_arena1 run fill 23 74 23 23 77 23 minecraft:oak_log
+execute in skywars_arena1 run fill 22 77 22 24 78 24 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 23 79 23 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 27 74 25 minecraft:chest[facing=north]
+execute in skywars_arena1 run setblock 25 74 27 minecraft:chest[facing=north]
+
+# Spawn Island 5 centered at (0, 73, 36)
+execute in skywars_arena1 run fill -3 73 33 3 73 39 minecraft:grass_block
+execute in skywars_arena1 run fill -3 72 33 3 72 39 minecraft:stone
+execute in skywars_arena1 run fill -2 71 34 2 71 38 minecraft:stone
+execute in skywars_arena1 run fill -1 70 35 1 70 37 minecraft:cobblestone
+execute in skywars_arena1 run setblock 0 73 36 minecraft:sea_lantern
+execute in skywars_arena1 run setblock -1 72 36 minecraft:iron_ore
+execute in skywars_arena1 run setblock 1 72 36 minecraft:diamond_ore
+execute in skywars_arena1 run fill -2 74 34 -2 77 34 minecraft:oak_log
+execute in skywars_arena1 run fill -3 77 33 -1 78 35 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -2 79 34 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock 2 74 36 minecraft:chest[facing=north]
+execute in skywars_arena1 run setblock 0 74 38 minecraft:chest[facing=north]
+
+# Spawn Island 6 centered at (-25, 73, 25)
+execute in skywars_arena1 run fill -28 73 22 -22 73 28 minecraft:grass_block
+execute in skywars_arena1 run fill -28 72 22 -22 72 28 minecraft:stone
+execute in skywars_arena1 run fill -27 71 23 -23 71 27 minecraft:stone
+execute in skywars_arena1 run fill -26 70 24 -24 70 26 minecraft:cobblestone
+execute in skywars_arena1 run setblock -25 73 25 minecraft:sea_lantern
+execute in skywars_arena1 run setblock -26 72 25 minecraft:iron_ore
+execute in skywars_arena1 run setblock -24 72 25 minecraft:diamond_ore
+execute in skywars_arena1 run fill -27 74 23 -27 77 23 minecraft:oak_log
+execute in skywars_arena1 run fill -28 77 22 -26 78 24 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -27 79 23 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -23 74 25 minecraft:chest[facing=north]
+execute in skywars_arena1 run setblock -25 74 27 minecraft:chest[facing=north]
+
+# Spawn Island 7 centered at (-36, 73, 0)
+execute in skywars_arena1 run fill -39 73 -3 -33 73 3 minecraft:grass_block
+execute in skywars_arena1 run fill -39 72 -3 -33 72 3 minecraft:stone
+execute in skywars_arena1 run fill -38 71 -2 -34 71 2 minecraft:stone
+execute in skywars_arena1 run fill -37 70 -1 -35 70 1 minecraft:cobblestone
+execute in skywars_arena1 run setblock -36 73 0 minecraft:sea_lantern
+execute in skywars_arena1 run setblock -37 72 0 minecraft:iron_ore
+execute in skywars_arena1 run setblock -35 72 0 minecraft:diamond_ore
+execute in skywars_arena1 run fill -38 74 -2 -38 77 -2 minecraft:oak_log
+execute in skywars_arena1 run fill -39 77 -3 -37 78 -1 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -38 79 -2 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -34 74 0 minecraft:chest[facing=east]
+execute in skywars_arena1 run setblock -36 74 2 minecraft:chest[facing=east]
+
+# Spawn Island 8 centered at (-25, 73, -25)
+execute in skywars_arena1 run fill -28 73 -28 -22 73 -22 minecraft:grass_block
+execute in skywars_arena1 run fill -28 72 -28 -22 72 -22 minecraft:stone
+execute in skywars_arena1 run fill -27 71 -27 -23 71 -23 minecraft:stone
+execute in skywars_arena1 run fill -26 70 -26 -24 70 -24 minecraft:cobblestone
+execute in skywars_arena1 run setblock -25 73 -25 minecraft:sea_lantern
+execute in skywars_arena1 run setblock -26 72 -25 minecraft:iron_ore
+execute in skywars_arena1 run setblock -24 72 -25 minecraft:diamond_ore
+execute in skywars_arena1 run fill -27 74 -27 -27 77 -27 minecraft:oak_log
+execute in skywars_arena1 run fill -28 77 -28 -26 78 -26 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -27 79 -27 minecraft:oak_leaves[persistent=true]
+execute in skywars_arena1 run setblock -23 74 -25 minecraft:chest[facing=south]
+execute in skywars_arena1 run setblock -25 74 -23 minecraft:chest[facing=south]

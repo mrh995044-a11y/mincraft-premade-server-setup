@@ -26,22 +26,22 @@
 
 # --- 1. BEDWARS -------------------------------------------------------------
 /npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0
-/npc command add mv tp %player% bedwars_arena1
+/npc command add -p cybermenu bedwars
 /npc lookclose --range 4
 
 # --- 2. SKYWARS -------------------------------------------------------------
 /npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0
-/npc command add -p sw
+/npc command add -p cybermenu skywars
 /npc lookclose --range 4
 
 # --- 3. DUELS ---------------------------------------------------------------
 /npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0
-/npc command add -p queue
+/npc command add -p cybermenu duels
 /npc lookclose --range 4
 
-# --- 4. CYBER-MACE (FFA arena; /queue join Mace 0 for 1v1) ------------------
+# --- 4. CYBER-MACE (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) -------------
 /npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0
-/npc command add mv tp %player% pvp_mace
+/npc command add -p cybermenu mace
 /npc lookclose --range 4
 
 # --- 5. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
@@ -49,14 +49,14 @@
 /npc command add -p dm open gameselector
 /npc lookclose --range 4
 
-# --- 6. CYBER-SPEAR (FFA arena; /queue join Spear 0 for 1v1) ----------------
+# --- 6. CYBER-SPEAR (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) ------------
 /npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0
-/npc command add mv tp %player% pvp_spear
+/npc command add -p cybermenu spear
 /npc lookclose --range 4
 
-# --- 7. CYBER-ELYTRA (FFA arena; /queue join Elytra 0 for 1v1) --------------
+# --- 7. CYBER-ELYTRA (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) -----------
 /npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0
-/npc command add mv tp %player% pvp_elytra
+/npc command add -p cybermenu elytra
 /npc lookclose --range 4
 
 # --- 8. ELEMENTAL SMP -------------------------------------------------------

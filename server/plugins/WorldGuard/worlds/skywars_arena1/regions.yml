@@ -1,0 +1,15 @@
+# WorldGuard regions for skywars_arena1 (RealSkywars CyberSky arena)
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      fall-damage: allow
+      item-drop: allow
+      item-pickup: allow
+      mob-spawning: deny
+      passthrough: allow
+      tnt: allow
+    owners: {}
+    members: {}

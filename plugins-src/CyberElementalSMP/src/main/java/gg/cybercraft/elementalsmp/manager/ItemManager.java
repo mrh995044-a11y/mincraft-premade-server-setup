@@ -112,10 +112,11 @@ public final class ItemManager {
 
             case ID_CODEX -> buildItem(Material.ENCHANTED_BOOK, ID_CODEX, amount,
                     "&6&lELEMENTAL CODEX",
-                    List.of("&7Right-click &8» &bOpen /element Hub",
-                            "&7Sneak + Right-click &8» &eView Recipes",
+                    List.of("&7Left-Click &8» &dQuick-Cast Ready Skill!",
+                            "&7Right-Click &8» &bOpen /element Hub",
+                            "&7Sneak + Right-Click &8» &eView Recipes",
                             "",
-                            "&8Your portable Elemental SMP guide!"), true);
+                            "&8Tip: Empty-hand RMB / Shift+RMB / F also cast 1/2/3!"), true);
 
             default -> new ItemStack(Material.AIR);
         };

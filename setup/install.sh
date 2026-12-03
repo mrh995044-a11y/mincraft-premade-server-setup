@@ -61,7 +61,7 @@ chmod +x "$REPO/setup/"*.sh 2>/dev/null || true
 # --- 4. Reminder about the plugin jars -------------------------------------
 mkdir -p "$TARGET/plugins"
 echo "[4/5] Plugin jars go in: $TARGET/plugins/"
-echo "      See docs/02-PLUGIN-LIST.md for the exact list (25 plugin jars)."
+echo "      See docs/02-PLUGIN-LIST.md for the exact list (30 plugin jars)."
 
 # --- 5. Next steps ----------------------------------------------------------
 cat <<NEXT

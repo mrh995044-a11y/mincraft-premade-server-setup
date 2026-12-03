@@ -107,6 +107,11 @@ public final class ElementalSmpPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (abilityService != null) {
+                abilityService.clearPassives(player);
+            }
+        }
         if (eventManager != null) {
             eventManager.stopScheduler();
             eventManager.stopEvent(false);

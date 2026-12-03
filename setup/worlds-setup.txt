@@ -85,12 +85,16 @@ mv create pvp_elytra     normal -t FLAT --no-structures --no-adjust-spawn --gene
 # ---------------------------------------------------------------------------
 # 5. PER-WORLD MULTIVERSE SETTINGS (Multiverse-Core v5 syntax)
 # ---------------------------------------------------------------------------
-# Survival: normal gameplay.
+# Survival: normal gameplay across Overworld, Nether, and End.
 mv entity-spawn-config modify cyber_survival animal set spawn true
 mv entity-spawn-config modify cyber_survival monster set spawn true
 mv modify cyber_survival set pvp true
 mv modify cyber_survival set gamemode survival
 mv modify cyber_survival set hunger true
+mv modify cyber_survival_nether set pvp true
+mv modify cyber_survival_nether set gamemode survival
+mv modify cyber_survival_the_end set pvp true
+mv modify cyber_survival_the_end set gamemode survival
 
 # Elemental SMP: normal survival gameplay.
 mv entity-spawn-config modify elemental_smp animal set spawn true

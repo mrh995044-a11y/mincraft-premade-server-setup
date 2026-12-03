@@ -217,9 +217,32 @@ execute in pvp_mace run fill 182 63 18 218 84 18 minecraft:barrier
 execute in pvp_mace run fill 182 63 -17 182 84 17 minecraft:barrier
 execute in pvp_mace run fill 218 63 -17 218 84 17 minecraft:barrier
 
+# Four Wind-Burst Bounce Pads at cardinals (y=65) for sky-high mace slams
+execute in pvp_mace run fill -1 65 -16 1 65 -14 minecraft:slime_block
+execute in pvp_mace run setblock 0 64 -15 minecraft:sea_lantern
+execute in pvp_mace run fill -1 65 14 1 65 16 minecraft:slime_block
+execute in pvp_mace run setblock 0 64 15 minecraft:sea_lantern
+execute in pvp_mace run fill -16 65 -1 -14 65 1 minecraft:slime_block
+execute in pvp_mace run setblock -15 64 0 minecraft:sea_lantern
+execute in pvp_mace run fill 14 65 -1 16 65 1 minecraft:slime_block
+execute in pvp_mace run setblock 15 64 0 minecraft:sea_lantern
+
+# Elevated Safe Glass Drop-Down Spawn Balcony (y=83) matching WG `mace_spawn`
+# Players spawn safely at (0.5, 84, 0.5) and leap off any edge into 100% open PvP below!
+execute in pvp_mace run fill -4 83 -4 4 83 4 minecraft:cyan_stained_glass
+execute in pvp_mace run fill -4 83 -4 4 83 -4 minecraft:purple_stained_glass
+execute in pvp_mace run fill -4 83 4 4 83 4 minecraft:purple_stained_glass
+execute in pvp_mace run fill -4 83 -3 -4 83 3 minecraft:purple_stained_glass
+execute in pvp_mace run fill 4 83 -3 4 83 3 minecraft:purple_stained_glass
+execute in pvp_mace run fill -1 83 -1 1 83 1 minecraft:tinted_glass
+execute in pvp_mace run setblock -4 84 -4 minecraft:sea_lantern
+execute in pvp_mace run setblock 4 84 -4 minecraft:sea_lantern
+execute in pvp_mace run setblock -4 84 4 minecraft:sea_lantern
+execute in pvp_mace run setblock 4 84 4 minecraft:sea_lantern
+
 # ---------------------------------------------------------------------------
 # DONE
-#   FFA spawn:  stand at (0, 68, 0)   and run:  mv setspawn
+#   FFA spawn:  stand at (0, 84, 0)   and run:  mv setspawn
 #   1v1 court:  run Duels arena commands from setup/pvp-modes-setup.txt
 #     (spawn1 = 188, 67, 0 | spawn2 = 212, 67, 0)
 # ---------------------------------------------------------------------------

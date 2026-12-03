@@ -1,4 +1,5 @@
 # WorldGuard regions for pvp_elytra (Cyber-Elytra SKYFORGE + 1v1 court)
+# Elevated sky launch deck sits at y=86; all islands & air below are 100% active PvP!
 regions:
   __global__:
     type: global
@@ -18,17 +19,18 @@ regions:
   elytra_spawn:
     type: cuboid
     min:
-      x: -4
-      y: 65
-      z: -4
+      x: -5
+      y: 85
+      z: -5
     max:
-      x: 4
-      y: 72
-      z: 4
+      x: 5
+      y: 96
+      z: 5
     priority: 15
     flags:
       pvp: deny
       invincible: allow
+      fall-damage: deny
       feed-delay: 3
       feed-amount: 20
     owners:

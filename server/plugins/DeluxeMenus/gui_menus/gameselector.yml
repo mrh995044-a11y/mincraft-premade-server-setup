@@ -102,49 +102,47 @@ items:
     material: RED_BED
     slot: 14
     priority: 1
-    display_name: '&d&lBEDWARS'
+    display_name: '&d&lBEDWARS &8(&74-Team Void&8)'
     lore:
       - '&7Protect your bed, destroy theirs.'
-      - '&7Fast rounds, void arenas, auto map reset.'
+      - '&7Map: &bCyberBedWars &8· &f4 Teams &8· &fAuto Reset'
       - ''
       - '&b&lFEATURES'
-      - ' &8• &7Solo & Duo & 3v3v3v3 & 4v4v4v4'
-      - ' &8• &7Shop, upgrades & generators'
-      - ' &8• &7Automatic arena reset'
+      - ' &8• &7Team Forges, Diamond Crystals & Gold Shrines'
+      - ' &8• &7Villager Item & Upgrade Shops'
+      - ' &8• &7Automatic void & round reset'
       - ''
-      - '&e&lPLAYERS ONLINE &8» &f%online%'
-      - ''
-      - '&d&lCLICK TO JOIN'
+      - '&a&lLEFT-CLICK  &8» &fQuick Join CyberBedWars'
+      - '&d&lRIGHT-CLICK &8» &fOpen BedWars Mode Menu'
     left_click_commands:
       - '[close]'
       - '[player] bw autojoin'
     right_click_commands:
       - '[close]'
-      - '[player] bw autojoin'
+      - '[player] cybermenu bedwars'
 
   'skywars':
     material: ENDER_EYE
     slot: 16
     priority: 1
-    display_name: '&e&lSKYWARS'
+    display_name: '&e&lSKYWARS &8(&78-Island Void&8)'
     lore:
       - '&7Loot your island, bridge across,'
-      - '&7be the last one standing.'
+      - '&7be the last one standing in &bCyberSky&7!'
       - ''
       - '&b&lFEATURES'
-      - ' &8• &7Void arena worlds'
-      - ' &8• &7Randomised chests'
-      - ' &8• &7Automatic map reset'
+      - ' &8• &78 Solo Spawn Islands + 4 Ring + Mid Island'
+      - ' &8• &7Tiered Normal & MID Chests + Refills'
+      - ' &8• &7Automatic map & cage reset'
       - ''
-      - '&e&lPLAYERS ONLINE &8» &f%online%'
-      - ''
-      - '&e&lCLICK TO JOIN'
+      - '&a&lLEFT-CLICK  &8» &fQuick Join Solo Match'
+      - '&e&lRIGHT-CLICK &8» &fOpen SkyWars Mode Menu'
     left_click_commands:
       - '[close]'
-      - '[player] sw'
+      - '[player] sw play SOLO'
     right_click_commands:
       - '[close]'
-      - '[player] sw'
+      - '[player] cybermenu skywars'
 
   # --- ROW 4: PvP MODES (1.8 DUELS + 1.21 MACE / SPEAR / ELYTRA) ----------
   'duels':
@@ -161,12 +159,11 @@ items:
       - ' &8• &7Boxing    &8• &7Build UHC'
       - '&7Challenge directly: &f/duel <player>'
       - ''
-      - '&e&lYOUR KILLS &8» &f%statistic_player_kills%'
-      - ''
-      - '&9&lCLICK TO OPEN QUEUES'
+      - '&a&lLEFT-CLICK  &8» &fOpen Duels Kit Picker'
+      - '&9&lRIGHT-CLICK &8» &fOpen All Queues (/queue)'
     left_click_commands:
       - '[close]'
-      - '[player] queue'
+      - '[player] cybermenu duels'
     right_click_commands:
       - '[close]'
       - '[player] queue'
@@ -180,42 +177,42 @@ items:
       - '&71.21 native combat inside &dNEON COLOSSEUM&7.'
       - '&7Density V + Wind Burst II smashes & wind charges.'
       - ''
-      - '&b&lLOADOUT &8(&7use /kit mace in FFA&8)'
+      - '&b&lAUTO-KIT ON JOIN'
       - ' &8• &7Mace &8(&dDensity V, Wind Burst II&8)'
       - ' &8• &7Backup Breach IV Mace + Wind Charges'
       - ' &8• &7Netherite Armour + Totems + Gapples'
       - ''
-      - '&a&lLEFT-CLICK  &8» &fJoin FFA Arena'
-      - '&d&lRIGHT-CLICK &8» &fQueue 1v1 Duel'
+      - '&a&lLEFT-CLICK  &8» &fJoin FFA Arena (Auto-Kit)'
+      - '&d&lRIGHT-CLICK &8» &fOpen Mace Mode Menu (FFA / 1v1)'
     left_click_commands:
       - '[close]'
       - '[console] mv tp %player_name% pvp_mace'
     right_click_commands:
       - '[close]'
-      - '[player] queue join Mace 0'
+      - '[player] cybermenu mace'
 
   'pvp_spear':
-    material: TRIDENT
+    material: NETHERITE_SPEAR
     slot: 32
     priority: 1
-    display_name: '&3&lCYBER-SPEAR &8(&bFFA + 1v1&8)'
+    display_name: '&3&lCYBER-SPEAR &8(&b1.21.11 FFA + 1v1&8)'
     lore:
-      - '&7Aquatic trident combat inside &bABYSSAL TRENCH&7.'
-      - '&7Riptide launch columns & Impaling V spears.'
+      - '&71.21.11 Lunge Spear & Trident combat in &bABYSSAL TRENCH&7.'
+      - '&7Netherite Spears + Riptide water launch columns.'
       - ''
-      - '&b&lLOADOUT &8(&7use /kit spear in FFA&8)'
-      - ' &8• &7Abyssal Spear &8(&bImpaling V, Loyalty III&8)'
-      - ' &8• &7Riptide Lance &8(&dRiptide III, Impaling V&8)'
-      - ' &8• &7Depth Strider Diamond Armour + Gapples'
+      - '&b&lAUTO-KIT ON JOIN'
+      - ' &8• &7Cyber Lunge Spear &8(&bNetherite, Lunge III, Sharp V&8)'
+      - ' &8• &7Tempest Spear + Impaling V & Riptide III Tridents'
+      - ' &8• &7Depth Strider III Netherite Armour + Wind Charges'
       - ''
-      - '&a&lLEFT-CLICK  &8» &fJoin FFA Arena'
-      - '&d&lRIGHT-CLICK &8» &fQueue 1v1 Duel'
+      - '&a&lLEFT-CLICK  &8» &fJoin FFA Arena (Auto-Kit)'
+      - '&d&lRIGHT-CLICK &8» &fOpen Spear Mode Menu (FFA / 1v1)'
     left_click_commands:
       - '[close]'
       - '[console] mv tp %player_name% pvp_spear'
     right_click_commands:
       - '[close]'
-      - '[player] queue join Spear 0'
+      - '[player] cybermenu spear'
 
   'pvp_elytra':
     material: ELYTRA
@@ -226,19 +223,19 @@ items:
       - '&73D aerial mace combat inside &dSKYFORGE&7.'
       - '&79 floating islands, open void, Wind Burst dives.'
       - ''
-      - '&b&lLOADOUT &8(&7use /kit elytra in FFA&8)'
+      - '&b&lAUTO-KIT ON JOIN'
       - ' &8• &7Skysmash Mace &8(&bWind Burst II, Density V&8)'
-      - ' &8• &7Elytra + Firework Rockets + Wind Charges'
-      - ' &8• &7Totems + Enchanted Apple + Gapples'
+      - ' &8• &7Sky Lancer Spear &8(&dNetherite, Lunge III, Sharp V&8)'
+      - ' &8• &7Elytra + Firework Rockets + Wind Charges + Totems'
       - ''
-      - '&a&lLEFT-CLICK  &8» &fJoin FFA Arena'
-      - '&d&lRIGHT-CLICK &8» &fQueue 1v1 Duel'
+      - '&a&lLEFT-CLICK  &8» &fJoin FFA Arena (Auto-Kit)'
+      - '&d&lRIGHT-CLICK &8» &fOpen Elytra Mode Menu (FFA / 1v1)'
     left_click_commands:
       - '[close]'
       - '[console] mv tp %player_name% pvp_elytra'
     right_click_commands:
       - '[close]'
-      - '[player] queue join Elytra 0'
+      - '[player] cybermenu elytra'
 
   # --- CLOSE --------------------------------------------------------------
   'close':

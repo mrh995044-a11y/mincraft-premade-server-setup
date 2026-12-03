@@ -170,7 +170,9 @@ lp group default permission set rsw.leave true
 lp group default permission set rsw.lobby true
 lp group default permission set rsw.kits true
 lp group default permission set rsw.shop true
+lp group default permission set rsw.spectatorshop true
 lp group default permission set rsw.coins true
+lp group default permission set griefprevention.nopvpimmunity true
 lp group default permission set duels.use.* true
 lp group default permission set duels.duel true
 lp group default permission set duels.queue true

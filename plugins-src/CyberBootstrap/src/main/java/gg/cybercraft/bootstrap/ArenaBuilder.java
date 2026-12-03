@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.CaveVines;
 import org.bukkit.block.data.type.CaveVinesPlant;
 import org.bukkit.entity.Display;
@@ -30,10 +31,15 @@ public final class ArenaBuilder {
     private static final LegacyComponentSerializer AMPERSAND = LegacyComponentSerializer.legacyAmpersand();
 
     public record BlockOp(String worldName, int x1, int y1, int z1,
-                          int x2, int y2, int z2, Material material, boolean applyPhysics) {
+                          int x2, int y2, int z2, Material material, BlockData blockData, boolean applyPhysics) {
         public BlockOp(String worldName, int x1, int y1, int z1,
                        int x2, int y2, int z2, Material material) {
-            this(worldName, x1, y1, z1, x2, y2, z2, material, false);
+            this(worldName, x1, y1, z1, x2, y2, z2, material, null, false);
+        }
+
+        public BlockOp(String worldName, int x1, int y1, int z1,
+                       int x2, int y2, int z2, Material material, boolean applyPhysics) {
+            this(worldName, x1, y1, z1, x2, y2, z2, material, null, applyPhysics);
         }
 
         public long volume() {
@@ -300,6 +306,47 @@ public final class ArenaBuilder {
         // Sanctuary Hologram Banner
         spawnHologram(world, 0.5, floorY + 4.2, -4.5,
                 "&6&lELEMENTAL SMP SANCTUARY\n&f/element &8· &b/element recipes &8· &d/element clan &8· &e/element event\n&7Right-Click Empty Hand: &aSkill 1 &8| &7Sneak+Right-Click: &bSkill 2 &8| &7F / /cast 3: &dUlt");
+    }
+
+    /**
+     * Builds a sleek Cyber-Survival Spawn Town pavilion around (0, spawnY, 0) inside ±20 Safezone.
+     */
+    public void buildSurvivalSpawnPlaza(World world, int spawnY) {
+        if (world == null) {
+            return;
+        }
+        int floorY = spawnY - 1;
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                if (dx * dx + dz * dz > 100) {
+                    continue;
+                }
+                for (int y = floorY + 1; y <= floorY + 8; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.AIR, false);
+                }
+                for (int y = floorY - 3; y <= floorY - 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.STONE_BRICKS, false);
+                }
+                int r2 = dx * dx + dz * dz;
+                Material mat = (r2 <= 9) ? Material.POLISHED_ANDESITE
+                        : (r2 >= 80) ? Material.OAK_LOG
+                        : ((dx == 0 || dz == 0) ? Material.SMOOTH_STONE : Material.STONE_BRICKS);
+                world.getBlockAt(dx, floorY, dz).setType(mat, false);
+            }
+        }
+        world.getBlockAt(0, floorY, 0).setType(Material.SEA_LANTERN, false);
+        for (int[] c : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
+            for (int y = floorY + 1; y <= floorY + 4; y++) {
+                world.getBlockAt(c[0], y, c[1]).setType(Material.OAK_LOG, false);
+            }
+            world.getBlockAt(c[0], floorY + 5, c[1]).setType(Material.LANTERN, false);
+        }
+        world.getBlockAt(4, floorY + 1, 0).setType(Material.CRAFTING_TABLE, false);
+        world.getBlockAt(4, floorY + 1, 1).setType(Material.ENDER_CHEST, false);
+        world.getBlockAt(4, floorY + 1, -1).setType(Material.ANVIL, false);
+        world.getBlockAt(-4, floorY + 1, 0).setType(Material.ENCHANTING_TABLE, false);
+        spawnHologram(world, 0.5, floorY + 3.8, -3.5,
+                "&a&lCYBER-SURVIVAL SPAWN\n&7Golden Shovel: &eClaim Land &8| &7/jobs: &aEarn Money &8| &7/ah &7& &7QuickShop\n&cSafezone ±20 blocks — Open PvP & Wilderness Beyond!");
     }
 
     public void spawnLobbyHolograms(World world) {
@@ -598,7 +645,9 @@ public final class ArenaBuilder {
         String[] resources = {
                 "arena-builds/mace-colosseum.txt",
                 "arena-builds/spear-abyss.txt",
-                "arena-builds/elytra-skyforge.txt"
+                "arena-builds/elytra-skyforge.txt",
+                "arena-builds/bedwars-islands.txt",
+                "arena-builds/skywars-islands.txt"
         };
         for (String res : resources) {
             try (InputStream in = plugin.getResource(res)) {
@@ -644,7 +693,7 @@ public final class ArenaBuilder {
                 World world = Bukkit.getWorld(op.worldName());
                 if (world != null) {
                     fillWithSpecials(world, op.x1(), op.y1(), op.z1(),
-                            op.x2(), op.y2(), op.z2(), op.material(), op.applyPhysics());
+                            op.x2(), op.y2(), op.z2(), op.material(), op.blockData(), op.applyPhysics());
                 }
                 blocksPlaced += vol;
                 index[0]++;
@@ -677,23 +726,37 @@ public final class ArenaBuilder {
                 int x2 = Integer.parseInt(parts[8]);
                 int y2 = Integer.parseInt(parts[9]);
                 int z2 = Integer.parseInt(parts[10]);
-                Material mat = parseMaterial(parts[11]);
-                if (mat != null) {
-                    return new BlockOp(worldName, x1, y1, z1, x2, y2, z2, mat, false);
+                BlockData bd = parseBlockData(parts[11]);
+                if (bd != null) {
+                    return new BlockOp(worldName, x1, y1, z1, x2, y2, z2, bd.getMaterial(), bd, false);
                 }
             } else if (parts[4].equals("setblock") && parts.length >= 9) {
                 int x = Integer.parseInt(parts[5]);
                 int y = Integer.parseInt(parts[6]);
                 int z = Integer.parseInt(parts[7]);
-                Material mat = parseMaterial(parts[8]);
-                if (mat != null) {
-                    return new BlockOp(worldName, x, y, z, x, y, z, mat, false);
+                BlockData bd = parseBlockData(parts[8]);
+                if (bd != null) {
+                    return new BlockOp(worldName, x, y, z, x, y, z, bd.getMaterial(), bd, false);
                 }
             }
         } catch (NumberFormatException ex) {
             plugin.getLogger().warning("Skipping malformed arena line: " + line);
         }
         return null;
+    }
+
+    private BlockData parseBlockData(String raw) {
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if (!lower.contains("[")) {
+            Material mat = parseMaterial(raw);
+            return mat != null ? mat.createBlockData() : null;
+        }
+        try {
+            return Bukkit.createBlockData(lower.startsWith("minecraft:") ? lower : "minecraft:" + lower);
+        } catch (IllegalArgumentException ex) {
+            plugin.getLogger().warning("Unknown block data in arena script: " + raw);
+            return null;
+        }
     }
 
     private Material parseMaterial(String raw) {
@@ -706,11 +769,11 @@ public final class ArenaBuilder {
     }
 
     private void fill(World world, int x1, int y1, int z1, int x2, int y2, int z2, Material material) {
-        fillWithSpecials(world, x1, y1, z1, x2, y2, z2, material, false);
+        fillWithSpecials(world, x1, y1, z1, x2, y2, z2, material, null, false);
     }
 
     private void fillWithSpecials(World world, int x1, int y1, int z1,
-                                  int x2, int y2, int z2, Material material, boolean applyPhysics) {
+                                  int x2, int y2, int z2, Material material, BlockData blockData, boolean applyPhysics) {
         int minX = Math.min(x1, x2);
         int maxX = Math.max(x1, x2);
         int minY = Math.max(world.getMinHeight(), Math.min(y1, y2));
@@ -722,7 +785,9 @@ public final class ArenaBuilder {
             for (int z = minZ; z <= maxZ; z++) {
                 for (int y = minY; y <= maxY; y++) {
                     Block block = world.getBlockAt(x, y, z);
-                    if (block.getType() != material) {
+                    if (blockData != null) {
+                        block.setBlockData(blockData, applyPhysics);
+                    } else if (block.getType() != material) {
                         block.setType(material, applyPhysics);
                     }
                     if (material == Material.CAVE_VINES && block.getBlockData() instanceof CaveVines cv) {

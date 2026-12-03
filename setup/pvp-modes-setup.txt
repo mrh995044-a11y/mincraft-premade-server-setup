@@ -60,54 +60,56 @@ rg flag -w pvp_elytra __global__ item-drop allow
 rg flag -w pvp_elytra __global__ item-pickup allow
 
 # ============================================================================
-# 2. FFA SPAWN SAFEZONES & RESPAWN POINTS  (RUN IN-GAME AS OP)
-#    Gives players a tiny spawn-protected pad so they are not spawn-killed
-#    while claiming /kit <mode>. Stepping off the pad enters FFA PvP.
-#
-#    If you use Multiverse-Core v4, replace `respawn-world` with `respawnworld`.
+# 2. FFA SPAWN SAFEZONES & RESPAWN POINTS  (Elevated Glass Balconies)
+#    Players spawn on an elevated glass drop-down balcony above the arena,
+#    receive their full FFA kit automatically, and leap off into 100% open
+#    PvP below!
 # ============================================================================
 
-# --- pvp_mace FFA spawn at (0, 68, 0) ---
+# --- pvp_mace FFA spawn at (0, 84, 0) ---
 mv tp pvp_mace
-tp @s 0 68 0
+tp @s 0 84 0
 mv setspawn
 mv modify pvp_mace set respawn-world pvp_mace
-//pos1 -3,67,-3
-//pos2 3,73,3
+//pos1 -5,82,-5
+//pos2 5,94,5
 rg define mace_spawn
 rg setpriority mace_spawn 15
 rg flag mace_spawn pvp deny
 rg flag mace_spawn invincible allow
+rg flag mace_spawn fall-damage deny
 rg flag mace_spawn feed-delay 3
 rg flag mace_spawn feed-amount 20
 
-# --- pvp_spear FFA spawn at (0, 63, -18) ---
+# --- pvp_spear FFA spawn at (0, 84, -18) ---
 mv tp pvp_spear
-tp @s 0 63 -18
+tp @s 0 84 -18
 mv setspawn
 mv modify pvp_spear set respawn-world pvp_spear
-//pos1 -3,62,-20
-//pos2 3,68,-16
+//pos1 -5,82,-22
+//pos2 5,94,-14
 rg define spear_spawn
 rg setpriority spear_spawn 15
 rg flag spear_spawn pvp deny
 rg flag spear_spawn invincible allow
+rg flag spear_spawn fall-damage deny
 rg flag spear_spawn feed-delay 3
 rg flag spear_spawn feed-amount 20
 
-# --- pvp_elytra FFA spawn at (0, 66, 0) ---
+# --- pvp_elytra FFA spawn at (0, 87, 0) ---
 # IMPORTANT: Do NOT set `exit deny` around pvp_elytra with a floor above void!
 # Falling off islands into the void IS how you die and respawn in SKYFORGE.
 mv tp pvp_elytra
-tp @s 0 66 0
+tp @s 0 87 0
 mv setspawn
 mv modify pvp_elytra set respawn-world pvp_elytra
-//pos1 -4,65,-4
-//pos2 4,72,4
+//pos1 -5,85,-5
+//pos2 5,96,5
 rg define elytra_spawn
 rg setpriority elytra_spawn 15
 rg flag elytra_spawn pvp deny
 rg flag elytra_spawn invincible allow
+rg flag elytra_spawn fall-damage deny
 rg flag elytra_spawn feed-delay 3
 rg flag elytra_spawn feed-amount 20
 
@@ -127,29 +129,12 @@ mvinv addworld pvp_spear spear_ffa
 mvinv addworld pvp_elytra elytra_ffa
 
 # ============================================================================
-# 4. OPTIONAL FFA SPAWN KIT & RETURN NPCs (Citizens)
-#    Players can already type `/kit mace`, `/kit spear`, `/kit elytra`
-#    (permission is granted per world in setup/luckperms-setup.txt with a
-#    15-second cooldown). Placing an NPC on each spawn pad makes claiming
-#    one-click and wipes leftovers first so kits do not duplicate.
+# 4. AUTO-KIT ON FFA ENTRY (Zero Arena Sub-NPCs!)
+#    CyberBootstrap ModeMenuManager automatically equips the full mode kit
+#    (Mace, 1.21.11 Netherite Lunge III Spear, or Elytra + Rockets) when
+#    joining or respawning in FFA, and Lobby NPCs let players choose FFA vs 1v1
+#    via `/cybermenu <mace|spear|elytra>`. No sub-NPCs clutter the arena!
 # ============================================================================
-/npc create &5&lGET MACE KIT --type PLAYER --at 2,68,2,pvp_mace
-/npc command add clear %player%
-/npc command add kit mace %player% --cooldown 15
-/npc create &c&lBACK TO LOBBY --type PLAYER --at -2,68,2,pvp_mace
-/npc command add mv tp %player% world
-
-/npc create &3&lGET SPEAR KIT --type PLAYER --at 2,63,-18,pvp_spear
-/npc command add clear %player%
-/npc command add kit spear %player% --cooldown 15
-/npc create &c&lBACK TO LOBBY --type PLAYER --at -2,63,-18,pvp_spear
-/npc command add mv tp %player% world
-
-/npc create &b&lGET ELYTRA KIT --type PLAYER --at 2,66,2,pvp_elytra
-/npc command add clear %player%
-/npc command add kit elytra %player% --cooldown 15
-/npc create &c&lBACK TO LOBBY --type PLAYER --at -2,66,2,pvp_elytra
-/npc command add mv tp %player% world
 
 # ============================================================================
 # 5. 1v1 DUELS ARENAS & KITS (Realized Duels)

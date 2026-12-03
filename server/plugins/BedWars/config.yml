@@ -1,0 +1,91 @@
+# ============================================================================
+#  CyberCraft - ScreamingBedWars config.yml
+#  Verified against ScreamingSandals/BedWars (ver/0.2.x) Configurator.java
+# ============================================================================
+
+locale: en
+debug: false
+prefix: '&b&lCYBER&d&lBEDWARS &8» &r'
+
+allow-crafting: false
+keep-inventory-on-death: false
+in-lobby-colored-leather-by-team: true
+jointeam-entity-show-name: true
+friendlyfire: false
+player-drops: true
+join-randomly-after-lobby-timeout: true
+join-randomly-on-lobby-join: false
+prevent-killing-villagers: true
+compass-enabled: true
+add-wool-to-inventory-on-join: true
+prevent-spawning-mobs: true
+spawner-holograms: true
+spawner-disable-merge: true
+spawner-holograms-countdown: true
+damage-when-player-is-not-in-arena: false
+remove-unused-target-blocks: true
+allow-block-falling: true
+disable-hunger: false
+automatic-coloring-in-shop: true
+sell-max-64-per-click-in-shop: true
+shopkeepers-are-silent: true
+destroy-placed-blocks-by-explosion: true
+holo-above-bed: true
+allow-spectator-join: false
+disable-flight: true
+stop-team-spawners-on-die: false
+prefer-1-19-4-display-entities: true
+remember-what-scoreboards-players-had-before: false
+use-chunk-tickets-if-available: true
+reset-full-spawner-countdown-after-picking: true
+disable-locator-bars-in-arena-worlds: true
+
+respawn-cooldown:
+  enabled: true
+  time: 5
+
+mainlobby:
+  enabled: true
+  location: '0.5;65.0;2.5;180.0;0.0'
+  world: world
+
+scoreboard:
+  enable: true
+  title: '&b&lCYBER&d&lBW &r- %time%'
+  bedLost: '&c✘'
+  anchorEmpty: '&e✘'
+  bedExists: '&a✔'
+  teamTitle: '%bed%%color%%team%'
+
+resources:
+  bronze:
+    material: BRICK
+    interval: 1
+    name: Bronze
+    translate: resource_bronze
+    color: DARK_RED
+    spread: 1.0
+  iron:
+    material: IRON_INGOT
+    interval: 8
+    name: Iron
+    translate: resource_iron
+    color: GRAY
+    spread: 1.0
+  gold:
+    material: GOLD_INGOT
+    interval: 16
+    name: Gold
+    translate: resource_gold
+    color: GOLD
+    spread: 1.0
+
+allowed-commands:
+  - /bw
+  - /leave
+  - /lobby
+  - /msg
+  - /r
+change-allowed-commands-to-blacklist: false
+bungee:
+  enabled: false

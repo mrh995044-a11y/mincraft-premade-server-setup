@@ -21,6 +21,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
     private File stateFile;
     private YamlConfiguration stateConfig;
     private LobbyFeatureManager lobbyFeatureManager;
+    private ModeMenuManager modeMenuManager;
     private boolean bootstrapStarted;
     private boolean bootstrapRunning;
 
@@ -38,6 +39,12 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
             if (getCommand(cmdName) != null) {
                 Objects.requireNonNull(getCommand(cmdName)).setExecutor(lobbyFeatureManager);
             }
+        }
+
+        this.modeMenuManager = new ModeMenuManager(this);
+        Bukkit.getPluginManager().registerEvents(modeMenuManager, this);
+        if (getCommand("cybermenu") != null) {
+            Objects.requireNonNull(getCommand("cybermenu")).setExecutor(modeMenuManager);
         }
 
         if (getCommand("cyberbootstrap") != null) {

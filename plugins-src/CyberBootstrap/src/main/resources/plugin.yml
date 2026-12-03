@@ -14,6 +14,9 @@ softdepend:
   - Essentials
   - DeluxeMenus
   - WorldGuard
+  - GriefPrevention
+  - BedWars
+  - RealSkywars
   - Duels
   - CyberElementalSMP
 
@@ -22,6 +25,11 @@ commands:
     description: Inspect or re-run CyberCraft first-boot setup
     usage: /cyberbootstrap [status|rerun]
     permission: cyberbootstrap.admin
+  cybermenu:
+    description: Open mode selector GUI (BedWars, SkyWars, Duels, Mace, Spear, Elytra)
+    usage: /cybermenu <mode>
+    aliases: [playmode, modegui]
+    permission: cybercraft.lobby
   lobby:
     description: Return to Cyber-Lobby spawn plaza
     usage: /lobby

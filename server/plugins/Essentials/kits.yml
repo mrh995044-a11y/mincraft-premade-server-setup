@@ -12,14 +12,11 @@
 #     essentials.kits.spear     -> default ONLY in world=pvp_spear  (15s)
 #     essentials.kits.elytra    -> default ONLY in world=pvp_elytra (15s)
 #
-#  `delay` is in SECONDS. 86400 = 24h, 43200 = 12h, 21600 = 6h.
-#
-#  ECONOMY BALANCE NOTE
-#  Rank kit contents are modest so they never flood the survival economy.
-#  PvP mode kits (mace/spear/elytra) use modern 1.21 material names and slot
-#  assignments (`slot:39` helm .. `slot:36` boots, `slot:40` offhand), and
-#  their permissions are locked to their arena worlds in LuckPerms so PvP gear
-#  can never be claimed inside Cyber-Survival.
+#  PvP mode kits use native 1.21.11 material names & registry enchantments:
+#    - Mace:   `mace` with `density:5`, `wind_burst:2`, `breach:4`
+#    - Spear:  `netherite_spear` / `diamond_spear` with `lunge:3`, `sharpness:5`
+#              plus `trident` (`impaling:5`, `loyalty:3`, `riptide:3`)
+#    - Elytra: `elytra`, `mace`, `firework_rocket`, `wind_charge`
 # ============================================================================
 
 kits:
@@ -27,78 +24,73 @@ kits:
     delay: 0
     one-time: true
     items:
-      - 264 1 name:&b&lSERVER_SELECTOR lore:&7Right-click_me_to_choose|&7a_gamemode!
-      - 345 1 name:&b&lSERVER_SELECTOR lore:&7Right-click_me_to_choose|&7a_gamemode!
-    # NOTE: DeluxeMenus cannot bind a click on a plain item by itself, so the
-    # compass is opened with /menu (or by ItemJoin if you add it - see
-    # docs/03-WORLD-LAYOUT.md). The compass is still worth giving: it is the
-    # visual anchor of the lobby and its lore tells players what to type.
+      - compass 1 name:&b&lSERVER_SELECTOR lore:&7Right-click_to_choose_a_gamemode!
 
   starter:
     delay: 86400
     one-time: false
     items:
-      - 270 1 name:&7Stone_Pickaxe
-      - 271 1 name:&7Stone_Axe
-      - 297 16
-      - 8 1
+      - stone_pickaxe 1 name:&7Starter_Pickaxe
+      - stone_axe 1 name:&7Starter_Axe
+      - bread 16
+      - torch 16
 
   cyber:
     delay: 86400
     one-time: false
     items:
-      - 276 1 name:&a&lCYBER_Sword lore:&7A_decent_start.|&824h_cooldown
-      - 306 1 name:&a&lCYBER_Helmet
-      - 307 1 name:&a&lCYBER_Chestplate
-      - 308 1 name:&a&lCYBER_Leggings
-      - 309 1 name:&a&lCYBER_Boots
-      - 322 16
-      - 297 32
-      - 384 16
+      - diamond_sword 1 sharpness:2 name:&a&lCYBER_Sword lore:&7A_decent_start.|&824h_cooldown
+      - iron_helmet 1 protection:2 name:&a&lCYBER_Helmet
+      - iron_chestplate 1 protection:2 name:&a&lCYBER_Chestplate
+      - iron_leggings 1 protection:2 name:&a&lCYBER_Leggings
+      - iron_boots 1 protection:2 name:&a&lCYBER_Boots
+      - golden_apple 8
+      - cooked_beef 32
+      - experience_bottle 16
 
   neon:
     delay: 43200
     one-time: false
     items:
-      - 283 1 name:&b&lNEON_Sword lore:&7Sharp_and_shiny.|&812h_cooldown
-      - 310 1 name:&b&lNEON_Helmet
-      - 311 1 name:&b&lNEON_Chestplate
-      - 312 1 name:&b&lNEON_Leggings
-      - 313 1 name:&b&lNEON_Boots
-      - 322 32
-      - 297 32
-      - 384 16
-      - 368 8
+      - diamond_sword 1 sharpness:3 fire_aspect:1 name:&b&lNEON_Sword lore:&7Sharp_and_shiny.|&812h_cooldown
+      - diamond_helmet 1 protection:3 name:&b&lNEON_Helmet
+      - diamond_chestplate 1 protection:3 name:&b&lNEON_Chestplate
+      - diamond_leggings 1 protection:3 name:&b&lNEON_Leggings
+      - diamond_boots 1 protection:3 name:&b&lNEON_Boots
+      - golden_apple 16
+      - cooked_beef 32
+      - experience_bottle 32
+      - ender_pearl 8
 
   overlord:
     delay: 21600
     one-time: false
     items:
-      - 276 1 name:&d&lOVERLORD_Sword lore:&7For_the_loyal.|&86h_cooldown
-      - 310 1 name:&d&lOVERLORD_Helmet
-      - 311 1 name:&d&lOVERLORD_Chestplate
-      - 312 1 name:&d&lOVERLORD_Leggings
-      - 313 1 name:&d&lOVERLORD_Boots
-      - 322 16
-      - 297 32
-      - 384 16
-      - 368 16
-      - 399 1
+      - netherite_sword 1 sharpness:4 unbreaking:3 name:&d&lOVERLORD_Sword lore:&7For_the_loyal.|&86h_cooldown
+      - diamond_helmet 1 protection:4 unbreaking:3 name:&d&lOVERLORD_Helmet
+      - diamond_chestplate 1 protection:4 unbreaking:3 name:&d&lOVERLORD_Chestplate
+      - diamond_leggings 1 protection:4 unbreaking:3 name:&d&lOVERLORD_Leggings
+      - diamond_boots 1 protection:4 unbreaking:3 name:&d&lOVERLORD_Boots
+      - golden_apple 16
+      - enchanted_golden_apple 1
+      - cooked_beef 32
+      - experience_bottle 32
+      - ender_pearl 16
 
   # -------------------------------------------------------------------------
-  # 1.21 PvP MODE KITS (FFA arenas - permission scoped by LuckPerms world)
+  # 1.21.11 PvP MODE KITS (FFA arenas - permission scoped by LuckPerms world)
   # -------------------------------------------------------------------------
   mace:
-    delay: 15
+    delay: 5
     one-time: false
     items:
       - slot:39 netherite_helmet 1 protection:4 unbreaking:3 name:&b&lCYBER_Mace_Helm
       - slot:38 netherite_chestplate 1 protection:4 unbreaking:3 name:&b&lCYBER_Mace_Chest
       - slot:37 netherite_leggings 1 protection:4 unbreaking:3 name:&b&lCYBER_Mace_Legs
-      - slot:36 netherite_boots 1 protection:4 featherfalling:4 unbreaking:3 name:&b&lCYBER_Mace_Boots
+      - slot:36 netherite_boots 1 protection:4 feather_falling:4 unbreaking:3 name:&b&lCYBER_Mace_Boots
       - slot:40 totem_of_undying 1
-      - slot:0 mace 1 density:5 windburst:2 unbreaking:3 name:&d&lWIND_BREAKER_MACE lore:&7Density_V_+_Wind_Burst_II|&8Cyber-Mace_FFA
-      - slot:1 mace 1 breach:4 windburst:1 unbreaking:3 name:&b&lARMOR_CRUSHER_MACE lore:&7Breach_IV_+_Wind_Burst_I
+      - slot:0 mace 1 density:5 wind_burst:2 unbreaking:3 name:&d&lWIND_BREAKER_MACE lore:&7Density_V_+_Wind_Burst_II|&8Cyber-Mace_FFA
+      - slot:1 mace 1 breach:4 wind_burst:1 unbreaking:3 name:&b&lARMOR_CRUSHER_MACE lore:&7Breach_IV_+_Wind_Burst_I
       - slot:2 netherite_sword 1 sharpness:5 unbreaking:3 name:&b&lCYBER_Blade
       - slot:3 wind_charge 64
       - slot:4 golden_apple 12
@@ -108,31 +100,34 @@ kits:
       - slot:8 wind_charge 64
 
   spear:
-    delay: 15
+    delay: 5
     one-time: false
     items:
-      - slot:39 diamond_helmet 1 protection:4 respiration:3 aquaaffinity:1 unbreaking:3 name:&3&lABYSS_Helm
-      - slot:38 diamond_chestplate 1 protection:4 unbreaking:3 name:&3&lABYSS_Chest
-      - slot:37 diamond_leggings 1 protection:4 unbreaking:3 name:&3&lABYSS_Legs
-      - slot:36 diamond_boots 1 protection:4 depthstrider:3 featherfalling:4 unbreaking:3 name:&3&lABYSS_Boots
+      - slot:39 netherite_helmet 1 protection:4 respiration:3 aqua_affinity:1 unbreaking:3 name:&3&lVANGUARD_Helm
+      - slot:38 netherite_chestplate 1 protection:4 unbreaking:3 name:&3&lVANGUARD_Chest
+      - slot:37 netherite_leggings 1 protection:4 unbreaking:3 name:&3&lVANGUARD_Legs
+      - slot:36 netherite_boots 1 protection:4 depth_strider:3 feather_falling:4 unbreaking:3 name:&3&lVANGUARD_Boots
       - slot:40 shield 1 unbreaking:3
-      - slot:0 trident 1 impaling:5 loyalty:3 unbreaking:3 name:&b&lABYSSAL_SPEAR lore:&7Impaling_V_+_Loyalty_III|&8Cyber-Spear_FFA
-      - slot:1 trident 1 riptide:3 impaling:5 unbreaking:3 name:&d&lRIPTIDE_LANCE lore:&7Riptide_III_launch_&_dash
-      - slot:2 golden_apple 12
-      - slot:3 cooked_beef 16
-      - slot:4 totem_of_undying 1
+      - slot:0 netherite_spear 1 sharpness:5 lunge:3 fire_aspect:2 unbreaking:3 name:&b&lCYBER_LUNGE_SPEAR lore:&71.21.11_Netherite_Spear|&8Lunge_III_+_Sharpness_V
+      - slot:1 diamond_spear 1 sharpness:4 lunge:2 knockback:1 unbreaking:3 name:&d&lTEMPEST_SPEAR lore:&7Backup_Lunge_Spear
+      - slot:2 trident 1 impaling:5 loyalty:3 unbreaking:3 name:&3&lABYSSAL_TRIDENT lore:&7Impaling_V_+_Loyalty_III
+      - slot:3 trident 1 riptide:3 impaling:5 unbreaking:3 name:&b&lRIPTIDE_LANCE lore:&7Riptide_III_Water_Dash
+      - slot:4 wind_charge 64
+      - slot:5 golden_apple 12
+      - slot:6 cooked_beef 16
+      - slot:7 totem_of_undying 1
 
   elytra:
-    delay: 15
+    delay: 5
     one-time: false
     items:
       - slot:39 netherite_helmet 1 protection:4 unbreaking:3 name:&d&lSKYFORGE_Helm
       - slot:38 elytra 1 unbreaking:3 mending:1 name:&b&lSKYFORGE_WINGS lore:&7Aerial_Mace_&_Wind_Burst_PvP
       - slot:37 netherite_leggings 1 protection:4 unbreaking:3 name:&d&lSKYFORGE_Legs
-      - slot:36 netherite_boots 1 protection:4 featherfalling:4 unbreaking:3 name:&d&lSKYFORGE_Boots
+      - slot:36 netherite_boots 1 protection:4 feather_falling:4 unbreaking:3 name:&d&lSKYFORGE_Boots
       - slot:40 totem_of_undying 1
-      - slot:0 mace 1 windburst:2 density:5 unbreaking:3 name:&b&lSKYSMASH_MACE lore:&7Wind_Burst_II_+_Density_V|&8Cyber-Elytra_FFA
-      - slot:1 mace 1 breach:4 windburst:1 unbreaking:3 name:&d&lDIVE_BREAKER_MACE lore:&7Breach_IV_+_Wind_Burst_I
+      - slot:0 mace 1 wind_burst:2 density:5 unbreaking:3 name:&b&lSKYSMASH_MACE lore:&7Wind_Burst_II_+_Density_V|&8Cyber-Elytra_FFA
+      - slot:1 netherite_spear 1 sharpness:5 lunge:3 unbreaking:3 name:&d&lSKY_LANCER_SPEAR lore:&71.21.11_Aerial_Lunge_Spear
       - slot:2 firework_rocket 64 power:1
       - slot:3 wind_charge 64
       - slot:4 golden_apple 12
@@ -146,4 +141,4 @@ kits:
     delay: 0
     one-time: false
     items:
-      - 279 1 name:&c&lSTAFF_Inspector lore:&7Break_anything
+      - diamond_axe 1 name:&c&lSTAFF_Inspector lore:&7Break_anything

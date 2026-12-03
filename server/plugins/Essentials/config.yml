@@ -22,8 +22,8 @@
 teleport-safety: false
 teleport-cooldown: 5
 teleport-delay: 3
-teleport-invulnerability: 3
-teleport-invulnerability-timeout: 3
+teleport-invulnerability: 0
+teleport-invulnerability-timeout: 0
 
 # Do not let players teleport into unloaded chunks (avoids synchronous
 # generation on the main thread). Keep true.

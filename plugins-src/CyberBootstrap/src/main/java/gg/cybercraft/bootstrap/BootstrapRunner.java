@@ -23,11 +23,13 @@ public final class BootstrapRunner {
     private final CyberBootstrapPlugin plugin;
     private final ArenaBuilder arenaBuilder;
     private final DuelsSeeder duelsSeeder;
+    private final MinigameSeeder minigameSeeder;
 
     public BootstrapRunner(CyberBootstrapPlugin plugin) {
         this.plugin = plugin;
         this.arenaBuilder = new ArenaBuilder(plugin);
         this.duelsSeeder = new DuelsSeeder(plugin);
+        this.minigameSeeder = new MinigameSeeder(plugin);
     }
 
     public void start() {
@@ -142,6 +144,10 @@ public final class BootstrapRunner {
                     "mv modify cyber_survival set pvp true",
                     "mv modify cyber_survival set gamemode survival",
                     "mv modify cyber_survival set hunger true",
+                    "mv modify cyber_survival_nether set pvp true",
+                    "mv modify cyber_survival_nether set gamemode survival",
+                    "mv modify cyber_survival_the_end set pvp true",
+                    "mv modify cyber_survival_the_end set gamemode survival",
 
                     "mv entity-spawn-config modify elemental_smp animal set spawn true",
                     "mv entity-spawn-config modify elemental_smp monster set spawn true",
@@ -189,21 +195,21 @@ public final class BootstrapRunner {
                     "mv modify pvp_mace set pvp true",
                     "mv modify pvp_mace set hunger false",
                     "mv modify pvp_mace set respawn-world pvp_mace",
-                    "mv setspawn pvp_mace:0.5,68,0.5,0,0 --unsafe",
+                    "mv setspawn pvp_mace:0.5,84,0.5,0,0 --unsafe",
 
                     "mv entity-spawn-config modify pvp_spear animal set spawn false",
                     "mv entity-spawn-config modify pvp_spear monster set spawn false",
                     "mv modify pvp_spear set pvp true",
                     "mv modify pvp_spear set hunger false",
                     "mv modify pvp_spear set respawn-world pvp_spear",
-                    "mv setspawn pvp_spear:0.5,63,-17.5,0,0 --unsafe",
+                    "mv setspawn pvp_spear:0.5,84,-18.5,0,0 --unsafe",
 
                     "mv entity-spawn-config modify pvp_elytra animal set spawn false",
                     "mv entity-spawn-config modify pvp_elytra monster set spawn false",
                     "mv modify pvp_elytra set pvp true",
                     "mv modify pvp_elytra set hunger false",
                     "mv modify pvp_elytra set respawn-world pvp_elytra",
-                    "mv setspawn pvp_elytra:0.5,66,0.5,0,0 --unsafe"
+                    "mv setspawn pvp_elytra:0.5,87,0.5,0,0 --unsafe"
             );
             dispatchAll(props);
         }
@@ -225,19 +231,22 @@ public final class BootstrapRunner {
 
         configureLobbyAndArenaGameRules();
 
-        // Build safe waiting pads + 1.8 Duels Colosseum
+        // Build 1.8 Duels Colosseum (BedWars & SkyWars multi-island arenas are built asynchronously right below)
         arenaBuilder.buildClassicDuelsColosseum(Bukkit.getWorld("duels_arena1"));
-        arenaBuilder.buildSafeWaitingPad(Bukkit.getWorld("bedwars_arena1"), Material.RED_STAINED_GLASS);
-        arenaBuilder.buildSafeWaitingPad(Bukkit.getWorld("skywars_arena1"), Material.YELLOW_STAINED_GLASS);
 
-        // Set arena and survival spawns
-        setSpawn("pvp_mace", 0, 68, 0, 0.0f, 0.0f);
-        setSpawn("pvp_spear", 0, 63, -18, 0.0f, 0.0f);
-        setSpawn("pvp_elytra", 0, 66, 0, 0.0f, 0.0f);
+        // Set arena and survival spawns (Elevated Drop-Down Balconies for PvP arenas)
+        setSpawn("pvp_mace", 0, 84, 0, 0.0f, 0.0f);
+        setSpawn("pvp_spear", 0, 84, -18, 0.0f, 0.0f);
+        setSpawn("pvp_elytra", 0, 87, 0, 0.0f, 0.0f);
         setSpawn("duels_arena1", 0, 65, 0, 0.0f, 0.0f);
-        setSpawn("bedwars_arena1", 0, 65, 0, 0.0f, 0.0f);
-        setSpawn("skywars_arena1", 0, 65, 0, 0.0f, 0.0f);
+        setSpawn("bedwars_arena1", 0, 121, 0, 0.0f, 0.0f);
+        setSpawn("skywars_arena1", 0, 94, 0, 0.0f, 0.0f);
         setSurfaceSpawn("cyber_survival");
+        World survival = Bukkit.getWorld("cyber_survival");
+        if (survival != null) {
+            arenaBuilder.buildSurvivalSpawnPlaza(survival, survival.getSpawnLocation().getBlockY());
+            plugin.getLogger().info("[2/6] Built Cyber-Survival Spawn Town at (0, " + survival.getSpawnLocation().getBlockY() + ", 0).");
+        }
         setSurfaceSpawn("elemental_smp");
         World elemental = Bukkit.getWorld("elemental_smp");
         if (elemental != null) {
@@ -245,7 +254,7 @@ public final class BootstrapRunner {
             plugin.getLogger().info("[2/6] Built Elemental SMP 8-Element Convergence Sanctuary at (0, " + elemental.getSpawnLocation().getBlockY() + ", 0).");
         }
 
-        // Build the Biophilic-Cyberpunk Lobby Skyline/Willows/Islands + 3 custom 1.21 PvP Arenas
+        // Build Biophilic-Cyberpunk Lobby + 1.21 PvP Arenas + BedWars/SkyWars Multi-Island Arenas
         List<ArenaBuilder.BlockOp> ops = new ArrayList<>(pendingLobbyOps);
         ops.addAll(arenaBuilder.loadBundledArenaOps());
         pendingLobbyOps = List.of();
@@ -253,7 +262,7 @@ public final class BootstrapRunner {
     }
 
     private void phase3RanksInventoriesPapi() {
-        plugin.getLogger().info("[3/6] Arena builds finished. Applying LuckPerms ranks, MV-Inventories, PAPI, WorldGuard...");
+        plugin.getLogger().info("[3/6] Arena builds finished. Applying LuckPerms ranks, MV-Inventories, PAPI, WorldGuard & GP...");
 
         // Multiverse-Inventories v5 groups
         if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Inventories")) {
@@ -266,12 +275,13 @@ public final class BootstrapRunner {
             ));
         }
 
-        // WorldGuard reload so newly created worlds load pre-staged regions.yml
+        // WorldGuard + GriefPrevention + OldCombatMechanics reload so newly created worlds inherit staged configs
         if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wg reload");
         }
-
-        // OldCombatMechanics reload so newly created arena worlds bind to 'old' modeset
+        if (Bukkit.getPluginManager().isPluginEnabled("GriefPrevention")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "gpreload");
+        }
         if (Bukkit.getPluginManager().isPluginEnabled("OldCombatMechanics")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ocm reload");
         }
@@ -307,20 +317,21 @@ public final class BootstrapRunner {
         if (Bukkit.getPluginManager().isPluginEnabled("Citizens") && citizensIsEmpty()) {
             List<String> npcCmds = new ArrayList<>(List.of(
                     // 9 Cyber-Lobby NPCs arranged in a semicircle facing spawn (0.5, 65, 2.5)
+                    // Zero clutter sub-NPCs inside PvP arenas! Mode GUIs offer FFA (Auto-Kit) & 1v1!
                     "npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0",
-                    "npc command add mv tp %player% bedwars_arena1",
+                    "npc command add -p cybermenu bedwars",
                     "npc lookclose --range 4",
 
                     "npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0",
-                    "npc command add -p sw",
+                    "npc command add -p cybermenu skywars",
                     "npc lookclose --range 4",
 
                     "npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0",
-                    "npc command add -p queue",
+                    "npc command add -p cybermenu duels",
                     "npc lookclose --range 4",
 
                     "npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0",
-                    "npc command add mv tp %player% pvp_mace",
+                    "npc command add -p cybermenu mace",
                     "npc lookclose --range 4",
 
                     "npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0",
@@ -328,11 +339,11 @@ public final class BootstrapRunner {
                     "npc lookclose --range 4",
 
                     "npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0",
-                    "npc command add mv tp %player% pvp_spear",
+                    "npc command add -p cybermenu spear",
                     "npc lookclose --range 4",
 
                     "npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0",
-                    "npc command add mv tp %player% pvp_elytra",
+                    "npc command add -p cybermenu elytra",
                     "npc lookclose --range 4",
 
                     "npc create &6&lELEMENTAL SMP --type PLAYER --at 10.5:65:-9.5:world:0:0",
@@ -341,26 +352,7 @@ public final class BootstrapRunner {
 
                     "npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0",
                     "npc command add mv tp %player% cyber_survival",
-                    "npc lookclose --range 4",
-
-                    // PvP Mode FFA Kit + Back-to-Lobby NPCs
-                    "npc create &5&lGET MACE KIT --type PLAYER --at 2.5:68:2.5:pvp_mace:135:0",
-                    "npc command add clear %player%",
-                    "npc command add kit mace %player% --cooldown 15",
-                    "npc create &c&lBACK TO LOBBY --type PLAYER --at -1.5:68:2.5:pvp_mace:-135:0",
-                    "npc command add mv tp %player% world",
-
-                    "npc create &3&lGET SPEAR KIT --type PLAYER --at 2.5:63:-17.5:pvp_spear:135:0",
-                    "npc command add clear %player%",
-                    "npc command add kit spear %player% --cooldown 15",
-                    "npc create &c&lBACK TO LOBBY --type PLAYER --at -1.5:63:-17.5:pvp_spear:-135:0",
-                    "npc command add mv tp %player% world",
-
-                    "npc create &b&lGET ELYTRA KIT --type PLAYER --at 2.5:66:2.5:pvp_elytra:135:0",
-                    "npc command add clear %player%",
-                    "npc command add kit elytra %player% --cooldown 15",
-                    "npc create &c&lBACK TO LOBBY --type PLAYER --at -1.5:66:2.5:pvp_elytra:-135:0",
-                    "npc command add mv tp %player% world"
+                    "npc lookclose --range 4"
             ));
 
             World elementalWorld = Bukkit.getWorld("elemental_smp");
@@ -383,8 +375,9 @@ public final class BootstrapRunner {
     }
 
     private void phase5DuelsAndFinish() {
-        plugin.getLogger().info("[5/6] Seeding Duels 1.8 & 1.21 kits, arenas, and queues...");
+        plugin.getLogger().info("[5/6] Seeding Duels 1.8/1.21 & BedWars/SkyWars arenas...");
         duelsSeeder.seedAndReload();
+        minigameSeeder.seedAndReload();
 
         int missingWorlds = 0;
         if (Bukkit.getWorld("world") == null) {
@@ -454,6 +447,9 @@ public final class BootstrapRunner {
     private void configureLobbyAndArenaGameRules() {
         World lobby = Bukkit.getWorld("world");
         if (lobby != null) {
+            lobby.setPVP(false);
+            lobby.setGameRule(GameRules.PVP, false);
+            lobby.setGameRule(GameRules.FALL_DAMAGE, false);
             lobby.setGameRule(GameRules.ADVANCE_TIME, false);
             lobby.setGameRule(GameRules.ADVANCE_WEATHER, false);
             lobby.setGameRule(GameRules.SPAWN_MOBS, false);
@@ -463,10 +459,28 @@ public final class BootstrapRunner {
             lobby.setStorm(false);
         }
 
+        for (String survName : List.of("cyber_survival", "cyber_survival_nether", "cyber_survival_the_end",
+                "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end")) {
+            World w = Bukkit.getWorld(survName);
+            if (w == null) continue;
+            w.setPVP(true);
+            w.setGameRule(GameRules.PVP, true);
+            w.setGameRule(GameRules.FALL_DAMAGE, true);
+            w.setGameRule(GameRules.FIRE_DAMAGE, true);
+            w.setGameRule(GameRules.DROWNING_DAMAGE, true);
+            w.setGameRule(GameRules.FREEZE_DAMAGE, true);
+        }
+
         for (String arenaName : List.of("bedwars_arena1", "skywars_arena1", "duels_arena1",
                 "pvp_mace", "pvp_spear", "pvp_elytra")) {
             World w = Bukkit.getWorld(arenaName);
             if (w == null) continue;
+            w.setPVP(true);
+            w.setGameRule(GameRules.PVP, true);
+            w.setGameRule(GameRules.FALL_DAMAGE, true);
+            w.setGameRule(GameRules.FIRE_DAMAGE, true);
+            w.setGameRule(GameRules.DROWNING_DAMAGE, true);
+            w.setGameRule(GameRules.FREEZE_DAMAGE, true);
             w.setGameRule(GameRules.ADVANCE_TIME, false);
             w.setGameRule(GameRules.ADVANCE_WEATHER, false);
             w.setGameRule(GameRules.SPAWN_MOBS, false);

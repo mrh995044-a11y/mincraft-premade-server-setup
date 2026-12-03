@@ -1,4 +1,5 @@
 # WorldGuard regions for pvp_mace (Cyber-Mace NEON COLOSSEUM + 1v1 court)
+# Spawn balcony sits high at y=83 so the ENTIRE arena floor below is 100% active PvP!
 regions:
   __global__:
     type: global
@@ -19,17 +20,18 @@ regions:
   mace_spawn:
     type: cuboid
     min:
-      x: -3
-      y: 67
-      z: -3
+      x: -5
+      y: 82
+      z: -5
     max:
-      x: 3
-      y: 73
-      z: 3
+      x: 5
+      y: 94
+      z: 5
     priority: 15
     flags:
       pvp: deny
       invincible: allow
+      fall-damage: deny
       feed-delay: 3
       feed-amount: 20
     owners:

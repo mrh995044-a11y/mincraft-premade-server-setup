@@ -1,145 +1,125 @@
 # ============================================================================
-#  CyberCraft - GriefPrevention config.yml   (PARTIAL OVERRIDE)
-#
-#  GriefPrevention is CyberCraft's land-claim plugin for Cyber-Survival.
-#  It is chosen over WorldGuard regions for player claims because it uses a
-#  flat per-chunk array lookup - O(1) - where WorldGuard does a region-index
-#  query. On a 2-core box that difference is measurable at 40 players.
-#
-#  GriefPrevention merges this with its own defaults on boot.
+#  CyberCraft - GriefPrevention config.yml
+#  Exact key paths verified against TechFortress/GriefPrevention source.
 # ============================================================================
 
 GriefPrevention:
-  # -----------------------------------------------------------------------
-  # CLAIM ECONOMY
-  # Players earn claim blocks over time and spend them on claims.
-  # -----------------------------------------------------------------------
-  # Blocks earned per hour of playtime.
-  BlocksAccrualPerHour: 100
-  # Cap on stored claim blocks. 80,000 = a 280x280 claim. Generous but stops
-  # a long-term player claiming half the map.
-  MaxAccruedBlocks: 80000
-  # Blocks a brand-new player starts with. 100 = a 10x10 starter claim.
-  InitialBlocks: 100
-  # 0 = no radius limit (the block budget is the real limit).
-  Claim_MaxRadius: 0
-  # How deep a claim extends below the surface. 5 covers most basements
-  # without letting a claim swallow a neighbour's mineshaft.
-  Claims_ExtendIntoGroundDistance: 5
+  Claims:
+    Mode:
+      world: Disabled
+      cyber_survival: Survival
+      cyber_survival_nether: Survival
+      cyber_survival_the_end: Survival
+      elemental_smp: Survival
+      elemental_smp_nether: Survival
+      elemental_smp_the_end: Survival
+      bedwars_arena1: Disabled
+      skywars_arena1: Disabled
+      duels_arena1: Disabled
+      pvp_mace: Disabled
+      pvp_spear: Disabled
+      pvp_elytra: Disabled
+    PreventGlobalMonsterEggs: true
+    PreventTheft: true
+    ProtectCreatures: true
+    ProtectHorses: true
+    ProtectDonkeys: true
+    ProtectLlamas: true
+    PreventButtonsSwitches: true
+    LockWoodenDoors: false
+    LockTrapDoors: false
+    LockFenceGates: true
+    PreventNonPlayerCreatedPortals: false
+    EnderPearlsRequireAccessTrust: false
+    RaidTriggersRequireBuildTrust: true
+    VillagerTradingRequiresPermission: false
+    DeliverManuals: false
+    ManualDeliveryDelaySeconds: 30
+    RavagersBreakBlocks: false
+    FireSpreadsInClaims: false
+    FireDamagesInClaims: false
+    LecternReadingRequiresAccessTrust: true
+    InitialBlocks: 250
+    Claim Blocks Accrued Per Hour:
+      Default: 150
+    Max Accrued Claim Blocks:
+      Default: 80000
+    AbandonReturnRatio: 1.0
+    AutomaticNewPlayerClaimsRadius: 4
+    AutomaticNewPlayerClaimsRadiusMinimum: 0
+    ExtendIntoGroundDistance: 5
+    MinimumWidth: 5
+    MinimumArea: 100
+    MaximumNumberOfClaimsPerPlayer: 0
+    AllowTrappedInAdminClaims: false
+    ModificationTool: GOLDEN_SHOVEL
+    InvestigationTool: STICK
+    Expiration:
+      ChestClaimDays: -1
+      AllClaims:
+        DaysInactive: -1
+        ExceptWhenOwnerHasTotalClaimBlocks: 10000
+        ExceptWhenOwnerHasBonusClaimBlocks: 5000
 
-  # -----------------------------------------------------------------------
-  # CLAIM TOOLS
-  # -----------------------------------------------------------------------
-  Claims_ClaimTool: GOLDEN_SHOVEL
-  Claims_InvestigationTool: STICK
-  Claims_CreativeInspectionTool: GOLDEN_SHOVEL
+  PvP:
+    RulesEnabledInWorld:
+      world: false
+      cyber_survival: true
+      cyber_survival_nether: true
+      cyber_survival_the_end: true
+      elemental_smp: true
+      elemental_smp_nether: true
+      elemental_smp_the_end: true
+      bedwars_arena1: false
+      skywars_arena1: false
+      duels_arena1: false
+      pvp_mace: false
+      pvp_spear: false
+      pvp_elytra: false
+    # CRITICAL: Must be false so newly spawned/unarmed/arena players take normal PvP damage!
+    ProtectFreshSpawns: false
+    # Elemental SMP handles 15s combat-tag punish cleanly in elemental_smp*.
+    PunishLogout: false
+    CombatTimeoutSeconds: 15
+    AllowCombatItemDrop: true
+    BlockedSlashCommands: /home;/vanish;/spawn;/tpa
+    ProtectPlayersInLandClaims:
+      PlayerOwnedClaims: false
+      AdministrativeClaims: false
+      AdministrativeSubdivisions: false
+    AllowLavaDumpingNearOtherPlayers:
+      PvPWorlds: true
+      NonPvPWorlds: false
 
-  # -----------------------------------------------------------------------
-  # WORLD BEHAVIOUR
-  # -----------------------------------------------------------------------
-  # Survival world: claims are required to build. This is the whole point.
-  Claims_ModeSurvivalWorld: Survival
-  # Creative world: claims optional.
-  Claims_ModeCreativeWorld: Creative
-  # Arena worlds: DISABLED entirely - the minigame plugin owns them.
-  Claims_ModeBedwarsWorld: Disabled
-  Claims_ModeSkywarsWorld: Disabled
-  Claims_ModeDuelsWorld: Disabled
-  # Lobby world: Disabled (it is WorldGuard's job there).
-  Claims_ModeWorld: Disabled
+  ProtectItemsDroppedOnDeath:
+    PvPWorlds: false
+    NonPvPWorlds: true
 
-  # Do not let players drop items into other players' claims.
-  Claims_PreventTheft: true
-  # Do not broadcast claim creation/deletion to the whole server. Chat spam.
-  Claims_PreventGlobalMessage: true
-  # Lock a player's containers on death so they cannot be looted.
-  Claims_LockDeathDropsContainers: true
-
-  # -----------------------------------------------------------------------
-  # PISTON / EXPLOSION BEHAVIOUR - pure CPU-relevant.
-  # -----------------------------------------------------------------------
-  # false = pistons cannot push blocks into/out of claims. This stops the
-  # "piston into a claim" grief AND the per-piston-move claim lookup storm
-  # that a redstone contraption causes.
-  Claims_PistonMovement: false
-  # Do not let explosions damage claims. Also removes the per-explosion
-  # region scan for TNT.
-  Claims_NoExplosionsInClaims: true
-
-  # -----------------------------------------------------------------------
-  # VILLAGERS / ANIMALS
-  # -----------------------------------------------------------------------
-  # Do not let players kill villagers inside another player's claim.
-  Claims_VillagerTrading: true
-  # Protect tamed animals in claims.
-  Claims_TamedAnimals: true
-
-  # -----------------------------------------------------------------------
-  # SPAM / ABUSE
-  # Kept ON, but with sane limits. GP's spam monitor is a per-chat-message
-  # check, not per-tick, so it is cheap. It is also your main defence against
-  # chat floods on a cracked server.
-  # -----------------------------------------------------------------------
-  Spam:
-    Enabled: true
-    # Minutes a player must wait after joining before they can chat.
-    # Stops "join-spam" attacks.
-    LoginCooldownMinutes: 1
-    # Max login/logout notifications per minute before they are suppressed.
-    LoginLogoutNotificationsPerMinute: 5
-    # Commands whose text is also treated as chat.
-    ChatSlashCommands: '/me;/global;/local;/msg;/tell;/whisper;/w;/r;/reply;/tellraw'
-    # Warn, then mute. Do NOT auto-ban - false positives are common.
-    BanOffender: false
-    WarningMessage: '&b&lCYBER&d&lCRAFT &8» &cSlow down! You are sending messages too quickly.'
-    BanMessage: '&b&lCYBER&d&lCRAFT &8» &cYou were banned for spamming.'
-    MonitorCommandLine: false
-    # Mute a repeat offender for this many minutes.
-    MuteTimeoutMinutes: 10
-    # How many "strikes" before muting.
-    WarningFloodCount: 5
-
-  # -----------------------------------------------------------------------
-  # FIRE / LAVA / WATER spread in claims - each of these is an event handler.
-  # Disabling spread inside claims both protects players and removes work.
-  # -----------------------------------------------------------------------
+  BlockLandClaimExplosions: true
+  BlockSurfaceCreeperExplosions: true
+  BlockSurfaceOtherExplosions: true
+  LimitSkyTrees: true
+  LimitTreeGrowth: false
+  PistonMovement: CLAIMS_ONLY
   FireSpreads: false
   FireDestroys: false
+  EndermenMoveBlocks: false
+  SilverfishBreakBlocks: false
+  CreaturesTrampleCrops: false
+  RabbitsEatCrops: true
+  HardModeZombiesBreakDoors: false
+  MobProjectilesChangeBlocks: false
+  AdminsGetWhispers: true
+  AdminsGetSignNotifications: true
+  SilenceBans: true
 
-  # -----------------------------------------------------------------------
-  # CLAIM EXPIRATION
-  # CyberCraft does NOT expire claims. An abandoned base is content, not
-  # waste, and expiry forces a periodic full-claim scan.
-  # -----------------------------------------------------------------------
-  Claims_Expiration:
-    ChestClaimDays: -1
-    UnusedClaimDays: -1
-    AllClaimsDays: -1
-
-  # -----------------------------------------------------------------------
-  # EAVESDROP / PRIVATE MESSAGES
-  # Staff can read /msg. Cheap, and genuinely useful for moderation.
-  # -----------------------------------------------------------------------
-  Eavesdrop:
+  Spam:
     Enabled: true
-    whisperedCommands: '/tell;/pm;/r;/whisper;/w;/msg;/message;/t'
-
-  # -----------------------------------------------------------------------
-  # DEATH DROP PROTECTION
-  # -----------------------------------------------------------------------
-  # Protect a player's drops for this many seconds after death.
-  DeathDropProtectionSeconds: 60
-
-  # -----------------------------------------------------------------------
-  # MESSAGES - CyberCraft branding
-  # -----------------------------------------------------------------------
-  Messages:
-    NoBuildOutsideClaims: '&b&lCYBER&d&lCRAFT &8» &cYou can''t build here. Use a golden shovel to claim land first.'
-    NoBuildInsideClaims: '&b&lCYBER&d&lCRAFT &8» &cThat land belongs to &f{player}&c.'
-    ClaimCreationSuccess: '&b&lCYBER&d&lCRAFT &8» &aClaim created! &7Use &f/trust &7to let friends build.'
-    NotEnoughBlocks: '&b&lCYBER&d&lCRAFT &8» &cYou need more claim blocks. Earn them by playing.'
-    TrapWarning: '&b&lCYBER&d&lCRAFT &8» &cSomeone is trapped in a claim you own!'
-    RespectingClaims: '&b&lCYBER&d&lCRAFT &8» &7Now &arespecting &7claims.'
-    IgnoringClaims: '&b&lCYBER&d&lCRAFT &8» &7Now &cignoring &7claims.'
-    OutsideClaims: '&b&lCYBER&d&lCRAFT &8» &7Outside all claims.'
-    ClaimTooSmall: '&b&lCYBER&d&lCRAFT &8» &cThat claim is too small.'
+    LoginCooldownSeconds: 10
+    LoginLogoutNotificationsPerMinute: 5
+    ChatSlashCommands: /me;/global;/local
+    WhisperSlashCommands: /tell;/pm;/r;/whisper;/msg
+    BanOffenders: false
+    WarningMessage: '&b&lCYBER&d&lCRAFT &8» &cSlow down! You are sending messages too quickly.'
+    BanMessage: '&b&lCYBER&d&lCRAFT &8» &cYou were muted/banned for spamming.'
+    DeathMessageCooldownSeconds: 60

@@ -6,6 +6,7 @@ import gg.cybercraft.elementalsmp.manager.CooldownManager;
 import gg.cybercraft.elementalsmp.manager.ItemManager;
 import gg.cybercraft.elementalsmp.manager.TemporaryBlockManager;
 import gg.cybercraft.elementalsmp.model.Element;
+import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
@@ -17,6 +18,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.Entity;
@@ -48,7 +50,11 @@ public final class AbilityService {
     private final NamespacedKey fireballRadiusKey;
     private final NamespacedKey fireballCasterKey;
     private final NamespacedKey iceLanceKey;
+    private final NamespacedKey earthKbKey;
+    private final NamespacedKey airAtkSpdKey;
     private final Map<UUID, Boolean> damageCheckResults = new ConcurrentHashMap<>();
+    private final Map<UUID, BossBar> hudBars = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> codexCycleSlot = new ConcurrentHashMap<>();
 
     public AbilityService(ElementalSmpPlugin plugin, CooldownManager cooldowns, TemporaryBlockManager tempBlocks) {
         this.plugin = plugin;
@@ -58,6 +64,8 @@ public final class AbilityService {
         this.fireballRadiusKey = new NamespacedKey(plugin, "fireball_radius");
         this.fireballCasterKey = new NamespacedKey(plugin, "fireball_caster");
         this.iceLanceKey = new NamespacedKey(plugin, "ice_lance_caster");
+        this.earthKbKey = new NamespacedKey(plugin, "earth_kb_resist");
+        this.airAtkSpdKey = new NamespacedKey(plugin, "air_attack_speed");
     }
 
     public NamespacedKey getFireballDamageKey() { return fireballDamageKey; }
@@ -202,6 +210,39 @@ public final class AbilityService {
             sb.append(" &c⚔").append((int) Math.ceil(combatMs / 1000.0)).append("s");
         }
         player.sendActionBar(plugin.color(sb.toString()));
+
+        float progress = (float) Math.max(0.0, Math.min(1.0, maxMana > 0.0 ? current / maxMana : 1.0));
+        BossBar.Color barColor = switch (element) {
+            case FIRE -> BossBar.Color.RED;
+            case WATER, ICE -> BossBar.Color.BLUE;
+            case EARTH -> BossBar.Color.GREEN;
+            case AIR -> BossBar.Color.WHITE;
+            case LIGHTNING, LIGHT -> BossBar.Color.YELLOW;
+            case SHADOW -> BossBar.Color.PURPLE;
+        };
+        String barTitle = element.getColoredName()
+                + " &8[&eLv." + data.getLevel() + "&8] &8• &b✦ " + (int) Math.floor(current) + "&7/&b" + (int) maxMana
+                + " &8• &7RMB/Shift+RMB/F";
+        BossBar bar = hudBars.computeIfAbsent(player.getUniqueId(),
+                id -> BossBar.bossBar(plugin.color(barTitle), progress, barColor, BossBar.Overlay.NOTCHED_10));
+        bar.name(plugin.color(barTitle));
+        bar.progress(progress);
+        bar.color(barColor);
+        player.showBossBar(bar);
+    }
+
+    public void activateSmartCodexSkill(Player player, PlayerData data) {
+        int maxSlot = Math.max(1, Math.min(3, data.getLevel()));
+        int preferred = codexCycleSlot.getOrDefault(player.getUniqueId(), 1);
+        for (int offset = 0; offset < maxSlot; offset++) {
+            int candidate = ((preferred - 1 + offset) % maxSlot) + 1;
+            if (cooldowns.getRemainingMillis(player.getUniqueId(), candidate) <= 0L) {
+                codexCycleSlot.put(player.getUniqueId(), (candidate % maxSlot) + 1);
+                activateSkill(player, data, candidate);
+                return;
+            }
+        }
+        activateSkill(player, data, preferred);
     }
 
     public void applyPassives(Player player, PlayerData data) {
@@ -212,6 +253,7 @@ public final class AbilityService {
         if (element == null) {
             return;
         }
+        syncAttributePassive(player, element);
         switch (element) {
             case FIRE -> refreshEffect(player, PotionEffectType.FIRE_RESISTANCE, 80, 0);
             case WATER -> {
@@ -246,24 +288,7 @@ public final class AbilityService {
                 if (bName.contains("ICE") || bName.contains("SNOW") || standing.getType() == Material.SNOW) {
                     refreshEffect(player, PotionEffectType.RESISTANCE, 60, 0);
                 }
-                // Sneak Frost-Walker water bridge
-                if (player.isSneaking() && !player.isInWater()) {
-                    List<Location> bridge = new ArrayList<>();
-                    Location base = player.getLocation().getBlock().getLocation().add(0, -1, 0);
-                    for (int dx = -1; dx <= 1; dx++) {
-                        for (int dz = -1; dz <= 1; dz++) {
-                            Block target = base.clone().add(dx, 0, dz).getBlock();
-                            if (target.getType() == Material.WATER) {
-                                bridge.add(target.getLocation());
-                            }
-                        }
-                    }
-                    if (!bridge.isEmpty()) {
-                        for (Location loc : bridge) {
-                            loc.getBlock().setType(Material.FROSTED_ICE, true);
-                        }
-                    }
-                }
+                applyFrostWalkBridge(player);
             }
             case LIGHT -> {
                 refreshEffect(player, PotionEffectType.NIGHT_VISION, 260, 0);
@@ -284,7 +309,52 @@ public final class AbilityService {
         }
     }
 
+    public void applyFrostWalkBridge(Player player) {
+        if (!player.isSneaking() || player.isInWater()) {
+            return;
+        }
+        Location base = player.getLocation().getBlock().getLocation().add(0, -1, 0);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Block target = base.clone().add(dx, 0, dz).getBlock();
+                if (target.getType() == Material.WATER) {
+                    target.setType(Material.FROSTED_ICE, true);
+                }
+            }
+        }
+    }
+
+    private void syncAttributePassive(Player player, Element element) {
+        AttributeInstance kbAttr = player.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
+        if (kbAttr != null) {
+            kbAttr.removeModifier(earthKbKey);
+            if (element == Element.EARTH) {
+                kbAttr.addTransientModifier(new AttributeModifier(earthKbKey, 0.50, AttributeModifier.Operation.ADD_NUMBER));
+            }
+        }
+        AttributeInstance spdAttr = player.getAttribute(Attribute.ATTACK_SPEED);
+        if (spdAttr != null) {
+            spdAttr.removeModifier(airAtkSpdKey);
+            if (element == Element.AIR) {
+                spdAttr.addTransientModifier(new AttributeModifier(airAtkSpdKey, 0.15, AttributeModifier.Operation.ADD_SCALAR));
+            }
+        }
+    }
+
     public void clearPassives(Player player) {
+        BossBar bar = hudBars.remove(player.getUniqueId());
+        if (bar != null) {
+            player.hideBossBar(bar);
+        }
+        codexCycleSlot.remove(player.getUniqueId());
+        AttributeInstance kbAttr = player.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
+        if (kbAttr != null) {
+            kbAttr.removeModifier(earthKbKey);
+        }
+        AttributeInstance spdAttr = player.getAttribute(Attribute.ATTACK_SPEED);
+        if (spdAttr != null) {
+            spdAttr.removeModifier(airAtkSpdKey);
+        }
         for (PotionEffectType t : List.of(
                 PotionEffectType.FIRE_RESISTANCE,
                 PotionEffectType.WATER_BREATHING,
