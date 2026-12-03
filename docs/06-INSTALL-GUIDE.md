@@ -217,12 +217,16 @@ paste-in script, because arena setup is positional.
 Brief version:
 
 ```text
-# BedWars2023 - one arena group in the shared void world
-bw create <name> bedwars_arena1 2 8 1
-bw setlobby <name>
-bw setspawn <name> RED      # stand on the red spawn
-bw setbed <name> RED        # stand on the red bed
-bw setspawner <name> IRON   # stand on the iron generator
+# ScreamingBedWars - arenas inside the shared void world `bedwars_arena1`
+mv tp bedwars_arena1
+bw admin <name> add
+bw admin <name> pos1
+bw admin <name> pos2
+bw admin <name> lobby
+bw admin <name> team add RED RED 1
+bw admin <name> team spawn RED
+bw admin <name> team bed RED
+bw admin <name> save
 ...
 
 # RealSkywars (interactive GUI wizard inside skywars_arena1)

@@ -107,9 +107,7 @@ Three separate arena worlds, all void:
   `unsupported-settings.disable-world-ticking-when-empty: true` in
   `server/per-world/<arena>/paper-world.yml`, an arena world with no players in
   it performs **zero** chunk ticking and **zero** block-entity ticking.
-- **One world per gamemode, not per arena.** BedWars2023 keeps every arena
-  inside a single world as sub-regions, so all your BedWars arenas share one
-  chunk cache. RealSkywars and Duels Optimised work the same way.
+- **One world per gamemode, not per arena.** All BedWars arenas can be bounded inside `bedwars_arena1` (`pos1`/`pos2`) so they share one chunk cache, and RealSkywars / Duels Optimised work the same way.
 
 ### Why separate Nether/End worlds
 

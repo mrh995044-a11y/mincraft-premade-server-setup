@@ -29,7 +29,7 @@ papi list
 # Bundled expansions you get for free (no download needed):
 #   LuckPerms     %luckperms_prefix% %luckperms_suffix%
 #   TAB           %online% %maxplayers% %staffonline% %ping% %server_tps_1_colored%
-#   BedWars2023   %bw1058_wins% %bw1058_kills%
+#   ScreamingBedWars %bedwars_stats_wins% %bedwars_stats_kills%
 #   RealSkywars   %rsw_wins% %rsw_kills%
 #   Duels         %duels_wins% %duels_losses%
 #

@@ -34,9 +34,9 @@ cloud_allow_unverified_expansions: false
 #   TAB        -> %online%, %maxplayers%, %staffonline%, %ping%,
 #                 %server_tps_1_colored%, %player-version-id%, %world%,
 #                 %animation:<name>%
-#   BedWars2023-> %bw1058_wins%, %bw1058_kills%, %bw1058_playing_arena_count%
-#   RealSkywars-> %rsw_wins%, %rsw_kills%
-#   Duels      -> %duels_wins%, %duels_losses%
+#   ScreamingBedWars -> %bedwars_stats_wins%, %bedwars_stats_kills%, %bedwars_all_games_players%
+#   RealSkywars      -> %rsw_wins%, %rsw_kills%
+#   Duels            -> %duels_wins%, %duels_losses%
 #
 # Total: 6 downloaded expansions. That is deliberately few.
 #

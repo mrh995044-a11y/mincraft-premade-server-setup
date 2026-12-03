@@ -99,13 +99,13 @@ jobs:
              - Once console prints "CyberCraft automatic setup COMPLETE!", join and play!
 
           5. OPTIONAL IN-GAME ADDITIONS LATER:
-             - BedWars & SkyWars maps: use `/bw create` in `bedwars_arena1` and `/sw`
+             - BedWars & SkyWars maps: use `/bw admin <name> add` in `bedwars_arena1` and `/sw`
                in `skywars_arena1` when ready to design custom team islands/chests.
              - World pre-generation: see docs/11-ZAMPTO-HOSTING-GUIDE.md for Chunky tips.
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
-      - name: Live-boot smoke test Purpur 1.21.11 + all 28 plugins
+      - name: Live-boot smoke test Purpur 1.21.11 + all 29 plugins
         run: |
           rm -rf /tmp/smoke-server /tmp/mc-in /tmp/mc-out.log
           cp -a zampto-bundle /tmp/smoke-server

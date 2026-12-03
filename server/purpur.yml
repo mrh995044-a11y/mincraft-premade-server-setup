@@ -4,9 +4,9 @@
 #  actually matter for a 2 vCore / 8 GB box are listed here - Purpur writes
 #  every omitted default into this file on first boot, so you will end up with
 #  the complete file anyway.
-#
-#  Do NOT add a `config-version` line - Purpur writes it on first boot.
 # ============================================================================
+
+config-version: 47
 
 settings:
     # ---------------------------------------------------------------------------
@@ -249,7 +249,7 @@ world-settings:
                     show-particles: false
                 one-punch-in-creative: false
                 ridable-in-water: true
-                shift-right-click-repairs-mending-points: false
+                shift-right-click-repairs-mending-points: 0
                 sleep-ignore-nearby-mobs: false
                 teleport-on-nether-ceiling-damage: false
                 totem-of-undying-works-in-inventory: false
@@ -398,17 +398,17 @@ world-settings:
                 glow_berries:
                     eat-glow-duration: 0
                 immune:
-                    cactus: false
-                    explosion: false
-                    fire: false
-                    lightning: false
+                    cactus: []
+                    explosion: []
+                    fire: []
+                    lightning: []
                 shears:
-                    damage-if-sprinting: 1
+                    damage-if-sprinting: false
                     damage-if-sprinting-item-model: ''
                     defuse-tnt-chance: 0.0
                     ignore-in-lava: false
                     ignore-in-water: false
-                    sprinting-damage: 1
+                    sprinting-damage: 1.0
                 shulker_box:
                     drop-contents-when-destroyed: true
                 snowball:
@@ -436,7 +436,10 @@ world-settings:
                 explosion-fire: true
                 explosion-power: 5
             big_dripleaf:
-                tilt-delay: 10
+                tilt-delay:
+                    UNSTABLE: 10
+                    PARTIAL: 10
+                    FULL: 100
             blue_ice:
                 allow-mob-spawns: false
                 allow-snow-formation: false
@@ -466,7 +469,7 @@ world-settings:
                 apply-cursed-to-armor-slots: false
                 place-anvils: false
             door:
-                requires-redstone: false
+                requires-redstone: []
             dragon-egg:
                 teleport: true
             enchantment-table:

@@ -159,7 +159,7 @@ plugin (e.g. `HubBasics`) rather than twenty command blocks.
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 19 | **Jobs Reborn** | 5.x | The economy engine — paid work. | ~35 MB |
+| 19 | **Jobs Reborn + CMILib** | 5.x + 1.5.x | The economy engine — paid work (`CMILib` required library). | ~35 MB |
 | 20 | **QuickShop-Hikari** | 6.x | Player chest shops. | ~15 MB |
 | 21 | **CrazyAuctions** | 1.7.x | Open-source (MIT) server-wide auction house (`/ah`). | ~10 MB |
 
@@ -184,29 +184,11 @@ of truth.
 
 | # | Plugin | Version | Job | Weight |
 |---|---|---|---|---|
-| 22 | **BedWars2023** *(1.21.11 fork of BedWars1058)* | 5.x | BedWars arenas, shop, stats, auto-reset (`v1_21_r7` native support). | ~20 MB |
+| 22 | **ScreamingBedWars** *(native 1.21.11)* | 0.2.42+ | BedWars arenas, villager shops, spawners, stats, fast auto-reset (`BedWars-*.jar`). | ~15 MB |
 | 23 | **RealSkywars** | 1.3.x | Open-source (MIT) SkyWars (`/sw`, `/rsw`), kits, cages, auto-reset. | ~14 MB |
 | 24 | **Duels Optimised** | 4.x | 1v1 arenas: Nodebuff / Sumo / Boxing / Build UHC + 1.21 Mace/Spear/Elytra. | ~10 MB |
 
-**BedWars1058 vs ScreamingBedWars — why 1058 wins on 2 vCores:**
-
-| | BedWars1058 | ScreamingBedWars |
-|---|---|---|
-| World model | **All arenas in one world** (arena groups are sub-regions) | **One world per arena** |
-| Chunk cache | Shared across every arena | One per arena → N× the memory |
-| Per-world tick loops | 1 | N |
-| Extras bundled | Shop, stats, holograms, leaderboard signs | Separate addons for most |
-| Active maintenance | Yes | Yes |
-
-On an 8 GB box, one world instead of ten is the whole argument. Every extra
-world is another `ServerLevel`, another chunk cache, another set of region-file
-handles, and another entry in the tick loop.
-
-For **Purpur 1.21.11**, CyberCraft uses **BedWars2023** (`tomkeuper/BedWars2023`,
-which includes `versionsupport_v1_21_r7`), **RealSkywars** (`joserodpt/RealSkywars`
-on Modrinth, MIT), **CrazyAuctions** (`Crazy-Crew/CrazyAuctions`, MIT), and
-**Duels Optimised** (`dumbo-the-developer` on Modrinth) — all open-source, API-downloadable,
-and compatible with 1.21.11 natively.
+For **Purpur 1.21.11**, CyberCraft uses **ScreamingBedWars** (`ScreamingSandals/BedWars` on Modrinth, LGPL-3.0, official 1.21.11 release), **RealSkywars** (`joserodpt/RealSkywars` on Modrinth, MIT), **CrazyAuctions** (`Crazy-Crew/CrazyAuctions`, MIT), **CMILib** + **Jobs Reborn**, and **Duels Optimised** (`dumbo-the-developer` on Modrinth) — all API-downloadable and natively compatible with Purpur 1.21.11.
 
 Plus **CyberBootstrap** (`plugins-src/CyberBootstrap/`) automates first-boot setup
 once (`state.yml` `completed: true` after run #1) — building the Cyber-Lobby, creating
@@ -286,8 +268,8 @@ Order matters — several plugins depend on others being present at boot:
 7. ViaVersion, ViaBackwards, ViaRewind      (in that order)
 8. AuthMeReloaded, FastLogin
 9. TAB, DeluxeMenus, Citizens
-10. Jobs Reborn, QuickShop-Hikari, CrazyAuctions
-11. BedWars2023, RealSkywars, Duels Optimised
+10. CMILib, Jobs Reborn, QuickShop-Hikari, CrazyAuctions
+11. ScreamingBedWars, RealSkywars, Duels Optimised
 12. OldCombatMechanics, CyberElementalSMP, CyberBootstrap
 13. FastAsyncWorldEdit (required by RealSkywars), Chunky (temporary)
 ```

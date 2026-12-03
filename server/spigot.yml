@@ -371,7 +371,7 @@ world-settings:
             tick-inactive-villagers: false
             ignore-spectators: true
 
-    # --- BedWars arenas (void worlds, managed by BedWars1058). --------------
+    # --- BedWars arenas (void worlds, managed by ScreamingBedWars). ---------
     bedwars_arena1:
         view-distance: 5
         simulation-distance: 4

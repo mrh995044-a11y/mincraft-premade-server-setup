@@ -154,11 +154,14 @@ lp group default permission set jobs.leave true
 lp group default permission set jobs.info true
 
 # --- Minigames --------------------------------------------------------------
-lp group default permission set bw.play true
-lp group default permission set bw.join true
-lp group default permission set bw.leave true
-lp group default permission set bw.stats true
-lp group default permission set bw.shop true
+lp group default permission set bw.cmd.join true
+lp group default permission set bw.cmd.leave true
+lp group default permission set bw.cmd.autojoin true
+lp group default permission set bw.cmd.list true
+lp group default permission set bw.cmd.rejoin true
+lp group default permission set bw.cmd.stats true
+lp group default permission set bw.cmd.leaderboard true
+lp group default permission set bw.cmd.party true
 lp group default permission set rsw.join true
 lp group default permission set rsw.leave true
 lp group default permission set rsw.lobby true

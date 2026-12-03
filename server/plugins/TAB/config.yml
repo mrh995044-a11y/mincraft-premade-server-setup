@@ -152,7 +152,7 @@ playerlist-objective:
 # ---------------------------------------------------------------------------
 # BELOWNAME - the health/score number floating above other players' heads.
 # OFF: it is a per-player, per-tick scoreboard objective and it is the kind
-# of thing that costs real CPU at 40 players on 2 cores. BedWars1058 and
+# of thing that costs real CPU at 40 players on 2 cores. ScreamingBedWars and
 # Duels already render their own opponent health bars where it matters.
 # ---------------------------------------------------------------------------
 belowname-objective:

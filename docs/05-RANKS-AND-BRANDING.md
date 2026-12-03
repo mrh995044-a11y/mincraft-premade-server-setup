@@ -170,7 +170,7 @@ Everywhere the brief asks for, and a few places it does not:
 | **GUI item names** | `DeluxeMenus/gui_menus/gameselector.yml` | `&a&lCYBER-SURVIVAL` etc. |
 | **Join/quit** | `Essentials/motd.txt`, `Essentials/config.yml` | see §6 |
 | **Kick/deny messages** | `spigot.yml` → `messages.*` | `\u00A7b\u00A7lCYBER\u00A7d\u00A7lCRAFT \u00A77»` |
-| **GriefPrevention** | `GriefPrevention/config.yml` → `Messages` | `&b&lCYBER&d&lCRAFT &8»` |
+| **GriefPrevention** | `GriefPreventionData/config.yml` → `Messages` | `&b&lCYBER&d&lCRAFT &8»` |
 | **Purpur bossbars** | `purpur.yml` → `settings.command.*.title` | MiniMessage gradient |
 | **WorldGuard deny** | `setup/worldguard-setup.txt` | `&b&lCYBER&d&lCRAFT &8»` |
 | **DeluxeMenus deny** | `gui_menus/rankshop.yml` | `&b&lCYBER&d&lCRAFT &8»` |

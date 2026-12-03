@@ -159,7 +159,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │       ├── EssentialsChat/config.yml          ← the chat format
 │       ├── PlaceholderAPI/config.yml
 │       ├── WorldGuard/config.yml
-│       ├── GriefPrevention/config.yml
+│       ├── GriefPreventionData/config.yml
 │       ├── Jobs/config.yml
 │       ├── Citizens/config.yml
 │       ├── OldCombatMechanics/config.yml

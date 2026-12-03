@@ -45,7 +45,7 @@ Pick **either Option A (Browser-Only)** or **Option B (Your PC)**:
 2. Wait ~1 minute and download the generated **`cybercraft-zampto-bundle`** artifact (`.zip`).
 3. Upload the `.zip` directly to Zampto and click **Unarchive** — it **already contains**:
    - **`purpur.jar`** (Purpur 1.21.11)
-   - **ALL 24 external plugin jars** (including `CrazyAuctions`, `RealSkywars`, `BedWars2023`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `AuthMe`, `FastLogin`, etc.)
+   - **ALL 25 external plugin jars** (including `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `CMILib`, `Jobs`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `AuthMe`, `FastLogin`, etc.)
    - Compiled **`CyberElementalSMP-1.0.0.jar`** + **`CyberBootstrap-1.0.0.jar`**
    - Pre-staged **`server/plugins/WorldGuard/worlds/*/regions.yml`** safezones
    - Pre-staged **`<world>/paper-world.yml`** overrides in all 13 world folders
@@ -134,7 +134,7 @@ Go to **Startup** in your Zampto panel and verify these settings:
    - Pre-seeds **7 Duels kits** (`Nodebuff`, `Sumo`, `Boxing`, `BuildUHC`, `Mace`, `Spear`, `Elytra`), **4 Duels arenas**, and **7 queues**.
 3. Wait until you see `[CyberBootstrap] [6/6] CyberCraft automatic setup COMPLETE!` — then join right away and play! Subsequent boots skip setup immediately (`state.yml` `completed: true`).
 
-*(Optional later in-game: design custom BedWars team islands/beds/shops inside `bedwars_arena1` via `/bw create` and SkyWars maps/chests inside `skywars_arena1` via `/sw`.)*
+*(Optional later in-game: design custom BedWars team islands/beds/shops inside `bedwars_arena1` via `/bw admin <name> add` and SkyWars maps/chests inside `skywars_arena1` via `/sw`.)*
 
 ---
 

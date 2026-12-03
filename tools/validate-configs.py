@@ -400,7 +400,7 @@ def main() -> int:
         "server/plugins/Essentials/kits.yml",
         "server/plugins/Essentials/motd.txt",
         "server/plugins/FastLogin/config.yml",
-        "server/plugins/GriefPrevention/config.yml",
+        "server/plugins/GriefPreventionData/config.yml",
         "server/plugins/Jobs/config.yml",
         "server/plugins/OldCombatMechanics/config.yml",
         "server/plugins/PlaceholderAPI/config.yml",

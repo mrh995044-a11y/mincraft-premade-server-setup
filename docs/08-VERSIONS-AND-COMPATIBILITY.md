@@ -14,8 +14,8 @@ Minecraft moved to a year-based versioning scheme (`26.1`, `26.2`, `26.3`), and
 Purpur publishes builds for it. CyberCraft still targets 1.21.11 because:
 
 1. **The brief says "1.20.4 or 1.21+".** 1.21.11 is the latest on that line.
-2. **Plugin support.** BedWars2023, RealSkywars, Duels Optimised, OldCombatMechanics,
-   QuickShop-Hikari, CrazyAuctions and Jobs Reborn all have long-tested 1.21.x
+2. **Plugin support.** ScreamingBedWars, RealSkywars, Duels Optimised, OldCombatMechanics,
+   QuickShop-Hikari, CrazyAuctions, CMILib and Jobs Reborn all support 1.21.11.
    builds. Their 26.x builds exist but are younger, and on a *pre-made* server
    you want the version other people have already found the bugs on.
 3. **ViaRewind.** The 1.8 → 26.x translation path is much longer than
@@ -123,7 +123,7 @@ headline feature (OldCombatMechanics + Duels), but the trade is documented in
 | Multiverse-Core | 5.0 | MV4's config format is not compatible with MV5. |
 | WorldGuard | 7.0 | `use-player-move-event` exists in 7.x only. |
 | GriefPrevention | 16.x | 1.21 support. |
-| BedWars2023 *(fork of BedWars1058)* | 5.x | 1.21.11 native (`v1_21_r7`), "all arenas in one world" model. |
+| ScreamingBedWars *(Modrinth)* | 0.2.42+ | Native 1.21.11 Purpur/Paper support, bounded arenas inside `bedwars_arena1`. |
 | OldCombatMechanics | 1.20.x | 1.21 support. |
 | ViaVersion / ViaBackwards / ViaRewind | current | All three must be from the same generation. |
 

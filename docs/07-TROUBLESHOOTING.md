@@ -188,7 +188,7 @@ Also confirm `MemoryMax=7800M` in `setup/cybercraft.service` if you use systemd.
 
 | Symptom | Fix |
 |---|---|
-| BedWars arena does not appear in `/bw join` | `bw pause <arena>` is still on. Run `bw reload` and check `/bw list`. |
+| BedWars arena does not appear in `/bw list` | Arena was not saved with `/bw admin <arena> save`. Finish setup (`pos1`, `pos2`, `lobby`, `spec`, `team`, `spawner`, `store`) and run `/bw admin <arena> save`. |
 | BedWars arena is unbreakable | It is in a WorldGuard region with `build deny`. Arena interiors need `passthrough allow` — see `setup/worldguard-setup.txt` §3. |
 | SkyWars does not regenerate the arena | The arena is bigger than the world border, or the world is not a void world. Keep arenas under 128 blocks and inside the 300-block border. |
 | Duels kit is empty | `duel setkitloadout <kit> true` was run without the items in hand. Hold the items, then run it. |

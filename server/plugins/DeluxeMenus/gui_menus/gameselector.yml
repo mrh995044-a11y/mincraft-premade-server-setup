@@ -117,10 +117,10 @@ items:
       - '&d&lCLICK TO JOIN'
     left_click_commands:
       - '[close]'
-      - '[player] bw join'
+      - '[player] bw autojoin'
     right_click_commands:
       - '[close]'
-      - '[player] bw join'
+      - '[player] bw autojoin'
 
   'skywars':
     material: ENDER_EYE

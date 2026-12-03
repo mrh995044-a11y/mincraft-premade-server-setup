@@ -2,7 +2,7 @@
 """
 CyberCraft official plugin & server downloader.
 
-Downloads Purpur 1.21.11 plus ALL 24 external API-accessible official plugin
+Downloads Purpur 1.21.11 plus ALL 25 external API-accessible official plugin
 jars straight from PurpurMC, LuckPerms metadata, GitHub Releases, Modrinth,
 Hangar, and official Jenkins servers, and compiles CyberElementalSMP +
 CyberBootstrap when Maven + JDK 21 are available.
@@ -59,6 +59,13 @@ def pick_github_asset(repo: str, pattern: str, exclude: str | None = None) -> tu
     for name, url in github_release_assets(repo):
         if rx.fullmatch(name) and (ex is None or not ex.search(name)):
             return name, url
+    # Fallback: some projects (e.g. Zrips/CMILib) tag newer releases without JAR assets
+    releases = http_get_json(f"https://api.github.com/repos/{repo}/releases?per_page=10")
+    for rel in releases:
+        for a in rel.get("assets", []):
+            name = a["name"]
+            if rx.fullmatch(name) and (ex is None or not ex.search(name)):
+                return name, a["browser_download_url"]
     raise RuntimeError(f"No matching asset /{pattern}/ in {repo}")
 
 
@@ -223,10 +230,11 @@ def main() -> int:
         ("TAB", lambda: pick_github_asset("NEZNAMY/TAB", r"TAB\.v[\d.]+\.jar", exclude=r"Paper\.1\.20\.5")),
         ("DeluxeMenus", lambda: pick_hangar_jar("DeluxeMenus")),
         ("Citizens2", pick_citizens2_1_21_11),
+        ("CMILib", lambda: pick_github_asset("Zrips/CMILib", r"CMILib[\d.]+\.jar")),
         ("Jobs", lambda: pick_github_asset("Zrips/Jobs", r"Jobs[\d.]+\.jar")),
         ("QuickShop-Hikari", lambda: pick_github_asset("QuickShop-Community/QuickShop-Hikari", r"QuickShop-Hikari-[\d.]+\.jar")),
         ("CrazyAuctions", lambda: pick_github_asset("Crazy-Crew/CrazyAuctions", r"CrazyAuctions-.*\.jar")),
-        ("BedWars2023", lambda: pick_github_asset("tomkeuper/BedWars2023", r"BedWars-[\d.]+\.jar")),
+        ("ScreamingBedWars", lambda: pick_modrinth_jar("screamingbedwars")),
         ("RealSkywars", lambda: pick_modrinth_jar("realskywars")),
         ("Duels-Optimised", lambda: pick_modrinth_jar("duels-optimised")),
         ("OldCombatMechanics", lambda: pick_github_asset("kernitus/BukkitOldCombatMechanics", r"OldCombatMechanics\.jar")),

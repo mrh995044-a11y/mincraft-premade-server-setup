@@ -33,7 +33,7 @@ items:
       - ' &8• &7Blocks mined &8» &f%statistic_mine_block%'
       - ''
       # Per-gamemode stats: install the plugin's own PlaceholderAPI
-      # expansion (e.g. %bw1058_wins%, %swr_wins%, %duels_wins%) if you
+      # expansion (e.g. %bedwars_stats_wins%, %rsw_wins%, %duels_wins%) if you
       # want them here. Deliberately omitted so this menu never renders
       # a raw '%...%' string on a server without that expansion.
     left_click_commands:

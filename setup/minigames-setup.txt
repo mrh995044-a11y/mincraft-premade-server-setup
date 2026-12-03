@@ -17,34 +17,27 @@
 # ============================================================================
 
 # ---------------------------------------------------------------------------
-# BEDWARS - BedWars2023 (1.21.11 fork of BedWars1058)
+# BEDWARS - ScreamingBedWars (0.2.42+, native 1.21.11 Purpur/Paper support)
 #
-# Why BedWars2023 over ScreamingBedWars on 2 vCores:
-#   * BedWars2023 keeps every arena inside ONE world (arena groups are
-#     sub-regions), so the chunk cache is shared across all arenas.
-#   * ScreamingBedWars creates one world PER arena, which multiplies your
-#     world count, your region-file handles and your per-world tick loops.
-#   * BedWars2023 ships its own shop, stats, holograms and leaderboard signs,
-#     so you install ONE jar instead of three.
-#
-# Create an arena (stand at the arena lobby spawn):
-bw create <arenaName> bedwars_arena1 <minPlayers> <maxPlayers> <teamSize>
+# CyberBootstrap builds a safe quartz waiting platform in `bedwars_arena1`.
+# Create your arena inside `bedwars_arena1` using ScreamingBedWars' built-in
+# positional admin commands (stands where you execute each command):
+# ---------------------------------------------------------------------------
+mv tp bedwars_arena1
+bw admin <arenaName> add
+bw admin <arenaName> pos1                # corner 1 of arena bounding box
+bw admin <arenaName> pos2                # corner 2 of arena bounding box
+bw admin <arenaName> lobby               # waiting room spawn inside arena
+bw admin <arenaName> spec                # spectator spawn
+bw admin <arenaName> spawner add iron    # repeat for iron / gold / diamond / emerald
+bw admin <arenaName> store add           # villager shop location
+bw admin <arenaName> team add <team> <color> <maxPlayers>
+bw admin <arenaName> team spawn <team>   # stand on team spawn
+bw admin <arenaName> team bed <team>     # look at team bed block
+bw admin <arenaName> save                # validate & enable arena
 
-# Then, one command per thing you stand on:
-bw setlobby <arenaName>            # arena waiting-room spawn
-bw setspawn <arenaName> <team>     # team spawn (RED, BLUE, GREEN, YELLOW...)
-bw setbed <arenaName> <team>       # bed location for that team
-bw setspawner <arenaName> <type>   # generator: IRON, GOLD, DIAMOND, EMERALD
-bw setshop <arenaName> <category>  # NPC shop location
-bw addteam <arenaName> <team> <color>
-bw setgenerator <arenaName> <type> <delay> <amount> <spawnLimit>
-bw setmaxbuildheight <arenaName> <height>
-bw join <arenaName>                # test it
+bw autojoin                              # test auto-joining a waiting arena
 bw leave
-
-# When the arena is correct, lock it so the auto-reset cannot break it:
-bw pause <arenaName>               # take it out of rotation while editing
-bw reload
 
 # ---------------------------------------------------------------------------
 # SKYWARS - RealSkywars (aliases: /sw, /rsw)

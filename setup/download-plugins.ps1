@@ -37,6 +37,14 @@ function Get-GitHubAsset([string]$Repo, [string]$Pattern, [string]$Exclude = "")
             return @{ Name = $Asset.name; Url = $Asset.browser_download_url }
         }
     }
+    $Releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=10" -Headers $Headers
+    foreach ($Rel in $Releases) {
+        foreach ($Asset in $Rel.assets) {
+            if ($Asset.name -match "^$Pattern`$" -and ([string]::IsNullOrEmpty($Exclude) -or $Asset.name -notmatch $Exclude)) {
+                return @{ Name = $Asset.name; Url = $Asset.browser_download_url }
+            }
+        }
+    }
     throw "No asset matching $Pattern in $Repo"
 }
 
@@ -124,10 +132,11 @@ $Jobs = @(
     @{ Label = "Citizens2"; Get = {
         @{ Name = "Citizens-2.0.43-b4250.jar"; Url = "https://ci.citizensnpcs.co/job/Citizens2/4250/artifact/dist/target/Citizens-2.0.43-b4250.jar" }
     }},
+    @{ Label = "CMILib"; Get = { Get-GitHubAsset "Zrips/CMILib" "CMILib[\d.]+\.jar" } },
     @{ Label = "Jobs"; Get = { Get-GitHubAsset "Zrips/Jobs" "Jobs[\d.]+\.jar" } },
     @{ Label = "QuickShop-Hikari"; Get = { Get-GitHubAsset "QuickShop-Community/QuickShop-Hikari" "QuickShop-Hikari-[\d.]+\.jar" } },
     @{ Label = "CrazyAuctions"; Get = { Get-GitHubAsset "Crazy-Crew/CrazyAuctions" "CrazyAuctions-.*\.jar" } },
-    @{ Label = "BedWars2023"; Get = { Get-GitHubAsset "tomkeuper/BedWars2023" "BedWars-[\d.]+\.jar" } },
+    @{ Label = "ScreamingBedWars"; Get = { Get-ModrinthJar "screamingbedwars" } },
     @{ Label = "RealSkywars"; Get = { Get-ModrinthJar "realskywars" } },
     @{ Label = "Duels-Optimised"; Get = { Get-ModrinthJar "duels-optimised" } },
     @{ Label = "OldCombatMechanics"; Get = { Get-GitHubAsset "kernitus/BukkitOldCombatMechanics" "OldCombatMechanics\.jar" } },
