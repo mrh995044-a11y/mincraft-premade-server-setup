@@ -81,38 +81,35 @@ settings:
 
     command:
         compass:
-            overlay: true
-            percent: true
-            progress-color:
-                good: '<green>'
-                medium: '<yellow>'
-                low: '<red>'
-            tick-interval: 20
+            overlay: PROGRESS
+            percent: 1.0
+            progress-color: BLUE
+            tick-interval: 5
             title: '<bold><gradient:#00ffff:#ff00ff>CyberCraft Compass</gradient></bold>'
         rambar:
-            overlay: true
+            overlay: NOTCHED_20
             tick-interval: 20
             progress-color:
-                good: '<green>'
-                medium: '<yellow>'
-                low: '<red>'
+                good: GREEN
+                medium: YELLOW
+                low: RED
             text-color:
-                good: '<green>'
-                medium: '<yellow>'
-                low: '<red>'
+                good: '<gradient:#55ff55:#00aa00><text></gradient>'
+                medium: '<gradient:#ffff55:#ffaa00><text></gradient>'
+                low: '<gradient:#ff5555:#aa0000><text></gradient>'
             title: '<bold><gradient:#00ffff:#ff00ff>Memory</gradient></bold>'
         tpsbar:
-            overlay: true
+            overlay: NOTCHED_20
             tick-interval: 20
-            fill-mode: 1
+            fill-mode: MSPT
             progress-color:
-                good: '<green>'
-                medium: '<yellow>'
-                low: '<red>'
+                good: GREEN
+                medium: YELLOW
+                low: RED
             text-color:
-                good: '<green>'
-                medium: '<yellow>'
-                low: '<red>'
+                good: '<gradient:#55ff55:#00aa00><text></gradient>'
+                medium: '<gradient:#ffff55:#ffaa00><text></gradient>'
+                low: '<gradient:#ff5555:#aa0000><text></gradient>'
             title: '<bold><gradient:#00ffff:#ff00ff>TPS</gradient></bold>'
         uptime:
             format: '<bold><gradient:#00ffff:#ff00ff>Uptime</gradient></bold>: <white>%days%d %hours%h %minutes%m %seconds%s</white>'
@@ -435,7 +432,7 @@ world-settings:
             bed:
                 explode: false
                 explode-on-villager-sleep: false
-                explosion-effect: true
+                explosion-effect: BLOCK
                 explosion-fire: true
                 explosion-power: 5
             big_dripleaf:
@@ -477,12 +474,12 @@ world-settings:
             end-crystal:
                 base:
                     explode: true
-                    explosion-effect: true
+                    explosion-effect: BLOCK
                     explosion-fire: true
                     explosion-power: 6
                 baseless:
                     explode: false
-                    explosion-effect: true
+                    explosion-effect: BLOCK
                     explosion-fire: false
                     explosion-power: 6
                 cramming-amount: 32
@@ -529,7 +526,7 @@ world-settings:
                 activation-range: 9
             respawn_anchor:
                 explode: true
-                explosion-effect: true
+                explosion-effect: BLOCK
                 explosion-fire: true
                 explosion-power: 5
             sculk_shrieker:
