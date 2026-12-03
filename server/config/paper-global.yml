@@ -68,9 +68,10 @@ console:
 
 watchdog:
     # How often the watchdog thread dumps a stack trace while the server is
-    # stalled, and how long it waits before the first one.
-    early-warning-every: 5000
-    early-warning-delay: 10000
+    # stalled, and how long it waits before the first one. 20s avoids false
+    # thread-dump errors when 2-vCore containers generate fresh 1.21 worlds.
+    early-warning-every: 10000
+    early-warning-delay: 20000
 
 spam-limiter:
     tab-spam-increment: 1

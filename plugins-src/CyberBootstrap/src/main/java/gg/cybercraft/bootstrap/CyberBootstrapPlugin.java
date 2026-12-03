@@ -59,7 +59,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
             return;
         }
         bootstrapStarted = true;
-        Bukkit.getScheduler().runTaskLater(this, this::startBootstrap, 40L);
+        Bukkit.getScheduler().runTaskLater(this, this::startBootstrap, 60L);
     }
 
     public boolean isCompleted() {
