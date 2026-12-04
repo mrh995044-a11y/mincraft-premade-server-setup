@@ -282,33 +282,57 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             }
             case "invite" -> {
                 if (args.length < 3) return;
-                Player t = Bukkit.getPlayerExact(args[2]);
-                if (t == null || !cm.invite(player.getUniqueId(), t.getUniqueId())) {
-                    plugin.sendPrefixed(player, "&cCannot invite player.");
+                ClanManager.Clan clan = cm.getClanOf(player.getUniqueId());
+                if (clan == null || !clan.getLeader().equals(player.getUniqueId())) {
+                    plugin.sendPrefixed(player, "&cOnly a clan leader can invite players.");
                     return;
                 }
-                plugin.sendPrefixed(player, "&aInvited &f" + t.getName() + "&a to your clan.");
-                plugin.sendPrefixed(t, "&b" + player.getName() + " &7invited you to their Elemental Clan! Run &a/element clan accept&7.");
+                Player t = Bukkit.getPlayerExact(args[2]);
+                if (t == null) {
+                    plugin.sendPrefixed(player, "&cPlayer not found or offline.");
+                    return;
+                }
+                cm.invite(t.getUniqueId(), clan);
+                plugin.sendPrefixed(player, "&aInvited &f" + t.getName() + "&a to &b[" + clan.getTag() + "] " + clan.getName() + "&a.");
+                plugin.sendPrefixed(t, "&b" + player.getName() + " &7invited you to Elemental Clan &b" + clan.getName()
+                        + "&7! Run &a/element clan accept&7.");
             }
             case "accept" -> {
-                int cap = plugin.getConfig().getInt("clans.max-members", 8);
-                if (cm.acceptInvite(player.getUniqueId(), cap)) {
-                    plugin.sendPrefixed(player, "&aJoined clan!");
+                ClanManager.Clan joined = cm.acceptInvite(player.getUniqueId());
+                if (joined != null) {
+                    plugin.sendPrefixed(player, "&aJoined clan &b[" + joined.getTag() + "] " + joined.getName() + "&a!");
                 } else {
                     plugin.sendPrefixed(player, "&cNo valid invite or clan is full.");
                 }
             }
-            case "leave" -> plugin.sendPrefixed(player, cm.leave(player.getUniqueId()) ? "&eLeft clan." : "&cNot in a clan or leader must disband.");
-            case "disband" -> plugin.sendPrefixed(player, cm.disband(player.getUniqueId()) ? "&cDisbanded clan." : "&cOnly the clan leader can disband.");
+            case "leave" -> plugin.sendPrefixed(player, cm.leaveClan(player.getUniqueId()) ? "&eLeft clan." : "&cYou are not in a clan.");
             case "ally" -> {
                 if (args.length < 3) return;
-                plugin.sendPrefixed(player, cm.setAlly(player.getUniqueId(), args[2], true) ? "&aMarked ally!" : "&cFailed.");
+                ClanManager.Clan own = cm.getClanOf(player.getUniqueId());
+                ClanManager.Clan other = cm.getClanByName(args[2]);
+                if (own == null || !own.getLeader().equals(player.getUniqueId()) || other == null || own.equals(other)) {
+                    plugin.sendPrefixed(player, "&cFailed: must be clan leader and specify a valid target clan.");
+                    return;
+                }
+                own.getWars().remove(other.getKey());
+                own.getAllies().add(other.getKey());
+                cm.saveSync();
+                plugin.sendPrefixed(player, "&aMarked &b" + other.getName() + " &aas an ally!");
             }
             case "war" -> {
                 if (args.length < 3) return;
-                plugin.sendPrefixed(player, cm.setWar(player.getUniqueId(), args[2], true) ? "&cDeclared war!" : "&cFailed.");
+                ClanManager.Clan own = cm.getClanOf(player.getUniqueId());
+                ClanManager.Clan other = cm.getClanByName(args[2]);
+                if (own == null || !own.getLeader().equals(player.getUniqueId()) || other == null || own.equals(other)) {
+                    plugin.sendPrefixed(player, "&cFailed: must be clan leader and specify a valid target clan.");
+                    return;
+                }
+                own.getAllies().remove(other.getKey());
+                own.getWars().add(other.getKey());
+                cm.saveSync();
+                plugin.sendPrefixed(player, "&cDeclared war on &b" + other.getName() + "&c!");
             }
-            default -> plugin.sendPrefixed(player, "&cUsage: /element clan <create|invite|accept|leave|disband|ally|war|info>");
+            default -> plugin.sendPrefixed(player, "&cUsage: /element clan <create|invite|accept|leave|ally|war|info>");
         }
     }
 
