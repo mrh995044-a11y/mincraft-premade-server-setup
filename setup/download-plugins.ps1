@@ -125,7 +125,7 @@ $Jobs = @(
     @{ Label = "ViaVersion"; Get = { Get-GitHubAsset "ViaVersion/ViaVersion" "ViaVersion-[\d.]+\.jar" } },
     @{ Label = "ViaBackwards"; Get = { Get-GitHubAsset "ViaVersion/ViaBackwards" "ViaBackwards-[\d.]+\.jar" } },
     @{ Label = "ViaRewind"; Get = { Get-GitHubAsset "ViaVersion/ViaRewind" "ViaRewind-[\d.]+\.jar" } },
-    @{ Label = "AuthMeReloaded"; Get = { Get-GitHubAsset "AuthMe/AuthMeReloaded" "AuthMe-.*-Paper\.jar" } },
+    @{ Label = "AuthMeReloaded"; Get = { Get-GitHubAsset "AuthMe/AuthMeReloaded" "AuthMe-.*-Spigot-1\.21\.jar" } },
     @{ Label = "FastLogin"; Get = { @{ Name = "FastLoginBukkit.jar"; Url = "https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar" } } },
     @{ Label = "TAB"; Get = { Get-GitHubAsset "NEZNAMY/TAB" "TAB\.v[\d.]+\.jar" "Paper\.1\.20\.5" } },
     @{ Label = "DeluxeMenus"; Get = { Get-HangarJar "DeluxeMenus" } },

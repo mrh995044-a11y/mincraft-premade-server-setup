@@ -34,6 +34,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -89,12 +90,17 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
     private final Map<UUID, Integer> ratings = new ConcurrentHashMap<>();
     private final Map<UUID, Long> boostCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> portalCooldowns = new ConcurrentHashMap<>();
+    private FallbackAuthManager fallbackAuthManager;
 
     public LobbyFeatureManager(CyberBootstrapPlugin plugin) {
         this.plugin = plugin;
         this.actionKey = new NamespacedKey(plugin, "lobby_action");
         this.ratingsFile = new File(plugin.getDataFolder(), "ratings.yml");
         loadRatings();
+    }
+
+    public void setFallbackAuthManager(FallbackAuthManager fallbackAuthManager) {
+        this.fallbackAuthManager = fallbackAuthManager;
     }
 
     public Location getLobbySpawn() {
@@ -124,8 +130,8 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                 true));
 
         inv.setItem(1, makeLobbyItem(Material.BLAZE_POWDER, "elemental_warp",
-                "&6&lELEMENTAL SMP &8(&78 Elements&8)",
-                List.of("&7Jump straight into Elemental SMP!", "&7Pick Fire, Water, Earth, Air, Lightning, Ice,", "&7or unlock rare &eLight &7& &5Shadow&7!"),
+                "&6&lELEMENTAL SMP &8(&74 Elements + Shadow&8)",
+                List.of("&7Jump straight into Elemental SMP!", "&7Master &cFire&7, &bWater&7, &aEarth&7, &fAir&7,", "&7Upgrade Cores & hunt &5★ Shadow/Void&7!"),
                 true));
 
         inv.setItem(3, makeLobbyItem(Material.FEATHER, "cyber_wings",
@@ -192,11 +198,16 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                     AMPERSAND.deserialize("&7Welcome! Use &bCompass &7or &6NPCs &7to play &8· &e/rate ★"),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2200), Duration.ofMillis(500))
             ));
+        } else {
+            stripLobbyItemsIfOutsideLobby(player);
         }
         sendQuickActionChatBar(player);
     }
 
     private boolean isPlayerAuthenticated(Player player) {
+        if (fallbackAuthManager != null && fallbackAuthManager.isFallbackActive()) {
+            return fallbackAuthManager.isAuthenticated(player);
+        }
         if (!Bukkit.getPluginManager().isPluginEnabled("AuthMe")) {
             return true;
         }
@@ -210,11 +221,43 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         }
     }
 
+    public void stripLobbyItemsIfOutsideLobby(Player player) {
+        if (!player.isOnline() || isLobbyWorld(player.getWorld()) || player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack item = inv.getItem(i);
+            if (getLobbyAction(item) != null) {
+                inv.setItem(i, null);
+            }
+        }
+        ItemStack offhand = inv.getItemInOffHand();
+        if (getLobbyAction(offhand) != null) {
+            inv.setItemInOffHand(null);
+        }
+    }
+
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
         if (isLobbyWorld(player.getWorld())) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> equipLobbyHotbar(player), 4L);
+        } else {
+            stripLobbyItemsIfOutsideLobby(player);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> stripLobbyItemsIfOutsideLobby(player), 2L);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (event.getTo() == null || event.getTo().getWorld() == null) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!isLobbyWorld(event.getTo().getWorld())) {
+            stripLobbyItemsIfOutsideLobby(player);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> stripLobbyItemsIfOutsideLobby(player), 2L);
         }
     }
 
@@ -223,6 +266,8 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         Player player = event.getPlayer();
         if (isLobbyWorld(player.getWorld())) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> equipLobbyHotbar(player), 4L);
+        } else {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> stripLobbyItemsIfOutsideLobby(player), 2L);
         }
     }
 
@@ -270,10 +315,10 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             triggerPortalCooldown(player, () -> Bukkit.dispatchCommand(player, "menu"));
         } else if (bx == 23 && Math.abs(bz) <= 2) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "mv tp " + player.getName() + " elemental_smp"));
+                    Bukkit.dispatchCommand(player, "cyberwarp elemental_smp"));
         } else if (bx == -23 && Math.abs(bz) <= 2) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "mv tp " + player.getName() + " cyber_survival"));
+                    Bukkit.dispatchCommand(player, "cyberwarp cyber_survival"));
         }
     }
 
@@ -351,7 +396,7 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         switch (action) {
             case "game_selector" -> Bukkit.dispatchCommand(player, "menu");
             case "elemental_warp" ->
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "mv tp " + player.getName() + " elemental_smp");
+                    Bukkit.dispatchCommand(player, "cyberwarp elemental_smp");
             case "cyber_wings" -> activateCyberWings(player);
             case "goto_lobby" -> teleportToLobby(player);
             case "rate_server" -> openRateGui(player);

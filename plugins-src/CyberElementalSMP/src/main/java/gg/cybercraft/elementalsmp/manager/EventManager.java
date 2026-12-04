@@ -249,25 +249,22 @@ public final class EventManager {
     }
 
     private void awardConvergence(Player winner) {
-        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 2));
-        if (random.nextInt(4) == 0) {
-            String rare = random.nextBoolean() ? ItemManager.ID_LIGHT_CORE : ItemManager.ID_SHADOW_CORE;
-            giveOrDrop(winner, plugin.getItemManager().createItem(rare, 1));
-        }
+        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
+        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_REROLL, 1));
         deposit(winner, 10000.0);
         winner.playSound(winner.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
         broadcastEvent("&6&l★ CONVERGENCE WON! ★ &e" + winner.getName()
-                + " &fcaptured the Elemental Convergence for &a2x Core Fragments & $10,000&f!");
+                + " &fcaptured the Elemental Convergence for &61x Elemental Core, 1x Reroll Scroll & $10,000&f!");
     }
 
     private void awardHeist(Player winner) {
-        String rare = random.nextBoolean() ? ItemManager.ID_LIGHT_CORE : ItemManager.ID_SHADOW_CORE;
-        giveOrDrop(winner, plugin.getItemManager().createItem(rare, 1));
-        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_REROLL, 2));
+        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 2));
+        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_REROLL, 1));
+        giveOrDrop(winner, plugin.getItemManager().createItem(ItemManager.ID_TALISMAN, 1));
         deposit(winner, 25000.0);
         winner.playSound(winner.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.1f);
         broadcastEvent("&5&l★ ASTRAL HEIST WON! ★ &d" + winner.getName()
-                + " &fsurvived the heist and claimed a &eRare Core, 2x Rerollers & $25,000&f!");
+                + " &fsurvived the heist and claimed &62x Elemental Cores, 1x Reroll Scroll & $25,000&f!");
     }
 
     private void giveOrDrop(Player player, ItemStack stack) {

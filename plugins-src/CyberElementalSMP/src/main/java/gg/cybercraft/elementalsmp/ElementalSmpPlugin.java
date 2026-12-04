@@ -39,6 +39,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
     private EventManager eventManager;
     private AbilityService abilityService;
     private ElementGui elementGui;
+    private ElementListener elementListener;
     private Economy economy;
     private Set<String> enabledWorlds = Set.of();
 
@@ -48,9 +49,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
         reloadEnabledWorlds();
 
         if (!setupEconomy()) {
-            getLogger().severe("Vault economy provider not found! Disabling CyberElementalSMP.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
+            getLogger().warning("Vault economy provider not found yet - coin shop/upgrades inactive until Vault is present.");
         }
 
         this.dataManager = new PlayerDataManager(this);
@@ -69,6 +68,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
 
         this.abilityService = new AbilityService(this, cooldownManager, tempBlockManager);
         this.elementGui = new ElementGui(this);
+        this.elementListener = new ElementListener(this);
 
         ElementCommand executor = new ElementCommand(this);
         for (String cmdName : new String[]{"element", "cast"}) {
@@ -79,12 +79,14 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             }
         }
 
-        ElementListener listener = new ElementListener(this);
-        getServer().getPluginManager().registerEvents(listener, this);
+        getServer().getPluginManager().registerEvents(elementListener, this);
         getServer().getPluginManager().registerEvents(new GuiListener(this), this);
 
-        // Sky Temple portal swirl + Elemental Drop detector every 4 ticks (0.2s)
-        Bukkit.getScheduler().runTaskTimer(this, listener::tickSkyTempleAndDrops, 10L, 4L);
+        // Enforce 10,000 x 10,000 world border on elemental_smp shortly after worlds load
+        Bukkit.getScheduler().runTaskLater(this, this::applyWorldBorder, 40L);
+
+        // Wilderness drop landing ticker every 4 ticks (0.2s)
+        Bukkit.getScheduler().runTaskTimer(this, elementListener::tickSkyTempleAndDrops, 10L, 4L);
 
         // Passive loop every 20 ticks (1s)
         Bukkit.getScheduler().runTaskTimer(this, () -> {
@@ -96,7 +98,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             }
         }, 20L, 20L);
 
-        // Lightweight Mana regen & ActionBar HUD every 10 ticks (0.5s)
+        // Mana regen & ActionBar HUD every 10 ticks (0.5s)
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (isEnabledWorld(player.getWorld())) {
@@ -106,7 +108,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             }
         }, 10L, 10L);
 
-        getLogger().info("CyberElementalSMP (8 Elements, 24 Skills, Recipes, Clans & Events) enabled for: " + enabledWorlds);
+        getLogger().info("CyberElementalSMP (Fire/Water/Earth/Air + 1-of-1 Shadow/Void) enabled for: " + enabledWorlds);
     }
 
     @Override
@@ -131,6 +133,15 @@ public final class ElementalSmpPlugin extends JavaPlugin {
         }
     }
 
+    private void applyWorldBorder() {
+        double size = getConfig().getDouble("rules.world-border-size", 10000.0);
+        World smp = Bukkit.getWorld("elemental_smp");
+        if (smp != null && size > 0) {
+            smp.getWorldBorder().setCenter(0.0, 0.0);
+            smp.getWorldBorder().setSize(size);
+        }
+    }
+
     private boolean setupEconomy() {
         if (getServer().getPluginManager().getPlugin("Vault") == null) {
             return false;
@@ -146,6 +157,10 @@ public final class ElementalSmpPlugin extends JavaPlugin {
     public void reloadPluginConfig() {
         reloadConfig();
         reloadEnabledWorlds();
+        applyWorldBorder();
+        if (itemManager != null) {
+            itemManager.registerRecipes();
+        }
     }
 
     private void reloadEnabledWorlds() {
@@ -184,5 +199,6 @@ public final class ElementalSmpPlugin extends JavaPlugin {
     public EventManager getEventManager() { return eventManager; }
     public AbilityService getAbilityService() { return abilityService; }
     public ElementGui getElementGui() { return elementGui; }
+    public ElementListener getElementListener() { return elementListener; }
     public @Nullable Economy getEconomy() { return economy; }
 }

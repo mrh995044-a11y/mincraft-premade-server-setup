@@ -12,12 +12,13 @@ public final class PlayerData {
 
     private final UUID uuid;
     private volatile @Nullable Element element;
-    private volatile int level;
+    private volatile int level; // Elemental Core Tier: 1..3
     private volatile int rerollTokens;
     private volatile long chosenAt;
     private volatile int kills;
     private volatile int deaths;
     private volatile boolean receivedCodex;
+    private volatile boolean graceInitialized;
     private volatile long graceUntilMillis;
     private volatile int questMobKills;
     private volatile int questOresMined;
@@ -28,9 +29,7 @@ public final class PlayerData {
     private final Set<Element> unlockedElements = Collections.synchronizedSet(EnumSet.noneOf(Element.class));
     private final Set<Element> masteredElements = Collections.synchronizedSet(EnumSet.noneOf(Element.class));
 
-    // Runtime transient state
     private volatile double mana = 100.0;
-    private volatile int meleeHitCounter = 0;
 
     public PlayerData(UUID uuid, @Nullable Element element, int level, int rerollTokens, long chosenAt) {
         this.uuid = uuid;
@@ -78,6 +77,9 @@ public final class PlayerData {
     public boolean hasReceivedCodex() { return receivedCodex; }
     public void setReceivedCodex(boolean receivedCodex) { this.receivedCodex = receivedCodex; }
 
+    public boolean isGraceInitialized() { return graceInitialized; }
+    public void setGraceInitialized(boolean graceInitialized) { this.graceInitialized = graceInitialized; }
+
     public long getGraceUntilMillis() { return graceUntilMillis; }
     public void setGraceUntilMillis(long graceUntilMillis) { this.graceUntilMillis = Math.max(0L, graceUntilMillis); }
     public long getRemainingGraceMillis() {
@@ -86,14 +88,15 @@ public final class PlayerData {
     }
 
     public boolean hasUnlocked(Element el) {
-        if (!el.isRare()) {
+        if (el == null) return false;
+        if (!el.isMythic()) {
             return true;
         }
         return unlockedElements.contains(el);
     }
 
     public void unlockElement(Element el) {
-        if (el != null && el.isRare()) {
+        if (el != null && el.isMythic()) {
             unlockedElements.add(el);
         }
     }
@@ -107,15 +110,6 @@ public final class PlayerData {
     public void markMastered(Element el) {
         if (el != null) {
             masteredElements.add(el);
-        }
-    }
-
-    public boolean hasMasteredAllBase() {
-        synchronized (masteredElements) {
-            return masteredElements.contains(Element.FIRE)
-                    && masteredElements.contains(Element.WATER)
-                    && masteredElements.contains(Element.EARTH)
-                    && masteredElements.contains(Element.AIR);
         }
     }
 
@@ -148,9 +142,4 @@ public final class PlayerData {
 
     public double getMana() { return mana; }
     public void setMana(double mana) { this.mana = Math.max(0.0, mana); }
-
-    public int nextMeleeHit() {
-        meleeHitCounter = (meleeHitCounter + 1) % 1200;
-        return meleeHitCounter;
-    }
 }

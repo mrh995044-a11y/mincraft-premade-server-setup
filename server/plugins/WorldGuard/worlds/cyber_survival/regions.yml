@@ -27,6 +27,7 @@ regions:
       fall-damage: deny
       mob-spawning: deny
       interact: allow
+      use: allow
       chest-access: deny
       tnt: deny
       feed-delay: 3

@@ -6,146 +6,119 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 public enum Element {
-    FIRE("fire", "&c&lFIRE", "&c", Material.FIRE_CHARGE, false,
-            "Ember Skin", "Permanent Fire Resistance; melee hits ignite enemies for 3s (+ auto-smelt ores)",
-            "Flame Burst", "Explosive fire ring around you knocking back & igniting nearby foes",
-            "Fire Dash", "Blaze forward in a trail of flames damaging & igniting enemies in path",
-            "Volcanic Meteor", "Hurl a massive meteor fireball that detonates & rains molten lava briefly",
-            "Aquatic Vulnerability", "+25% damage taken & -20% damage dealt while submerged or in rain"),
+    FIRE("fire", "&c&lFIRE", "&c", Material.BLAZE_POWDER, false,
+            "Ember Forge", "Permanent Fire Resistance, Auto-Smelt Ores & Melee Fire Aspect",
+            "Fire Aspect & Auto-Smelt", "Melee strikes ignite targets; iron/gold/copper ores auto-smelt",
+            "Fireball Blast", "Launch an explosive fireball (15s CD)",
+            "Inferno Dash", "Blaze forward leaving a scorching flame trail (22s CD)",
+            "Aquatic Vulnerability", "+20% damage taken while submerged or in rain"),
 
     WATER("water", "&b&lWATER", "&b", Material.HEART_OF_THE_SEA, false,
-            "Oceanic Grace", "Permanent Water Breathing, Dolphin's Grace & Conduit Power in water or rain",
-            "Water Beam", "High-pressure hydro laser dealing heavy knockback & extinguishing fires",
-            "Bubble Shield", "Encase yourself in a water barrier (Resistance III + Regeneration II for 5s)",
-            "Tsunami Wave", "Summon a surging tidal wave that traps, drowns & crushes enemies",
-            "Desiccation", "+30% Mana cost & +20% fire/lightning dmg taken in the Nether or while burning"),
+            "Oceanic Flow", "Permanent Dolphin's Grace & Water Breathing",
+            "Riptide Surge", "Left-click Relic in water or rain to launch forward",
+            "Tidal Wave", "Knock back enemies & heal allies within 5 blocks (20s CD)",
+            "Prison of Ice", "Encase nearby foes in temporary Packed Ice for 3s (28s CD)",
+            "Nether Heat", "+20% mana cost inside the Nether"),
 
-    EARTH("earth", "&a&lEARTH", "&a", Material.GRASS_BLOCK, false,
-            "Tectonic Body", "Permanent Haste I, +2 Bonus Hearts (+4 HP), and 15% Knockback Resistance",
-            "Boulder Toss", "Rip a giant boulder from the earth and hurl it at high speed",
-            "Seismic Slam", "Leap & slam the earth creating a shockwave that launches & slows enemies",
-            "Tectonic Domain", "Raise protective obsidian/stone walls & trap nearby enemies in a pit",
-            "Heavy Burden", "-15% dmg vs airborne targets & slight drag in deep water"),
+    EARTH("earth", "&a&lEARTH", "&a", Material.EMERALD_BLOCK, false,
+            "Stonebound Titan", "+2 Max Hearts (+4 HP), Haste I underground & stone/dirt landing immunity",
+            "Tectonic Landing", "Immune to kinetic/fall damage when landing on stone or dirt",
+            "Seismic Slam", "Launch nearby enemies & deal 6 armor-piercing damage (18s CD)",
+            "Bedrock Skin", "Gain Resistance II for 6 seconds (30s CD)",
+            "Airborne Penalty", "-10% damage vs flying targets"),
 
-    AIR("air", "&f&lAIR", "&f", Material.FEATHER, false,
-            "Windborne", "Complete Fall Damage immunity + permanent Speed I",
-            "Wind Gust", "Compressed air blast launching you skyward or blasting enemies back",
-            "Tornado Dash", "Transform into a rapid wind vortex with brief invulnerability (1.5s)",
-            "Suffocation Sphere", "Create a vacuum dome pulling targets in, suffocating & slamming them down",
-            "Grounded Fragility", "+20% dmg taken from Earth/Maces & -15% dmg deep underground (Y<32)"),
+    AIR("air", "&f&lAIR", "&f", Material.WIND_CHARGE, false,
+            "Skywalker", "Permanent Speed I & complete Fall Damage immunity",
+            "Double Jump", "Press jump in midair to leap skyward (3s CD)",
+            "Wind Gust", "Propel yourself upward or blast enemies backward (12s CD)",
+            "Suffocate", "Inflict Levitation & Blindness on nearby target for 3s (25s CD)",
+            "Subterranean Drag", "-10% ability damage deep underground (Y < 16)"),
 
-    LIGHTNING("lightning", "&e&lLIGHTNING", "&e", Material.LIGHTNING_ROD, true,
-            "Storm Surge", "Permanent Speed II; crits & 20% of hits call down a lightning strike",
-            "Lightning Bolt", "Strike the targeted block or enemy with a direct bolt of lightning",
-            "Thunder Step", "Teleport up to 15 blocks forward in an electric flash shocking nearby foes",
-            "Storm Call", "Summon a localized thunderstorm repeatedly striking enemies within 12 blocks",
-            "Grounding Earth", "+25% dmg taken from Earth/Ice; Thunder Step blocked inside cobwebs"),
-
-    ICE("ice", "&3&lICE", "&3", Material.BLUE_ICE, true,
-            "Permafrost Heart", "Freeze immunity + Resistance I on snow/ice; crouch over water for ice path",
-            "Glacial Lance", "20b piercing ice spear (Slowness II + heavy freeze)",
-            "Cryo Prison", "Encase foes in a temporary Packed Ice dome for 3.5s",
-            "Absolute Zero", "7b blizzard storm (Slowness III, Mining Fatigue + Absorption)",
-            "Thermal Melt", "+30% Fire damage taken; Cryo domes melt faster in the Nether"),
-
-    LIGHT("light", "&e&l★ LIGHT ★", "&e", Material.NETHER_STAR, true,
-            "Solar Halo", "Night Vision + Regen I in bright daylight + +35% dmg vs Undead",
-            "Prism Ray", "18b golden laser piercing targets + Glowing (5s)",
-            "Sanctuary Pulse", "Heal caster & clan allies while blinding nearby enemies",
-            "Dawnbreaker Nova", "Radiant beacon pillar + Blindness + Resistance I & Speed II",
-            "Eclipse Vulnerability", "+25% damage taken from Shadow in darkness"),
-
-    SHADOW("shadow", "&5&l★ SHADOW ★", "&5", Material.ECHO_SHARD, true,
-            "Umbral Veil", "Night Vision + Stealth Invisibility sneaking in low light; hits inflict Blindness + Wither",
-            "Shadow Step", "Teleport directly behind the nearest enemy within 15 blocks",
-            "Dark Tendrils", "Root nearby enemies in dark tendrils and drain their health to heal yourself",
-            "Void Banishment", "Unleash a dark shockwave dealing true damage & silencing enemy abilities (10s)",
-            "Solar Burn", "+25% damage taken from Light & -10% dmg in bright noon sun");
+    SHADOW("shadow", "&5&l★ SHADOW / VOID ★", "&5", Material.DRAGON_EGG, true,
+            "Void Sovereign (1-of-1)", "Night Vision, Speed I & steals 1 Core Tier from defeated players",
+            "Shadow Step", "Teleport behind target or forward with brief Invisibility (12s CD)",
+            "Void Pulse", "Unleash dark shockwave blinding & draining nearby enemies (18s CD)",
+            "Abyssal Banish", "Empower strikes, silence abilities & siphon health on kill (28s CD)",
+            "Mythic Uniqueness", "Only 1 player on the server can hold Shadow / Void");
 
     private final String configKey;
     private final String coloredName;
     private final String colorCode;
     private final Material icon;
-    private final boolean rare;
+    private final boolean mythic;
     private final String passiveName;
     private final String passiveDesc;
-    private final String skill1Name;
-    private final String skill1Desc;
-    private final String skill2Name;
-    private final String skill2Desc;
-    private final String skill3Name;
-    private final String skill3Desc;
-    private final String weaknessName;
-    private final String weaknessDesc;
+    private final String tier1Name;
+    private final String tier1Desc;
+    private final String tier2Name;
+    private final String tier2Desc;
+    private final String tier3Name;
+    private final String tier3Desc;
+    private final String noteTitle;
+    private final String noteDesc;
 
-    Element(String configKey, String coloredName, String colorCode, Material icon, boolean rare,
+    Element(String configKey, String coloredName, String colorCode, Material icon, boolean mythic,
             String passiveName, String passiveDesc,
-            String skill1Name, String skill1Desc,
-            String skill2Name, String skill2Desc,
-            String skill3Name, String skill3Desc,
-            String weaknessName, String weaknessDesc) {
+            String tier1Name, String tier1Desc,
+            String tier2Name, String tier2Desc,
+            String tier3Name, String tier3Desc,
+            String noteTitle, String noteDesc) {
         this.configKey = configKey;
         this.coloredName = coloredName;
         this.colorCode = colorCode;
         this.icon = icon;
-        this.rare = rare;
+        this.mythic = mythic;
         this.passiveName = passiveName;
         this.passiveDesc = passiveDesc;
-        this.skill1Name = skill1Name;
-        this.skill1Desc = skill1Desc;
-        this.skill2Name = skill2Name;
-        this.skill2Desc = skill2Desc;
-        this.skill3Name = skill3Name;
-        this.skill3Desc = skill3Desc;
-        this.weaknessName = weaknessName;
-        this.weaknessDesc = weaknessDesc;
+        this.tier1Name = tier1Name;
+        this.tier1Desc = tier1Desc;
+        this.tier2Name = tier2Name;
+        this.tier2Desc = tier2Desc;
+        this.tier3Name = tier3Name;
+        this.tier3Desc = tier3Desc;
+        this.noteTitle = noteTitle;
+        this.noteDesc = noteDesc;
     }
 
     public String getConfigKey() { return configKey; }
     public String getColoredName() { return coloredName; }
     public String getColorCode() { return colorCode; }
     public Material getIcon() { return icon; }
-    public boolean isRare() { return rare; }
-    public boolean isBaseStarter() { return !rare; }
+    public boolean isRare() { return mythic; }
+    public boolean isMythic() { return mythic; }
+    public boolean isBaseStarter() { return !mythic; }
     public String getPassiveName() { return passiveName; }
     public String getPassiveDesc() { return passiveDesc; }
-    public String getPassive1Name() { return passiveName; }
-    public String getPassive1Desc() { return passiveDesc; }
-    public String getSkill1Name() { return skill1Name; }
-    public String getSkill1Desc() { return skill1Desc; }
-    public String getSkill2Name() { return skill2Name; }
-    public String getSkill2Desc() { return skill2Desc; }
-    public String getSkill3Name() { return skill3Name; }
-    public String getSkill3Desc() { return skill3Desc; }
-    public String getWeaknessName() { return weaknessName; }
-    public String getWeaknessDesc() { return weaknessDesc; }
+    public String getPassiveSummary() { return passiveName; }
+    public String getWeaknessName() { return noteTitle; }
+    public String getWeaknessDesc() { return noteDesc; }
 
-    public String getSkillName(int slot) {
-        return switch (slot) {
-            case 2 -> skill2Name;
-            case 3 -> skill3Name;
-            default -> skill1Name;
+    public String getSkillName(int tier) {
+        return switch (tier) {
+            case 2 -> tier2Name;
+            case 3 -> tier3Name;
+            default -> tier1Name;
         };
     }
 
-    public String getSkillDesc(int slot) {
-        return switch (slot) {
-            case 2 -> skill2Desc;
-            case 3 -> skill3Desc;
-            default -> skill1Desc;
+    public String getSkillDesc(int tier) {
+        return switch (tier) {
+            case 2 -> tier2Desc;
+            case 3 -> tier3Desc;
+            default -> tier1Desc;
         };
-    }
-
-    public String getPassiveSummary() {
-        return passiveName;
     }
 
     public static @Nullable Element fromString(@Nullable String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
         }
+        String normalized = raw.trim().toUpperCase(Locale.ROOT);
+        if ("VOID".equals(normalized) || "SHADOW_VOID".equals(normalized)) {
+            return SHADOW;
+        }
         try {
-            return Element.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+            return Element.valueOf(normalized);
         } catch (IllegalArgumentException ignored) {
             return null;
         }

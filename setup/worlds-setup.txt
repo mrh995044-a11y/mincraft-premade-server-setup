@@ -171,7 +171,7 @@ mv modify pvp_elytra set hunger false
 mvb set cyber_survival 5000
 mvb set cyber_survival_nether 2000
 mvb set cyber_survival_the_end 2000
-mvb set elemental_smp 3500
+mvb set elemental_smp 5000
 mvb set elemental_smp_nether 1500
 mvb set elemental_smp_the_end 1500
 mvb set world 300
@@ -190,7 +190,7 @@ mvb set pvp_elytra 400
 #   execute in minecraft:pvp_mace          run worldborder set 600
 #   execute in minecraft:pvp_spear         run worldborder set 600
 #   execute in minecraft:pvp_elytra        run worldborder set 800
-#   execute in minecraft:elemental_smp     run worldborder set 7000
+#   execute in minecraft:elemental_smp     run worldborder set 10000
 #   execute in minecraft:elemental_smp_nether  run worldborder set 3000
 #   execute in minecraft:elemental_smp_the_end run worldborder set 3000
 

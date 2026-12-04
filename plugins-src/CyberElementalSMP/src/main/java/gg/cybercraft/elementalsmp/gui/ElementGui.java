@@ -5,6 +5,7 @@ import gg.cybercraft.elementalsmp.data.PlayerData;
 import gg.cybercraft.elementalsmp.manager.ClanManager;
 import gg.cybercraft.elementalsmp.manager.ItemManager;
 import gg.cybercraft.elementalsmp.model.Element;
+import gg.cybercraft.elementalsmp.service.AbilityService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -17,6 +18,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public final class ElementGui {
 
@@ -28,37 +30,38 @@ public final class ElementGui {
 
     public void openSelectGui(Player player, boolean rerollMode) {
         String titleRaw = rerollMode
-                ? "&b&lCYBER&d&lCRAFT &8» &dSwapper / Reroll"
-                : "&b&lCYBER&d&lCRAFT &8» &6Choose Your Element";
+                ? "&b&lCYBER&d&lCRAFT &8» &bReroll Scroll"
+                : "&b&lCYBER&d&lCRAFT &8» &6Elemental Sanctuary";
         GuiHolder holder = new GuiHolder(GuiHolder.GuiType.SELECT, rerollMode);
         Inventory inv = Bukkit.createInventory(holder, 45, plugin.color(titleRaw));
         holder.setInventory(inv);
         fillBorder(inv);
 
-        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-        inv.setItem(4, makeItem(Material.NETHER_STAR, "&d&l★ RANDOM ELEMENT ROLL ★",
-                List.of("&7Roll one of the 4 Base Elements:",
+        inv.setItem(4, makeItem(Material.PAPER, "&b&l★ ROLL RANDOM ELEMENT ★",
+                List.of("&7Randomly roll one of the 4 Base Elements:",
                         " &cFire &8· &bWater &8· &aEarth &8· &fAir",
+                        "&aKeeps your current Core Tier!",
                         "",
-                        "&d&lCLICK TO RANDOMLY ROLL!"), true));
+                        rerollMode ? "&b&lCLICK TO REROLL NOW!" : "&eAssigned randomly on entry!"), true));
 
-        // 4 Base Elements
-        inv.setItem(10, buildElementChoice(Element.FIRE, true));
-        inv.setItem(12, buildElementChoice(Element.WATER, true));
-        inv.setItem(14, buildElementChoice(Element.EARTH, true));
-        inv.setItem(16, buildElementChoice(Element.AIR, true));
+        inv.setItem(10, buildElementPreview(Element.FIRE));
+        inv.setItem(12, buildElementPreview(Element.WATER));
+        inv.setItem(14, buildElementPreview(Element.EARTH));
+        inv.setItem(16, buildElementPreview(Element.AIR));
 
-        // 4 Rare / Secret Elements
-        inv.setItem(28, buildElementChoice(Element.LIGHTNING, data.hasUnlocked(Element.LIGHTNING)));
-        inv.setItem(30, buildElementChoice(Element.ICE, data.hasUnlocked(Element.ICE)));
-        inv.setItem(32, buildElementChoice(Element.LIGHT, data.hasUnlocked(Element.LIGHT)));
-        inv.setItem(34, buildElementChoice(Element.SHADOW, data.hasUnlocked(Element.SHADOW)));
+        UUID shadowHolder = plugin.getDataManager().findShadowHolderExcept(null);
+        String holderName = shadowHolder != null ? Bukkit.getOfflinePlayer(shadowHolder).getName() : null;
+        inv.setItem(31, makeItem(Material.DRAGON_EGG, "&5&l★ SHADOW / VOID &8(&d1-of-1 MYTHIC&8)", List.of(
+                "&7Hidden Unique Mythic Element",
+                "&7Status &8» " + (holderName == null ? "&a&lUNCLAIMED!" : "&cHeld by &f" + holderName),
+                "&7Craft &8» &dDragon Egg + Nether Star + 4 Elemental Cores",
+                "&7Power &8» &5Shadow Step &7+ Steals 1 Tier from defeated players!"
+        ), shadowHolder == null));
 
         inv.setItem(36, makeItem(Material.RED_BED, "&c&l◀ RETURN TO HOME LOBBY",
                 List.of("&7Teleport back to Main Cyber-Lobby (/lobby)"), false));
-        inv.setItem(40, makeItem(Material.BOOK, "&e&lVIEW CUSTOM RECIPES",
-                List.of("&7Craft Elemental Swapper, Essence,", "&7Lightning/Ice/Light & Shadow Cores!"),
-                false));
+        inv.setItem(40, makeItem(Material.CRAFTING_TABLE, "&e&lVIEW CRAFTING RECIPES",
+                List.of("&7Reroll Scroll · Shadow / Void Mythic Relic · Mana Crystal"), false));
 
         player.openInventory(inv);
     }
@@ -74,6 +77,7 @@ public final class ElementGui {
         double maxMana = plugin.getAbilityService().getMaxMana(player, data);
         double regen = plugin.getAbilityService().getManaRegenPerSecond(player, data);
         ClanManager.Clan clan = plugin.getClanManager().getClanOf(player.getUniqueId());
+        long graceMs = data.getRemainingGraceMillis();
 
         GuiHolder holder = new GuiHolder(GuiHolder.GuiType.MAIN, false);
         Inventory inv = Bukkit.createInventory(holder, 45, plugin.color("&b&lCYBER&d&lCRAFT &8» &6Elemental SMP"));
@@ -81,69 +85,67 @@ public final class ElementGui {
         fillBorder(inv);
 
         List<String> infoLore = new ArrayList<>();
-        infoLore.add("&7Tier &8» &e" + level + "&7/&e3 &8| &7Mana &8» &b" + (int) maxMana + " &8(&a+" + String.format("%.1f", regen) + "/s&8)");
+        infoLore.add("&7Core Tier &8» &eTier " + level + "&7/&e3 &8(" + level + " Cores)");
+        infoLore.add("&7Mana &8» &b" + (int) maxMana + " &8(&a+" + String.format("%.1f", regen) + "/s&8)");
         infoLore.add("&7K/D &8» &a" + data.getKills() + " &7Kills &8/ &c" + data.getDeaths() + " &7Deaths");
-        infoLore.add("&7Mastered Base &8» &e" + countMasteredBase(data) + "&7/&e4 &8(Master all 4 → &5Shadow&8)");
-        infoLore.add("&7Nation/Clan &8» " + (clan == null ? "&7None (/element clan)" : "&b[" + clan.getTag() + "] " + clan.getName()));
+        infoLore.add("&7PvP Grace &8» " + (graceMs > 0L ? "&a" + AbilityService.formatDuration(graceMs) + " left" : "&cInactive"));
+        infoLore.add("&7Clan &8» " + (clan == null ? "&7None (/element clan)" : "&b[" + clan.getTag() + "] " + clan.getName()));
         infoLore.add("");
         infoLore.add("&b&lPASSIVE &8» &f" + el.getPassiveName());
         infoLore.add(" &8• &7" + el.getPassiveDesc());
-        infoLore.add("");
-        infoLore.add("&c&lWEAKNESS &8» &f" + el.getWeaknessName());
-        infoLore.add(" &8• &7" + el.getWeaknessDesc());
         inv.setItem(4, makeItem(el.getIcon(), el.getColoredName() + " &8(&fTier " + level + "&8)", infoLore, true));
 
-        inv.setItem(19, buildSkillCard(el, 1, level, "Right-Click Empty / /cast 1"));
-        inv.setItem(20, buildSkillCard(el, 2, level, "Shift + Right-Click / /cast 2"));
-        inv.setItem(21, buildSkillCard(el, 3, level, "Press F (Swap Hand) / /cast 3"));
+        inv.setItem(19, buildSkillCard(el, 1, level, "Passive / Left-Click Relic"));
+        inv.setItem(20, buildSkillCard(el, 2, level, "Right-Click / /cast 2"));
+        inv.setItem(21, buildSkillCard(el, 3, level, "Sneak+Right-Click / F / /cast 3"));
 
-        inv.setItem(23, makeItem(Material.MAGMA_CREAM, "&a&lUPGRADE ESSENCE TIER", List.of(
-                "&7Upgrade Tier 1 → Tier 2 → Tier 3",
-                "&7Pay with &61x Elemental Essence &7(or Vault Money)!",
+        inv.setItem(23, makeItem(Material.MAGMA_CREAM, "&6&lUPGRADE CORES (TIER 1–3)", List.of(
+                "&7Kill players to drop &6Elemental Cores&7!",
+                "&7Right-click a Core (or click here) to upgrade:",
+                " &8• &eTier 1 → Tier 2 &8(1 Core)",
+                " &8• &dTier 2 → Tier 3 &8(1 Core)",
                 "",
-                "&a&lCLICK TO OPEN UPGRADES"
+                "&a&lCLICK TO VIEW UPGRADES"
         ), false));
 
-        double tokenPrice = plugin.getConfig().getDouble("economy.reroll-token-price", 15000.0);
-        inv.setItem(24, makeItem(Material.NETHER_STAR, "&d&lSWAPPER & MANA SHOP", List.of(
-                "&7Buy Elemental Swappers (&a" + plugin.formatMoney(tokenPrice) + "&7)",
-                "&7or instant Mana Crystals!",
+        inv.setItem(24, makeItem(Material.NETHER_STAR, "&d&lSMP SHOP", List.of(
+                "&7Purchase Mana Crystals or Reroll Scrolls",
+                "&7using Economy Coins (/balance).",
                 "",
                 "&d&lCLICK TO OPEN SHOP"
         ), false));
 
-        inv.setItem(25, makeItem(Material.CRAFTING_TABLE, "&e&lCUSTOM RECIPES (8)", List.of(
-                "&7View 3x3 crafting recipes for:",
-                " &8• &dElemental Swapper  &8• &6Elemental Essence",
-                " &8• &eLightning/Light   &8• &5Shadow Core",
+        inv.setItem(25, makeItem(Material.CRAFTING_TABLE, "&e&lCRAFTING RECIPES", List.of(
+                "&7View recipes for:",
+                " &8• &bReroll Scroll &7(4 Diamond Blocks + 4 Blaze Rods + Heart of Sea)",
+                " &8• &5Shadow / Void 1-of-1 &7(Dragon Egg + Nether Star + 4 Cores)",
                 "",
                 "&e&lCLICK TO VIEW RECIPES"
         ), false));
 
-        int heldTokens = plugin.getItemManager().countCustomItems(player, ItemManager.ID_REROLL);
-        int totalTokens = heldTokens + data.getRerollTokens();
-        inv.setItem(31, makeItem(Material.AMETHYST_SHARD, "&e&lUSE ELEMENTAL SWAPPER", List.of(
-                "&7Available Swappers &8» &f" + totalTokens,
-                "&7Switch or Random-Roll your Element.",
+        int scrolls = plugin.getItemManager().countCustomItems(player, ItemManager.ID_REROLL) + data.getRerollTokens();
+        inv.setItem(31, makeItem(Material.PAPER, "&b&lUSE REROLL SCROLL", List.of(
+                "&7Owned Scrolls &8» &f" + scrolls,
+                "&7Randomly rolls a new Starter Element",
+                "&awhile preserving your Tier " + level + " Cores!",
                 "",
-                totalTokens > 0 ? "&e&lCLICK TO SWAP ELEMENT" : "&cCraft or buy an Elemental Swapper!"
-        ), totalTokens > 0));
+                scrolls > 0 ? "&b&lCLICK TO REROLL" : "&cCraft a Reroll Scroll or /element shop!"
+        ), scrolls > 0));
 
         inv.setItem(36, makeItem(Material.RED_BED, "&c&l◀ RETURN TO HOME LOBBY", List.of(
                 "&7Teleport back to Main Cyber-Lobby (/lobby)"
         ), false));
 
-        inv.setItem(39, makeItem(Material.EXPERIENCE_BOTTLE, "&6&lELEMENTAL QUESTS", List.of(
-                "&7Slay 20 Mobs, Mine 32 Ores, Cast 25 Skills",
-                "&7Earn &6Elemental Essence &7through PvE!",
-                "",
-                "&6&lCLICK TO OPEN QUESTS"
+        inv.setItem(39, makeItem(Material.EXPERIENCE_BOTTLE, "&6&lWILDERNESS RTP & QUESTS", List.of(
+                "&7Click to check PvE Quests & Grace status",
+                "&7Or run &b/element rtp &7to launch into Wilderness!"
         ), false));
 
-        inv.setItem(41, makeItem(Material.BEACON, "&b&lEVENTS & RULES", List.of(
-                "&7Live Event &8» " + plugin.getEventManager().getStatusSummary(),
-                "&7Grace &8» &a15m PvP Protection after Drop (/element grace)",
-                "&7Death Penalty &8» &c-1 Essence Tier + drops 1 Essence"
+        inv.setItem(41, makeItem(Material.BEACON, "&b&lSMP RULES & BORDER", List.of(
+                "&7World Border &8» &f10,000 × 10,000",
+                "&7Combat Tag &8» &c15s (Logout = Instant Death + Core Drop)",
+                "&7PvP Restrictions &8» &eNo Off-Hand Totems · 10s Pearl CD · No Anchor PvP",
+                "&7Grace Period &8» &a48h Initial PvP Protection (/element grace off)"
         ), plugin.getEventManager().isActive()));
 
         player.openInventory(inv);
@@ -157,23 +159,23 @@ public final class ElementGui {
         }
         Element element = data.getElement();
         int currentLevel = data.getLevel();
-        int essence = plugin.getItemManager().countCustomItems(player, ItemManager.ID_CORE_FRAGMENT);
+        int cores = plugin.getItemManager().countCustomItems(player, ItemManager.ID_CORE_FRAGMENT);
 
         GuiHolder holder = new GuiHolder(GuiHolder.GuiType.UPGRADE, false);
-        Inventory inv = Bukkit.createInventory(holder, 27, plugin.color("&b&lELEMENT &8» &aTiers &8(&6Essence: " + essence + "&8)"));
+        Inventory inv = Bukkit.createInventory(holder, 27, plugin.color("&b&lELEMENT &8» &6Cores: " + cores + " &8(Tier " + currentLevel + "/3)"));
         holder.setInventory(inv);
         fillBorder(inv);
 
-        inv.setItem(11, buildTierItem(element, 1, currentLevel, 0.0, 0));
-        inv.setItem(13, buildTierItem(element, 2, currentLevel, plugin.getUpgradeCost(2), 1));
-        inv.setItem(15, buildTierItem(element, 3, currentLevel, plugin.getUpgradeCost(3), 1));
+        inv.setItem(11, buildTierItem(element, 1, currentLevel));
+        inv.setItem(13, buildTierItem(element, 2, currentLevel));
+        inv.setItem(15, buildTierItem(element, 3, currentLevel));
         inv.setItem(22, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
 
         player.openInventory(inv);
     }
 
     public void openShopGui(Player player) {
-        double price = plugin.getConfig().getDouble("economy.reroll-token-price", 15000.0);
+        double price = plugin.getConfig().getDouble("economy.reroll-token-price", 25000.0);
         double manaPrice = plugin.getConfig().getDouble("economy.mana-crystal-price", 2500.0);
         double bal = plugin.getEconomy() != null ? plugin.getEconomy().getBalance(player) : 0.0;
 
@@ -182,8 +184,8 @@ public final class ElementGui {
         holder.setInventory(inv);
         fillBorder(inv);
 
-        inv.setItem(11, makeItem(Material.NETHER_STAR, "&d&lBUY ELEMENTAL SWAPPER", List.of(
-                "&7Receive 1 physical Elemental Swapper",
+        inv.setItem(11, makeItem(Material.PAPER, "&b&lBUY REROLL SCROLL", List.of(
+                "&7Receive 1 physical Reroll Scroll",
                 "&7Cost &8» &a" + plugin.formatMoney(price),
                 "&7Your Balance &8» &f" + plugin.formatMoney(bal),
                 "",
@@ -198,12 +200,12 @@ public final class ElementGui {
                 "&b&lCLICK TO PURCHASE"
         ), true));
 
-        inv.setItem(15, makeItem(Material.TOTEM_OF_UNDYING, "&d&lBUY & SWAP NOW", List.of(
+        inv.setItem(15, makeItem(Material.NETHER_STAR, "&d&lBUY & REROLL NOW", List.of(
                 "&7Pay &a" + plugin.formatMoney(price) + " &7to immediately",
-                "&7swap or random-roll your Element.",
+                "&7roll a random Starter Element (keeps Core Tier).",
                 "&7Your Balance &8» &f" + plugin.formatMoney(bal),
                 "",
-                "&d&lCLICK TO BUY & SWAP"
+                "&d&lCLICK TO BUY & REROLL"
         ), false));
 
         inv.setItem(22, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
@@ -216,69 +218,34 @@ public final class ElementGui {
         holder.setInventory(inv);
         fillBorder(inv);
 
-        inv.setItem(10, makeItem(Material.NETHER_STAR, "&d&lELEMENTAL SWAPPER", List.of(
-                "&7Swap or Random-Roll your Element!",
-                "&b&l3x3 RECIPE:",
-                " &f[Diamond ] [ Netherite ] [Diamond ]",
-                " &f[Amethyst] [Dragon Brth] [Amethyst]",
-                " &f[Diamond ] [ Netherite ] [Diamond ]"
+        inv.setItem(11, makeItem(Material.PAPER, "&b&lREROLL SCROLL", List.of(
+                "&7Reassigns random Starter Element (keeps Tier!)",
+                "&e&l3x3 CRAFTING RECIPE:",
+                " &f[Diamond Blk] [ Blaze Rod  ] [Diamond Blk]",
+                " &f[ Blaze Rod ] [Heart of Sea] [ Blaze Rod ]",
+                " &f[Diamond Blk] [ Blaze Rod  ] [Diamond Blk]"
         ), true));
 
-        inv.setItem(12, makeItem(Material.PRISMARINE_CRYSTALS, "&b&lMANA CRYSTAL (x2)", List.of(
-                "&7Restores &b+60 Mana &7on right-click.",
-                "&b&l3x3 RECIPE:",
-                " &f[ Lapis  ] [Glowstone  ] [ Lapis  ]",
-                " &f[Glowst. ] [ Amethyst  ] [Glowst. ]",
-                " &f[ Lapis  ] [Glowstone  ] [ Lapis  ]"
+        inv.setItem(13, makeItem(Material.MAGMA_CREAM, "&6&lELEMENTAL CORE", List.of(
+                "&7Earned by &cdefeating players in PvP&7!",
+                "&7Dying to a player drops 1 Core (min Tier 1).",
+                "&7Consume 1 Core to upgrade Tier 1 → 2 → 3 (max)!"
         ), true));
 
-        inv.setItem(14, makeItem(Material.MAGMA_CREAM, "&6&lELEMENTAL ESSENCE", List.of(
-                "&7Right-Click to upgrade Element Tier!",
-                "&b&l3x3 RECIPE:",
-                " &f[  Gold  ] [Ender Pearl] [  Gold  ]",
-                " &f[E.Pearl ] [  Emerald  ] [E.Pearl ]",
-                " &f[  Gold  ] [Ender Pearl] [  Gold  ]"
+        inv.setItem(15, makeItem(Material.DRAGON_EGG, "&5&l★ SHADOW / VOID &8(&d1-of-1 MYTHIC&8)", List.of(
+                "&7Craftable ONCE across the entire server!",
+                "&e&l3x3 CRAFTING RECIPE:",
+                " &f[ Elem. Core] [ Dragon Egg ] [ Elem. Core]",
+                " &f[   Empty   ] [ Nether Star] [   Empty   ]",
+                " &f[ Elem. Core] [   Empty    ] [ Elem. Core]"
         ), true));
 
-        inv.setItem(16, makeItem(Material.HEART_OF_THE_SEA, "&d&lELEMENTAL TALISMAN", List.of(
-                "&7Offhand: &b+25 Max Mana, +15% Regen, -15% CD",
-                "&b&l3x3 RECIPE:",
-                " &f[Diamond ] [  Quartz   ] [Diamond ]",
-                " &f[ Quartz ] [Neth. Scrap] [ Quartz ]",
-                " &f[Diamond ] [  Quartz   ] [Diamond ]"
-        ), true));
-
-        inv.setItem(28, makeItem(Material.LIGHTNING_ROD, "&e&l★ LIGHTNING CORE ★", List.of(
-                "&7Right-click to unlock &e&lLIGHTNING&7!",
-                "&b&l3x3 RECIPE:",
-                " &f[Gold Blk] [Lightn. Rod] [Gold Blk]",
-                " &f[Light.R.] [Heart Sea  ] [Light.R.]",
-                " &f[Gold Blk] [Lightn. Rod] [Gold Blk]"
-        ), true));
-
-        inv.setItem(30, makeItem(Material.BLUE_ICE, "&3&l★ ICE CORE ★", List.of(
-                "&7Right-click to unlock &3&lICE&7!",
-                "&b&l3x3 RECIPE:",
-                " &f[Blue Ice] [  Diamond  ] [Blue Ice]",
-                " &f[Diamond ] [Heart Sea  ] [Diamond ]",
-                " &f[Blue Ice] [  Diamond  ] [Blue Ice]"
-        ), true));
-
-        inv.setItem(32, makeItem(Material.SUNFLOWER, "&e&l★ LIGHT CORE ★", List.of(
-                "&7Right-click to unlock &e&lLIGHT&7!",
-                "&b&l3x3 RECIPE:",
-                " &f[Gold Blk] [ Glowstone ] [Gold Blk]",
-                " &f[Glowst. ] [Nether Star] [Glowst. ]",
-                " &f[Gold Blk] [ Glowstone ] [Gold Blk]"
-        ), true));
-
-        inv.setItem(34, makeItem(Material.ECHO_SHARD, "&5&l★ SHADOW CORE ★", List.of(
-                "&7Secret 1-of-1 Ultimate Element!",
-                "&7(Or master Fire, Water, Earth & Air to Tier 3)",
-                "&b&l3x3 RECIPE:",
-                " &f[Cry.Obs ] [ Netherite ] [Cry.Obs ]",
-                " &f[Diamond ] [Dragon Brth] [Diamond ]",
-                " &f[Cry.Obs ] [ Netherite ] [Cry.Obs ]"
+        inv.setItem(31, makeItem(Material.PRISMARINE_CRYSTALS, "&b&lMANA CRYSTAL (x2)", List.of(
+                "&7Right-click to restore &b+60 Mana&7.",
+                "&e&l3x3 CRAFTING RECIPE:",
+                " &f[   Lapis   ] [ Glowstone  ] [   Lapis   ]",
+                " &f[ Glowstone ] [  Amethyst  ] [ Glowstone ]",
+                " &f[   Lapis   ] [ Glowstone  ] [   Lapis   ]"
         ), true));
 
         inv.setItem(40, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
@@ -297,126 +264,79 @@ public final class ElementGui {
         return false;
     }
 
-    private int countMasteredBase(PlayerData data) {
-        int c = 0;
-        for (Element e : List.of(Element.FIRE, Element.WATER, Element.EARTH, Element.AIR)) {
-            if (data.getMasteredElements().contains(e)) c++;
-        }
-        return c;
+    private ItemStack buildElementPreview(Element el) {
+        List<String> lore = List.of(
+                "&bPassive &8» &f" + el.getPassiveName(),
+                " &8• &7" + el.getPassiveDesc(),
+                "",
+                "&eTier 1 &8» &f" + el.getSkillName(1) + " &8- &7" + el.getSkillDesc(1),
+                "&aTier 2 &8» &f" + el.getSkillName(2) + " &8- &7" + el.getSkillDesc(2),
+                "&dTier 3 &8» &f" + el.getSkillName(3) + " &8- &7" + el.getSkillDesc(3)
+        );
+        return makeItem(el.getIcon(), el.getColoredName(), lore, false);
     }
 
-    private ItemStack buildElementChoice(Element el, boolean unlocked) {
-        List<String> lore = new ArrayList<>();
-        if (el.isRare()) {
-            lore.add(unlocked ? "&a&l★ RARE ELEMENT UNLOCKED ★" : "&c&l★ LOCKED RARE ELEMENT ★");
-        } else {
-            lore.add("&a&l★ CORE STARTER ELEMENT ★");
-        }
-        lore.add("&b&lPASSIVE: &f" + el.getPassiveName());
-        lore.add(" &8• &7" + el.getPassiveDesc());
-        lore.add("");
-        lore.add("&d&lTIER SKILLS (1 → 3):");
-        for (int s = 1; s <= 3; s++) {
-            lore.add(" &e[T" + s + "] &f" + el.getSkillName(s)
-                    + " &8(" + (int) plugin.getAbilityService().getSkillManaCost(el, s) + "M, "
-                    + String.format("%.0fs", plugin.getAbilityService().getSkillCooldown(el, s)) + ")");
-        }
-        lore.add("");
-        lore.add("&c&lWEAKNESS: &f" + el.getWeaknessName());
-        lore.add(" &8• &7" + el.getWeaknessDesc());
-        lore.add("");
-        if (!unlocked) {
-            String unlockHint = switch (el) {
-                case SHADOW -> "Craft Shadow Core OR master Fire, Water, Earth & Air to Tier 3!";
-                case LIGHTNING -> "Craft Lightning Core OR slay Bosses (Wither/Warden/Dragon)!";
-                case ICE -> "Craft Ice Core (see /element recipes)!";
-                default -> "Craft Light Core (see /element recipes)!";
-            };
-            lore.add("&e" + unlockHint);
-            return makeItem(Material.BARRIER, el.getColoredName() + " &c[LOCKED]", lore, false);
-        }
-        lore.add("&a&lCLICK TO SELECT " + el.name());
-        return makeItem(el.getIcon(), el.getColoredName(), lore, true);
-    }
-
-    private ItemStack buildSkillCard(Element el, int slot, int playerLevel, String bind) {
-        boolean unlocked = playerLevel >= slot;
+    private ItemStack buildSkillCard(Element el, int slot, int playerTier, String bindHint) {
+        boolean unlocked = playerTier >= slot;
         double cd = plugin.getAbilityService().getSkillCooldown(el, slot);
-        double mana = plugin.getAbilityService().getSkillManaCost(el, slot);
         double dmg = plugin.getAbilityService().getSkillDamage(el, slot);
-
         List<String> lore = new ArrayList<>();
-        lore.add("&7Description &8» &f" + el.getSkillDesc(slot));
-        lore.add("&7Mana Cost &8» &b" + (int) mana + " Mana");
-        lore.add("&7Cooldown &8» &e" + String.format("%.1fs", cd));
-        if (dmg > 0.0) {
-            lore.add("&7Base Damage &8» &c" + String.format("%.1f HP", dmg));
-        }
-        lore.add("&7Trigger &8» &f" + bind);
+        lore.add("&7" + el.getSkillDesc(slot));
         lore.add("");
-        lore.add(unlocked ? "&a&lUNLOCKED — CLICK TO CAST" : "&c&lLOCKED (Requires Tier " + slot + ")");
-
-        Material mat = unlocked ? (slot == 3 ? Material.NETHER_STAR : (slot == 2 ? Material.BLAZE_POWDER : el.getIcon()))
-                : Material.GRAY_DYE;
-        return makeItem(mat, el.getColorCode() + "&lTIER " + slot + ": " + el.getSkillName(slot), lore, unlocked);
+        if (slot > 1 || el == Element.SHADOW || el == Element.AIR || el == Element.WATER) {
+            lore.add("&7Cooldown &8» &f" + String.format("%.0fs", cd)
+                    + (dmg > 0 ? " &8| &7Damage &8» &c" + String.format("%.1f", dmg) : ""));
+        }
+        lore.add("&7Trigger &8» &b" + bindHint);
+        lore.add(unlocked ? "&a&lUNLOCKED" : "&cRequires Tier " + slot + " (" + slot + " Cores)");
+        Material mat = unlocked ? el.getIcon() : Material.GRAY_DYE;
+        return makeItem(mat, el.getColorCode() + "&lTier " + slot + ": " + el.getSkillName(slot), lore, unlocked);
     }
 
-    private ItemStack buildTierItem(Element element, int tier, int currentLevel, double cost, int essenceCost) {
+    private ItemStack buildTierItem(Element el, int tier, int currentTier) {
+        boolean unlocked = currentTier >= tier;
+        boolean next = (currentTier + 1 == tier);
         List<String> lore = new ArrayList<>();
-        lore.add("&7Unlocks &8» &fTier " + tier + ": " + element.getSkillName(tier));
-        lore.add(" &8• &7" + element.getSkillDesc(tier));
-        int maxMana = switch (tier) { case 2 -> 125; case 3 -> 150; default -> 100; };
-        int regen = switch (tier) { case 2 -> 10; case 3 -> 12; default -> 8; };
-        lore.add("&7Mana Cap &8» &b" + maxMana + " &8(&a+" + regen + "/s&8)");
+        lore.add("&7Unlocks &8» &f" + el.getSkillName(tier));
+        lore.add(" &8• &7" + el.getSkillDesc(tier));
         lore.add("");
-
-        Material mat;
-        String status;
-        boolean glow = false;
-        if (currentLevel >= tier) {
-            mat = Material.LIME_STAINED_GLASS_PANE;
-            status = "&a&lUNLOCKED";
-            glow = (currentLevel == tier);
-        } else if (currentLevel + 1 == tier) {
-            mat = Material.GOLD_BLOCK;
-            lore.add("&6&lRIGHT-CLICK &8» &6Consume " + essenceCost + "x Elemental Essence ($0!)");
-            lore.add("&e&lLEFT-CLICK  &8» &aPay " + plugin.formatMoney(cost));
-            lore.add("");
-            status = "&e&lCLICK TO UPGRADE";
+        if (unlocked) {
+            lore.add("&a&lUNLOCKED (" + tier + " Core" + (tier > 1 ? "s" : "") + ")");
+        } else if (next) {
+            lore.add("&6Cost &8» &e1x Elemental Core &7(or &a" + plugin.formatMoney(plugin.getUpgradeCost(tier)) + "&7)");
+            lore.add("&e&lLEFT-CLICK &7to pay with &61x Elemental Core");
+            lore.add("&a&lRIGHT-CLICK &7to pay with Coins");
         } else {
-            mat = Material.RED_STAINED_GLASS_PANE;
-            lore.add("&7Cost &8» &6" + essenceCost + "x Elemental Essence &7OR &a" + plugin.formatMoney(cost));
-            lore.add("");
-            status = "&cUnlock Tier " + (tier - 1) + " first";
+            lore.add("&cUnlock Tier " + (tier - 1) + " first!");
         }
-        lore.add(status);
-        return makeItem(mat, element.getColorCode() + "&lTIER " + tier, lore, glow);
+        Material mat = unlocked ? Material.EMERALD_BLOCK : (next ? Material.GOLD_BLOCK : Material.REDSTONE_BLOCK);
+        return makeItem(mat, (unlocked ? "&a&l" : next ? "&e&l" : "&c&l") + "TIER " + tier + " CORE", lore, next);
     }
 
-    private void fillBorder(Inventory inv) {
-        ItemStack pane = makeItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of(), false);
-        for (int i = 0; i < inv.getSize(); i++) {
-            inv.setItem(i, pane);
-        }
-    }
-
-    private ItemStack makeItem(Material material, String name, List<String> loreLines, boolean glow) {
-        ItemStack stack = new ItemStack(material);
+    private ItemStack makeItem(Material mat, String name, List<String> loreLines, boolean glow) {
+        ItemStack stack = new ItemStack(mat);
         ItemMeta meta = stack.getItemMeta();
-        meta.displayName(plugin.color(name));
-        if (!loreLines.isEmpty()) {
+        if (meta != null) {
+            meta.displayName(plugin.color(name));
             List<Component> lore = new ArrayList<>(loreLines.size());
             for (String line : loreLines) {
                 lore.add(plugin.color(line));
             }
             meta.lore(lore);
+            if (glow) {
+                meta.addEnchant(Enchantment.UNBREAKING, 1, true);
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            }
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            stack.setItemMeta(meta);
         }
-        if (glow) {
-            meta.addEnchant(Enchantment.UNBREAKING, 1, true);
-            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        }
-        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        stack.setItemMeta(meta);
         return stack;
+    }
+
+    private void fillBorder(Inventory inv) {
+        ItemStack pane = makeItem(Material.BLACK_STAINED_GLASS_PANE, " ", List.of(), false);
+        for (int i = 0; i < inv.getSize(); i++) {
+            inv.setItem(i, pane);
+        }
     }
 }

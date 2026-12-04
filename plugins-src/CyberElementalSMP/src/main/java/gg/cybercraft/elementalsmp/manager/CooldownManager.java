@@ -8,6 +8,8 @@ public final class CooldownManager {
 
     private final Map<String, Long> skillExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> manaCrystalExpirations = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> doubleJumpExpirations = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> riptideDashExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> combatTags = new ConcurrentHashMap<>();
     private final Map<UUID, Long> silenceTags = new ConcurrentHashMap<>();
     private final Map<UUID, Long> tempInvuln = new ConcurrentHashMap<>();
@@ -20,9 +22,7 @@ public final class CooldownManager {
     public long getRemainingMillis(UUID uuid, int slot) {
         String key = skillKey(uuid, slot);
         Long until = skillExpirations.get(key);
-        if (until == null) {
-            return 0L;
-        }
+        if (until == null) return 0L;
         long remaining = until - System.currentTimeMillis();
         if (remaining <= 0L) {
             skillExpirations.remove(key, until);
@@ -44,19 +44,28 @@ public final class CooldownManager {
         for (int slot = 1; slot <= 3; slot++) {
             skillExpirations.remove(skillKey(uuid, slot));
         }
+        doubleJumpExpirations.remove(uuid);
+        riptideDashExpirations.remove(uuid);
+    }
+
+    public long getDoubleJumpRemainingMillis(UUID uuid) {
+        return getRemaining(doubleJumpExpirations, uuid);
+    }
+
+    public void setDoubleJumpCooldown(UUID uuid, double seconds) {
+        doubleJumpExpirations.put(uuid, System.currentTimeMillis() + Math.round(seconds * 1000.0));
+    }
+
+    public long getRiptideDashRemainingMillis(UUID uuid) {
+        return getRemaining(riptideDashExpirations, uuid);
+    }
+
+    public void setRiptideDashCooldown(UUID uuid, double seconds) {
+        riptideDashExpirations.put(uuid, System.currentTimeMillis() + Math.round(seconds * 1000.0));
     }
 
     public long getManaCrystalRemainingMillis(UUID uuid) {
-        Long until = manaCrystalExpirations.get(uuid);
-        if (until == null) {
-            return 0L;
-        }
-        long remaining = until - System.currentTimeMillis();
-        if (remaining <= 0L) {
-            manaCrystalExpirations.remove(uuid, until);
-            return 0L;
-        }
-        return remaining;
+        return getRemaining(manaCrystalExpirations, uuid);
     }
 
     public void setManaCrystalCooldown(UUID uuid, double seconds) {
@@ -68,16 +77,7 @@ public final class CooldownManager {
     }
 
     public long getCombatRemainingMillis(UUID uuid) {
-        Long until = combatTags.get(uuid);
-        if (until == null) {
-            return 0L;
-        }
-        long remaining = until - System.currentTimeMillis();
-        if (remaining <= 0L) {
-            combatTags.remove(uuid, until);
-            return 0L;
-        }
-        return remaining;
+        return getRemaining(combatTags, uuid);
     }
 
     public void clearCombat(UUID uuid) {
@@ -89,16 +89,7 @@ public final class CooldownManager {
     }
 
     public long getSilenceRemainingMillis(UUID uuid) {
-        Long until = silenceTags.get(uuid);
-        if (until == null) {
-            return 0L;
-        }
-        long remaining = until - System.currentTimeMillis();
-        if (remaining <= 0L) {
-            silenceTags.remove(uuid, until);
-            return 0L;
-        }
-        return remaining;
+        return getRemaining(silenceTags, uuid);
     }
 
     public void grantTempInvuln(UUID uuid, long millis) {
@@ -106,15 +97,7 @@ public final class CooldownManager {
     }
 
     public boolean hasTempInvuln(UUID uuid) {
-        Long until = tempInvuln.get(uuid);
-        if (until == null) {
-            return false;
-        }
-        if (until <= System.currentTimeMillis()) {
-            tempInvuln.remove(uuid, until);
-            return false;
-        }
-        return true;
+        return getRemaining(tempInvuln, uuid) > 0L;
     }
 
     public boolean canGrantKillReward(UUID killer, UUID victim, long guardSeconds) {
@@ -126,5 +109,16 @@ public final class CooldownManager {
         }
         killFarmGuards.put(key, now + (guardSeconds * 1000L));
         return true;
+    }
+
+    private static long getRemaining(Map<UUID, Long> map, UUID uuid) {
+        Long until = map.get(uuid);
+        if (until == null) return 0L;
+        long remaining = until - System.currentTimeMillis();
+        if (remaining <= 0L) {
+            map.remove(uuid, until);
+            return 0L;
+        }
+        return remaining;
     }
 }

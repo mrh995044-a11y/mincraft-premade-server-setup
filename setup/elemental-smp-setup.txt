@@ -32,6 +32,8 @@ rg flag elemental_spawn passthrough deny
 rg flag elemental_spawn build deny
 rg flag elemental_spawn pvp deny
 rg flag elemental_spawn mob-spawning deny
+rg flag elemental_spawn interact allow
+rg flag elemental_spawn use allow
 rg flag elemental_spawn chest-access deny
 rg flag elemental_spawn invincible allow
 rg flag elemental_spawn feed-delay 3
@@ -46,19 +48,19 @@ rg addowner elemental_spawn g:owner
 # --- 3. OPTIONAL SPAWN NPC (Citizens) -------------------------------------
 # Gives players an in-world NPC at Elemental SMP spawn to open /element:
 /npc create &6&lELEMENTAL &d&lMASTER --type PLAYER
-/npc command add -p element
+/npc command add -l -r -p element
 /npc lookclose --range 4
 
 # --- 4. VERIFY --------------------------------------------------------------
-# * Enter elemental_smp with a fresh test account -> Element Selection GUI
-#   opens automatically (6 starter elements: Fire, Water, Earth, Air,
-#   Lightning, Ice; plus unlockable Rare Light & Shadow).
-# * Pick an element -> verify plugins/CyberElementalSMP/players.yml saved it,
-#   ActionBar displays [ELEMENT Lv.1] Mana & skill cooldowns, and both
-#   Passives function (e.g. Fire Resistance + Fire Aspect II on Fire).
-# * Right-click (Lv.1), Sneak+Right-Click (Lv.2), Press F / /cast 3 (Lv.3).
-# * Run /element upgrade -> verify Vault ($25k/$75k) OR Core Fragments (4/8).
-# * Run /element recipes -> craft Reroller, Mana Crystal, Core Fragment,
-#   Elemental Talisman, Light Core & Shadow Core.
+# * Enter elemental_smp with a fresh test account -> randomly assigns 1 of 4
+#   starter Elements (Fire, Water, Earth, Air), binds an un-droppable
+#   Element Relic, grants a 48h PvP Grace Period, and opens the 10k x 10k
+#   world border with the South Wilderness RTP Portal.
+# * Verify ActionBar & BossBar HUD show Element, Core Tier (1-3), Grace,
+#   and Combat Tag.
+# * Left-Click (Tier 1 / Hub), Right-Click (Tier 2), Sneak+Right-Click / F (Tier 3).
+# * Craft Reroll Scrolls or the 1-of-1 Mythic Shadow / Void Relic (/element recipes).
+# * Verify PvP deaths drop Elemental Cores, 15s combat logout kills + drops
+#   all items + 1 Core, 10s Pearl CD, and no Offhand Totems or Overworld Anchors.
 # * Run /element event start convergence  (or heist) -> verify server events.
-# * As admin: /element reroll <player> -> resets player & opens GUI.
+# * As admin: /element reroll <player> -> rerolls starter Element.

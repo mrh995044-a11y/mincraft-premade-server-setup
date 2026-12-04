@@ -26,47 +26,47 @@
 
 # --- 1. BEDWARS -------------------------------------------------------------
 /npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0
-/npc command add -p cybermenu bedwars
+/npc command add -l -r -p cybermenu bedwars
 /npc lookclose --range 4
 
 # --- 2. SKYWARS -------------------------------------------------------------
 /npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0
-/npc command add -p cybermenu skywars
+/npc command add -l -r -p cybermenu skywars
 /npc lookclose --range 4
 
 # --- 3. DUELS ---------------------------------------------------------------
 /npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0
-/npc command add -p cybermenu duels
+/npc command add -l -r -p cybermenu duels
 /npc lookclose --range 4
 
 # --- 4. CYBER-MACE (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) -------------
 /npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0
-/npc command add -p cybermenu mace
+/npc command add -l -r -p cybermenu mace
 /npc lookclose --range 4
 
 # --- 5. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
 /npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0
-/npc command add -p dm open gameselector
+/npc command add -l -r -p dm open gameselector
 /npc lookclose --range 4
 
 # --- 6. CYBER-SPEAR (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) ------------
 /npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0
-/npc command add -p cybermenu spear
+/npc command add -l -r -p cybermenu spear
 /npc lookclose --range 4
 
 # --- 7. CYBER-ELYTRA (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) -----------
 /npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0
-/npc command add -p cybermenu elytra
+/npc command add -l -r -p cybermenu elytra
 /npc lookclose --range 4
 
 # --- 8. ELEMENTAL SMP -------------------------------------------------------
 /npc create &6&lELEMENTAL SMP --type PLAYER --at 10.5:65:-9.5:world:0:0
-/npc command add mv tp %player% elemental_smp
+/npc command add -l -r -p cyberwarp elemental_smp
 /npc lookclose --range 4
 
 # --- 9. CYBER-SURVIVAL ------------------------------------------------------
 /npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0
-/npc command add mv tp %player% cyber_survival
+/npc command add -l -r -p cyberwarp cyber_survival
 /npc lookclose --range 4
 
 # --- 10. Verify --------------------------------------------------------------

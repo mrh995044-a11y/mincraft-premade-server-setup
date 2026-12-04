@@ -22,6 +22,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
     private YamlConfiguration stateConfig;
     private LobbyFeatureManager lobbyFeatureManager;
     private ModeMenuManager modeMenuManager;
+    private FallbackAuthManager fallbackAuthManager;
     private boolean bootstrapStarted;
     private boolean bootstrapRunning;
 
@@ -34,6 +35,9 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         reloadState();
 
         this.lobbyFeatureManager = new LobbyFeatureManager(this);
+        this.fallbackAuthManager = new FallbackAuthManager(this, lobbyFeatureManager);
+        this.lobbyFeatureManager.setFallbackAuthManager(fallbackAuthManager);
+
         Bukkit.getPluginManager().registerEvents(lobbyFeatureManager, this);
         for (String cmdName : new String[]{"lobby", "rate", "staff", "lobbyitems"}) {
             if (getCommand(cmdName) != null) {
@@ -41,10 +45,13 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
             }
         }
 
-        this.modeMenuManager = new ModeMenuManager(this);
+        this.modeMenuManager = new ModeMenuManager(this, lobbyFeatureManager);
         Bukkit.getPluginManager().registerEvents(modeMenuManager, this);
         if (getCommand("cybermenu") != null) {
             Objects.requireNonNull(getCommand("cybermenu")).setExecutor(modeMenuManager);
+        }
+        if (getCommand("cyberwarp") != null) {
+            Objects.requireNonNull(getCommand("cyberwarp")).setExecutor(modeMenuManager);
         }
         Bukkit.getScheduler().runTaskTimer(this, modeMenuManager::tickModeSkyLobbies, 40L, 6L);
 
@@ -52,18 +59,26 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
             Objects.requireNonNull(getCommand("cyberbootstrap")).setExecutor(this);
         }
 
-        if (isCompleted()) {
-            getLogger().info("First-boot setup already completed (state.yml completed=true). Lobby items & GUIs active.");
-            return;
-        }
-
         Bukkit.getPluginManager().registerEvents(this, this);
-        getLogger().info("First boot detected - scheduled CyberCraft automatic setup after ServerLoadEvent.");
+
+        if (isCompleted()) {
+            getLogger().info("First-boot setup already completed (state.yml completed=true). Lobby items, AuthGuard & GUIs active.");
+        } else {
+            getLogger().info("First boot detected - scheduled CyberCraft automatic setup after ServerLoadEvent.");
+        }
     }
 
     @EventHandler
     public void onServerLoad(ServerLoadEvent event) {
-        if (bootstrapStarted || isCompleted()) {
+        // Always check AuthMe health & Brigadier/CommandMap registration after plugins & commands sync
+        Bukkit.getScheduler().runTaskLater(this, fallbackAuthManager::inspectAndProtectAuth, 25L);
+
+        if (isCompleted()) {
+            // Lightweight idempotent maintenance pass on already-bootstrapped servers
+            Bukkit.getScheduler().runTaskLater(this, () -> new BootstrapRunner(this).runMaintenancePass(), 45L);
+            return;
+        }
+        if (bootstrapStarted) {
             return;
         }
         bootstrapStarted = true;
@@ -72,6 +87,14 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
 
     public boolean isCompleted() {
         return stateConfig != null && stateConfig.getBoolean("completed", false);
+    }
+
+    public YamlConfiguration getStateConfig() {
+        return stateConfig;
+    }
+
+    public void saveStateConfig() {
+        saveState();
     }
 
     private void reloadState() {
@@ -88,6 +111,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         stateConfig.set("completed", true);
         stateConfig.set("completedAt", Instant.now().toString());
         stateConfig.set("version", getPluginMeta().getVersion());
+        stateConfig.set("shrineVersion", 2);
         saveState();
         bootstrapRunning = false;
     }
@@ -136,6 +160,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
 
         sender.sendMessage("[CyberBootstrap] completed=" + isCompleted()
                 + ", running=" + bootstrapRunning
+                + ", fallbackAuth=" + fallbackAuthManager.isFallbackActive()
                 + ", completedAt=" + stateConfig.getString("completedAt", "never"));
         sender.sendMessage("Usage: /cyberbootstrap [status|rerun]");
         return true;

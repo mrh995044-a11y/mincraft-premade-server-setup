@@ -132,11 +132,14 @@ lp group default permission set essentials.signs.use.free true
 lp group default permission set essentials.sethome.multiple.default true
 
 # --- Menus ------------------------------------------------------------------
+lp group default permission set deluxemenus.open true
+lp group default permission set deluxemenus.menu.* true
 lp group default permission set cybercraft.menu.gameselector true
 lp group default permission set cybercraft.menu.rankshop true
 lp group default permission set cybercraft.menu.profile true
 lp group default permission set cybercraft.menu.serverinfo true
 lp group default permission set cybercraft.lobby true
+lp group default permission set cybercraft.warp true
 lp group default permission set cybercraft.rate true
 lp group default permission set cybercraft.staff.view true
 
@@ -216,6 +219,7 @@ lp group default permission set elementalsmp.use true
 lp group default permission set elementalsmp.select true
 lp group default permission set elementalsmp.upgrade true
 lp group default permission set elementalsmp.shop true
+lp group default permission set elementalsmp.skill true
 
 # --- World-context example 3: 1.21 PvP kits ONLY in their arena worlds -----
 # Players can claim /kit mace, /kit spear, /kit elytra freely inside each

@@ -1,10 +1,10 @@
 package gg.cybercraft.elementalsmp.data;
 
 import gg.cybercraft.elementalsmp.model.Element;
-import org.jetbrains.annotations.Nullable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -52,6 +52,7 @@ public final class PlayerDataManager {
                 data.setKills(entry.getInt("kills", 0));
                 data.setDeaths(entry.getInt("deaths", 0));
                 data.setReceivedCodex(entry.getBoolean("received-codex", false));
+                data.setGraceInitialized(entry.getBoolean("grace-initialized", false));
                 data.setGraceUntilMillis(entry.getLong("grace-until", 0L));
                 data.setQuestMobKills(entry.getInt("quest-mobs", 0));
                 data.setQuestOresMined(entry.getInt("quest-ores", 0));
@@ -113,6 +114,7 @@ public final class PlayerDataManager {
                 yaml.set(base + ".kills", data.getKills());
                 yaml.set(base + ".deaths", data.getDeaths());
                 yaml.set(base + ".received-codex", data.hasReceivedCodex());
+                yaml.set(base + ".grace-initialized", data.isGraceInitialized());
                 yaml.set(base + ".grace-until", data.getGraceUntilMillis());
                 yaml.set(base + ".quest-mobs", data.getQuestMobKills());
                 yaml.set(base + ".quest-ores", data.getQuestOresMined());

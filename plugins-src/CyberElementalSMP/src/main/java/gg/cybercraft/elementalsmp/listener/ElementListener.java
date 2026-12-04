@@ -7,6 +7,7 @@ import gg.cybercraft.elementalsmp.model.Element;
 import gg.cybercraft.elementalsmp.service.AbilityService;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -15,34 +16,40 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LargeFireball;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -52,20 +59,33 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ElementListener implements Listener {
 
+    private static final Element[] STARTER_ELEMENTS = {
+            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR
+    };
+
+    private static final Set<Material> STONE_AND_DIRT_BLOCKS = Set.of(
+            Material.STONE, Material.COBBLESTONE, Material.MOSSY_COBBLESTONE,
+            Material.DEEPSLATE, Material.COBBLED_DEEPSLATE, Material.POLISHED_DEEPSLATE,
+            Material.GRANITE, Material.DIORITE, Material.ANDESITE, Material.TUFF,
+            Material.BLACKSTONE, Material.BASALT, Material.SMOOTH_BASALT,
+            Material.NETHERRACK, Material.END_STONE, Material.SANDSTONE, Material.RED_SANDSTONE,
+            Material.DIRT, Material.COARSE_DIRT, Material.ROOTED_DIRT, Material.GRASS_BLOCK,
+            Material.PODZOL, Material.MYCELIUM, Material.MUD, Material.CLAY, Material.GRAVEL,
+            Material.MOSS_BLOCK
+    );
+
     private final ElementalSmpPlugin plugin;
     private final NamespacedKey combatTagKey;
     private final Random random = new Random();
-    private final Map<UUID, Long> dropCooldown = new ConcurrentHashMap<>();
     private final Map<UUID, Long> pendingDropLanding = new ConcurrentHashMap<>();
 
     public ElementListener(ElementalSmpPlugin plugin) {
@@ -79,8 +99,8 @@ public final class ElementListener implements Listener {
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         if (plugin.isEnabledWorld(player.getWorld())) {
             handleEnabledWorldEntry(player, data);
-        } else if (!plugin.getConfig().getBoolean("prompt-only-in-enabled-worlds", true) && !data.hasElement()) {
-            promptSelectionLater(player);
+        } else {
+            plugin.getItemManager().stripRelics(player);
         }
     }
 
@@ -92,6 +112,7 @@ public final class ElementListener implements Listener {
             handleEnabledWorldEntry(player, data);
         } else {
             pendingDropLanding.remove(player.getUniqueId());
+            plugin.getItemManager().stripRelics(player);
             plugin.getAbilityService().clearPassives(player);
         }
     }
@@ -103,6 +124,7 @@ public final class ElementListener implements Listener {
             if (player.isOnline() && plugin.isEnabledWorld(player.getWorld())) {
                 PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
                 data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+                plugin.getItemManager().syncRelicInInventory(player, data.getElement(), data.getLevel());
                 plugin.getAbilityService().applyPassives(player, data);
             }
         }, 5L);
@@ -116,6 +138,16 @@ public final class ElementListener implements Listener {
                 && plugin.getCooldownManager().getCombatRemainingMillis(player.getUniqueId()) > 0L) {
             plugin.getCooldownManager().clearCombat(player.getUniqueId());
             player.getPersistentDataContainer().remove(combatTagKey);
+
+            // Instant death dropping all items + 1 Elemental Core on combat logout
+            PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+            if (data.getLevel() > 1) {
+                data.setLevel(data.getLevel() - 1);
+            }
+            player.getWorld().dropItemNaturally(player.getLocation(),
+                    plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
+            Bukkit.broadcast(plugin.color("&c&lCOMBAT LOG &8» &e" + player.getName()
+                    + " &7logged out during combat and dropped all items + &61x Elemental Core&7!"));
             player.setHealth(0.0);
         }
         plugin.getAbilityService().clearPassives(player);
@@ -123,37 +155,58 @@ public final class ElementListener implements Listener {
     }
 
     private void handleEnabledWorldEntry(Player player, PlayerData data) {
-        if (!data.hasReceivedCodex() && plugin.getConfig().getBoolean("abilities.give-codex-on-entry", true)) {
-            data.setReceivedCodex(true);
-            ItemStack codex = plugin.getItemManager().createItem(ItemManager.ID_CODEX, 1);
-            player.getInventory().addItem(codex);
-            plugin.getDataManager().saveAsync();
-        }
+        boolean firstAssigned = false;
         if (!data.hasElement()) {
-            promptSelectionLater(player);
-        } else {
-            data.setMana(plugin.getAbilityService().getMaxMana(player, data));
-            plugin.getAbilityService().applyPassives(player, data);
-            Element el = data.getElement();
-            if (el != null) {
-                player.showTitle(Title.title(
-                        plugin.color(el.getColoredName() + " &8[&eTier " + data.getLevel() + "&8]"),
-                        plugin.color("&7Passives Active &8• &fRMB / Shift+RMB / F &8| &dJump in Pit to Drop!"),
-                        Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(400))));
-                plugin.sendPrefixed(player, el.getColoredName() + " &7Active Passive: &f" + el.getPassiveSummary()
-                        + " &8| &7Hub: &b/element &8| &7Quests: &e/element quests");
+            Element starter = STARTER_ELEMENTS[random.nextInt(STARTER_ELEMENTS.length)];
+            data.setElement(starter);
+            data.setLevel(1);
+            firstAssigned = true;
+        }
+        if (!data.isGraceInitialized()) {
+            data.setGraceInitialized(true);
+            long graceSecs = plugin.getConfig().getLong("grace-period-seconds", 172800L);
+            if (graceSecs > 0L) {
+                data.setGraceUntilMillis(System.currentTimeMillis() + (graceSecs * 1000L));
             }
+        }
+        data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+        plugin.getItemManager().syncRelicInInventory(player, data.getElement(), data.getLevel());
+        plugin.getAbilityService().applyPassives(player, data);
+        plugin.getDataManager().saveAsync();
+
+        Element el = data.getElement();
+        if (el != null) {
+            player.showTitle(Title.title(
+                    plugin.color(el.getColoredName() + " &8[&eTier " + data.getLevel() + "&8]"),
+                    plugin.color(firstAssigned
+                            ? "&aElement Assigned! &748h Grace Active &8• &fWalk South Portal to Explore"
+                            : "&7Passive Active &8• &fRMB: T2 &8| &fShift+RMB: T3"),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400))));
+            plugin.sendPrefixed(player, el.getColoredName() + " &7(&eTier " + data.getLevel()
+                    + " Core&7) &8| &fPassive: &e" + el.getPassiveName()
+                    + " &8| &7Hub: &b/element &8| &7Wilderness: &d/element rtp");
         }
     }
 
-    private void promptSelectionLater(Player player) {
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) return;
-            PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-            if (!data.hasElement() && player.getOpenInventory().getTopInventory().getType() == InventoryType.CRAFTING) {
-                plugin.getElementGui().openSelectGui(player, false);
-            }
-        }, 12L);
+    public void launchWildernessRtp(Player player) {
+        World smp = Bukkit.getWorld("elemental_smp");
+        if (smp == null) {
+            plugin.sendPrefixed(player, "&cElemental SMP world is not loaded.");
+            return;
+        }
+        Location rtp = findSafeOverworldSpot(smp);
+        Location skyDrop = rtp.clone().add(0.0, 22.0, 0.0);
+        skyDrop.setPitch(30.0f);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 600, 0, true, false, true));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 300, 4, true, false, false));
+        player.setFallDistance(0.0f);
+        player.teleport(skyDrop);
+        pendingDropLanding.put(player.getUniqueId(), System.currentTimeMillis());
+        player.playSound(skyDrop, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.9f);
+        player.showTitle(Title.title(
+                plugin.color("&d&lELEMENTAL WILDERNESS"),
+                plugin.color("&7Descending safely into the 10,000 × 10,000 Overworld..."),
+                Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(2), Duration.ofMillis(400))));
     }
 
     public void tickSkyTempleAndDrops() {
@@ -161,94 +214,33 @@ public final class ElementListener implements Listener {
         if (smp == null || smp.getPlayers().isEmpty()) {
             return;
         }
-        // Swirling portal visuals around "The Elemental Drop" at (0.5, 200.2, 0.5)
-        Location portalCenter = new Location(smp, 0.5, 200.2, 0.5);
-        for (int i = 0; i < 6; i++) {
-            double angle = (System.currentTimeMillis() / 250.0) + (i * Math.PI / 3.0);
-            double px = 0.5 + Math.cos(angle) * 2.1;
-            double pz = 0.5 + Math.sin(angle) * 2.1;
-            smp.spawnParticle(Particle.PORTAL, px, 200.1, pz, 4, 0.1, 0.3, 0.1, 0.05);
-            smp.spawnParticle(Particle.END_ROD, px, 199.6, pz, 1, 0.0, 0.1, 0.0, 0.01);
-        }
-
         long now = System.currentTimeMillis();
         for (Player player : smp.getPlayers()) {
-            Location loc = player.getLocation();
-
-            // Check landing completion after jumping through "The Elemental Drop"
             Long dropStart = pendingDropLanding.get(player.getUniqueId());
-            if (dropStart != null) {
-                player.getWorld().spawnParticle(Particle.PORTAL, loc.clone().add(0, 0.4, 0), 6, 0.25, 0.25, 0.25, 0.04);
-                boolean landed = player.isOnGround() && loc.getY() < 180.0;
-                boolean expired = (now - dropStart) > 9500L;
-                if (landed || expired) {
-                    pendingDropLanding.remove(player.getUniqueId());
-                    player.removePotionEffect(PotionEffectType.SLOW_FALLING);
-                    player.setFallDistance(0.0f);
-                    completeElementalDrop(player);
-                }
+            if (dropStart == null) {
                 continue;
             }
-
-            // Detect jumping into "The Elemental Drop" pit in Sky Temple (0.5, 199, 0.5)
-            if (loc.getY() >= 186.0 && loc.getY() <= 199.2
-                    && Math.abs(loc.getX() - 0.5) <= 2.8 && Math.abs(loc.getZ() - 0.5) <= 2.8) {
-                long lastCd = dropCooldown.getOrDefault(player.getUniqueId(), 0L);
-                if (now - lastCd < 2000L) {
-                    continue;
+            Location loc = player.getLocation();
+            player.getWorld().spawnParticle(Particle.PORTAL, loc.clone().add(0, 0.4, 0), 6, 0.25, 0.25, 0.25, 0.04);
+            boolean landed = player.isOnGround() && loc.getY() < 180.0;
+            boolean expired = (now - dropStart) > 9500L;
+            if (landed || expired) {
+                pendingDropLanding.remove(player.getUniqueId());
+                player.removePotionEffect(PotionEffectType.SLOW_FALLING);
+                player.setFallDistance(0.0f);
+                player.playSound(loc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.15f);
+                long graceMs = plugin.getDataManager().getOrCreate(player.getUniqueId()).getRemainingGraceMillis();
+                if (graceMs > 0L) {
+                    plugin.sendPrefixed(player, "&aWelcome to the Wilderness! &eGrace active (&f"
+                            + AbilityService.formatDuration(graceMs) + "&e) · /element grace off");
                 }
-                dropCooldown.put(player.getUniqueId(), now);
-
-                PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-                if (!data.hasElement()) {
-                    Location deck = new Location(smp, 0.5, 201.5, -8.5, 0.0f, 0.0f);
-                    player.teleport(deck);
-                    player.setVelocity(new Vector(0, 0.2, 0));
-                    player.playSound(deck, Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    plugin.sendPrefixed(player, "&cSelect or Roll your Element BEFORE jumping into &dThe Elemental Drop&c!");
-                    plugin.getElementGui().openSelectGui(player, false);
-                    continue;
-                }
-
-                launchElementalDropTunnel(player, smp);
             }
         }
-    }
-
-    private void launchElementalDropTunnel(Player player, World smp) {
-        Location rtp = findSafeOverworldSpot(smp);
-        Location skyDrop = rtp.clone().add(0.0, 24.0, 0.0);
-        skyDrop.setPitch(35.0f);
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 600, 0, true, false, true));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 300, 4, true, false, false));
-        player.setFallDistance(0.0f);
-        player.teleport(skyDrop);
-        pendingDropLanding.put(player.getUniqueId(), System.currentTimeMillis());
-        player.playSound(skyDrop, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.85f);
-        player.showTitle(Title.title(
-                plugin.color("&d&lTHE ELEMENTAL DROP"),
-                plugin.color("&7Descending into the Survival Overworld..."),
-                Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(2), Duration.ofMillis(400))));
-    }
-
-    private void completeElementalDrop(Player player) {
-        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-        long graceSecs = plugin.getConfig().getLong("grace-period-seconds", 900L);
-        data.setGraceUntilMillis(System.currentTimeMillis() + (graceSecs * 1000L));
-        plugin.getDataManager().saveAsync();
-
-        Element el = data.getElement();
-        String elLabel = el != null ? el.getColoredName() : "&fElemental";
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.15f);
-        player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.0, 0), 35, 0.8, 0.8, 0.8, 0.15);
-        Bukkit.broadcast(plugin.color("&6&lTHE ELEMENTAL SMP SURVIVAL BEGINS! &e"
-                + player.getName() + " &7descended with " + elLabel + "&7!"));
-        plugin.sendPrefixed(player, "&a15-Minute PvP Grace Period activated! (&f/element grace&a to check or disable early)");
     }
 
     private Location findSafeOverworldSpot(World smp) {
         int minR = plugin.getConfig().getInt("rtp.min-radius", 350);
-        int maxR = plugin.getConfig().getInt("rtp.max-radius", 2200);
+        int maxR = plugin.getConfig().getInt("rtp.max-radius", 3500);
         for (int attempt = 0; attempt < 18; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double dist = minR + random.nextDouble() * Math.max(100, maxR - minR);
@@ -268,10 +260,141 @@ public final class ElementListener implements Listener {
         return new Location(smp, 420.5, fallbackY, 420.5);
     }
 
+    // --- Un-droppable Relic, Off-Hand Totem Ban, & 1-of-1 Shadow Craft Check ---
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDropItem(PlayerDropItemEvent event) {
+        if (plugin.getItemManager().isBoundRelic(event.getItemDrop().getItemStack())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player) || !plugin.isEnabledWorld(player.getWorld())) {
+            return;
+        }
+        ItemStack current = event.getCurrentItem();
+        ItemStack cursor = event.getCursor();
+
+        // Keep bound Element Relic inside the player's own inventory
+        if (event.getView().getTopInventory().getType() != InventoryType.CRAFTING) {
+            boolean movingRelic = plugin.getItemManager().isBoundRelic(current)
+                    || plugin.getItemManager().isBoundRelic(cursor);
+            if (!movingRelic && event.getHotbarButton() >= 0) {
+                movingRelic = plugin.getItemManager().isBoundRelic(player.getInventory().getItem(event.getHotbarButton()));
+            }
+            if (movingRelic) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+
+        // Disable Off-Hand Totem stacking inside Elemental SMP
+        if (plugin.getConfig().getBoolean("rules.disable-offhand-totem", true)
+                && event.getSlot() == 40
+                && event.getClickedInventory() != null
+                && event.getClickedInventory().equals(player.getInventory())) {
+            boolean placingTotem = (cursor != null && cursor.getType() == Material.TOTEM_OF_UNDYING);
+            if (!placingTotem && event.getHotbarButton() >= 0) {
+                ItemStack hb = player.getInventory().getItem(event.getHotbarButton());
+                placingTotem = hb != null && hb.getType() == Material.TOTEM_OF_UNDYING;
+            }
+            if (placingTotem) {
+                event.setCancelled(true);
+                plugin.sendPrefixed(player, "&cOff-hand Totem stacking is disabled in Elemental SMP!");
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onResurrect(EntityResurrectEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !plugin.isEnabledWorld(player.getWorld())) {
+            return;
+        }
+        if (!plugin.getConfig().getBoolean("rules.disable-offhand-totem", true)) {
+            return;
+        }
+        if (event.getHand() == EquipmentSlot.OFF_HAND) {
+            event.setCancelled(true);
+            plugin.sendPrefixed(player, "&cOff-hand Totems cannot activate in Elemental SMP!");
+        }
+    }
+
+    @EventHandler
+    public void onPrepareCraft(PrepareItemCraftEvent event) {
+        ItemStack result = event.getInventory().getResult();
+        if (plugin.getItemManager().isCustomItem(result, ItemManager.ID_SHADOW_CORE)
+                && plugin.getConfig().getBoolean("shadow.unique-one-of-one", true)
+                && plugin.getDataManager().findShadowHolderExcept(null) != null) {
+            event.getInventory().setResult(null);
+        }
+    }
+
+    // --- Air Tier 1 Double-Jump (3s CD) ---
+
+    @EventHandler(ignoreCancelled = true)
+    public void onToggleFlight(PlayerToggleFlightEvent event) {
+        Player player = event.getPlayer();
+        if (!plugin.isEnabledWorld(player.getWorld())) return;
+        if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) return;
+
+        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        if (data.getElement() != Element.AIR) {
+            return;
+        }
+
+        event.setCancelled(true);
+        player.setAllowFlight(false);
+        player.setFlying(false);
+
+        long rem = plugin.getCooldownManager().getDoubleJumpRemainingMillis(player.getUniqueId());
+        if (rem > 0L) {
+            return;
+        }
+        double cd = plugin.getAbilityService().getSkillCooldown(Element.AIR, 1);
+        plugin.getCooldownManager().setDoubleJumpCooldown(player.getUniqueId(), cd);
+
+        Vector jump = player.getLocation().getDirection().multiply(0.75);
+        jump.setY(0.68);
+        player.setVelocity(jump);
+        player.getWorld().spawnParticle(Particle.CLOUD, player.getLocation(), 18, 0.35, 0.15, 0.35, 0.08);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 0.85f, 1.35f);
+    }
+
+    // --- Overworld Respawn Anchor PvP Ban + 10s Ender Pearl Cooldown ---
+
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         if (plugin.getItemManager().getCustomId(event.getItemInHand()) != null) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onAnchorExplode(BlockExplodeEvent event) {
+        if (plugin.getConfig().getBoolean("rules.ban-overworld-respawn-anchor", true)
+                && plugin.isEnabledWorld(event.getBlock().getWorld())
+                && event.getBlock().getWorld().getEnvironment() == World.Environment.NORMAL
+                && event.getBlock().getType() == Material.RESPAWN_ANCHOR) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPearlLaunch(ProjectileLaunchEvent event) {
+        if (!(event.getEntity() instanceof EnderPearl pearl)
+                || !(pearl.getShooter() instanceof Player player)
+                || !plugin.isEnabledWorld(player.getWorld())) {
+            return;
+        }
+        int pearlSecs = plugin.getConfig().getInt("rules.ender-pearl-cooldown-seconds", 10);
+        if (pearlSecs > 0) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    player.setCooldown(Material.ENDER_PEARL, pearlSecs * 20);
+                }
+            }, 1L);
         }
     }
 
@@ -282,23 +405,48 @@ public final class ElementListener implements Listener {
         Player player = event.getPlayer();
         if (!plugin.isEnabledWorld(player.getWorld())) return;
 
+        // Ban Respawn Anchor PvP in Overworld
+        if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
+                && event.getClickedBlock().getType() == Material.RESPAWN_ANCHOR
+                && player.getWorld().getEnvironment() == World.Environment.NORMAL
+                && plugin.getConfig().getBoolean("rules.ban-overworld-respawn-anchor", true)) {
+            event.setCancelled(true);
+            plugin.sendPrefixed(player, "&cRespawn Anchor PvP is banned in the Overworld!");
+            return;
+        }
+
         ItemStack mainHand = player.getInventory().getItemInMainHand();
         String customId = plugin.getItemManager().getCustomId(mainHand);
 
         if ((action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK)
-                && ItemManager.ID_CODEX.equals(customId)
+                && ItemManager.ID_RELIC.equals(customId)
                 && player.hasPermission("elementalsmp.use")) {
             event.setCancelled(true);
             PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-            if (player.isSneaking()) {
-                plugin.getAbilityService().activateSkill(player, data, 2);
+            if (data.getElement() == Element.WATER && (player.isInWater() || player.isInRain())) {
+                plugin.getAbilityService().activateRiptideDash(player, data);
+            } else if (data.getElement() == Element.SHADOW) {
+                plugin.getAbilityService().activateSkill(player, data, 1);
             } else {
-                plugin.getAbilityService().activateSmartCodexSkill(player, data);
+                plugin.getElementGui().openMainGui(player);
             }
             return;
         }
 
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+
+        if (ItemManager.ID_RELIC.equals(customId)) {
+            event.setCancelled(true);
+            PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+            if (data.getElement() == Element.WATER && !player.isSneaking()
+                    && (player.isInWater() || player.isInRain()) && data.getLevel() < 2) {
+                plugin.getAbilityService().activateRiptideDash(player, data);
+                return;
+            }
+            int slot = player.isSneaking() ? 3 : 2;
+            plugin.getAbilityService().activateSkill(player, data, slot);
+            return;
+        }
 
         if (customId != null) {
             event.setCancelled(true);
@@ -314,37 +462,34 @@ public final class ElementListener implements Listener {
         if (!player.hasPermission("elementalsmp.use")) return;
 
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-        int slot = player.isSneaking() ? 2 : 1;
+        if (data.getElement() == Element.WATER && (player.isInWater() || player.isInRain())
+                && !player.isSneaking() && data.getLevel() < 2) {
+            plugin.getAbilityService().activateRiptideDash(player, data);
+            return;
+        }
+        int slot = player.isSneaking() ? 3 : 2;
         plugin.getAbilityService().activateSkill(player, data, slot);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onMove(PlayerMoveEvent event) {
-        if (event.getFrom().getBlockX() == event.getTo().getBlockX()
-                && event.getFrom().getBlockY() == event.getTo().getBlockY()
-                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) {
-            return;
-        }
-        Player player = event.getPlayer();
-        if (!player.isSneaking() || !plugin.isEnabledWorld(player.getWorld())) {
-            return;
-        }
-        Element el = plugin.getDataManager().getOrCreate(player.getUniqueId()).getElement();
-        if (el == Element.ICE) {
-            plugin.getAbilityService().applyFrostWalkBridge(player);
-        }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSwapHand(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
-        if (!plugin.isEnabledWorld(player.getWorld()) || !player.hasPermission("elementalsmp.use")) {
+        if (!plugin.isEnabledWorld(player.getWorld())) return;
+
+        if (plugin.getConfig().getBoolean("rules.disable-offhand-totem", true)
+                && event.getOffHandItem() != null
+                && event.getOffHandItem().getType() == Material.TOTEM_OF_UNDYING) {
+            event.setCancelled(true);
+            plugin.sendPrefixed(player, "&cOff-hand Totem stacking is disabled in Elemental SMP!");
             return;
         }
+
+        if (!player.hasPermission("elementalsmp.use")) return;
         ItemStack main = player.getInventory().getItemInMainHand();
         ItemStack off = player.getInventory().getItemInOffHand();
-        boolean emptySwap = main.getType().isAir() && off.getType().isAir();
-        if (!emptySwap && !player.isSneaking()) {
+        boolean relicOrEmpty = (main.getType().isAir() && off.getType().isAir())
+                || plugin.getItemManager().isBoundRelic(main);
+        if (!relicOrEmpty && !player.isSneaking()) {
             return;
         }
         event.setCancelled(true);
@@ -356,36 +501,22 @@ public final class ElementListener implements Listener {
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         switch (id) {
             case ItemManager.ID_REROLL -> plugin.getElementGui().openSelectGui(player, true);
-            case ItemManager.ID_CODEX -> {
-                if (player.isSneaking()) {
-                    plugin.getElementGui().openRecipesGui(player);
-                } else {
-                    plugin.getElementGui().openMainGui(player);
-                }
-            }
             case ItemManager.ID_CORE_FRAGMENT -> {
-                if (!data.hasElement()) {
-                    plugin.sendPrefixed(player, "&cChoose an Element first before consuming Elemental Essence!");
-                    return;
-                }
                 if (data.getLevel() >= 3) {
-                    plugin.sendPrefixed(player, "&eYour Element is already &dTier 3 Ultimate&e! Keep Essence for rerolls or alts.");
+                    plugin.sendPrefixed(player, "&eYour Element is already &dTier 3 Max (3 Cores)&e!");
                     return;
                 }
                 consumeOneFromHand(player, stack);
                 int nextTier = data.getLevel() + 1;
                 data.setLevel(nextTier);
                 data.setMana(plugin.getAbilityService().getMaxMana(player, data));
-                boolean unlockedShadow = checkAllBaseMastered(player, data);
+                plugin.getItemManager().syncRelicInInventory(player, data.getElement(), nextTier);
                 plugin.getDataManager().saveAsync();
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.3f);
                 Element cur = data.getElement();
-                plugin.sendPrefixed(player, "&aConsumed &6Elemental Essence&a! "
+                plugin.sendPrefixed(player, "&aAbsorbed &6Elemental Core&a! "
                         + (cur != null ? cur.getColoredName() : "") + " &ais now &eTier " + nextTier
                         + " &a(Unlocked: &f" + (cur != null ? cur.getSkillName(nextTier) : "") + "&a)!");
-                if (unlockedShadow) {
-                    plugin.sendPrefixed(player, "&5&l★ ALL 4 BASE ELEMENTS MASTERED! SECRET SHADOW ELEMENT UNLOCKED! ★");
-                }
             }
             case ItemManager.ID_MANA_CRYSTAL -> {
                 long rem = plugin.getCooldownManager().getManaCrystalRemainingMillis(player.getUniqueId());
@@ -400,56 +531,31 @@ public final class ElementListener implements Listener {
                 player.playSound(player.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITH_ITEM, 1.0f, 1.4f);
                 plugin.sendPrefixed(player, "&bRestored &f+60 Mana &8(" + (int) data.getMana() + "/" + (int) max + ")");
             }
-            case ItemManager.ID_SHARD -> {
-                if (!plugin.getItemManager().consumeCustomItems(player, ItemManager.ID_SHARD, 4)) {
-                    plugin.sendPrefixed(player, "&dHold &f4x Elemental Shards &dto condense into &61x Elemental Essence&d!");
-                    return;
+            case ItemManager.ID_SHADOW_CORE -> {
+                if (plugin.getConfig().getBoolean("shadow.unique-one-of-one", true)) {
+                    UUID holderId = plugin.getDataManager().findShadowHolderExcept(player.getUniqueId());
+                    if (holderId != null) {
+                        String holderName = Bukkit.getOfflinePlayer(holderId).getName();
+                        plugin.sendPrefixed(player, "&5&lSHADOW / VOID &cis the 1-of-1 Mythic, currently held by &f"
+                                + (holderName != null ? holderName : "another player") + "&c!");
+                        return;
+                    }
                 }
-                var left = player.getInventory().addItem(plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
-                for (ItemStack r : left.values()) player.getWorld().dropItemNaturally(player.getLocation(), r);
-                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.3f);
-                plugin.sendPrefixed(player, "&6Condensed 4x Elemental Shards into &f1x Elemental Essence&6!");
+                consumeOneFromHand(player, stack);
+                data.unlockElement(Element.SHADOW);
+                plugin.getAbilityService().clearPassives(player);
+                plugin.getCooldownManager().clear(player.getUniqueId());
+                data.setElement(Element.SHADOW);
+                data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+                plugin.getItemManager().syncRelicInInventory(player, Element.SHADOW, data.getLevel());
+                plugin.getDataManager().saveAsync();
+                plugin.getAbilityService().applyPassives(player, data);
+                player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.9f);
+                Bukkit.broadcast(plugin.color("&5&l★ MYTHIC AWAKENING! &f" + player.getName()
+                        + " &dclaimed the 1-of-1 &5&lSHADOW / VOID &dElement! ★"));
             }
-            case ItemManager.ID_LIGHTNING_CORE -> unlockAndApplyRare(player, data, stack, Element.LIGHTNING);
-            case ItemManager.ID_ICE_CORE -> unlockAndApplyRare(player, data, stack, Element.ICE);
-            case ItemManager.ID_LIGHT_CORE -> unlockAndApplyRare(player, data, stack, Element.LIGHT);
-            case ItemManager.ID_SHADOW_CORE -> unlockAndApplyRare(player, data, stack, Element.SHADOW);
             default -> { }
         }
-    }
-
-    public boolean checkAllBaseMastered(Player player, PlayerData data) {
-        if (data.hasMasteredAllBase() && !data.hasUnlocked(Element.SHADOW)) {
-            data.unlockElement(Element.SHADOW);
-            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.9f);
-            return true;
-        }
-        return false;
-    }
-
-    private void unlockAndApplyRare(Player player, PlayerData data, ItemStack stack, Element rare) {
-        if (rare == Element.SHADOW && plugin.getConfig().getBoolean("shadow.unique-one-of-one", true)) {
-            UUID holderId = plugin.getDataManager().findShadowHolderExcept(player.getUniqueId());
-            if (holderId != null) {
-                String holderName = Bukkit.getOfflinePlayer(holderId).getName();
-                plugin.sendPrefixed(player, "&5&lSHADOW &cis the One-of-One Ultimate Element, currently held by &f"
-                        + (holderName != null ? holderName : "another player") + "&c!");
-                return;
-            }
-        }
-        if (!data.hasUnlocked(rare)) {
-            consumeOneFromHand(player, stack);
-            data.unlockElement(rare);
-        }
-        plugin.getAbilityService().clearPassives(player);
-        plugin.getCooldownManager().clear(player.getUniqueId());
-        data.setElement(rare);
-        data.setLevel(1);
-        data.setMana(plugin.getAbilityService().getMaxMana(player, data));
-        plugin.getDataManager().saveAsync();
-        plugin.getAbilityService().applyPassives(player, data);
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-        plugin.sendPrefixed(player, "&a★ Unlocked & bonded with " + rare.getColoredName() + "&a! ★");
     }
 
     private void consumeOneFromHand(Player player, ItemStack stack) {
@@ -460,18 +566,20 @@ public final class ElementListener implements Listener {
         }
     }
 
+    // --- Combat, Fire Aspect, Grace Period, Combat Tag ---
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player attacker) || !(event.getEntity() instanceof LivingEntity target)) {
             return;
         }
-        if (!plugin.isEnabledWorld(attacker.getWorld())) {
-            return;
-        }
+        if (!plugin.isEnabledWorld(attacker.getWorld())) return;
+
         if (plugin.getCooldownManager().hasTempInvuln(target.getUniqueId())) {
             event.setCancelled(true);
             return;
         }
+
         if (target instanceof Player victim) {
             if (plugin.getClanManager().areAlliedOrSameClan(attacker.getUniqueId(), victim.getUniqueId())) {
                 event.setCancelled(true);
@@ -492,12 +600,7 @@ public final class ElementListener implements Listener {
                         + AbilityService.formatDuration(vicGrace.getRemainingGraceMillis()) + "&a)!");
                 return;
             }
-        }
 
-        PlayerData atkData = plugin.getDataManager().getOrCreate(attacker.getUniqueId());
-        Element atkEl = atkData.getElement();
-
-        if (target instanceof Player victim) {
             int tagSecs = plugin.getConfig().getInt("combat-tag-seconds", 15);
             long until = System.currentTimeMillis() + (tagSecs * 1000L);
             plugin.getCooldownManager().tagCombat(attacker.getUniqueId(), tagSecs);
@@ -506,63 +609,21 @@ public final class ElementListener implements Listener {
             victim.getPersistentDataContainer().set(combatTagKey, PersistentDataType.LONG, until);
         }
 
-        double dmg = event.getDamage();
-        if (atkEl != null) {
-            if (atkEl == Element.FIRE) {
-                target.setFireTicks(Math.max(target.getFireTicks(), 60)); // 3s burn
-                target.getWorld().spawnParticle(Particle.FLAME, target.getLocation().add(0, 1.0, 0), 8, 0.25, 0.3, 0.25, 0.03);
-                if (attacker.isInWater() || attacker.isInRain()) {
-                    dmg *= 0.80;
-                }
-            } else if (atkEl == Element.ICE) {
-                target.setFreezeTicks(Math.max(target.getFreezeTicks(), 80));
-                target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 0));
-                target.getWorld().spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 1.0, 0), 8, 0.25, 0.3, 0.25, 0.02);
-            } else if (atkEl == Element.LIGHTNING) {
-                boolean isCrit = attacker.getFallDistance() > 0.0f && !attacker.isOnGround();
-                if (isCrit || (atkData.nextMeleeHit() % 5 == 0)) { // Crits + 20% melee lightning
-                    target.getWorld().strikeLightningEffect(target.getLocation());
-                    dmg += 3.0;
-                    target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation().add(0, 1, 0), 16, 0.3, 0.4, 0.3, 0.08);
-                    target.getWorld().playSound(target.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 0.6f, 1.8f);
-                }
-            } else if (atkEl == Element.AIR) {
-                if (attacker.getLocation().getY() < 32.0) {
-                    dmg *= 0.85;
-                }
-            } else if (atkEl == Element.LIGHT && AbilityService.isUndead(target)) {
-                dmg *= 1.35;
-            } else if (atkEl == Element.SHADOW) {
-                if (AbilityService.isBrightSunlight(attacker)) {
-                    dmg *= 0.90;
-                }
-                target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 40, 0));
-                target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 50, 0));
-            } else if (atkEl == Element.EARTH && !target.isOnGround()) {
-                dmg *= 0.85;
-            }
+        PlayerData atkData = plugin.getDataManager().getOrCreate(attacker.getUniqueId());
+        Element atkEl = atkData.getElement();
+        if (atkEl == Element.FIRE) {
+            target.setFireTicks(Math.max(target.getFireTicks(), 80)); // Built-in Fire Aspect
+            target.getWorld().spawnParticle(Particle.FLAME, target.getLocation().add(0, 1.0, 0), 8, 0.25, 0.3, 0.25, 0.03);
+        } else if (atkEl == Element.SHADOW) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 40, 0));
         }
 
         if (target instanceof Player victim) {
             Element defEl = plugin.getDataManager().getOrCreate(victim.getUniqueId()).getElement();
-            if (defEl != null) {
-                if (defEl == Element.FIRE && (victim.isInWater() || victim.isInRain())) {
-                    dmg *= 1.25;
-                } else if (defEl == Element.LIGHT && atkEl == Element.SHADOW) {
-                    dmg *= 1.25;
-                } else if (defEl == Element.SHADOW && atkEl == Element.LIGHT) {
-                    dmg *= 1.25;
-                } else if (defEl == Element.ICE && atkEl == Element.FIRE) {
-                    dmg *= 1.30;
-                } else if (defEl == Element.LIGHTNING && (atkEl == Element.EARTH || atkEl == Element.ICE)) {
-                    dmg *= 1.25;
-                } else if (defEl == Element.AIR && atkEl == Element.EARTH) {
-                    dmg *= 1.20;
-                }
+            if (defEl == Element.FIRE && (victim.isInWater() || victim.isInRain())) {
+                event.setDamage(event.getDamage() * 1.20);
             }
         }
-
-        event.setDamage(dmg);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -589,26 +650,16 @@ public final class ElementListener implements Listener {
         EntityDamageEvent.DamageCause cause = event.getCause();
         if (el == Element.AIR && cause == EntityDamageEvent.DamageCause.FALL) {
             event.setCancelled(true);
-        } else if (el == Element.EARTH && cause == EntityDamageEvent.DamageCause.FALL && player.getFallDistance() >= 4.0f) {
-            player.getWorld().spawnParticle(Particle.BLOCK, player.getLocation(), 24, 1.5, 0.2, 1.5,
-                    Material.STONE.createBlockData());
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 0.8f, 0.7f);
-            for (Entity near : player.getNearbyEntities(3.5, 2.0, 3.5)) {
-                if (near instanceof LivingEntity enemy && plugin.getAbilityService().canHarm(enemy, player)) {
-                    Vector push = enemy.getLocation().toVector().subtract(player.getLocation().toVector()).setY(0).normalize().multiply(0.6).setY(0.35);
-                    enemy.setVelocity(push);
-                }
+        } else if (el == Element.EARTH && (cause == EntityDamageEvent.DamageCause.FALL || cause == EntityDamageEvent.DamageCause.FLY_INTO_WALL)) {
+            Material underfoot = player.getLocation().getBlock().getType();
+            Material below = player.getLocation().clone().add(0, -1, 0).getBlock().getType();
+            if (STONE_AND_DIRT_BLOCKS.contains(underfoot) || STONE_AND_DIRT_BLOCKS.contains(below)) {
+                event.setCancelled(true);
             }
-        } else if (el == Element.LIGHTNING && cause == EntityDamageEvent.DamageCause.LIGHTNING) {
-            event.setCancelled(true);
-        } else if (el == Element.ICE && cause == EntityDamageEvent.DamageCause.FREEZE) {
-            event.setCancelled(true);
-        } else if (el == Element.ICE && (cause == EntityDamageEvent.DamageCause.FIRE || cause == EntityDamageEvent.DamageCause.FIRE_TICK || cause == EntityDamageEvent.DamageCause.LAVA)) {
-            event.setDamage(event.getDamage() * 1.30);
-        } else if (el == Element.WATER && (cause == EntityDamageEvent.DamageCause.FIRE || cause == EntityDamageEvent.DamageCause.FIRE_TICK || cause == EntityDamageEvent.DamageCause.LIGHTNING)) {
-            event.setDamage(event.getDamage() * 1.20);
         }
     }
+
+    // --- Fireball Blast Explosion ---
 
     @EventHandler(ignoreCancelled = true)
     public void onExplosionPrime(ExplosionPrimeEvent event) {
@@ -620,71 +671,34 @@ public final class ElementListener implements Listener {
 
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent event) {
-        if (event.getEntity() instanceof LargeFireball fireball) {
-            PersistentDataContainer pdc = fireball.getPersistentDataContainer();
-            Double damage = pdc.get(plugin.getAbilityService().getFireballDamageKey(), PersistentDataType.DOUBLE);
-            if (damage == null) return;
-            double radius = pdc.getOrDefault(plugin.getAbilityService().getFireballRadiusKey(), PersistentDataType.DOUBLE, 4.0);
-            String casterRaw = pdc.get(plugin.getAbilityService().getFireballCasterKey(), PersistentDataType.STRING);
-            boolean isMeteor = pdc.has(plugin.getAbilityService().getFireballMeteorKey(), PersistentDataType.BYTE);
-            Player caster = casterRaw != null ? Bukkit.getPlayer(UUID.fromString(casterRaw)) : null;
+        if (!(event.getEntity() instanceof LargeFireball fireball)) return;
+        PersistentDataContainer pdc = fireball.getPersistentDataContainer();
+        Double damage = pdc.get(plugin.getAbilityService().getFireballDamageKey(), PersistentDataType.DOUBLE);
+        if (damage == null) return;
+        double radius = pdc.getOrDefault(plugin.getAbilityService().getFireballRadiusKey(), PersistentDataType.DOUBLE, 4.2);
+        String casterRaw = pdc.get(plugin.getAbilityService().getFireballCasterKey(), PersistentDataType.STRING);
+        Player caster = casterRaw != null ? Bukkit.getPlayer(UUID.fromString(casterRaw)) : null;
 
-            Location impact = fireball.getLocation();
-            impact.getWorld().spawnParticle(Particle.FLAME, impact, 55, 1.6, 1.0, 1.6, 0.12);
-            impact.getWorld().spawnParticle(Particle.LAVA, impact, isMeteor ? 35 : 15, 2.2, 0.8, 2.2, 0.08);
-            impact.getWorld().playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.1f, 0.85f);
-            if (isMeteor) {
-                List<Location> ring = new ArrayList<>();
-                Location base = impact.getBlock().getLocation();
-                for (int dx = -2; dx <= 2; dx++) {
-                    for (int dz = -2; dz <= 2; dz++) {
-                        if (Math.abs(dx) + Math.abs(dz) <= 2) {
-                            ring.add(base.clone().add(dx, 0, dz));
-                        }
-                    }
-                }
-                plugin.getAbilityService().getTempBlocks().placeTemporaryBlocks(ring, Material.MAGMA_BLOCK, 90L);
-            }
-            for (Entity nearby : impact.getWorld().getNearbyEntities(impact, radius, radius, radius)) {
-                if (nearby instanceof LivingEntity target) {
-                    if (caster != null) {
-                        if (plugin.getAbilityService().damageWithProtectionCheck(target, caster, damage)) {
-                            target.setFireTicks(Math.max(target.getFireTicks(), 80));
-                        }
-                    } else {
-                        target.damage(damage);
-                    }
-                }
-            }
-            fireball.remove();
-        } else if (event.getEntity() instanceof Snowball sb) {
-            PersistentDataContainer pdc = sb.getPersistentDataContainer();
-            String iceCaster = pdc.get(plugin.getAbilityService().getIceLanceKey(), PersistentDataType.STRING);
-            String boulderCaster = pdc.get(plugin.getAbilityService().getEarthBoulderKey(), PersistentDataType.STRING);
-            double dmg = pdc.getOrDefault(plugin.getAbilityService().getFireballDamageKey(), PersistentDataType.DOUBLE, 6.0);
+        Location impact = fireball.getLocation();
+        impact.getWorld().spawnParticle(Particle.EXPLOSION, impact, 2, 0.5, 0.5, 0.5);
+        impact.getWorld().spawnParticle(Particle.FLAME, impact, 45, 1.5, 1.0, 1.5, 0.1);
+        impact.getWorld().playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.1f, 0.9f);
 
-            if (iceCaster != null) {
-                Player caster = Bukkit.getPlayer(UUID.fromString(iceCaster));
-                sb.getWorld().spawnParticle(Particle.SNOWFLAKE, sb.getLocation(), 24, 0.5, 0.5, 0.5, 0.05);
-                if (event.getHitEntity() instanceof LivingEntity hit && caster != null
-                        && plugin.getAbilityService().damageWithProtectionCheck(hit, caster, dmg)) {
-                    hit.setFreezeTicks(Math.max(hit.getFreezeTicks(), 100));
-                    hit.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
-                }
-            } else if (boulderCaster != null) {
-                Player caster = Bukkit.getPlayer(UUID.fromString(boulderCaster));
-                sb.getWorld().spawnParticle(Particle.BLOCK, sb.getLocation(), 35, 0.8, 0.6, 0.8, 0.1, Material.COBBLESTONE.createBlockData());
-                sb.getWorld().playSound(sb.getLocation(), Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.0f, 0.7f);
-                if (event.getHitEntity() instanceof LivingEntity hit && caster != null
-                        && plugin.getAbilityService().damageWithProtectionCheck(hit, caster, dmg)) {
-                    Vector push = sb.getVelocity().setY(0);
-                    if (push.lengthSquared() > 0.001) push.normalize().multiply(1.3);
-                    push.setY(0.45);
-                    hit.setVelocity(push);
+        for (Entity nearby : impact.getWorld().getNearbyEntities(impact, radius, radius, radius)) {
+            if (nearby instanceof LivingEntity target) {
+                if (caster != null) {
+                    if (plugin.getAbilityService().damageWithProtectionCheck(target, caster, damage)) {
+                        target.setFireTicks(Math.max(target.getFireTicks(), 80));
+                    }
+                } else {
+                    target.damage(damage);
                 }
             }
         }
+        fireball.remove();
     }
+
+    // --- Fire Auto-Smelt + Temporary Block Guard ---
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
@@ -705,32 +719,19 @@ public final class ElementListener implements Listener {
             data.incrementQuestOresMined();
         }
 
-        if (noSilk && (type == Material.DIAMOND_ORE || type == Material.DEEPSLATE_DIAMOND_ORE
-                || type == Material.EMERALD_ORE || type == Material.DEEPSLATE_EMERALD_ORE
-                || type == Material.ANCIENT_DEBRIS) && random.nextInt(100) < 12) {
-            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
-                    plugin.getItemManager().createItem(ItemManager.ID_SHARD, 1));
-            plugin.sendPrefixed(player, "&dYou discovered an &fElemental Shard &dwhile mining!");
-        } else if (noSilk && (type == Material.IRON_ORE || type == Material.DEEPSLATE_IRON_ORE
-                || type == Material.GOLD_ORE || type == Material.DEEPSLATE_GOLD_ORE
-                || type == Material.LAPIS_ORE || type == Material.DEEPSLATE_LAPIS_ORE
-                || type == Material.REDSTONE_ORE || type == Material.DEEPSLATE_REDSTONE_ORE) && random.nextInt(100) < 3) {
-            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
-                    plugin.getItemManager().createItem(ItemManager.ID_SHARD, 1));
-            plugin.sendPrefixed(player, "&dYou discovered an &fElemental Shard &dwhile mining!");
-        }
-
         if (data.getElement() == Element.FIRE && noSilk) {
             ItemStack smelted = switch (type) {
                 case IRON_ORE, DEEPSLATE_IRON_ORE -> new ItemStack(Material.IRON_INGOT, 1);
-                case GOLD_ORE, DEEPSLATE_GOLD_ORE -> new ItemStack(Material.GOLD_INGOT, 1);
+                case GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE -> new ItemStack(Material.GOLD_INGOT, 1);
                 case COPPER_ORE, DEEPSLATE_COPPER_ORE -> new ItemStack(Material.COPPER_INGOT, 2);
+                case ANCIENT_DEBRIS -> new ItemStack(Material.NETHERITE_SCRAP, 1);
                 default -> null;
             };
             if (smelted != null) {
                 event.setDropItems(false);
                 event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), smelted);
-                event.getBlock().getWorld().spawnParticle(Particle.FLAME, event.getBlock().getLocation().add(0.5, 0.5, 0.5), 6, 0.2, 0.2, 0.2, 0.01);
+                event.getBlock().getWorld().spawnParticle(Particle.FLAME,
+                        event.getBlock().getLocation().add(0.5, 0.5, 0.5), 6, 0.2, 0.2, 0.2, 0.01);
             }
         }
     }
@@ -738,34 +739,28 @@ public final class ElementListener implements Listener {
     @EventHandler
     public void onEntityDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity instanceof Player || !plugin.isEnabledWorld(entity.getWorld())) {
-            return;
-        }
+        if (entity instanceof Player || !plugin.isEnabledWorld(entity.getWorld())) return;
         Player killer = entity.getKiller();
-        if (killer == null) {
-            return;
-        }
+        if (killer == null) return;
         if (entity instanceof Monster) {
             plugin.getDataManager().getOrCreate(killer.getUniqueId()).incrementQuestMobKills();
         }
         EntityType type = entity.getType();
         if (type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN) {
             event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
-            event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_SHARD, 2));
-            if (random.nextInt(100) < 35) {
-                event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_LIGHTNING_CORE, 1));
-            }
-            plugin.sendPrefixed(killer, "&6Boss slain! Dropped &f1x Elemental Essence &6& &d2x Shards&6!");
-        } else if ((type == EntityType.BLAZE || type == EntityType.ENDERMAN || type == EntityType.RAVAGER)
-                && random.nextInt(100) < 25) {
-            event.getDrops().add(plugin.getItemManager().createItem(ItemManager.ID_SHARD, 1));
+            plugin.sendPrefixed(killer, "&6Boss slain! Dropped &f1x Elemental Core&6!");
         }
     }
+
+    // --- PvP Death Core Drops & Shadow/Void Tier Steal ---
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         if (!plugin.isEnabledWorld(victim.getWorld())) return;
+
+        // Keep soulbound Element Relic out of ground drops
+        event.getDrops().removeIf(plugin.getItemManager()::isBoundRelic);
 
         plugin.getCooldownManager().clearCombat(victim.getUniqueId());
         victim.getPersistentDataContainer().remove(combatTagKey);
@@ -779,19 +774,33 @@ public final class ElementListener implements Listener {
         if (killer != null && !killer.getUniqueId().equals(victim.getUniqueId())) {
             PlayerData killerData = plugin.getDataManager().getOrCreate(killer.getUniqueId());
             killerData.incrementKills();
-            if (killerData.getElement() == Element.SHADOW) {
-                plugin.getAbilityService().heal(killer, 4.0);
+
+            int oldTier = victimData.getLevel();
+            if (oldTier > 1) {
+                victimData.setLevel(oldTier - 1);
+                plugin.sendPrefixed(victim, "&cYou lost 1 Elemental Core (now &eTier " + victimData.getLevel() + "&c).");
             }
-            if (plugin.getConfig().getBoolean("death.lose-level-on-pvp-death", true) && victimData.getLevel() > 1) {
-                victimData.setLevel(victimData.getLevel() - 1);
-                plugin.sendPrefixed(victim, "&cYou lost 1 Essence Tier in PvP (now &eTier " + victimData.getLevel() + "&c).");
-            }
-            long guardSecs = plugin.getConfig().getLong("death.anti-farm-cooldown-seconds", 600L);
-            if (plugin.getConfig().getBoolean("death.drop-core-fragment", true)
-                    && plugin.getCooldownManager().canGrantKillReward(killer.getUniqueId(), victim.getUniqueId(), guardSecs)) {
+
+            long guardSecs = plugin.getConfig().getLong("death.anti-farm-cooldown-seconds", 60L);
+            boolean rewardAllowed = plugin.getCooldownManager()
+                    .canGrantKillReward(killer.getUniqueId(), victim.getUniqueId(), guardSecs);
+
+            if (killerData.getElement() == Element.SHADOW && rewardAllowed) {
+                plugin.getAbilityService().heal(killer, 6.0);
+                if (killerData.getLevel() < 3) {
+                    killerData.setLevel(killerData.getLevel() + 1);
+                    plugin.getItemManager().syncRelicInInventory(killer, Element.SHADOW, killerData.getLevel());
+                    plugin.sendPrefixed(killer, "&5&lSHADOW SIPHON! &dStole +1 Core Tier from "
+                            + victim.getName() + " (now &eTier " + killerData.getLevel() + "&d)!");
+                } else {
+                    victim.getWorld().dropItemNaturally(victim.getLocation(),
+                            plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
+                    plugin.sendPrefixed(killer, "&5&lSHADOW SIPHON! &6Dropped 1x Elemental Core!");
+                }
+            } else if (plugin.getConfig().getBoolean("death.drop-core-fragment", true) && rewardAllowed) {
                 victim.getWorld().dropItemNaturally(victim.getLocation(),
                         plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, 1));
-                plugin.sendPrefixed(killer, "&6PvP Elimination! Dropped &f1x Elemental Essence&6!");
+                plugin.sendPrefixed(killer, "&6PvP Elimination! Dropped &f1x Elemental Core&6!");
             }
         }
         plugin.getDataManager().saveAsync();
@@ -806,10 +815,11 @@ public final class ElementListener implements Listener {
 
         String cmd = event.getMessage().toLowerCase(Locale.ROOT);
         if (cmd.startsWith("/lobby") || cmd.startsWith("/hub") || cmd.startsWith("/spawn")
-                || cmd.startsWith("/mv tp") || cmd.startsWith("/home") || cmd.startsWith("/tpa")) {
+                || cmd.startsWith("/mv tp") || cmd.startsWith("/cyberwarp")
+                || cmd.startsWith("/home") || cmd.startsWith("/tpa")) {
             event.setCancelled(true);
             plugin.sendPrefixed(player, "&c&lCOMBAT TAG &8» &7Wait &f"
-                    + String.format("%.1fs", rem / 1000.0) + " &7before teleporting!");
+                    + String.format("%.1fs", rem / 1000.0) + " &7before escaping!");
         }
     }
 }

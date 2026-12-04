@@ -219,7 +219,7 @@ public final class BootstrapRunner {
         setBorder("cyber_survival", 10000);
         setBorder("cyber_survival_nether", 4000);
         setBorder("cyber_survival_the_end", 4000);
-        setBorder("elemental_smp", 7000);
+        setBorder("elemental_smp", 10000);
         setBorder("elemental_smp_nether", 3000);
         setBorder("elemental_smp_the_end", 3000);
         setBorder("bedwars_arena1", 600);
@@ -253,8 +253,12 @@ public final class BootstrapRunner {
         World elemental = Bukkit.getWorld("elemental_smp");
         if (elemental != null) {
             arenaBuilder.buildElementalSanctuarySpawn(elemental, 200);
-            setSpawn("elemental_smp", 0, 200, -9, 0.0f, 0.0f);
-            plugin.getLogger().info("[2/6] Built Elemental SMP Floating Sky Temple at Y=200 with The Elemental Drop.");
+            setSpawn("elemental_smp", 0, 200, -10, 0.0f, 0.0f);
+            if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        "mv setspawn elemental_smp:0.5,200.0,-10.5,0,0 --unsafe");
+            }
+            plugin.getLogger().info("[2/6] Built RedishSMP Obsidian Elemental Chamber at Y=200 with 4 Gold Pedestals & Mythic Shadow Altar.");
         }
 
         // Build Biophilic-Cyberpunk Lobby + 1.21 PvP Arenas + BedWars/SkyWars Multi-Island Arenas
@@ -268,16 +272,8 @@ public final class BootstrapRunner {
         plugin.getLogger().info("[3/6] Arena builds finished. Building mode Crate Lobbies & applying LuckPerms/PAPI/WG...");
         arenaBuilder.buildAllModeSkyLobbies();
 
-        // Multiverse-Inventories v5 groups
-        if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Inventories")) {
-            dispatchAll(List.of(
-                    "mvinv create-group survival cyber_survival,cyber_survival_nether,cyber_survival_the_end all",
-                    "mvinv create-group elemental_smp elemental_smp,elemental_smp_nether,elemental_smp_the_end all",
-                    "mvinv create-group mace_ffa pvp_mace all",
-                    "mvinv create-group spear_ffa pvp_spear all",
-                    "mvinv create-group elytra_ffa pvp_elytra all"
-            ));
-        }
+        // Multiverse-Inventories v5 groups: isolate every mode + lobby so items never leak across worlds
+        ensureMvInventoryGroups();
 
         // WorldGuard + GriefPrevention + OldCombatMechanics reload so newly created worlds inherit staged configs
         if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
@@ -321,48 +317,48 @@ public final class BootstrapRunner {
         if (Bukkit.getPluginManager().isPluginEnabled("Citizens") && citizensIsEmpty()) {
             List<String> npcCmds = new ArrayList<>(List.of(
                     // 9 Cyber-Lobby NPCs arranged in a semicircle facing spawn (0.5, 65, 2.5)
-                    // Zero clutter sub-NPCs inside PvP arenas! Mode GUIs offer FFA (Auto-Kit) & 1v1!
+                    // Always bind BOTH Left & Right click (-l -r) and run player-safe CyberBootstrap commands!
                     "npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0",
-                    "npc command add -p cybermenu bedwars",
+                    "npc command add -l -r -p cybermenu bedwars",
                     "npc lookclose --range 4",
 
                     "npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0",
-                    "npc command add -p cybermenu skywars",
+                    "npc command add -l -r -p cybermenu skywars",
                     "npc lookclose --range 4",
 
                     "npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0",
-                    "npc command add -p cybermenu duels",
+                    "npc command add -l -r -p cybermenu duels",
                     "npc lookclose --range 4",
 
                     "npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0",
-                    "npc command add -p cybermenu mace",
+                    "npc command add -l -r -p cybermenu mace",
                     "npc lookclose --range 4",
 
                     "npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0",
-                    "npc command add -p dm open gameselector",
+                    "npc command add -l -r -p dm open gameselector",
                     "npc lookclose --range 4",
 
                     "npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0",
-                    "npc command add -p cybermenu spear",
+                    "npc command add -l -r -p cybermenu spear",
                     "npc lookclose --range 4",
 
                     "npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0",
-                    "npc command add -p cybermenu elytra",
+                    "npc command add -l -r -p cybermenu elytra",
                     "npc lookclose --range 4",
 
                     "npc create &6&lELEMENTAL SMP --type PLAYER --at 10.5:65:-9.5:world:0:0",
-                    "npc command add mv tp %player% elemental_smp",
+                    "npc command add -l -r -p cyberwarp elemental_smp",
                     "npc lookclose --range 4",
 
                     "npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0",
-                    "npc command add mv tp %player% cyber_survival",
+                    "npc command add -l -r -p cyberwarp cyber_survival",
                     "npc lookclose --range 4"
             ));
 
             World elementalWorld = Bukkit.getWorld("elemental_smp");
             if (elementalWorld != null) {
-                npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at 3.5:200.0:-6.5:elemental_smp:135:0");
-                npcCmds.add("npc command add -p element");
+                npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at 3.5:200.0:-9.5:elemental_smp:135:0");
+                npcCmds.add("npc command add -l -r -p element");
                 npcCmds.add("npc lookclose --range 4");
             }
 
@@ -372,6 +368,117 @@ public final class BootstrapRunner {
         }
 
         phase5DuelsAndFinish();
+    }
+
+    /**
+     * Runs safely on EVERY reboot even after first-boot setup completed, upgrading
+     * older CyberCraft installations (WorldBorder, MV-Inv isolation, Citizens -l -r/cyberwarp,
+     * Duels queues, and RedishSMP Obsidian Shrine Chamber v2) without overwriting player data.
+     */
+    public void runMaintenancePass() {
+        setBorder("elemental_smp", 10000);
+        ensureMvInventoryGroups();
+        duelsSeeder.seedAndReload();
+        patchLegacyCitizensSaves();
+
+        if (plugin.getStateConfig().getInt("shrineVersion", 0) < 2) {
+            World elemental = Bukkit.getWorld("elemental_smp");
+            if (elemental != null) {
+                arenaBuilder.buildElementalSanctuarySpawn(elemental, 200);
+                setSpawn("elemental_smp", 0, 200, -10, 0.0f, 0.0f);
+                if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                            "mv setspawn elemental_smp:0.5,200.0,-10.5,0,0 --unsafe");
+                }
+                plugin.getStateConfig().set("shrineVersion", 2);
+                plugin.saveStateConfig();
+                plugin.getLogger().info("[Maintenance] Upgraded Elemental SMP spawn to RedishSMP Dark Obsidian Chamber (v2).");
+            }
+        }
+    }
+
+    private void ensureMvInventoryGroups() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Multiverse-Inventories")) {
+            return;
+        }
+        File groupsFile = new File(plugin.getDataFolder().getParentFile(), "Multiverse-Inventories/groups.yml");
+        String existing = "";
+        if (groupsFile.exists()) {
+            try {
+                existing = Files.readString(groupsFile.toPath(), StandardCharsets.UTF_8);
+            } catch (IOException ignored) { }
+        }
+        List<String[]> required = List.of(
+                new String[]{"lobby", "world"},
+                new String[]{"survival", "cyber_survival,cyber_survival_nether,cyber_survival_the_end"},
+                new String[]{"elemental_smp", "elemental_smp,elemental_smp_nether,elemental_smp_the_end"},
+                new String[]{"mace_ffa", "pvp_mace"},
+                new String[]{"spear_ffa", "pvp_spear"},
+                new String[]{"elytra_ffa", "pvp_elytra"},
+                new String[]{"duels", "duels_arena1"},
+                new String[]{"bedwars", "bedwars_arena1"},
+                new String[]{"skywars", "skywars_arena1"}
+        );
+        List<String> cmds = new ArrayList<>();
+        for (String[] g : required) {
+            if (!existing.contains("  " + g[0] + ":") && !existing.contains("\n" + g[0] + ":")) {
+                cmds.add("mvinv create-group " + g[0] + " " + g[1] + " all");
+            }
+        }
+        if (!cmds.isEmpty()) {
+            dispatchAll(cmds);
+        }
+    }
+
+    private void patchLegacyCitizensSaves() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Citizens")) {
+            return;
+        }
+        File saves = new File(plugin.getDataFolder().getParentFile(), "Citizens/saves.yml");
+        if (!saves.exists() || saves.length() == 0) {
+            return;
+        }
+        try {
+            org.bukkit.configuration.file.YamlConfiguration cfg =
+                    org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(saves);
+            org.bukkit.configuration.ConfigurationSection npcs = cfg.getConfigurationSection("npc");
+            if (npcs == null) {
+                return;
+            }
+            boolean changed = false;
+            for (String id : npcs.getKeys(false)) {
+                org.bukkit.configuration.ConfigurationSection cmds =
+                        npcs.getConfigurationSection(id + ".traits.commandtrait.commands");
+                if (cmds == null) {
+                    continue;
+                }
+                for (String key : cmds.getKeys(false)) {
+                    org.bukkit.configuration.ConfigurationSection c = cmds.getConfigurationSection(key);
+                    if (c == null) {
+                        continue;
+                    }
+                    String raw = c.getString("command", "");
+                    if (raw.contains("mv tp %player% ")) {
+                        String world = raw.replace("mv tp %player% ", "").trim();
+                        c.set("command", "cyberwarp " + world);
+                        c.set("player", true);
+                        changed = true;
+                    }
+                    String hand = c.getString("hand", "RIGHT");
+                    if (!"BOTH".equalsIgnoreCase(hand)) {
+                        c.set("hand", "BOTH");
+                        changed = true;
+                    }
+                }
+            }
+            if (changed) {
+                cfg.save(saves);
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "citizens reload");
+                plugin.getLogger().info("[Maintenance] Upgraded Citizens NPC clicks (hand=BOTH, /cyberwarp) & reloaded Citizens.");
+            }
+        } catch (Exception ex) {
+            plugin.getLogger().warning("[Maintenance] Citizens saves.yml patch skipped: " + ex.getMessage());
+        }
     }
 
     private void phase5DuelsAndFinish() {

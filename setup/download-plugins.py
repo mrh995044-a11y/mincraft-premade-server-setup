@@ -268,7 +268,7 @@ def main() -> int:
         ("ViaVersion", lambda: pick_github_asset("ViaVersion/ViaVersion", r"ViaVersion-[\d.]+\.jar")),
         ("ViaBackwards", lambda: pick_github_asset("ViaVersion/ViaBackwards", r"ViaBackwards-[\d.]+\.jar")),
         ("ViaRewind", lambda: pick_github_asset("ViaVersion/ViaRewind", r"ViaRewind-[\d.]+\.jar")),
-        ("AuthMeReloaded", lambda: pick_github_asset("AuthMe/AuthMeReloaded", r"AuthMe-.*-Paper\.jar")),
+        ("AuthMeReloaded", lambda: pick_github_asset("AuthMe/AuthMeReloaded", r"AuthMe-.*-Spigot-1\.21\.jar")),
         ("FastLogin", lambda: (
             "FastLoginBukkit.jar",
             "https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar",

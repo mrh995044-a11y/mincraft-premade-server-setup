@@ -25,6 +25,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -72,13 +73,15 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
     }
 
     private final CyberBootstrapPlugin plugin;
+    private final LobbyFeatureManager lobbyFeatureManager;
     private final NamespacedKey crateCooldownKey;
     private final NamespacedKey homeBedKey;
     private final Map<UUID, Long> jumpCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> padCooldowns = new ConcurrentHashMap<>();
 
-    public ModeMenuManager(CyberBootstrapPlugin plugin) {
+    public ModeMenuManager(CyberBootstrapPlugin plugin, LobbyFeatureManager lobbyFeatureManager) {
         this.plugin = plugin;
+        this.lobbyFeatureManager = lobbyFeatureManager;
         this.crateCooldownKey = new NamespacedKey(plugin, "last_crate_claim");
         this.homeBedKey = new NamespacedKey(plugin, "return_home_bed");
     }
@@ -86,6 +89,29 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
+        if (command.getName().equalsIgnoreCase("cyberwarp")) {
+            if (args.length < 1) {
+                sender.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &eUsage: /cyberwarp <world>"));
+                return true;
+            }
+            String worldName = args[0].toLowerCase(Locale.ROOT);
+            Player target;
+            if (args.length >= 2 && sender.hasPermission("cyberbootstrap.admin")) {
+                target = Bukkit.getPlayerExact(args[1]);
+            } else if (sender instanceof Player p) {
+                target = p;
+            } else {
+                sender.sendMessage("Specify an online player: /cyberwarp <world> <player>");
+                return true;
+            }
+            if (target == null) {
+                sender.sendMessage("Player not found.");
+                return true;
+            }
+            warpToModeWorld(target, worldName);
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             sender.sendMessage("This command is for players only.");
             return true;
@@ -104,6 +130,34 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         return true;
     }
 
+    public void warpToModeWorld(Player player, String worldName) {
+        if ("world".equals(worldName)) {
+            lobbyFeatureManager.teleportToLobby(player);
+            return;
+        }
+        World dest = Bukkit.getWorld(worldName);
+        if (dest == null) {
+            player.sendMessage(AMP.deserialize("&c&lERROR &8» &7World &f" + worldName + " &7is not loaded yet."));
+            return;
+        }
+        Location targetLoc;
+        if ("elemental_smp".equals(worldName)) {
+            targetLoc = new Location(dest, 0.5, 200.0, -10.5, 0.0f, 0.0f);
+        } else {
+            targetLoc = dest.getSpawnLocation();
+        }
+        player.setFallDistance(0f);
+        player.teleport(targetLoc);
+        player.playSound(targetLoc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
+        lobbyFeatureManager.stripLobbyItemsIfOutsideLobby(player);
+        stripHomeBedIfNeeded(player);
+        if ("pvp_mace".equals(worldName) || "pvp_spear".equals(worldName) || "pvp_elytra".equals(worldName)) {
+            equipFfaKit(player, worldName);
+            scheduleAutoKitIfFfa(player, 3L);
+            scheduleAutoKitIfFfa(player, 10L);
+        }
+    }
+
     public void tickModeSkyLobbies() {
         long now = System.currentTimeMillis();
         // Particle rings on active mode jump holes
@@ -114,6 +168,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         spawnHoleRing("pvp_mace", 0.5, 83.8, 2.5, Particle.WITCH);
         spawnHoleRing("pvp_spear", 0.5, 83.8, -15.5, Particle.BUBBLE_POP);
         spawnHoleRing("pvp_elytra", 0.5, 86.8, 2.5, Particle.CLOUD);
+        spawnHoleRing("elemental_smp", 0.5, 201.5, 14.0, Particle.SOUL_FIRE_FLAME);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             String w = player.getWorld().getName();
@@ -182,6 +237,12 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.ITEM_ELYTRA_FLYING, 0.8f, 1.2f);
                 player.sendMessage(AMP.deserialize("&b&lCYBER-ELYTRA &8» &fLaunched into SkyForge! Fight!"));
+            } else if ("elemental_smp".equals(w)
+                    && loc.getY() >= 199.5 && loc.getY() <= 204.5
+                    && Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
+                Bukkit.dispatchCommand(player, "element rtp");
             }
         }
     }
@@ -509,16 +570,16 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             case DUELS -> {
                 if (slot == 10) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join Nodebuff 0");
+                    Bukkit.dispatchCommand(player, "queue join Nodebuff");
                 } else if (slot == 12) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join Sumo 0");
+                    Bukkit.dispatchCommand(player, "queue join Sumo");
                 } else if (slot == 14) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join Boxing 0");
+                    Bukkit.dispatchCommand(player, "queue join Boxing");
                 } else if (slot == 16) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join BuildUHC 0");
+                    Bukkit.dispatchCommand(player, "queue join BuildUHC");
                 } else if (slot == 20) {
                     player.closeInventory();
                     Bukkit.dispatchCommand(player, "queue");
@@ -535,10 +596,10 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
     private void handlePvpClick(Player player, int slot, String worldName, String queueKit) {
         if (slot == 11) {
             player.closeInventory();
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "mv tp " + player.getName() + " " + worldName);
+            warpToModeWorld(player, worldName);
         } else if (slot == 15) {
             player.closeInventory();
-            Bukkit.dispatchCommand(player, "queue join " + queueKit + " 0");
+            Bukkit.dispatchCommand(player, "queue join " + queueKit);
         } else if (slot == 22) {
             Bukkit.dispatchCommand(player, "menu");
         }
@@ -546,13 +607,20 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        scheduleAutoKitIfFfa(event.getPlayer(), 4L);
+        Player p = event.getPlayer();
+        lobbyFeatureManager.stripLobbyItemsIfOutsideLobby(p);
+        stripHomeBedIfNeeded(p);
+        scheduleAutoKitIfFfa(p, 2L);
+        scheduleAutoKitIfFfa(p, 10L);
     }
 
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
-        scheduleAutoKitIfFfa(player, 3L);
+        lobbyFeatureManager.stripLobbyItemsIfOutsideLobby(player);
+        stripHomeBedIfNeeded(player);
+        scheduleAutoKitIfFfa(player, 2L);
+        scheduleAutoKitIfFfa(player, 8L);
         String w = player.getWorld().getName();
         if ("bedwars_arena1".equals(w) || "skywars_arena1".equals(w) || "duels_arena1".equals(w)) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -567,9 +635,50 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         }
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (event.getTo() == null || event.getTo().getWorld() == null) {
+            return;
+        }
+        Player player = event.getPlayer();
+        String destWorld = event.getTo().getWorld().getName();
+        if ("pvp_mace".equals(destWorld) || "pvp_spear".equals(destWorld) || "pvp_elytra".equals(destWorld)) {
+            Location dest = event.getTo();
+            if (Math.abs(dest.getX()) < 115.0 && Math.abs(dest.getZ()) < 115.0) {
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (player.isOnline() && player.getWorld().getName().equals(destWorld)) {
+                        lobbyFeatureManager.stripLobbyItemsIfOutsideLobby(player);
+                        equipFfaKit(player, destWorld);
+                    }
+                }, 2L);
+            }
+        }
+    }
+
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        scheduleAutoKitIfFfa(event.getPlayer(), 3L);
+        Player p = event.getPlayer();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            lobbyFeatureManager.stripLobbyItemsIfOutsideLobby(p);
+            stripHomeBedIfNeeded(p);
+        }, 2L);
+        scheduleAutoKitIfFfa(p, 2L);
+        scheduleAutoKitIfFfa(p, 8L);
+    }
+
+    private void stripHomeBedIfNeeded(Player player) {
+        String w = player.getWorld().getName();
+        if ("bedwars_arena1".equals(w) || "skywars_arena1".equals(w) || "duels_arena1".equals(w)) {
+            return;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack item = inv.getItem(i);
+            if (item != null && item.hasItemMeta()
+                    && item.getItemMeta().getPersistentDataContainer().has(homeBedKey, PersistentDataType.BYTE)) {
+                inv.setItem(i, null);
+            }
+        }
     }
 
     private void scheduleAutoKitIfFfa(Player player, long delayTicks) {
@@ -616,11 +725,11 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 inv.setItem(1, enchanted(Material.MACE, "&b&lARMOR CRUSHER MACE", Map.of(Enchantment.BREACH, 4, Enchantment.WIND_BURST, 1, Enchantment.UNBREAKING, 3)));
                 inv.setItem(2, enchanted(Material.NETHERITE_SWORD, "&b&lCYBER Blade", Map.of(Enchantment.SHARPNESS, 5, Enchantment.UNBREAKING, 3)));
                 inv.setItem(3, new ItemStack(Material.WIND_CHARGE, 64));
-                inv.setItem(4, new ItemStack(Material.GOLDEN_APPLE, 12));
+                inv.setItem(4, new ItemStack(Material.GOLDEN_APPLE, 16));
                 inv.setItem(5, enchanted(Material.SHIELD, "&7Shield", Map.of(Enchantment.UNBREAKING, 3)));
-                inv.setItem(6, new ItemStack(Material.COOKED_BEEF, 16));
+                inv.setItem(6, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 2));
                 inv.setItem(7, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
-                inv.setItem(8, new ItemStack(Material.WIND_CHARGE, 64));
+                inv.setItem(8, new ItemStack(Material.COOKED_BEEF, 16));
                 player.sendMessage(AMP.deserialize("&5&lCYBER-MACE &8» &aFull Mace FFA Kit equipped! &7Jump into the Portal Hole to Fight! &8(/lobby to return)"));
             }
             case "pvp_spear" -> {
@@ -628,15 +737,16 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 inv.setChestplate(enchanted(Material.NETHERITE_CHESTPLATE, "&3&lVANGUARD Chest", Map.of(Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3)));
                 inv.setLeggings(enchanted(Material.NETHERITE_LEGGINGS, "&3&lVANGUARD Legs", Map.of(Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3)));
                 inv.setBoots(enchanted(Material.NETHERITE_BOOTS, "&3&lVANGUARD Boots", Map.of(Enchantment.PROTECTION, 4, Enchantment.DEPTH_STRIDER, 3, Enchantment.FEATHER_FALLING, 4, Enchantment.UNBREAKING, 3)));
-                inv.setItemInOffHand(enchanted(Material.SHIELD, "&7Shield", Map.of(Enchantment.UNBREAKING, 3)));
+                inv.setItemInOffHand(new ItemStack(Material.TOTEM_OF_UNDYING, 1));
                 inv.setItem(0, enchanted(Material.NETHERITE_SPEAR, "&b&lCYBER LUNGE SPEAR", Map.of(Enchantment.SHARPNESS, 5, Enchantment.LUNGE, 3, Enchantment.FIRE_ASPECT, 2, Enchantment.UNBREAKING, 3)));
                 inv.setItem(1, enchanted(Material.DIAMOND_SPEAR, "&d&lTEMPEST SPEAR", Map.of(Enchantment.SHARPNESS, 4, Enchantment.LUNGE, 2, Enchantment.KNOCKBACK, 1, Enchantment.UNBREAKING, 3)));
                 inv.setItem(2, enchanted(Material.TRIDENT, "&3&lABYSSAL TRIDENT", Map.of(Enchantment.IMPALING, 5, Enchantment.LOYALTY, 3, Enchantment.UNBREAKING, 3)));
                 inv.setItem(3, enchanted(Material.TRIDENT, "&b&lRIPTIDE LANCE", Map.of(Enchantment.RIPTIDE, 3, Enchantment.IMPALING, 5, Enchantment.UNBREAKING, 3)));
                 inv.setItem(4, new ItemStack(Material.WIND_CHARGE, 64));
-                inv.setItem(5, new ItemStack(Material.GOLDEN_APPLE, 12));
-                inv.setItem(6, new ItemStack(Material.COOKED_BEEF, 16));
+                inv.setItem(5, new ItemStack(Material.GOLDEN_APPLE, 16));
+                inv.setItem(6, enchanted(Material.SHIELD, "&7Shield", Map.of(Enchantment.UNBREAKING, 3)));
                 inv.setItem(7, new ItemStack(Material.TOTEM_OF_UNDYING, 1));
+                inv.setItem(8, new ItemStack(Material.COOKED_BEEF, 16));
                 player.sendMessage(AMP.deserialize("&3&lCYBER-SPEAR &8» &aFull 1.21.11 Spear FFA Kit equipped! &7Jump into the Trench Hole! &8(/lobby to return)"));
             }
             case "pvp_elytra" -> {

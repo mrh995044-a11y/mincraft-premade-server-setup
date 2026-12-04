@@ -100,16 +100,19 @@ jobs:
                    Waterfalls, Floating Islands, Obsidian Beacon Portals & Sunset Sky)
                  * Equips Join Hotbar (Game Selector, Elemental SMP, Cyber Wings,
                    Go to Lobby, Rate Server 1-5★, Online Staff/Tools, Profile/Ranks)
-                 * Creates all 12 extra worlds + Elemental 8-Element Sanctuary +
-                   Cyber-Survival Spawn Town
+                 * Creates all 12 extra worlds + RedishSMP Obsidian Elemental Chamber
+                   with 4 Gold Pedestals & Mythic Shadow/Void Altar + 10,000x10,000 Border
                  * Builds Neon Colosseum (pvp_mace), Abyssal Trench (pvp_spear),
                    Skyforge (pvp_elytra) + 1v1 courts + 1.8 Duel Colosseum (duels_arena1)
                  * Builds CyberBedWars (4-team BedWars arena) & CyberSky (8-island
                    Solo SkyWars map) and auto-registers both arenas cleanly!
-                 * Configures LuckPerms (8 ranks + permissions), MV-Inventories
-                   isolation, WorldGuard regions, GriefPrevention rules, PlaceholderAPI
-                   expansions, Lobby Citizens NPCs (/cybermenu Mode GUIs), Auto-Kits,
-                   and all 7 Duels 1.8/1.21.11 kits, arenas, and queues!
+                 * Configures LuckPerms (8 ranks + permissions), full MV-Inventories
+                   isolation across all modes & lobby, WorldGuard regions (interact/use),
+                   GriefPrevention rules, PlaceholderAPI expansions, Left+Right clickable
+                   Lobby Citizens NPCs (/cybermenu & /cyberwarp), Auto-Kits, and all 7
+                   Duels 1.8/1.21.11 kits, arenas, and queues!
+                 * Guards `/register` and `/login` automatically via AuthMe Spigot 1.21
+                   with CyberBootstrap FallbackAuthManager backup!
              - Once console prints "CyberCraft automatic setup COMPLETE!", join and play!
 
           5. AUTH & GAMEPLAY QUICK GUIDE:
@@ -146,7 +149,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 5
-            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nauthme register smoketest TestPass1234\nrate\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nauthme register smoketest TestPass1234\nmvinv list\nrate\n" >&3
             sleep 5
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -237,6 +240,34 @@ jobs:
           )
           print("=== minigames & auth ===", auth_summary)
 
+          # Verify Duels 7 queues, MV-Inv groups, Citizens hand=BOTH + cyberwarp, WG interact/use, AuthCheck
+          import json
+          duels_queues_path = Path("/tmp/smoke-server/plugins/Duels/queues.json")
+          duels_queues_ok = False
+          duels_queue_names = []
+          if duels_queues_path.exists():
+              qdata = json.loads(duels_queues_path.read_text(errors="replace"))
+              duels_queue_names = [q.get("name") for q in qdata if isinstance(q, dict)]
+              duels_queues_ok = set(["Nodebuff", "Sumo", "Boxing", "BuildUHC", "Mace", "Spear", "Elytra"]).issubset(set(duels_queue_names))
+
+          mvinv_groups_path = Path("/tmp/smoke-server/plugins/Multiverse-Inventories/groups.yml")
+          mvinv_txt = mvinv_groups_path.read_text(errors="replace") if mvinv_groups_path.exists() else ""
+          mvinv_ok = all(g in mvinv_txt for g in ("lobby:", "survival:", "elemental_smp:", "mace_ffa:", "spear_ffa:", "elytra_ffa:", "duels:", "bedwars:", "skywars:"))
+
+          cit_saves_path = Path("/tmp/smoke-server/plugins/Citizens/saves.yml")
+          cit_txt = cit_saves_path.read_text(errors="replace") if cit_saves_path.exists() else ""
+          citizens_ok = ("hand: BOTH" in cit_txt and "cyberwarp elemental_smp" in cit_txt and "mv tp %player%" not in cit_txt)
+
+          wg_lobby_txt = Path("/tmp/smoke-server/plugins/WorldGuard/worlds/world/regions.yml").read_text(errors="replace")
+          wg_ok = ("interact: allow" in wg_lobby_txt and "use: allow" in wg_lobby_txt)
+
+          auth_check_ok = "[AuthCheck] AuthMe is enabled and /register + /login are registered in CommandMap." in log_text
+          verify_summary = (
+              f"duels_queues_ok={duels_queues_ok}({len(duels_queue_names)}) "
+              f"mvinv_ok={mvinv_ok} citizens_ok={citizens_ok} wg_ok={wg_ok} auth_check_ok={auth_check_ok}"
+          )
+          print("=== gameplay & npc checks ===", verify_summary)
+
           # Pack into <=8 error annotations, <=8 warn annotations, <=8 notice annotations
           def emit_batched(level, items, per_batch=5):
               for i in range(0, min(len(items), per_batch * 8), per_batch):
@@ -251,10 +282,11 @@ jobs:
               "Verified all 13 CyberCraft worlds", "[CyberBootstrap]",
               "LuckPerms", "state:", "Done (", "OldCombatMechanics",
               "DeluxeMenus", "PlaceholderAPI", "Duels", "Citizens",
-              "AuthMe", "FastLogin", "smoketest", "registered"
+              "AuthMe", "FastLogin", "smoketest", "registered",
+              "[AuthCheck]", "CyberElementalSMP"
           ))]
           emit_batched("notice", [
-              f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} {auth_summary} state={state_txt.replace(chr(10), ';')}"
+              f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} {auth_summary} {verify_summary} state={state_txt.replace(chr(10), ';')}"
           ] + tail_cmds, per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
                   or "Verified all 13 CyberCraft worlds loaded." not in log_text
@@ -264,6 +296,11 @@ jobs:
                   or not authme_db.exists()
                   or not authme_registered
                   or not auth_flags_ok
+                  or not duels_queues_ok
+                  or not mvinv_ok
+                  or not citizens_ok
+                  or not wg_ok
+                  or not auth_check_ok
                   or errors):
               raise SystemExit(1)
           PY

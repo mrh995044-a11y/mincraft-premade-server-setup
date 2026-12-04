@@ -32,6 +32,7 @@ regions:
       invincible: allow
       fall-damage: deny
       interact: allow
+      use: allow
       feed-delay: 3
       feed-amount: 20
     owners:

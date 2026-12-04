@@ -13,18 +13,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
-import java.util.UUID;
 
 public final class GuiListener implements Listener {
 
     private final ElementalSmpPlugin plugin;
     private final Random random = new Random();
-    private static final Element[] BASE_ELEMENTS = {
+    private static final Element[] STARTER_ELEMENTS = {
             Element.FIRE, Element.WATER, Element.EARTH, Element.AIR
     };
 
@@ -42,7 +42,8 @@ public final class GuiListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(event.getView().getTopInventory())) {
+        if (event.getClickedInventory() == null
+                || !event.getClickedInventory().equals(event.getView().getTopInventory())) {
             return;
         }
 
@@ -61,23 +62,6 @@ public final class GuiListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onInventoryClose(InventoryCloseEvent event) {
-        if (!(event.getPlayer() instanceof Player player)) {
-            return;
-        }
-        if (!(event.getInventory().getHolder() instanceof GuiHolder holder)) {
-            return;
-        }
-        if (holder.getType() == GuiHolder.GuiType.SELECT && !holder.isRerollMode()) {
-            PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-            if (!data.hasElement() && plugin.isEnabledWorld(player.getWorld())) {
-                plugin.sendPrefixed(player, plugin.getConfig().getString("messages.closed-without-select",
-                        "&eReminder: Run &f/element &eto choose your Element before jumping into &dThe Elemental Drop&e!"));
-            }
-        }
-    }
-
     private void handleSelectClick(Player player, GuiHolder holder, int slot) {
         if (slot == 36) {
             player.closeInventory();
@@ -88,70 +72,43 @@ public final class GuiListener implements Listener {
             plugin.getElementGui().openRecipesGui(player);
             return;
         }
-        Element chosen;
-        if (slot == 4) {
-            chosen = BASE_ELEMENTS[random.nextInt(BASE_ELEMENTS.length)];
-        } else {
-            chosen = switch (slot) {
-                case 10 -> Element.FIRE;
-                case 12 -> Element.WATER;
-                case 14 -> Element.EARTH;
-                case 16 -> Element.AIR;
-                case 28 -> Element.LIGHTNING;
-                case 30 -> Element.ICE;
-                case 32 -> Element.LIGHT;
-                case 34 -> Element.SHADOW;
-                default -> null;
-            };
-        }
-        if (chosen == null) {
+        if (slot != 4) {
             return;
         }
 
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-        if (!data.hasUnlocked(chosen)) {
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
-            plugin.sendPrefixed(player, chosen.getColoredName() + " &cis locked! See &f/element recipes &cor master all 4 base elements.");
-            return;
-        }
-        if (chosen == Element.SHADOW && plugin.getConfig().getBoolean("shadow.unique-one-of-one", true)) {
-            UUID other = plugin.getDataManager().findShadowHolderExcept(player.getUniqueId());
-            if (other != null) {
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
-                String holderName = Bukkit.getOfflinePlayer(other).getName();
-                plugin.sendPrefixed(player, "&5Shadow &cis the One-of-One Ultimate Element, held by &f"
-                        + (holderName != null ? holderName : "another player") + "&c!");
-                return;
-            }
-        }
-
         if (holder.isRerollMode()) {
             if (!plugin.getElementGui().consumeOneToken(player, data)) {
-                plugin.sendPrefixed(player, "&cYou no longer have an Elemental Swapper!");
+                plugin.sendPrefixed(player, "&cYou need a &bReroll Scroll &cto reroll your element!");
                 player.closeInventory();
                 return;
             }
-            if (plugin.getConfig().getBoolean("reroll.reset-level-on-reroll", true)) {
-                data.setLevel(1);
+            Element current = data.getElement();
+            List<Element> pool = new ArrayList<>();
+            for (Element candidate : STARTER_ELEMENTS) {
+                if (candidate != current) pool.add(candidate);
             }
-        } else if (data.hasElement()) {
-            plugin.sendPrefixed(player, "&cYou already chose an element! Craft or buy an Elemental Swapper.");
+            Element rolled = pool.get(random.nextInt(pool.size()));
+            boolean keepTier = !plugin.getConfig().getBoolean("reroll.reset-level-on-reroll", false);
+            int savedTier = keepTier ? data.getLevel() : 1;
+
+            plugin.getAbilityService().clearPassives(player);
+            plugin.getCooldownManager().clear(player.getUniqueId());
+            data.setElement(rolled);
+            data.setLevel(savedTier);
+            data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+            plugin.getDataManager().saveAsync();
+
             player.closeInventory();
-            return;
+            plugin.getItemManager().syncRelicInInventory(player, rolled, data.getLevel());
+            plugin.getAbilityService().applyPassives(player, data);
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
+            plugin.sendPrefixed(player, "&bReroll Scroll &8» &aYou bonded with " + rolled.getColoredName()
+                    + " &8(&eTier " + data.getLevel() + " Core preserved&8)&a!");
+        } else {
+            player.closeInventory();
+            plugin.getElementGui().openMainGui(player);
         }
-
-        plugin.getAbilityService().clearPassives(player);
-        plugin.getCooldownManager().clear(player.getUniqueId());
-        data.setElement(chosen);
-        data.setMana(plugin.getAbilityService().getMaxMana(player, data));
-        plugin.getDataManager().saveAsync();
-
-        player.closeInventory();
-        plugin.getAbilityService().applyPassives(player, data);
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.15f);
-
-        plugin.sendPrefixed(player, "&aYou bonded with " + chosen.getColoredName()
-                + "&a! &7Jump into &dThe Elemental Drop &7pit at the center of Sky Temple to begin Survival!");
     }
 
     private void handleMainClick(Player player, int slot) {
@@ -165,8 +122,8 @@ public final class GuiListener implements Listener {
             case 24 -> plugin.getElementGui().openShopGui(player);
             case 25 -> plugin.getElementGui().openRecipesGui(player);
             case 31 -> {
-                int totalTokens = plugin.getItemManager().countCustomItems(player, ItemManager.ID_REROLL) + data.getRerollTokens();
-                if (totalTokens <= 0) {
+                int scrolls = plugin.getItemManager().countCustomItems(player, ItemManager.ID_REROLL) + data.getRerollTokens();
+                if (scrolls <= 0) {
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
                     plugin.getElementGui().openShopGui(player);
                     return;
@@ -189,7 +146,7 @@ public final class GuiListener implements Listener {
         }
     }
 
-    private void handleUpgradeClick(Player player, int slot, boolean useEssence) {
+    private void handleUpgradeClick(Player player, int slot, boolean payWithMoney) {
         if (slot == 22) {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.0f);
             plugin.getElementGui().openMainGui(player);
@@ -216,13 +173,13 @@ public final class GuiListener implements Listener {
             return;
         }
 
-        if (useEssence) {
+        if (!payWithMoney) {
             if (!plugin.getItemManager().consumeCustomItems(player, ItemManager.ID_CORE_FRAGMENT, 1)) {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
-                plugin.sendPrefixed(player, "&cYou need &61x Elemental Essence &c(right-click in hand or here)!");
+                plugin.sendPrefixed(player, "&cYou need &61x Elemental Core &c(or Right-Click to buy with Coins)!");
                 return;
             }
-            applyTierUpgrade(player, data, targetTier, "&61x Elemental Essence");
+            applyTierUpgrade(player, data, targetTier, "&61x Elemental Core");
             return;
         }
 
@@ -231,14 +188,12 @@ public final class GuiListener implements Listener {
             plugin.sendPrefixed(player, "&cVault economy unavailable.");
             return;
         }
-
         double cost = plugin.getUpgradeCost(targetTier);
         if (!econ.has(player, cost)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
-            plugin.sendPrefixed(player, "&cNeed &f" + plugin.formatMoney(cost) + " &c(or Right-Click with 1x Elemental Essence)!");
+            plugin.sendPrefixed(player, "&cNeed &f" + plugin.formatMoney(cost) + " &c(or Left-Click with 1x Elemental Core)!");
             return;
         }
-
         EconomyResponse resp = econ.withdrawPlayer(player, cost);
         if (!resp.transactionSuccess()) {
             plugin.sendPrefixed(player, "&cPayment failed: " + resp.errorMessage);
@@ -250,13 +205,10 @@ public final class GuiListener implements Listener {
     private void applyTierUpgrade(Player player, PlayerData data, int targetTier, String paidWith) {
         data.setLevel(targetTier);
         data.setMana(plugin.getAbilityService().getMaxMana(player, data));
-        if (data.hasMasteredAllBase() && !data.hasUnlocked(Element.SHADOW)) {
-            data.unlockElement(Element.SHADOW);
-            plugin.sendPrefixed(player, "&5&l★ ALL 4 BASE ELEMENTS MASTERED! SECRET SHADOW ELEMENT UNLOCKED! ★");
-        }
+        plugin.getItemManager().syncRelicInInventory(player, data.getElement(), targetTier);
         plugin.getDataManager().saveAsync();
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.25f);
-        plugin.sendPrefixed(player, "&aUpgraded to &eTier " + targetTier + " &ausing " + paidWith + "&a!");
+        plugin.sendPrefixed(player, "&aUpgraded to &eTier " + targetTier + " Core &ausing " + paidWith + "&a!");
         plugin.getElementGui().openUpgradeGui(player);
     }
 
@@ -274,17 +226,14 @@ public final class GuiListener implements Listener {
             plugin.sendPrefixed(player, "&cVault economy unavailable.");
             return;
         }
-
         double price = (slot == 13)
                 ? plugin.getConfig().getDouble("economy.mana-crystal-price", 2500.0)
-                : plugin.getConfig().getDouble("economy.reroll-token-price", 15000.0);
-
+                : plugin.getConfig().getDouble("economy.reroll-token-price", 25000.0);
         if (!econ.has(player, price)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
             plugin.sendPrefixed(player, "&cYou need &f" + plugin.formatMoney(price) + " &cfor that!");
             return;
         }
-
         EconomyResponse resp = econ.withdrawPlayer(player, price);
         if (!resp.transactionSuccess()) {
             plugin.sendPrefixed(player, "&cPayment failed: " + resp.errorMessage);
@@ -298,20 +247,19 @@ public final class GuiListener implements Listener {
             plugin.getElementGui().openShopGui(player);
         } else if (slot == 11) {
             giveItem(player, plugin.getItemManager().createItem(ItemManager.ID_REROLL, 1));
-            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
-            plugin.sendPrefixed(player, "&dPurchased &f1x Elemental Swapper &dfor &a" + plugin.formatMoney(price) + "&d!");
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.3f);
+            plugin.sendPrefixed(player, "&bPurchased &f1x Reroll Scroll &bfor &a" + plugin.formatMoney(price) + "&b!");
             plugin.getElementGui().openShopGui(player);
         } else {
             PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
             data.setRerollTokens(data.getRerollTokens() + 1);
             plugin.getDataManager().saveAsync();
-            player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.1f);
             plugin.getElementGui().openSelectGui(player, true);
         }
     }
 
-    private void giveItem(Player player, ItemStack item) {
-        var leftover = player.getInventory().addItem(item);
+    private void giveItem(Player player, ItemStack stack) {
+        var leftover = player.getInventory().addItem(stack);
         for (ItemStack rem : leftover.values()) {
             player.getWorld().dropItemNaturally(player.getLocation(), rem);
         }

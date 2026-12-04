@@ -93,11 +93,11 @@ kits:
       - slot:1 mace 1 breach:4 wind_burst:1 unbreaking:3 name:&b&lARMOR_CRUSHER_MACE lore:&7Breach_IV_+_Wind_Burst_I
       - slot:2 netherite_sword 1 sharpness:5 unbreaking:3 name:&b&lCYBER_Blade
       - slot:3 wind_charge 64
-      - slot:4 golden_apple 12
+      - slot:4 golden_apple 16
       - slot:5 shield 1 unbreaking:3
-      - slot:6 cooked_beef 16
+      - slot:6 enchanted_golden_apple 2
       - slot:7 totem_of_undying 1
-      - slot:8 wind_charge 64
+      - slot:8 cooked_beef 16
 
   spear:
     delay: 5
@@ -107,15 +107,16 @@ kits:
       - slot:38 netherite_chestplate 1 protection:4 unbreaking:3 name:&3&lVANGUARD_Chest
       - slot:37 netherite_leggings 1 protection:4 unbreaking:3 name:&3&lVANGUARD_Legs
       - slot:36 netherite_boots 1 protection:4 depth_strider:3 feather_falling:4 unbreaking:3 name:&3&lVANGUARD_Boots
-      - slot:40 shield 1 unbreaking:3
+      - slot:40 totem_of_undying 1
       - slot:0 netherite_spear 1 sharpness:5 lunge:3 fire_aspect:2 unbreaking:3 name:&b&lCYBER_LUNGE_SPEAR lore:&71.21.11_Netherite_Spear|&8Lunge_III_+_Sharpness_V
       - slot:1 diamond_spear 1 sharpness:4 lunge:2 knockback:1 unbreaking:3 name:&d&lTEMPEST_SPEAR lore:&7Backup_Lunge_Spear
       - slot:2 trident 1 impaling:5 loyalty:3 unbreaking:3 name:&3&lABYSSAL_TRIDENT lore:&7Impaling_V_+_Loyalty_III
       - slot:3 trident 1 riptide:3 impaling:5 unbreaking:3 name:&b&lRIPTIDE_LANCE lore:&7Riptide_III_Water_Dash
       - slot:4 wind_charge 64
-      - slot:5 golden_apple 12
-      - slot:6 cooked_beef 16
+      - slot:5 golden_apple 16
+      - slot:6 shield 1 unbreaking:3
       - slot:7 totem_of_undying 1
+      - slot:8 cooked_beef 16
 
   elytra:
     delay: 5

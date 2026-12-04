@@ -3,18 +3,17 @@ version: '${project.version}'
 main: gg.cybercraft.elementalsmp.ElementalSmpPlugin
 api-version: '1.21'
 authors: [CyberCraft]
-description: 8-Element Elemental SMP plugin with Passives, Level 1-3 Skills, Mana HUD, Custom Recipes, Clans, and Server Events for Purpur 1.21.11
-depend: [Vault]
-softdepend: [Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core]
+description: RedishSMP-inspired Elemental SMP plugin (Fire, Water, Earth, Air + 1-of-1 Mythic Shadow/Void, Elemental Cores, Reroll Scrolls, Combat Rules) for Purpur 1.21.11
+softdepend: [Vault, Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core]
 
 commands:
   element:
-    description: Open Elemental SMP hub, upgrades, recipes, clans, events, or admin tools
-    usage: /element [upgrade|shop|recipes|guide|select|cast <1-3>|clan|event|unlock|reroll|give|reload]
+    description: Open Elemental SMP hub, upgrades, recipes, RTP, grace period, clans, or admin tools
+    usage: /element [rtp|upgrade|shop|recipes|quests|grace|guide|clan|event|cast <1-3>|unlock|reroll|give|reload]
     aliases: [el, elements, elementalsmp]
     permission: elementalsmp.use
   cast:
-    description: Cast Elemental Skill 1, 2, or 3 directly
+    description: Cast Elemental Ability Tier 1, 2, or 3 directly
     usage: /cast <1|2|3>
     permission: elementalsmp.use
 
@@ -27,6 +26,7 @@ permissions:
       elementalsmp.select: true
       elementalsmp.upgrade: true
       elementalsmp.shop: true
+      elementalsmp.skill: true
       elementalsmp.admin: true
       elementalsmp.reroll: true
       elementalsmp.reload: true
@@ -37,13 +37,16 @@ permissions:
     description: Access /element, /cast, /element clan, /element recipes, and elemental powers
     default: true
   elementalsmp.select:
-    description: Pick an element or redeem a reroll token
+    description: Use Reroll Scrolls and view Element Sanctuary menu
     default: true
   elementalsmp.upgrade:
     description: Access /element upgrade GUI
     default: true
   elementalsmp.shop:
     description: Access /element shop GUI
+    default: true
+  elementalsmp.skill:
+    description: Cast active and passive Elemental abilities
     default: true
   elementalsmp.admin:
     description: Access all admin subcommands (/element reroll, give, unlock, event, reload)
@@ -55,7 +58,7 @@ permissions:
       elementalsmp.unlock: true
       elementalsmp.event: true
   elementalsmp.reroll:
-    description: Reset a player's chosen element
+    description: Reroll a player's element
     default: op
   elementalsmp.reload:
     description: Reload plugin configuration
@@ -64,8 +67,8 @@ permissions:
     description: Give custom Elemental SMP items to players
     default: op
   elementalsmp.unlock:
-    description: Unlock Light or Shadow element for a player
+    description: Grant Shadow / Void to a player
     default: op
   elementalsmp.event:
-    description: Start or stop Elemental Convergence / Astral Core Heist events
+    description: Start or stop server events
     default: op
