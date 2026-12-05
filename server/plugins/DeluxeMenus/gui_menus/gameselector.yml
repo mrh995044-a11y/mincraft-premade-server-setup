@@ -31,7 +31,9 @@ items:
     material: BLACK_STAINED_GLASS_PANE
     slots:
       - 0-8
-      - 18-26
+      - 18-19
+      - 21-23
+      - 25-26
       - 36-44
     display_name: ' '
     priority: 2
@@ -76,18 +78,17 @@ items:
     material: BLAZE_POWDER
     slot: 12
     priority: 1
-    display_name: '&6&lELEMENTAL SMP &8(&eRedishSMP&8)'
+    display_name: '&6&lELEMENTAL SMP &8(&eElemental Mod Edition&8)'
     lore:
-      - '&7Bond randomly with &cFire&7, &bWater&7, &aEarth&7, or &fAir&7!'
-      - '&7Kill players for &6Elemental Cores &7(Tier 1–3) or craft'
-      - '&7a &bReroll Scroll &7— or claim the &51-of-1 Shadow/Void&7!'
+      - '&7Master 6 Base Elements + &2Awakened Nature &7+ &51-of-1 Shadow/Void&7!'
+      - '&7Forge &6Mythic Elemental Weapons &7& slay &6Elemental Titans&7!'
       - ''
       - '&b&lFEATURES'
-      - ' &8• &7Passives + Unlockable Tier 1–3 Elemental Abilities'
+      - ' &8• &7Fire, Water, Earth, Air, &eLightning&7, &3Frost&7, &2Nature&7, &5Shadow'
+      - ' &8• &7Continuous Elemental Particle Auras + Tier 1–3 Skills'
       - ' &8• &715s Combat Tag · 10s Pearl CD · 48h Grace Period'
-      - ' &8• &7Off-hand Totem & Overworld Anchor PvP Disabled'
       - ''
-      - '&7Manage: &f/element &8| &f/element recipes &8| &f/element rtp'
+      - '&7Manage: &f/element &8| &f/element forge &8| &f/element rtp'
       - ''
       - '&6&lCLICK TO PLAY'
     left_click_commands:
@@ -96,6 +97,49 @@ items:
     right_click_commands:
       - '[close]'
       - '[console] cyberwarp elemental_smp %player_name%'
+
+  'god_smp':
+    material: NETHER_STAR
+    slot: 20
+    priority: 1
+    display_name: '&6&l★ GOD SMP &8(&eHand of God&8)'
+    lore:
+      - '&7Wield all &69 Divine Hand of God Powers&7!'
+      - '&7Unlock each power for &a30 XP Levels &7— kept forever on death!'
+      - ''
+      - '&b&lDIVINE POWERS'
+      - ' &8• &eCelestial &8· &bTime Anchor &8· &dReality &8· &7Matter'
+      - ' &8• &cTelekinesis &8· &fSuper Speed &8· &6Heat Vision &8· &5Void &8· &eElectro'
+      - ' &8• &7Right-Click Relic to cast · &6/god &7for Skill Tree'
+      - ''
+      - '&6&lCLICK TO ENTER OLYMPUS'
+    left_click_commands:
+      - '[close]'
+      - '[console] cyberwarp god_smp %player_name%'
+    right_click_commands:
+      - '[close]'
+      - '[console] cyberwarp god_smp %player_name%'
+
+  'unstable_smp':
+    material: TNT
+    slot: 24
+    priority: 1
+    display_name: '&c&l⚡ UNSTABLE SMP &8(&eCustom Realms&8)'
+    lore:
+      - '&7Survive &f4 Custom-Generated Worlds &7& Call Orbital Strikes!'
+      - ''
+      - '&b&lCUSTOM WORLDS & TECH'
+      - ' &8• &fShattered Amplified · &bGreat Sea · &eFarlands · &4Underworld'
+      - ' &8• &cOrbital Strike Rods &7(Nuke, Stab, Dogs, Chunk Eater, Stasis)'
+      - ' &8• &dProtagonist Overdrive &7· Random Nicks · Anomalies · &c/unstable'
+      - ''
+      - '&c&lCLICK TO ENTER CITADEL'
+    left_click_commands:
+      - '[close]'
+      - '[console] cyberwarp unstable_smp %player_name%'
+    right_click_commands:
+      - '[close]'
+      - '[console] cyberwarp unstable_smp %player_name%'
 
   'bedwars':
     material: RED_BED

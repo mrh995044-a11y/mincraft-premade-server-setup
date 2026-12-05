@@ -1,0 +1,41 @@
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      fall-damage: allow
+      passthrough: allow
+    owners: {}
+    members: {}
+  unstable_citadel:
+    type: cuboid
+    min:
+      x: -24
+      y: 185
+      z: -24
+    max:
+      x: 24
+      y: 240
+      z: 24
+    priority: 10
+    flags:
+      passthrough: deny
+      build: deny
+      pvp: deny
+      invincible: allow
+      fall-damage: deny
+      mob-spawning: deny
+      interact: allow
+      use: allow
+      chest-access: deny
+      tnt: deny
+      feed-delay: 3
+      feed-amount: 20
+    owners:
+      groups:
+        - owner
+    members:
+      groups:
+        - admin
+        - owner

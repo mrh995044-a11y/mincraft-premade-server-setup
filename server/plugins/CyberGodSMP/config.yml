@@ -1,0 +1,15 @@
+enabled-worlds:
+  - god_smp
+  - god_smp_nether
+  - god_smp_the_end
+
+unlock-xp-levels: 30
+allow-creative-all-unlocked: true
+
+rules:
+  world-border-size: 10000.0
+  keep-unlocked-on-death: true
+
+rtp:
+  min-radius: 300
+  max-radius: 3200

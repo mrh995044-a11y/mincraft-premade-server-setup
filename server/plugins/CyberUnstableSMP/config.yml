@@ -1,0 +1,16 @@
+enabled-worlds:
+  - unstable_smp
+  - unstable_great_sea
+  - unstable_farlands
+  - unstable_underworld
+
+rules:
+  world-border-size: 8000.0
+  deathban-minutes: 5
+  anomaly-interval-seconds: 210
+  enable-random-nicks: true
+  allow-protagonist-overdrive-default: true
+
+rtp:
+  min-radius: 250
+  max-radius: 2800

@@ -811,3 +811,87 @@ world-settings:
         blocks:
             leaves:
                 instant-decay: true
+
+    god_smp:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    god_smp_nether:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    god_smp_the_end:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    unstable_smp:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    unstable_great_sea:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    unstable_farlands:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    unstable_underworld:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true

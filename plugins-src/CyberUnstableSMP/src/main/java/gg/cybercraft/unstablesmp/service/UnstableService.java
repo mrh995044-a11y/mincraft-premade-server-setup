@@ -1,0 +1,331 @@
+package gg.cybercraft.unstablesmp.service;
+
+import gg.cybercraft.unstablesmp.UnstableSmpPlugin;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TNTPrimed;
+import org.bukkit.entity.WitherSkull;
+import org.bukkit.entity.Wolf;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class UnstableService {
+
+    public enum Anomaly {
+        NONE("Calm Rift", "&aStable Reality", BossBar.Color.GREEN),
+        BLOOD_MOON("Blood Moon", "&c&l☠ BLOOD MOON (Strength + Mob Surge)", BossBar.Color.RED),
+        LOW_GRAVITY("Zero-G Rift", "&b&l☁ LOW GRAVITY (Jump Boost + Slow Fall)", BossBar.Color.BLUE),
+        METEOR_SHOWER("Meteor Storm", "&6&l☄ METEOR SHOWER", BossBar.Color.YELLOW),
+        VOID_SURGE("Void Surge", "&5&l🌑 VOID SURGE (Speed + Blindness Pulses)", BossBar.Color.PURPLE);
+
+        private final String name;
+        private final String banner;
+        private final BossBar.Color color;
+
+        Anomaly(String name, String banner, BossBar.Color color) {
+            this.name = name;
+            this.banner = banner;
+            this.color = color;
+        }
+        public String getName() { return name; }
+        public String getBanner() { return banner; }
+        public BossBar.Color getColor() { return color; }
+    }
+
+    private final UnstableSmpPlugin plugin;
+    private final Random random = new Random();
+    private final Map<UUID, Long> overdriveCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> orbitalCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> deathBans = new ConcurrentHashMap<>();
+    private final Set<UUID> protagonists = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, String> randomNicks = new ConcurrentHashMap<>();
+    private final Map<UUID, BossBar> hudBars = new ConcurrentHashMap<>();
+
+    private boolean hardcoreDeathban = false;
+    private Anomaly currentAnomaly = Anomaly.NONE;
+    private int anomalySecondsLeft = 0;
+
+    public UnstableService(UnstableSmpPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    public boolean isHardcoreDeathban() { return hardcoreDeathban; }
+    public void setHardcoreDeathban(boolean val) { this.hardcoreDeathban = val; }
+    public Anomaly getCurrentAnomaly() { return currentAnomaly; }
+
+    public void grantProtagonist(UUID uuid) { protagonists.add(uuid); }
+    public boolean isProtagonist(Player p) {
+        return protagonists.contains(p.getUniqueId()) || p.hasPermission("unstablesmp.protagonist");
+    }
+
+    public boolean canTriggerOverdrive(UUID uuid) {
+        Long until = overdriveCooldowns.get(uuid);
+        return until == null || System.currentTimeMillis() >= until;
+    }
+
+    public void markOverdriveUsed(UUID uuid) {
+        overdriveCooldowns.put(uuid, System.currentTimeMillis() + 300_000L);
+    }
+
+    public void banPlayer(UUID uuid, int minutes) {
+        deathBans.put(uuid, System.currentTimeMillis() + (minutes * 60_000L));
+    }
+
+    public long getRemainingBanSeconds(UUID uuid) {
+        Long until = deathBans.get(uuid);
+        if (until == null) return 0L;
+        long rem = until - System.currentTimeMillis();
+        if (rem <= 0L) {
+            deathBans.remove(uuid);
+            return 0L;
+        }
+        return rem / 1000L;
+    }
+
+    public void pardon(UUID uuid) { deathBans.remove(uuid); }
+    public void pardonAll() { deathBans.clear(); }
+
+    public void assignRandomNick(Player player) {
+        String code = "Subject-" + (1000 + random.nextInt(8999));
+        randomNicks.put(player.getUniqueId(), code);
+        player.displayName(plugin.color("&7[&c?&7] &f" + code));
+        player.playerListName(plugin.color("&7[&c?&7] &f" + code));
+    }
+
+    public void clearNick(Player player) {
+        randomNicks.remove(player.getUniqueId());
+        player.displayName(null);
+        player.playerListName(null);
+    }
+
+    public boolean isProtectedLocation(Location loc) {
+        World w = loc.getWorld();
+        if (w == null) return true;
+        if (!plugin.isEnabledWorld(w)) return true;
+        return Math.abs(loc.getX()) <= 34.0 && Math.abs(loc.getZ()) <= 34.0 && loc.getY() >= 170.0;
+    }
+
+    public void clearHud(Player p) {
+        BossBar bar = hudBars.remove(p.getUniqueId());
+        if (bar != null) p.hideBossBar(bar);
+    }
+
+    public void tickSecond() {
+        if (anomalySecondsLeft > 0) {
+            anomalySecondsLeft--;
+            if (anomalySecondsLeft == 0) {
+                currentAnomaly = Anomaly.NONE;
+                broadcastUnstable("&aThe Unstable World Anomaly has stabilized.");
+            }
+        }
+
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!plugin.isEnabledWorld(p.getWorld())) continue;
+
+            if (currentAnomaly == Anomaly.LOW_GRAVITY) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 45, 2, true, false, false));
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 45, 0, true, false, false));
+            } else if (currentAnomaly == Anomaly.BLOOD_MOON) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 45, 0, true, false, false));
+            } else if (currentAnomaly == Anomaly.VOID_SURGE) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 45, 1, true, false, false));
+            } else if (currentAnomaly == Anomaly.METEOR_SHOWER && random.nextInt(14) == 0 && !isProtectedLocation(p.getLocation())) {
+                Location sky = p.getLocation().clone().add(random.nextInt(24) - 12, 24, random.nextInt(24) - 12);
+                TNTPrimed tnt = p.getWorld().spawn(sky, TNTPrimed.class);
+                tnt.setFuseTicks(45);
+                tnt.setYield(2.5f);
+            }
+
+            BossBar bar = hudBars.computeIfAbsent(p.getUniqueId(),
+                    id -> BossBar.bossBar(plugin.color("&c&lUNSTABLE SMP"), 1.0f, BossBar.Color.RED, BossBar.Overlay.PROGRESS));
+            String realmName = switch (p.getWorld().getName()) {
+                case "unstable_great_sea" -> "&bGreat Sea";
+                case "unstable_farlands" -> "&dFar Lands";
+                case "unstable_underworld" -> "&4Underworld";
+                default -> "&cShattered Overworld";
+            };
+            bar.name(plugin.color("&c&lUNSTABLE SMP &8[" + realmName + "&8] &8| " + currentAnomaly.getBanner()
+                    + (anomalySecondsLeft > 0 ? " &7(" + anomalySecondsLeft + "s)" : "")));
+            bar.color(currentAnomaly.getColor());
+            bar.progress(anomalySecondsLeft > 0 ? Math.max(0.0f, Math.min(1.0f, anomalySecondsLeft / 120.0f)) : 1.0f);
+            p.showBossBar(bar);
+        }
+    }
+
+    public void startAnomaly(Anomaly anomaly, int seconds) {
+        this.currentAnomaly = anomaly;
+        this.anomalySecondsLeft = seconds;
+        broadcastUnstable("&c&l⚠ UNSTABLE ANOMALY: " + anomaly.getBanner() + " &7(" + seconds + "s)!");
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (plugin.isEnabledWorld(p.getWorld())) {
+                p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.7f, 0.9f);
+                p.showTitle(Title.title(plugin.color(anomaly.getBanner()),
+                        plugin.color("&7Survive the anomaly in Unstable SMP!"),
+                        Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(2), Duration.ofMillis(400))));
+            }
+        }
+    }
+
+    public boolean checkOrbitalCooldown(Player p, String type) {
+        Long until = orbitalCooldowns.get(p.getUniqueId());
+        if (until != null && System.currentTimeMillis() < until) {
+            long rem = (until - System.currentTimeMillis()) / 1000L;
+            plugin.sendPrefixed(p, "&cOrbital (" + type + ") recharging: &f" + rem + "s");
+            return false;
+        }
+        orbitalCooldowns.put(p.getUniqueId(), System.currentTimeMillis() + 30_000L);
+        return true;
+    }
+
+    public void fireQuickOrbital(Player p, String type) {
+        if (!checkOrbitalCooldown(p, type)) return;
+        Location target = findAimLocation(p, 65.0);
+        if (isProtectedLocation(target)) {
+            plugin.sendPrefixed(p, "&cCannot fire orbital strikes inside protected Spawn!");
+            return;
+        }
+        switch (type) {
+            case "wolf" -> {
+                Wolf wolf = p.getWorld().spawn(target.clone().add(0, 1, 0), Wolf.class, w -> {
+                    w.setTamed(true);
+                    w.setOwner(p);
+                    w.setAngry(true);
+                    w.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 300, 2));
+                    w.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 300, 1));
+                    w.customName(plugin.color("&c&lOrbital Hound"));
+                });
+                Bukkit.getScheduler().runTaskLater(plugin, wolf::remove, 300L);
+                plugin.sendPrefixed(p, "&cSpawned an &fOrbital Hound&c!");
+            }
+            case "wither" -> {
+                Vector dir = p.getEyeLocation().getDirection().normalize().multiply(1.8);
+                WitherSkull skull = p.launchProjectile(WitherSkull.class, dir);
+                skull.setCharged(true);
+                plugin.sendPrefixed(p, "&5Fired an &fOrbital Wither Skull&5!");
+            }
+            default -> {
+                TNTPrimed tnt = p.getWorld().spawn(target.clone().add(0, 12, 0), TNTPrimed.class);
+                tnt.setFuseTicks(40);
+                tnt.setYield(4.0f);
+                plugin.sendPrefixed(p, "&cOrbital TNT incoming!");
+            }
+        }
+    }
+
+    public void triggerNukeStrike(Player p, Location target) {
+        if (isProtectedLocation(target)) {
+            plugin.sendPrefixed(p, "&cProtected spawn cannot be nuked!");
+            return;
+        }
+        plugin.sendPrefixed(p, "&c&l☢ ORBITAL NUKE LOCKED! &7Impact in 2 seconds...");
+        target.getWorld().playSound(target, Sound.ENTITY_WITHER_SPAWN, 1.4f, 0.7f);
+        new BukkitRunnable() {
+            int wave = 0;
+            @Override
+            public void run() {
+                if (wave >= 5) { cancel(); return; }
+                int radius = 2 + wave * 2;
+                for (int i = 0; i < 6; i++) {
+                    double angle = (Math.PI * 2.0 * i) / 6.0;
+                    Location drop = target.clone().add(Math.cos(angle) * radius, 26 + wave * 4, Math.sin(angle) * radius);
+                    if (!isProtectedLocation(drop)) {
+                        TNTPrimed tnt = target.getWorld().spawn(drop, TNTPrimed.class);
+                        tnt.setFuseTicks(50);
+                        tnt.setYield(3.5f);
+                    }
+                }
+                wave++;
+            }
+        }.runTaskTimer(plugin, 0L, 10L);
+    }
+
+    public void triggerStabStrike(Player p, Location target) {
+        if (isProtectedLocation(target)) {
+            plugin.sendPrefixed(p, "&cProtected spawn cannot be drilled!");
+            return;
+        }
+        plugin.sendPrefixed(p, "&6&l⚡ STAB SHOT ACTIVATED! &7Drilling vertical shaft...");
+        new BukkitRunnable() {
+            int depth = 0;
+            @Override
+            public void run() {
+                if (depth >= 8) { cancel(); return; }
+                Location drop = target.clone().add(0, -depth * 6.0, 0);
+                if (drop.getY() > 8 && !isProtectedLocation(drop)) {
+                    TNTPrimed tnt = target.getWorld().spawn(drop, TNTPrimed.class);
+                    tnt.setFuseTicks(10);
+                    tnt.setYield(4.0f);
+                }
+                depth++;
+            }
+        }.runTaskTimer(plugin, 0L, 6L);
+    }
+
+    public void triggerWolfSwarm(Player p, Location target) {
+        for (int i = 0; i < 16; i++) {
+            Location spawn = target.clone().add((random.nextDouble() - 0.5) * 6, 1, (random.nextDouble() - 0.5) * 6);
+            Wolf w = target.getWorld().spawn(spawn, Wolf.class, wolf -> {
+                wolf.setTamed(true);
+                wolf.setOwner(p);
+                wolf.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 1200, 1));
+                wolf.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 1200, 1));
+                wolf.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 1200, 0));
+            });
+            for (Entity near : target.getWorld().getNearbyEntities(target, 24, 12, 24)) {
+                if (near instanceof LivingEntity le && !le.getUniqueId().equals(p.getUniqueId()) && !(le instanceof Wolf)) {
+                    w.setTarget(le);
+                    break;
+                }
+            }
+            Bukkit.getScheduler().runTaskLater(plugin, w::remove, 1800L);
+        }
+        plugin.sendPrefixed(p, "&b&l🐺 UNLEASHED 16 ARMORED ORBITAL WOLVES!");
+    }
+
+    public void triggerChunkEater(Player p, Location center) {
+        if (isProtectedLocation(center)) {
+            plugin.sendPrefixed(p, "&cProtected spawn cannot be chunk-eaten!");
+            return;
+        }
+        plugin.sendPrefixed(p, "&4&l💥 CHUNK EATER ARMED! &7Detonating orbital barrage...");
+        center.getWorld().playSound(center, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.6f);
+        for (int i = 0; i < 18; i++) {
+            Location drop = center.clone().add((random.nextDouble() - 0.5) * 14, 18 + (i % 5) * 4, (random.nextDouble() - 0.5) * 14);
+            TNTPrimed tnt = center.getWorld().spawn(drop, TNTPrimed.class);
+            tnt.setFuseTicks(45 + i * 2);
+            tnt.setYield(4.5f);
+        }
+    }
+
+    public Location findAimLocation(Player p, double maxRange) {
+        Block target = p.getTargetBlockExact((int) maxRange);
+        if (target != null) return target.getLocation().add(0.5, 1.0, 0.5);
+        return p.getLocation().add(p.getLocation().getDirection().multiply(24.0));
+    }
+
+    public void broadcastUnstable(String msg) {
+        var comp = plugin.color(plugin.getConfig().getString("prefix", "&c&lUNSTABLE &8» ") + msg);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (plugin.isEnabledWorld(p.getWorld()) || p.hasPermission("cybercraft.staff")) p.sendMessage(comp);
+        }
+    }
+}

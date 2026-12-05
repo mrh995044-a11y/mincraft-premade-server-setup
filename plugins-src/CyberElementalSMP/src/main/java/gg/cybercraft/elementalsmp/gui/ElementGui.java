@@ -38,20 +38,24 @@ public final class ElementGui {
         fillBorder(inv);
 
         inv.setItem(4, makeItem(Material.PAPER, "&b&l★ ROLL RANDOM ELEMENT ★",
-                List.of("&7Randomly roll one of the 4 Base Elements:",
-                        " &cFire &8· &bWater &8· &aEarth &8· &fAir",
+                List.of("&7Randomly roll one of the 6 Base Elements:",
+                        " &cFire &8· &bWater &8· &aEarth &8· &fAir &8· &eLightning &8· &3Frost",
                         "&aKeeps your current Core Tier!",
                         "",
                         rerollMode ? "&b&lCLICK TO REROLL NOW!" : "&eAssigned randomly on entry!"), true));
 
         inv.setItem(10, buildElementPreview(Element.FIRE));
-        inv.setItem(12, buildElementPreview(Element.WATER));
-        inv.setItem(14, buildElementPreview(Element.EARTH));
-        inv.setItem(16, buildElementPreview(Element.AIR));
+        inv.setItem(11, buildElementPreview(Element.WATER));
+        inv.setItem(12, buildElementPreview(Element.EARTH));
+        inv.setItem(14, buildElementPreview(Element.AIR));
+        inv.setItem(15, buildElementPreview(Element.LIGHTNING));
+        inv.setItem(16, buildElementPreview(Element.ICE));
+
+        inv.setItem(29, buildElementPreview(Element.NATURE));
 
         UUID shadowHolder = plugin.getDataManager().findShadowHolderExcept(null);
         String holderName = shadowHolder != null ? Bukkit.getOfflinePlayer(shadowHolder).getName() : null;
-        inv.setItem(31, makeItem(Material.DRAGON_EGG, "&5&l★ SHADOW / VOID &8(&d1-of-1 MYTHIC&8)", List.of(
+        inv.setItem(33, makeItem(Material.DRAGON_EGG, "&5&l★ SHADOW / VOID &8(&d1-of-1 MYTHIC&8)", List.of(
                 "&7Hidden Unique Mythic Element",
                 "&7Status &8» " + (holderName == null ? "&a&lUNCLAIMED!" : "&cHeld by &f" + holderName),
                 "&7Craft &8» &dDragon Egg + Nether Star + 4 Elemental Cores",
@@ -115,7 +119,15 @@ public final class ElementGui {
                 "&d&lCLICK TO OPEN SHOP"
         ), false));
 
-        inv.setItem(25, makeItem(Material.CRAFTING_TABLE, "&e&lCRAFTING RECIPES", List.of(
+        inv.setItem(25, makeItem(Material.ANVIL, "&6&lELEMENTAL FORGE & WEAPONS", List.of(
+                "&7Forge Mythic Mod-Style Elemental Weapons,",
+                "&2Nature Awakening Core &7& &dElemental Talisman",
+                "&7using Elemental Cores + Coins!",
+                "",
+                "&6&lCLICK TO OPEN FORGE"
+        ), true));
+
+        inv.setItem(34, makeItem(Material.CRAFTING_TABLE, "&e&lCRAFTING RECIPES", List.of(
                 "&7View recipes for:",
                 " &8• &bReroll Scroll &7(4 Diamond Blocks + 4 Blaze Rods + Heart of Sea)",
                 " &8• &5Shadow / Void 1-of-1 &7(Dragon Egg + Nether Star + 4 Cores)",
@@ -250,6 +262,45 @@ public final class ElementGui {
 
         inv.setItem(40, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
         player.openInventory(inv);
+    }
+
+    public void openForgeGui(Player player) {
+        int cores = plugin.getItemManager().countCustomItems(player, ItemManager.ID_CORE_FRAGMENT);
+        double bal = plugin.getEconomy() != null ? plugin.getEconomy().getBalance(player) : 0.0;
+
+        GuiHolder holder = new GuiHolder(GuiHolder.GuiType.FORGE, false);
+        Inventory inv = Bukkit.createInventory(holder, 36, plugin.color("&6&l⚒ ELEMENTAL FORGE &8(Cores: " + cores + ")"));
+        holder.setInventory(inv);
+        fillBorder(inv);
+
+        inv.setItem(10, forgeCard(Material.NETHERITE_SWORD, "&c&l🔥 INFERNO EDGE",
+                "Sharpness V + Fire Aspect III + Fire Cleave Burst", 2, 40000, bal, cores));
+        inv.setItem(11, forgeCard(Material.TRIDENT, "&b&l🌊 TIDAL TRIDENT",
+                "Impaling V + Loyalty III + Channeling", 2, 40000, bal, cores));
+        inv.setItem(12, forgeCard(Material.MACE, "&a&l🪨 TECTONIC HAMMER",
+                "Density IV + Wind Burst II + Seismic Stun Shockwave", 2, 45000, bal, cores));
+        inv.setItem(13, forgeCard(Material.BOW, "&e&l⚡ STORMCALLER BOW",
+                "Power V + Punch II + Flame + Lightning Arrows", 2, 40000, bal, cores));
+        inv.setItem(14, forgeCard(Material.NETHERITE_HOE, "&5&l🌑 ABYSSAL SCYTHE",
+                "Sharpness V + +2 HP Lifesteal + Wither II", 2, 45000, bal, cores));
+        inv.setItem(15, forgeCard(Material.SPORE_BLOSSOM, "&2&l🌿 NATURE AWAKENING CORE",
+                "Unlocks Awakened Nature/Venom Element!", 2, 30000, bal, cores));
+        inv.setItem(16, forgeCard(Material.HEART_OF_THE_SEA, "&d&lELEMENTAL TALISMAN",
+                "+25 Max Mana, +15% Regen & -15% Cooldowns", 1, 20000, bal, cores));
+
+        inv.setItem(31, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
+        player.openInventory(inv);
+    }
+
+    private ItemStack forgeCard(Material mat, String title, String effectDesc, int reqCores, double price, double bal, int haveCores) {
+        return makeItem(mat, title, List.of(
+                "&7" + effectDesc,
+                "",
+                "&6Cost &8» &e" + reqCores + "x Elemental Core &7+ &a" + plugin.formatMoney(price),
+                "&7You Have &8» &e" + haveCores + " Cores &8| &a" + plugin.formatMoney(bal),
+                "",
+                "&a&lCLICK TO FORGE!"
+        ), true);
     }
 
     public boolean consumeOneToken(Player player, PlayerData data) {

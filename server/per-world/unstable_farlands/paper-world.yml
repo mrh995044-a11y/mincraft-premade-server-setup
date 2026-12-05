@@ -1,0 +1,21 @@
+_version: 31
+
+anticheat:
+    anti-xray:
+        enabled: true
+        engine-mode: 1
+        max-block-height: 128
+        update-radius: 2
+        lava-obscures: false
+        use-permission: false
+
+environment:
+    disable-thunder: false
+    disable-ice-and-snow: false
+    generate-flat-bedrock: true
+
+chunks:
+    delay-chunk-unloads-by: 30s
+
+unsupported-settings:
+    disable-world-ticking-when-empty: true

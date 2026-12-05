@@ -61,6 +61,17 @@ mv create elemental_smp normal
 mv create elemental_smp_nether nether
 mv create elemental_smp_the_end end
 
+# God SMP (Hand of God, survival + nether + end)
+mv create god_smp normal
+mv create god_smp_nether nether
+mv create god_smp_the_end end
+
+# Unstable SMP (4 custom-generated realms via CyberUnstableSMP)
+mv create unstable_smp normal -g CyberUnstableSMP:shattered
+mv create unstable_great_sea normal -g CyberUnstableSMP:great_sea
+mv create unstable_farlands normal -g CyberUnstableSMP:farlands
+mv create unstable_underworld nether -g CyberUnstableSMP:underworld
+
 # ---------------------------------------------------------------------------
 # 4. ARENA WORLDS - all TRUE VOID worlds.
 #

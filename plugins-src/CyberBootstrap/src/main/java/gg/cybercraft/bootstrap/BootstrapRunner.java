@@ -40,21 +40,28 @@ public final class BootstrapRunner {
         phase1LobbyAndWorlds();
     }
 
-    private record WorldSpec(String name, World.Environment env, boolean voidFlat) {}
+    private record WorldSpec(String name, World.Environment env, boolean voidFlat, String generator) {}
 
     private static final List<WorldSpec> EXTRA_WORLDS = List.of(
-            new WorldSpec("cyber_survival", World.Environment.NORMAL, false),
-            new WorldSpec("cyber_survival_nether", World.Environment.NETHER, false),
-            new WorldSpec("cyber_survival_the_end", World.Environment.THE_END, false),
-            new WorldSpec("elemental_smp", World.Environment.NORMAL, false),
-            new WorldSpec("elemental_smp_nether", World.Environment.NETHER, false),
-            new WorldSpec("elemental_smp_the_end", World.Environment.THE_END, false),
-            new WorldSpec("bedwars_arena1", World.Environment.NORMAL, true),
-            new WorldSpec("skywars_arena1", World.Environment.NORMAL, true),
-            new WorldSpec("duels_arena1", World.Environment.NORMAL, true),
-            new WorldSpec("pvp_mace", World.Environment.NORMAL, true),
-            new WorldSpec("pvp_spear", World.Environment.NORMAL, true),
-            new WorldSpec("pvp_elytra", World.Environment.NORMAL, true)
+            new WorldSpec("cyber_survival", World.Environment.NORMAL, false, null),
+            new WorldSpec("cyber_survival_nether", World.Environment.NETHER, false, null),
+            new WorldSpec("cyber_survival_the_end", World.Environment.THE_END, false, null),
+            new WorldSpec("elemental_smp", World.Environment.NORMAL, false, null),
+            new WorldSpec("elemental_smp_nether", World.Environment.NETHER, false, null),
+            new WorldSpec("elemental_smp_the_end", World.Environment.THE_END, false, null),
+            new WorldSpec("god_smp", World.Environment.NORMAL, false, null),
+            new WorldSpec("god_smp_nether", World.Environment.NETHER, false, null),
+            new WorldSpec("god_smp_the_end", World.Environment.THE_END, false, null),
+            new WorldSpec("unstable_smp", World.Environment.NORMAL, false, "CyberUnstableSMP:shattered"),
+            new WorldSpec("unstable_great_sea", World.Environment.NORMAL, false, "CyberUnstableSMP:great_sea"),
+            new WorldSpec("unstable_farlands", World.Environment.NORMAL, false, "CyberUnstableSMP:farlands"),
+            new WorldSpec("unstable_underworld", World.Environment.NETHER, false, "CyberUnstableSMP:underworld"),
+            new WorldSpec("bedwars_arena1", World.Environment.NORMAL, true, null),
+            new WorldSpec("skywars_arena1", World.Environment.NORMAL, true, null),
+            new WorldSpec("duels_arena1", World.Environment.NORMAL, true, null),
+            new WorldSpec("pvp_mace", World.Environment.NORMAL, true, null),
+            new WorldSpec("pvp_spear", World.Environment.NORMAL, true, null),
+            new WorldSpec("pvp_elytra", World.Environment.NORMAL, true, null)
     );
 
     private List<ArenaBuilder.BlockOp> pendingLobbyOps = List.of();
@@ -90,6 +97,8 @@ public final class BootstrapRunner {
                 wc.type(WorldType.FLAT)
                         .generateStructures(false)
                         .generatorSettings("{\"layers\":[],\"biome\":\"minecraft:the_void\"}");
+            } else if (spec.generator() != null && !spec.generator().isBlank()) {
+                wc.generator(spec.generator());
             }
             World created = Bukkit.createWorld(wc);
             if (created == null) {
@@ -115,7 +124,9 @@ public final class BootstrapRunner {
                         case THE_END -> "end";
                         default -> "normal";
                     };
-                    mvCmds.add("mv import " + spec.name() + " " + envName + " --no-adjust-spawn");
+                    String genArg = (spec.generator() != null && !spec.generator().isBlank())
+                            ? " -g " + spec.generator() : "";
+                    mvCmds.add("mv import " + spec.name() + " " + envName + genArg + " --no-adjust-spawn");
                 }
             }
             mvCmds.add("mv config enforce-access true");
@@ -167,6 +178,24 @@ public final class BootstrapRunner {
                     "mv modify elemental_smp_the_end set gamemode survival",
                     "mv modify elemental_smp_the_end set hunger true",
 
+                    "mv modify god_smp set pvp true",
+                    "mv modify god_smp set gamemode survival",
+                    "mv modify god_smp set hunger true",
+                    "mv modify god_smp_nether set pvp true",
+                    "mv modify god_smp_nether set gamemode survival",
+                    "mv modify god_smp_the_end set pvp true",
+                    "mv modify god_smp_the_end set gamemode survival",
+
+                    "mv modify unstable_smp set pvp true",
+                    "mv modify unstable_smp set gamemode survival",
+                    "mv modify unstable_smp set hunger true",
+                    "mv modify unstable_great_sea set pvp true",
+                    "mv modify unstable_great_sea set gamemode survival",
+                    "mv modify unstable_farlands set pvp true",
+                    "mv modify unstable_farlands set gamemode survival",
+                    "mv modify unstable_underworld set pvp true",
+                    "mv modify unstable_underworld set gamemode survival",
+
                     "mv entity-spawn-config modify world animal set spawn false",
                     "mv entity-spawn-config modify world monster set spawn false",
                     "mv modify world set pvp false",
@@ -215,13 +244,20 @@ public final class BootstrapRunner {
         }
 
         // World borders + GameRules via native Paper/Bukkit API
-        setBorder("world", 600);
+        setBorder("world", 1500);
         setBorder("cyber_survival", 10000);
         setBorder("cyber_survival_nether", 4000);
         setBorder("cyber_survival_the_end", 4000);
         setBorder("elemental_smp", 10000);
         setBorder("elemental_smp_nether", 3000);
         setBorder("elemental_smp_the_end", 3000);
+        setBorder("god_smp", 10000);
+        setBorder("god_smp_nether", 3000);
+        setBorder("god_smp_the_end", 3000);
+        setBorder("unstable_smp", 8000);
+        setBorder("unstable_great_sea", 8000);
+        setBorder("unstable_farlands", 8000);
+        setBorder("unstable_underworld", 8000);
         setBorder("bedwars_arena1", 600);
         setBorder("skywars_arena1", 600);
         setBorder("duels_arena1", 600);
@@ -258,7 +294,27 @@ public final class BootstrapRunner {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                         "mv setspawn elemental_smp:0.5,200.0,-10.5,0,0 --unsafe");
             }
-            plugin.getLogger().info("[2/6] Built RedishSMP Obsidian Elemental Chamber at Y=200 with 4 Gold Pedestals & Mythic Shadow Altar.");
+            plugin.getLogger().info("[2/6] Built Elemental SMP Obsidian Chamber at Y=200 (8 Elements + Forge + Titans).");
+        }
+        World godSmp = Bukkit.getWorld("god_smp");
+        if (godSmp != null) {
+            arenaBuilder.buildGodSmpOlympusSpawn(godSmp, 200);
+            setSpawn("god_smp", 0, 200, -10, 0.0f, 0.0f);
+            if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        "mv setspawn god_smp:0.5,200.0,-10.5,0,0 --unsafe");
+            }
+            plugin.getLogger().info("[2/6] Built God SMP Mount Olympus Temple at Y=200.");
+        }
+        World unstableSmp = Bukkit.getWorld("unstable_smp");
+        if (unstableSmp != null) {
+            arenaBuilder.buildUnstableCitadelSpawn(unstableSmp, 200);
+            setSpawn("unstable_smp", 0, 200, -7, 0.0f, 0.0f);
+            if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        "mv setspawn unstable_smp:0.5,200.0,-7.5,0,0 --unsafe");
+            }
+            plugin.getLogger().info("[2/6] Built Unstable SMP Shattered Citadel & 3 Realm Portals at Y=200.");
         }
 
         // Build Biophilic-Cyberpunk Lobby + 1.21 PvP Arenas + BedWars/SkyWars Multi-Island Arenas
@@ -352,6 +408,14 @@ public final class BootstrapRunner {
 
                     "npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0",
                     "npc command add -l -r -p cyberwarp cyber_survival",
+                    "npc lookclose --range 4",
+
+                    "npc create &6&lGOD SMP --type PLAYER --at -15.5:65:-5.5:world:0:0",
+                    "npc command add -l -r -p cyberwarp god_smp",
+                    "npc lookclose --range 4",
+
+                    "npc create &c&lUNSTABLE SMP --type PLAYER --at 16.5:65:-5.5:world:0:0",
+                    "npc command add -l -r -p cyberwarp unstable_smp",
                     "npc lookclose --range 4"
             ));
 
@@ -359,6 +423,16 @@ public final class BootstrapRunner {
             if (elementalWorld != null) {
                 npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at 3.5:200.0:-9.5:elemental_smp:135:0");
                 npcCmds.add("npc command add -l -r -p element");
+                npcCmds.add("npc lookclose --range 4");
+            }
+            if (Bukkit.getWorld("god_smp") != null) {
+                npcCmds.add("npc create &6&lOLYMPUS &e&lORACLE --type PLAYER --at 3.5:200.0:-9.5:god_smp:135:0");
+                npcCmds.add("npc command add -l -r -p god");
+                npcCmds.add("npc lookclose --range 4");
+            }
+            if (Bukkit.getWorld("unstable_smp") != null) {
+                npcCmds.add("npc create &c&lORBITAL &e&lARMORY --type PLAYER --at 3.5:200.0:-7.5:unstable_smp:135:0");
+                npcCmds.add("npc command add -l -r -p unstable");
                 npcCmds.add("npc lookclose --range 4");
             }
 
@@ -376,12 +450,27 @@ public final class BootstrapRunner {
      * Duels queues, and RedishSMP Obsidian Shrine Chamber v2) without overwriting player data.
      */
     public void runMaintenancePass() {
+        setBorder("world", 1500);
         setBorder("elemental_smp", 10000);
+        setBorder("god_smp", 10000);
+        setBorder("unstable_smp", 8000);
         ensureMvInventoryGroups();
         duelsSeeder.seedAndReload();
         patchLegacyCitizensSaves();
 
-        if (plugin.getStateConfig().getInt("shrineVersion", 0) < 2) {
+        if (plugin.getStateConfig().getInt("lobbyVersion", 0) < 2) {
+            World lobby = Bukkit.getWorld("world");
+            if (lobby != null) {
+                arenaBuilder.executeBlockOpsAsyncTicked(
+                        arenaBuilder.buildGrandLobbyExpansionOps(lobby.getName()),
+                        () -> arenaBuilder.spawnLobbyHolograms(lobby));
+                plugin.getStateConfig().set("lobbyVersion", 2);
+                plugin.saveStateConfig();
+                plugin.getLogger().info("[Maintenance] Expanded Cyber-Lobby to 150x150 Grand Cyber-City (v2).");
+            }
+        }
+
+        if (plugin.getStateConfig().getInt("shrineVersion", 0) < 3) {
             World elemental = Bukkit.getWorld("elemental_smp");
             if (elemental != null) {
                 arenaBuilder.buildElementalSanctuarySpawn(elemental, 200);
@@ -390,9 +479,39 @@ public final class BootstrapRunner {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                             "mv setspawn elemental_smp:0.5,200.0,-10.5,0,0 --unsafe");
                 }
-                plugin.getStateConfig().set("shrineVersion", 2);
+                plugin.getStateConfig().set("shrineVersion", 3);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Upgraded Elemental SMP spawn to RedishSMP Dark Obsidian Chamber (v2).");
+                plugin.getLogger().info("[Maintenance] Upgraded Elemental SMP spawn to 8-Element Sanctuary (v3).");
+            }
+        }
+
+        if (plugin.getStateConfig().getInt("godSmpVersion", 0) < 1) {
+            World godSmp = Bukkit.getWorld("god_smp");
+            if (godSmp != null) {
+                arenaBuilder.buildGodSmpOlympusSpawn(godSmp, 200);
+                setSpawn("god_smp", 0, 200, -10, 0.0f, 0.0f);
+                if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                            "mv setspawn god_smp:0.5,200.0,-10.5,0,0 --unsafe");
+                }
+                plugin.getStateConfig().set("godSmpVersion", 1);
+                plugin.saveStateConfig();
+                plugin.getLogger().info("[Maintenance] Built God SMP Olympus Temple at Y=200.");
+            }
+        }
+
+        if (plugin.getStateConfig().getInt("unstableSmpVersion", 0) < 1) {
+            World unstable = Bukkit.getWorld("unstable_smp");
+            if (unstable != null) {
+                arenaBuilder.buildUnstableCitadelSpawn(unstable, 200);
+                setSpawn("unstable_smp", 0, 200, -7, 0.0f, 0.0f);
+                if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                            "mv setspawn unstable_smp:0.5,200.0,-7.5,0,0 --unsafe");
+                }
+                plugin.getStateConfig().set("unstableSmpVersion", 1);
+                plugin.saveStateConfig();
+                plugin.getLogger().info("[Maintenance] Built Unstable SMP Shattered Citadel at Y=200.");
             }
         }
     }
@@ -412,6 +531,8 @@ public final class BootstrapRunner {
                 new String[]{"lobby", "world"},
                 new String[]{"survival", "cyber_survival,cyber_survival_nether,cyber_survival_the_end"},
                 new String[]{"elemental_smp", "elemental_smp,elemental_smp_nether,elemental_smp_the_end"},
+                new String[]{"god_smp", "god_smp,god_smp_nether,god_smp_the_end"},
+                new String[]{"unstable_smp", "unstable_smp,unstable_great_sea,unstable_farlands,unstable_underworld"},
                 new String[]{"mace_ffa", "pvp_mace"},
                 new String[]{"spear_ffa", "pvp_spear"},
                 new String[]{"elytra_ffa", "pvp_elytra"},
@@ -498,7 +619,7 @@ public final class BootstrapRunner {
             }
         }
         if (missingWorlds == 0) {
-            plugin.getLogger().info("Verified all 13 CyberCraft worlds loaded.");
+            plugin.getLogger().info("Verified all " + (1 + EXTRA_WORLDS.size()) + " CyberCraft worlds loaded.");
         }
 
         plugin.markCompleted();
@@ -567,7 +688,9 @@ public final class BootstrapRunner {
         }
 
         for (String survName : List.of("cyber_survival", "cyber_survival_nether", "cyber_survival_the_end",
-                "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end")) {
+                "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
+                "god_smp", "god_smp_nether", "god_smp_the_end",
+                "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld")) {
             World w = Bukkit.getWorld(survName);
             if (w == null) continue;
             w.setPVP(true);

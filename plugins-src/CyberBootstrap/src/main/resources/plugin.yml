@@ -19,6 +19,8 @@ softdepend:
   - RealSkywars
   - Duels
   - CyberElementalSMP
+  - CyberGodSMP
+  - CyberUnstableSMP
 
 commands:
   cyberbootstrap:

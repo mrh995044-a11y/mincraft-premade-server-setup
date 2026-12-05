@@ -59,6 +59,7 @@ public final class GuiListener implements Listener {
                     plugin.getElementGui().openMainGui(player);
                 }
             }
+            case FORGE -> handleForgeClick(player, slot);
         }
     }
 
@@ -120,7 +121,8 @@ public final class GuiListener implements Listener {
             case 21 -> { player.closeInventory(); plugin.getAbilityService().activateSkill(player, data, 3); }
             case 23 -> plugin.getElementGui().openUpgradeGui(player);
             case 24 -> plugin.getElementGui().openShopGui(player);
-            case 25 -> plugin.getElementGui().openRecipesGui(player);
+            case 25 -> plugin.getElementGui().openForgeGui(player);
+            case 34 -> plugin.getElementGui().openRecipesGui(player);
             case 31 -> {
                 int scrolls = plugin.getItemManager().countCustomItems(player, ItemManager.ID_REROLL) + data.getRerollTokens();
                 if (scrolls <= 0) {
@@ -256,6 +258,50 @@ public final class GuiListener implements Listener {
             plugin.getDataManager().saveAsync();
             plugin.getElementGui().openSelectGui(player, true);
         }
+    }
+
+    private void handleForgeClick(Player player, int slot) {
+        if (slot == 31) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.0f);
+            plugin.getElementGui().openMainGui(player);
+            return;
+        }
+        record ForgeRecipe(String itemId, int cores, double price) {}
+        ForgeRecipe recipe = switch (slot) {
+            case 10 -> new ForgeRecipe(ItemManager.ID_WEAPON_INFERNO, 2, 40000);
+            case 11 -> new ForgeRecipe(ItemManager.ID_WEAPON_TIDAL, 2, 40000);
+            case 12 -> new ForgeRecipe(ItemManager.ID_WEAPON_TECTONIC, 2, 45000);
+            case 13 -> new ForgeRecipe(ItemManager.ID_WEAPON_STORM, 2, 40000);
+            case 14 -> new ForgeRecipe(ItemManager.ID_WEAPON_VOID, 2, 45000);
+            case 15 -> new ForgeRecipe(ItemManager.ID_NATURE_CORE, 2, 30000);
+            case 16 -> new ForgeRecipe(ItemManager.ID_TALISMAN, 1, 20000);
+            default -> null;
+        };
+        if (recipe == null) return;
+
+        int haveCores = plugin.getItemManager().countCustomItems(player, ItemManager.ID_CORE_FRAGMENT);
+        if (haveCores < recipe.cores()) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
+            plugin.sendPrefixed(player, "&cNeed &6" + recipe.cores() + "x Elemental Cores &c(have " + haveCores + ")!");
+            return;
+        }
+        Economy econ = plugin.getEconomy();
+        if (econ == null || !econ.has(player, recipe.price())) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
+            plugin.sendPrefixed(player, "&cNeed &a" + plugin.formatMoney(recipe.price()) + " &cto forge this!");
+            return;
+        }
+        if (!plugin.getItemManager().consumeCustomItems(player, ItemManager.ID_CORE_FRAGMENT, recipe.cores())) return;
+        EconomyResponse resp = econ.withdrawPlayer(player, recipe.price());
+        if (!resp.transactionSuccess()) {
+            giveItem(player, plugin.getItemManager().createItem(ItemManager.ID_CORE_FRAGMENT, recipe.cores()));
+            plugin.sendPrefixed(player, "&cPayment failed: " + resp.errorMessage);
+            return;
+        }
+        giveItem(player, plugin.getItemManager().createItem(recipe.itemId(), 1));
+        player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 1.15f);
+        plugin.sendPrefixed(player, "&6&l⚒ FORGED! &aCrafted your Mythic Elemental gear!");
+        plugin.getElementGui().openForgeGui(player);
     }
 
     private void giveItem(Player player, ItemStack stack) {

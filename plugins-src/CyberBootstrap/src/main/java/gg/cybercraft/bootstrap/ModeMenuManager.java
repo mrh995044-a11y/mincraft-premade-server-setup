@@ -141,8 +141,15 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             return;
         }
         Location targetLoc;
-        if ("elemental_smp".equals(worldName)) {
+        if ("elemental_smp".equals(worldName) || "god_smp".equals(worldName)) {
             targetLoc = new Location(dest, 0.5, 200.0, -10.5, 0.0f, 0.0f);
+        } else if ("unstable_smp".equals(worldName)) {
+            targetLoc = new Location(dest, 0.5, 200.0, -7.5, 0.0f, 0.0f);
+        } else if ("unstable_great_sea".equals(worldName) || "unstable_farlands".equals(worldName)
+                || "unstable_underworld".equals(worldName)) {
+            dest.getChunkAt(0, 0).load(true);
+            int y = Math.max(66, dest.getHighestBlockYAt(0, 0) + 1);
+            targetLoc = new Location(dest, 0.5, y, 0.5, 0.0f, 0.0f);
         } else {
             targetLoc = dest.getSpawnLocation();
         }
@@ -169,6 +176,8 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         spawnHoleRing("pvp_spear", 0.5, 83.8, -15.5, Particle.BUBBLE_POP);
         spawnHoleRing("pvp_elytra", 0.5, 86.8, 2.5, Particle.CLOUD);
         spawnHoleRing("elemental_smp", 0.5, 201.5, 14.0, Particle.SOUL_FIRE_FLAME);
+        spawnHoleRing("god_smp", 0.5, 201.5, 14.0, Particle.FLAME);
+        spawnHoleRing("unstable_smp", 0.5, 201.5, 14.0, Particle.CRIMSON_SPORE);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             String w = player.getWorld().getName();
@@ -243,6 +252,27 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
                 Bukkit.dispatchCommand(player, "element rtp");
+            } else if ("god_smp".equals(w)
+                    && loc.getY() >= 199.5 && loc.getY() <= 204.5
+                    && Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.3f);
+                Bukkit.dispatchCommand(player, "god rtp");
+            } else if ("unstable_smp".equals(w) && loc.getY() >= 199.5 && loc.getY() <= 204.5) {
+                if (Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
+                    jumpCooldowns.put(player.getUniqueId(), now);
+                    player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.1f);
+                    Bukkit.dispatchCommand(player, "unstable rtp");
+                } else if (loc.getX() <= -12.0 && loc.getX() >= -14.2 && Math.abs(loc.getZ() - 0.5) <= 2.5) {
+                    jumpCooldowns.put(player.getUniqueId(), now);
+                    warpToModeWorld(player, "unstable_great_sea");
+                } else if (loc.getX() >= 12.2 && loc.getX() <= 14.5 && Math.abs(loc.getZ() - 0.5) <= 2.5) {
+                    jumpCooldowns.put(player.getUniqueId(), now);
+                    warpToModeWorld(player, "unstable_farlands");
+                } else if (loc.getZ() <= -12.0 && loc.getZ() >= -14.2 && Math.abs(loc.getX() - 0.5) <= 2.5) {
+                    jumpCooldowns.put(player.getUniqueId(), now);
+                    warpToModeWorld(player, "unstable_underworld");
+                }
             }
         }
     }
@@ -281,7 +311,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             Location bLoc = event.getClickedBlock().getLocation();
             String w = player.getWorld().getName();
             if ("world".equals(w)
-                    || ("elemental_smp".equals(w) && bLoc.getY() >= 195)
+                    || (("elemental_smp".equals(w) || "god_smp".equals(w) || "unstable_smp".equals(w)) && bLoc.getY() >= 195)
                     || ("cyber_survival".equals(w) && bLoc.getY() >= 145)
                     || ("bedwars_arena1".equals(w) && bLoc.getY() >= 118)
                     || ("skywars_arena1".equals(w) && bLoc.getY() >= 92)
@@ -532,6 +562,8 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                         case "pvp_spear" -> openPvpModeMenu(player, MenuType.SPEAR);
                         case "pvp_elytra" -> openPvpModeMenu(player, MenuType.ELYTRA);
                         case "elemental_smp" -> Bukkit.dispatchCommand(player, "element");
+                        case "god_smp" -> Bukkit.dispatchCommand(player, "god");
+                        case "unstable_smp" -> Bukkit.dispatchCommand(player, "unstable");
                         default -> Bukkit.dispatchCommand(player, "menu");
                     }
                 } else if (slot == 15) {

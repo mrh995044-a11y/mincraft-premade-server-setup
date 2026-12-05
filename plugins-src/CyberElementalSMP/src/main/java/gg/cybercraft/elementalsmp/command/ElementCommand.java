@@ -30,7 +30,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
     private final ElementalSmpPlugin plugin;
     private final Random random = new Random();
     private static final Element[] STARTER_ELEMENTS = {
-            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR
+            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR, Element.LIGHTNING, Element.ICE
     };
 
     public ElementCommand(ElementalSmpPlugin plugin) {
@@ -115,6 +115,28 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             case "recipes" -> {
                 if (!(sender instanceof Player player)) return true;
                 plugin.getElementGui().openRecipesGui(player);
+                return true;
+            }
+            case "forge" -> {
+                if (!(sender instanceof Player player)) return true;
+                if (checkEnabledWorld(player)) plugin.getElementGui().openForgeGui(player);
+                return true;
+            }
+            case "boss" -> {
+                if (!sender.hasPermission("elementalsmp.admin")) {
+                    var active = plugin.getBossManager().getActiveBoss();
+                    if (active == null) plugin.sendPrefixed(sender, "&7No Elemental Titan is active right now.");
+                    else {
+                        var loc = active.getLocation();
+                        plugin.sendPrefixed(sender, "&6&lELEMENTAL TITAN &7is active at &e"
+                                + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ() + "&7!");
+                    }
+                    return true;
+                }
+                var loc = plugin.getBossManager().spawnWildernessBoss();
+                plugin.sendPrefixed(sender, loc != null
+                        ? "&aSpawned Elemental Titan at &e" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ()
+                        : "&cFailed to spawn Titan (world unloaded?).");
                 return true;
             }
             case "select" -> {
@@ -387,6 +409,12 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             case "core", "essence", "fragment" -> ItemManager.ID_CORE_FRAGMENT;
             case "mana", "crystal" -> ItemManager.ID_MANA_CRYSTAL;
             case "talisman" -> ItemManager.ID_TALISMAN;
+            case "nature", "naturecore" -> ItemManager.ID_NATURE_CORE;
+            case "inferno" -> ItemManager.ID_WEAPON_INFERNO;
+            case "tidal" -> ItemManager.ID_WEAPON_TIDAL;
+            case "tectonic" -> ItemManager.ID_WEAPON_TECTONIC;
+            case "storm" -> ItemManager.ID_WEAPON_STORM;
+            case "scythe" -> ItemManager.ID_WEAPON_VOID;
             case "shadow", "shadowcore", "void" -> ItemManager.ID_SHADOW_CORE;
             default -> ItemManager.ID_REROLL;
         };
@@ -404,10 +432,10 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendGuide(CommandSender sender) {
-        plugin.sendPrefixed(sender, "&6&l=== ELEMENTAL SMP GUIDE ===");
-        plugin.sendPrefixed(sender, "&cFire &8| &bWater &8| &aEarth &8| &fAir &8+ &51-of-1 Mythic Shadow/Void");
+        plugin.sendPrefixed(sender, "&6&l=== ELEMENTAL SMP GUIDE (ELEMENTAL MOD EDITION) ===");
+        plugin.sendPrefixed(sender, "&cFire &8| &bWater &8| &aEarth &8| &fAir &8| &eLightning &8| &3Frost &8+ &2Awakened Nature &8+ &51-of-1 Shadow/Void");
         plugin.sendPrefixed(sender, "&7Hold your bound &bElement Relic&7: &fLeft-Click (T1/Hub), Right-Click (T2), Shift+RMB (T3)");
-        plugin.sendPrefixed(sender, "&7PvP kills drop &6Elemental Cores &7(Tier 1–3). Craft &bReroll Scrolls &7or &5Shadow/Void&7 via &e/element recipes");
+        plugin.sendPrefixed(sender, "&7Defeat players & &6Elemental Titans (/element boss) &7for &6Elemental Cores &7& &6Mythic Weapons (/element forge)!");
         plugin.sendPrefixed(sender, "&7Rules: &f10k×10k Border · 15s Combat Tag · 10s Pearl CD · No Offhand Totems/Anchors · 48h Grace");
     }
 
@@ -428,7 +456,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> list = new ArrayList<>(List.of(
-                    "rtp", "upgrade", "shop", "recipes", "quests", "grace", "guide", "clan", "event", "cast"));
+                    "rtp", "upgrade", "shop", "forge", "recipes", "quests", "grace", "guide", "boss", "clan", "event", "cast"));
             if (sender.hasPermission("elementalsmp.admin")) {
                 list.addAll(List.of("reroll", "give", "unlock", "reload"));
             }
@@ -439,7 +467,8 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             return null;
         }
         if (args.length == 3 && "give".equalsIgnoreCase(args[0])) {
-            return filterPrefix(List.of("reroll", "core", "mana", "talisman", "shadow"), args[2]);
+            return filterPrefix(List.of("reroll", "core", "mana", "talisman", "nature",
+                    "inferno", "tidal", "tectonic", "storm", "scythe", "shadow"), args[2]);
         }
         return List.of();
     }

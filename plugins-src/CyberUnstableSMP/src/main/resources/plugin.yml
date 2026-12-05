@@ -1,0 +1,33 @@
+name: CyberUnstableSMP
+version: '${project.version}'
+main: gg.cybercraft.unstablesmp.UnstableSmpPlugin
+api-version: '1.21'
+load: STARTUP
+authors: [CyberCraft]
+description: Unstable SMP plugin with 4 custom-generated realms, Orbital Strike Rods, Anomalies, and Protagonist Overdrive
+softdepend: [Vault, LuckPerms, WorldGuard, Multiverse-Core]
+
+commands:
+  unstable:
+    description: Open Unstable SMP realm warp & orbital shop menu
+    usage: /unstable [rtp|orbital|anomaly|hardcore|revive|give|nick]
+    aliases: [usmp]
+    permission: unstablesmp.use
+  orbital:
+    description: Fire quick orbital strikes (wolf, wither, tnt) in Unstable SMP
+    usage: /orbital <wolf|wither|tnt>
+    permission: unstablesmp.use
+
+permissions:
+  unstablesmp.use:
+    description: Access Unstable SMP menus, orbitals, and realms
+    default: true
+  unstablesmp.protagonist:
+    description: Protagonist Overdrive lethal hit protection
+    default: op
+  unstablesmp.deathban.bypass:
+    description: Bypass Unstable SMP elimination cooldown
+    default: op
+  unstablesmp.admin:
+    description: Manage anomalies, hardcore mode, revives, and orbital items
+    default: op

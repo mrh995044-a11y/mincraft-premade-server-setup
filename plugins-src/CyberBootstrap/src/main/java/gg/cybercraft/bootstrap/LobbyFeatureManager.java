@@ -130,8 +130,8 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                 true));
 
         inv.setItem(1, makeLobbyItem(Material.BLAZE_POWDER, "elemental_warp",
-                "&6&lELEMENTAL SMP &8(&74 Elements + Shadow&8)",
-                List.of("&7Jump straight into Elemental SMP!", "&7Master &cFire&7, &bWater&7, &aEarth&7, &fAir&7,", "&7Upgrade Cores & hunt &5★ Shadow/Void&7!"),
+                "&6&lELEMENTAL SMP &8(&78 Elements + Shadow&8)",
+                List.of("&7Jump straight into Elemental SMP!", "&7Master &cFire&7, &bWater&7, &aEarth&7, &fAir&7, &eLightning&7, &3Frost&7,", "&7Forge Mythic Weapons & hunt &5★ Shadow/Void&7!"),
                 true));
 
         inv.setItem(3, makeLobbyItem(Material.FEATHER, "cyber_wings",
@@ -319,6 +319,12 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         } else if (bx == -23 && Math.abs(bz) <= 2) {
             triggerPortalCooldown(player, () ->
                     Bukkit.dispatchCommand(player, "cyberwarp cyber_survival"));
+        } else if (Math.abs(bx + 28) <= 2 && bz == -42) {
+            triggerPortalCooldown(player, () ->
+                    Bukkit.dispatchCommand(player, "cyberwarp god_smp"));
+        } else if (Math.abs(bx - 28) <= 2 && bz == -42) {
+            triggerPortalCooldown(player, () ->
+                    Bukkit.dispatchCommand(player, "cyberwarp unstable_smp"));
         }
     }
 

@@ -11,7 +11,8 @@ public final class GuiHolder implements InventoryHolder {
         MAIN,
         UPGRADE,
         SHOP,
-        RECIPES
+        RECIPES,
+        FORGE
     }
 
     private final GuiType type;

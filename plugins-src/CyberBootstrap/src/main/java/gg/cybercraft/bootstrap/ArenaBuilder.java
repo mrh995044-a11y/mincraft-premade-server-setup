@@ -146,10 +146,10 @@ public final class ArenaBuilder {
             }
         }
 
-        // 9 NPC pedestals matching setup/lobby-npcs.txt coordinates (north arc facing spawn)
+        // 11 NPC pedestals matching setup/lobby-npcs.txt coordinates (north arc facing spawn)
         int[][] pedestals = {
-                {-13, -8}, {-10, -10}, {-7, -11}, {-4, -12}, {0, -13},
-                {4, -12}, {7, -11}, {10, -10}, {13, -8}
+                {-16, -6}, {-13, -8}, {-10, -10}, {-7, -11}, {-4, -12}, {0, -13},
+                {4, -12}, {7, -11}, {10, -10}, {13, -8}, {16, -6}
         };
         for (int idx = 0; idx < pedestals.length; idx++) {
             int[] p = pedestals[idx];
@@ -207,7 +207,120 @@ public final class ArenaBuilder {
         addFloatingHolographicIslandOps(asyncOps, w, 0, 90, 37, Material.CYAN_STAINED_GLASS_PANE);
         addFloatingHolographicIslandOps(asyncOps, w, 0, 92, -37, Material.MAGENTA_STAINED_GLASS_PANE);
 
+        // 6. GRAND EXPANSION: 150x150 CYBER-CITY BOULEVARDS, COLISEUM, ARBORETUM & NEW SMP PORTALS
+        asyncOps.addAll(buildGrandLobbyExpansionOps(w));
+
         return asyncOps;
+    }
+
+    public List<BlockOp> buildGrandLobbyExpansionOps(String w) {
+        List<BlockOp> ops = new ArrayList<>();
+        // Cardinal 9-wide avenues reaching out from inner plaza (±24) to outer districts (±74)
+        ops.add(new BlockOp(w, -4, 65, -74, 4, 76, -24, Material.AIR));
+        ops.add(new BlockOp(w, -4, 63, -74, 4, 63, -24, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, -4, 64, -74, 4, 64, -24, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, -2, 63, -72, -2, 63, -24, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -2, 64, -72, -2, 64, -24, Material.CYAN_STAINED_GLASS));
+        ops.add(new BlockOp(w, 2, 63, -72, 2, 63, -24, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, 2, 64, -72, 2, 64, -24, Material.MAGENTA_STAINED_GLASS));
+
+        ops.add(new BlockOp(w, -4, 65, 24, 4, 76, 74, Material.AIR));
+        ops.add(new BlockOp(w, -4, 63, 24, 4, 63, 74, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, -4, 64, 24, 4, 64, 74, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, -2, 63, 24, -2, 63, 72, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -2, 64, 24, -2, 64, 72, Material.CYAN_STAINED_GLASS));
+        ops.add(new BlockOp(w, 2, 63, 24, 2, 63, 72, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, 2, 64, 24, 2, 64, 72, Material.MAGENTA_STAINED_GLASS));
+
+        ops.add(new BlockOp(w, 24, 65, -4, 74, 76, 4, Material.AIR));
+        ops.add(new BlockOp(w, 24, 63, -4, 74, 63, 4, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, 24, 64, -4, 74, 64, 4, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, 24, 63, -2, 72, 63, -2, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, 24, 64, -2, 72, 64, -2, Material.ORANGE_STAINED_GLASS));
+        ops.add(new BlockOp(w, 24, 63, 2, 72, 63, 2, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, 24, 64, 2, 72, 64, 2, Material.CYAN_STAINED_GLASS));
+
+        ops.add(new BlockOp(w, -74, 65, -4, -24, 76, 4, Material.AIR));
+        ops.add(new BlockOp(w, -74, 63, -4, -24, 63, 4, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, -74, 64, -4, -24, 64, 4, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, -72, 63, -2, -24, 63, -2, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -72, 64, -2, -24, 64, -2, Material.LIME_STAINED_GLASS));
+        ops.add(new BlockOp(w, -72, 63, 2, -24, 63, 2, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -72, 64, 2, -24, 64, 2, Material.CYAN_STAINED_GLASS));
+
+        // Outer Ring Cyber-Boulevard Promenade (connecting all 4 districts at radius ~46)
+        ops.add(new BlockOp(w, -50, 64, -48, 50, 64, -44, Material.POLISHED_BLACKSTONE_BRICKS));
+        ops.add(new BlockOp(w, -50, 64, 44, 50, 64, 48, Material.POLISHED_BLACKSTONE_BRICKS));
+        ops.add(new BlockOp(w, -50, 64, -48, -46, 64, 48, Material.POLISHED_BLACKSTONE_BRICKS));
+        ops.add(new BlockOp(w, 46, 64, -48, 50, 64, 48, Material.POLISHED_BLACKSTONE_BRICKS));
+        ops.add(new BlockOp(w, -48, 63, -46, 48, 63, -46, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -48, 64, -46, 48, 64, -46, Material.CYAN_STAINED_GLASS));
+        ops.add(new BlockOp(w, -48, 63, 46, 48, 63, 46, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -48, 64, 46, 48, 64, 46, Material.MAGENTA_STAINED_GLASS));
+
+        // New North SMP Mega-Portals on North Promenade (z=-42): God SMP (-28) & Unstable SMP (+28)
+        ops.add(new BlockOp(w, -33, 64, -44, -23, 64, -38, Material.QUARTZ_BRICKS));
+        ops.add(new BlockOp(w, -30, 64, -43, -26, 64, -41, Material.GOLD_BLOCK));
+        addCyberPortalOps(ops, w, -28, 65, -42, true, Material.YELLOW_STAINED_GLASS_PANE, Material.GOLD_BLOCK);
+        addBeaconOps(ops, w, -28, 60, -39, Material.YELLOW_STAINED_GLASS);
+
+        ops.add(new BlockOp(w, 23, 64, -44, 33, 64, -38, Material.CRYING_OBSIDIAN));
+        ops.add(new BlockOp(w, 26, 64, -43, 30, 64, -41, Material.AMETHYST_BLOCK));
+        addCyberPortalOps(ops, w, 28, 65, -42, true, Material.RED_STAINED_GLASS_PANE, Material.AMETHYST_BLOCK);
+        addBeaconOps(ops, w, 28, 60, -39, Material.RED_STAINED_GLASS);
+
+        // EAST DISTRICT (x=50..74, z=-18..18): Cyber Coliseum & Parkour Plaza
+        ops.add(new BlockOp(w, 50, 65, -18, 74, 78, 18, Material.AIR));
+        ops.add(new BlockOp(w, 50, 63, -18, 74, 63, 18, Material.SMOOTH_BASALT));
+        ops.add(new BlockOp(w, 50, 64, -18, 74, 64, 18, Material.POLISHED_BLACKSTONE));
+        ops.add(new BlockOp(w, 54, 64, -14, 70, 64, 14, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, 58, 64, -8, 66, 64, 8, Material.CYAN_CONCRETE));
+        ops.add(new BlockOp(w, 50, 65, -18, 74, 67, -18, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, 50, 65, 18, 74, 67, 18, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, 74, 65, -18, 74, 67, 18, Material.POLISHED_DEEPSLATE));
+        ops.add(new BlockOp(w, 60, 64, -2, 64, 64, 2, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, 61, 64, -1, 63, 64, 1, Material.AMETHYST_BLOCK));
+        // Parkour platforms rising across the East Coliseum
+        ops.add(new BlockOp(w, 55, 66, 8, 56, 66, 9, Material.CYAN_CONCRETE));
+        ops.add(new BlockOp(w, 58, 68, 11, 59, 68, 12, Material.MAGENTA_CONCRETE));
+        ops.add(new BlockOp(w, 62, 70, 11, 63, 70, 12, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, 66, 72, 7, 67, 72, 8, Material.EMERALD_BLOCK));
+
+        // WEST DISTRICT (x=-74..-50, z=-18..18): Enchanted Biophilic Arboretum
+        ops.add(new BlockOp(w, -74, 65, -18, -50, 82, 18, Material.AIR));
+        ops.add(new BlockOp(w, -74, 63, -18, -50, 63, 18, Material.DIRT));
+        ops.add(new BlockOp(w, -74, 64, -18, -50, 64, 18, Material.MOSS_BLOCK));
+        ops.add(new BlockOp(w, -70, 64, -4, -50, 64, 4, Material.SMOOTH_QUARTZ));
+        ops.add(new BlockOp(w, -66, 63, -12, -58, 63, -6, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -66, 64, -12, -58, 64, -6, Material.WATER));
+        ops.add(new BlockOp(w, -66, 63, 6, -58, 63, 12, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -66, 64, 6, -58, 64, 12, Material.WATER));
+        addGiantGlowingWillowOps(ops, w, -68, 65, -14, 14);
+        addGiantGlowingWillowOps(ops, w, -68, 65, 14, 14);
+
+        // NORTH GRAND PANTHEON (x=-18..18, z=-74..-50)
+        ops.add(new BlockOp(w, -18, 65, -74, 18, 84, -50, Material.AIR));
+        ops.add(new BlockOp(w, -18, 63, -74, 18, 63, -50, Material.POLISHED_BLACKSTONE));
+        ops.add(new BlockOp(w, -18, 64, -74, 18, 64, -50, Material.QUARTZ_BRICKS));
+        ops.add(new BlockOp(w, -6, 64, -66, 6, 64, -58, Material.GOLD_BLOCK));
+        addBeaconOps(ops, w, 0, 60, -62, Material.LIGHT_BLUE_STAINED_GLASS);
+        for (int px : new int[]{-14, 14}) {
+            for (int pz : new int[]{-70, -54}) {
+                ops.add(new BlockOp(w, px, 65, pz, px, 76, pz, Material.QUARTZ_PILLAR));
+                ops.add(new BlockOp(w, px, 77, pz, px, 77, pz, Material.SEA_LANTERN));
+            }
+        }
+        ops.add(new BlockOp(w, -15, 78, -71, 15, 78, -53, Material.POLISHED_DEEPSLATE));
+
+        // SOUTH ARCADE & OBSERVATION DECK (x=-18..18, z=50..74)
+        ops.add(new BlockOp(w, -18, 65, 50, 18, 78, 74, Material.AIR));
+        ops.add(new BlockOp(w, -18, 63, 50, 18, 63, 74, Material.SMOOTH_BASALT));
+        ops.add(new BlockOp(w, -18, 64, 50, 18, 64, 74, Material.DEEPSLATE_TILES));
+        ops.add(new BlockOp(w, -12, 64, 56, 12, 64, 68, Material.PURPLE_STAINED_GLASS));
+        ops.add(new BlockOp(w, -12, 63, 56, 12, 63, 68, Material.SEA_LANTERN));
+        ops.add(new BlockOp(w, -18, 65, 74, 18, 66, 74, Material.CYAN_STAINED_GLASS_PANE));
+
+        return ops;
     }
 
     /**
@@ -380,7 +493,131 @@ public final class ArenaBuilder {
         spawnHologram(world, 5.5, floorY + 2.2, -11.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
 
         spawnHologram(world, 0.5, floorY + 4.6, -13.5,
-                "&6&l⚡ ELEMENTAL SANCTUARY ⚡\n&fRandom Starter Element on Join · Kill Players for Cores (Tier 1–3)\n&7Craft &bReroll Scroll &7or hunt the &51-of-1 Mythic Shadow/Void&7! &8(/element)");
+                "&6&l⚡ ELEMENTAL SANCTUARY ⚡\n&f6 Starter Elements + &2Nature &f+ &51-of-1 Shadow/Void\n&7Forge Mythic Weapons (&e/element forge&7) & Hunt Titans (&6/element boss&7)!");
+    }
+
+    public void buildGodSmpOlympusSpawn(World world, int templeY) {
+        if (world == null) return;
+        int floorY = templeY - 1;
+        for (Entity e : world.getEntities()) {
+            if ((e instanceof TextDisplay || e instanceof ItemDisplay)
+                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+                e.remove();
+            }
+        }
+        fill(world, -19, floorY + 1, -19, 19, floorY + 16, 19, Material.AIR);
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                int r2 = dx * dx + dz * dz;
+                if (r2 > 324) continue;
+                for (int y = floorY - 2; y <= floorY - 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.QUARTZ_BRICKS, false);
+                }
+                Material floor = (r2 <= 16) ? Material.GOLD_BLOCK
+                        : (Math.abs(dx) == 0 || Math.abs(dz) == 0) ? Material.GILDED_BLACKSTONE
+                        : ((dx + dz) % 2 == 0) ? Material.SMOOTH_QUARTZ : Material.QUARTZ_BLOCK;
+                world.getBlockAt(dx, floorY, dz).setType(floor, false);
+            }
+        }
+        for (int[] col : new int[][]{{-12, -12}, {12, -12}, {-12, 12}, {12, 12}, {-14, 0}, {14, 0}, {0, -14}}) {
+            for (int y = floorY + 1; y <= floorY + 9; y++) {
+                world.getBlockAt(col[0], y, col[1]).setType(Material.QUARTZ_PILLAR, false);
+            }
+            world.getBlockAt(col[0], floorY + 10, col[1]).setType(Material.GOLD_BLOCK, false);
+            world.getBlockAt(col[0], floorY + 11, col[1]).setType(Material.SEA_LANTERN, false);
+        }
+        world.getBlockAt(0, floorY - 1, 0).setType(Material.GOLD_BLOCK, false);
+        world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
+        world.getBlockAt(0, floorY + 1, 0).setType(Material.YELLOW_STAINED_GLASS, false);
+        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.NETHER_STAR, 1.3f);
+        spawnHologram(world, 0.5, floorY + 4.8, 0.5,
+                "&6&l★ HAND OF GOD — OLYMPUS TEMPLE ★\n&e9 Divine Powers (30 XP Levels Each) · Kept on Death!\n&fCommands: &6/god &8| &6/hog op &8| &7Right-Click Relic");
+
+        for (int dx = -3; dx <= 3; dx++) {
+            world.getBlockAt(dx, floorY, 14).setType(Material.GOLD_BLOCK, false);
+            for (int h = 1; h <= 5; h++) {
+                world.getBlockAt(dx, floorY + h, 14).setType(
+                        (Math.abs(dx) == 3 || h == 5) ? Material.QUARTZ_PILLAR : Material.YELLOW_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
+                "&e&l▼ ENTER GOD SMP WILDERNESS ▼\n&7Walk through Portal or run &6/god rtp &8(10,000 × 10,000)");
+        world.getBlockAt(-5, floorY + 1, -12).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -4.5, floorY + 2.8, -11.5, "&6&lOLYMPUS CRATE\n&eClick for Rewards & /god");
+        world.getBlockAt(5, floorY, -12).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(5, floorY - 1, -12).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 5.5, floorY + 2.2, -11.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+    }
+
+    public void buildUnstableCitadelSpawn(World world, int templeY) {
+        if (world == null) return;
+        int floorY = templeY - 1;
+        for (Entity e : world.getEntities()) {
+            if ((e instanceof TextDisplay || e instanceof ItemDisplay)
+                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+                e.remove();
+            }
+        }
+        fill(world, -19, floorY + 1, -19, 19, floorY + 16, 19, Material.AIR);
+        for (int dx = -17; dx <= 17; dx++) {
+            for (int dz = -17; dz <= 17; dz++) {
+                if (dx * dx + dz * dz > 289) continue;
+                for (int y = floorY - 2; y <= floorY - 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.DEEPSLATE_BRICKS, false);
+                }
+                Material floor = (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) ? Material.AMETHYST_BLOCK
+                        : (Math.abs(dx) == 0 || Math.abs(dz) == 0) ? Material.CRYING_OBSIDIAN
+                        : ((dx + dz) % 2 == 0) ? Material.POLISHED_BLACKSTONE : Material.DEEPSLATE_TILES;
+                world.getBlockAt(dx, floorY, dz).setType(floor, false);
+            }
+        }
+        spawnFloatingSymbol(world, 0.5, floorY + 3.0, 0.5, Material.TNT, 1.15f);
+        spawnHologram(world, 0.5, floorY + 4.8, 0.5,
+                "&c&l⚡ UNSTABLE SMP — SHATTERED CITADEL ⚡\n&f4 Custom Realms · &cOrbital Strike Rods &f· &dProtagonist Overdrive\n&7Shop & Info: &c/unstable &8| &7Strike: &e/orbital <wolf|wither|tnt>");
+
+        // West Realm Gate -> Great Sea
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int h = 1; h <= 4; h++) {
+                world.getBlockAt(-13, floorY + h, dz).setType(
+                        (Math.abs(dz) == 2 || h == 4) ? Material.PRISMARINE_BRICKS : Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, -12.5, floorY + 5.2, 0.5, "&b&l🌊 GREAT SEA REALM\n&7Flooded Archipelagos & Monuments");
+
+        // East Realm Gate -> Farlands
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int h = 1; h <= 4; h++) {
+                world.getBlockAt(13, floorY + h, dz).setType(
+                        (Math.abs(dz) == 2 || h == 4) ? Material.END_STONE_BRICKS : Material.YELLOW_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 13.5, floorY + 5.2, 0.5, "&e&l⚡ SHATTERED FARLANDS\n&7Glitched Monoliths & Sky Spires");
+
+        // North Realm Gate -> Underworld
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int h = 1; h <= 4; h++) {
+                world.getBlockAt(dx, floorY + h, -13).setType(
+                        (Math.abs(dx) == 2 || h == 4) ? Material.RED_NETHER_BRICKS : Material.RED_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 0.5, floorY + 5.2, -12.5, "&4&l🔥 THE UNDERWORLD\n&7Scorched Basalt Caverns & Magma Seas");
+
+        // South Portal -> Wilderness Drop
+        for (int dx = -3; dx <= 3; dx++) {
+            world.getBlockAt(dx, floorY, 14).setType(Material.AMETHYST_BLOCK, false);
+            for (int h = 1; h <= 5; h++) {
+                world.getBlockAt(dx, floorY + h, 14).setType(
+                        (Math.abs(dx) == 3 || h == 5) ? Material.OBSIDIAN : Material.RED_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
+                "&c&l▼ DROP INTO SHATTERED LANDS ▼\n&7Walk through Portal or run &c/unstable rtp");
+
+        world.getBlockAt(-5, floorY + 1, -9).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -4.5, floorY + 2.8, -8.5, "&c&lORBITAL CRATE\n&eClick for Rods & /unstable");
+        world.getBlockAt(5, floorY, -9).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(5, floorY - 1, -9).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 5.5, floorY + 2.2, -8.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
     }
 
     private void spawnFloatingSymbol(World world, double x, double y, double z, Material mat, float scale) {
@@ -536,9 +773,9 @@ public final class ArenaBuilder {
         if (world == null) {
             return;
         }
-        // Clear any old holographic TextDisplay entities near spawn to stay idempotent
+        // Clear any old holographic TextDisplay entities near spawn & outer plazas to stay idempotent
         for (Entity e : world.getEntities()) {
-            if (e instanceof TextDisplay && e.getLocation().distanceSquared(new Location(world, 0, 70, 0)) < 2500) {
+            if (e instanceof TextDisplay && e.getLocation().distanceSquared(new Location(world, 0, 70, 0)) < 10000) {
                 e.remove();
             }
         }
@@ -549,13 +786,24 @@ public final class ArenaBuilder {
         spawnHologram(world, 0.5, 72.2, -22.5,
                 "&d&l★ GRAND NETWORK STARGATE ★\n&7Walk to NPCs or use &b/menu &7to Launch!");
         spawnHologram(world, 22.5, 70.5, 0.5,
-                "&6&lELEMENTAL SMP\n&eFire · Water · Earth · Air + &5★Shadow/Void\n&7/cyberwarp elemental_smp");
+                "&6&lELEMENTAL SMP\n&e8 Elements · Forge · Titans + &5★Shadow/Void\n&7/cyberwarp elemental_smp");
         spawnHologram(world, -22.5, 70.5, 0.5,
                 "&a&lCYBER-SURVIVAL\n&7Claims · QuickShop · Auctions · Jobs\n&7/cyberwarp cyber_survival");
         spawnHologram(world, 0.5, 70.5, 22.5,
                 "&5&l1.21 PvP & 1.8 DUELS\n&dMace &8· &bSpear &8· &fElytra &8· &9Classic Duels");
         spawnHologram(world, 19.5, 71.0, 16.5,
-                "&d&lCYBER PARKOUR\n&7Use &fCyber Wings (Feather) &7to Explore Skyscrapers!");
+                "&d&lCYBER PARKOUR\n&7Use &fCyber Wings (Feather) &7to Explore Districts!");
+
+        spawnHologram(world, -27.5, 70.5, -41.5,
+                "&6&l★ GOD SMP (HAND OF GOD) ★\n&e9 Divine Powers · 30 XP Levels\n&7/cyberwarp god_smp");
+        spawnHologram(world, 28.5, 70.5, -41.5,
+                "&c&l⚡ UNSTABLE SMP ⚡\n&f4 Custom Realms · Orbital Strike Rods\n&7/cyberwarp unstable_smp");
+        spawnHologram(world, 62.5, 70.5, 0.5,
+                "&b&lCYBER COLISEUM & PARKOUR\n&7East District · Sparring & Sky Parkour!");
+        spawnHologram(world, -62.5, 70.5, 0.5,
+                "&2&lENCHANTED ARBORETUM\n&7West District · Glowing Willow Gardens!");
+        spawnHologram(world, 0.5, 70.5, -60.5,
+                "&d&lGRAND CYBER PANTHEON\n&7North Promenade · Explore All 10 Modes!");
     }
 
     private void spawnHologram(World world, double x, double y, double z, String legacyText) {

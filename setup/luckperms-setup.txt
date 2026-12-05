@@ -99,6 +99,13 @@ lp group default permission set multiverse.access.pvp_elytra true
 lp group default permission set multiverse.access.elemental_smp true
 lp group default permission set multiverse.access.elemental_smp_nether true
 lp group default permission set multiverse.access.elemental_smp_the_end true
+lp group default permission set multiverse.access.god_smp true
+lp group default permission set multiverse.access.god_smp_nether true
+lp group default permission set multiverse.access.god_smp_the_end true
+lp group default permission set multiverse.access.unstable_smp true
+lp group default permission set multiverse.access.unstable_great_sea true
+lp group default permission set multiverse.access.unstable_farlands true
+lp group default permission set multiverse.access.unstable_underworld true
 
 # --- EssentialsX basics -----------------------------------------------------
 lp group default permission set essentials.spawn true
@@ -213,6 +220,13 @@ lp group default permission set griefprevention.claims true world=cyber_survival
 lp group default permission set griefprevention.claims true world=elemental_smp
 lp group default permission set griefprevention.claims true world=elemental_smp_nether
 lp group default permission set griefprevention.claims true world=elemental_smp_the_end
+lp group default permission set griefprevention.claims true world=god_smp
+lp group default permission set griefprevention.claims true world=god_smp_nether
+lp group default permission set griefprevention.claims true world=god_smp_the_end
+lp group default permission set griefprevention.claims true world=unstable_smp
+lp group default permission set griefprevention.claims true world=unstable_great_sea
+lp group default permission set griefprevention.claims true world=unstable_farlands
+lp group default permission set griefprevention.claims true world=unstable_underworld
 
 # --- Elemental SMP (CyberElementalSMP) --------------------------------------
 lp group default permission set elementalsmp.use true
@@ -220,6 +234,10 @@ lp group default permission set elementalsmp.select true
 lp group default permission set elementalsmp.upgrade true
 lp group default permission set elementalsmp.shop true
 lp group default permission set elementalsmp.skill true
+
+# --- God SMP & Unstable SMP -------------------------------------------------
+lp group default permission set godsmp.use true
+lp group default permission set unstablesmp.use true
 
 # --- World-context example 3: 1.21 PvP kits ONLY in their arena worlds -----
 # Players can claim /kit mace, /kit spear, /kit elytra freely inside each

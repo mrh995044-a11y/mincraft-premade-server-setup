@@ -1,0 +1,9 @@
+enabled-worlds:
+  - unstable_smp
+  - unstable_great_sea
+  - unstable_farlands
+  - unstable_underworld
+
+casual-elim-timeout-minutes: 3
+hardcore-deathban-minutes: 30
+prefix: '&c&lUNSTABLE &8» '

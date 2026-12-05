@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -34,6 +35,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
@@ -44,10 +46,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Auth Guardian & Automatic Fallback Auth:
- * 1. Ensures AuthMe player permissions default cleanly even if LuckPerms setup has not run yet.
- * 2. If AuthMe is absent/disabled OR failed to register /register + /login into the CommandMap,
- *    dynamically registers /register (/reg), /login, /changepassword (/changepw), and /unregister
- *    with per-user salted SHA-256 hashes in plugins/CyberBootstrap/accounts.yml and syncs Brigadier.
+ * 1. Quarantines legacy AuthMe-*-Paper*.jar if AuthMe-*-Spigot*.jar is also present.
+ * 2. Ensures all AuthMe 6.x player permissions default to TRUE even before LuckPerms updates.
+ * 3. Refreshes Brigadier/Bukkit CommandMap (`syncCommands()` + `player.updateCommands()` on join).
+ * 4. If AuthMe is absent/disabled OR /register + /login are missing or broken in CommandMap,
+ *    dynamically registers and handles /register (/reg), /login (/lauth), /changepassword, and /unregister
+ *    with salted SHA-256 hashes in plugins/CyberBootstrap/accounts.yml.
  */
 public final class FallbackAuthManager implements Listener {
 
@@ -60,6 +64,7 @@ public final class FallbackAuthManager implements Listener {
     private final Map<String, AccountRecord> accounts = new ConcurrentHashMap<>();
     private final Set<UUID> authenticatedPlayers = ConcurrentHashMap.newKeySet();
     private volatile boolean fallbackActive = false;
+    private volatile boolean safetyListenerRegistered = false;
 
     private record AccountRecord(String salt, String hash, String uuid, String registeredAt) {}
 
@@ -70,27 +75,98 @@ public final class FallbackAuthManager implements Listener {
     }
 
     public void inspectAndProtectAuth() {
+        quarantineBrokenPaperAuthMeJar();
         ensureAuthPermissionDefaults();
 
+        if (!safetyListenerRegistered) {
+            safetyListenerRegistered = true;
+            Bukkit.getPluginManager().registerEvents(new AuthSyncAndPreprocessGuard(), plugin);
+        }
+
         PluginManager pm = Bukkit.getPluginManager();
-        boolean authMeEnabled = pm.isPluginEnabled("AuthMe");
+        boolean authMePaperLoaded = isPaperAuthMeJarLoaded(pm);
+        boolean authMeEnabled = pm.isPluginEnabled("AuthMe") && !authMePaperLoaded;
         Command registerCmd = Bukkit.getCommandMap().getCommand("register");
         Command loginCmd = Bukkit.getCommandMap().getCommand("login");
 
-        if (authMeEnabled && registerCmd != null && loginCmd != null) {
+        boolean registerFunctional = !authMePaperLoaded && isAuthCommandFunctional(registerCmd);
+        boolean loginFunctional = !authMePaperLoaded && isAuthCommandFunctional(loginCmd);
+
+        if (authMeEnabled && registerFunctional && loginFunctional) {
+            syncServerCommands();
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                online.updateCommands();
+            }
             plugin.getLogger().info("[AuthCheck] AuthMe is enabled and /register + /login are registered in CommandMap.");
             return;
         }
 
         plugin.getLogger().warning("[AuthCheck] AuthMe unavailable or /register+/login missing "
-                + "(authMeEnabled=" + authMeEnabled + ", register=" + (registerCmd != null) + ", login=" + (loginCmd != null) + "). "
-                + "Activating CyberBootstrap built-in FallbackAuthManager (/register, /reg, /login, /changepassword)!");
+                + "(authMeEnabled=" + authMeEnabled + ", paperBuild=" + authMePaperLoaded
+                + ", register=" + registerFunctional + ", login=" + loginFunctional + "). "
+                + "Activating CyberBootstrap built-in FallbackAuthManager (/register, /reg, /login, /l, /changepassword)!");
         activateFallbackAuth();
+    }
+
+    private boolean isPaperAuthMeJarLoaded(PluginManager pm) {
+        var authMe = pm.getPlugin("AuthMe");
+        if (authMe == null) return false;
+        try {
+            var loc = authMe.getClass().getProtectionDomain().getCodeSource().getLocation();
+            return loc != null && loc.getPath().toLowerCase(Locale.ROOT).contains("paper");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private boolean isAuthCommandFunctional(Command cmd) {
+        if (cmd == null) return false;
+        if (cmd instanceof PluginCommand pc) {
+            return pc.getPlugin() != null && pc.getPlugin().isEnabled();
+        }
+        return true;
+    }
+
+    private void quarantineBrokenPaperAuthMeJar() {
+        File pluginsDir = plugin.getDataFolder().getParentFile();
+        if (pluginsDir == null || !pluginsDir.isDirectory()) return;
+        File[] files = pluginsDir.listFiles();
+        if (files == null) return;
+
+        boolean hasSpigot = false;
+        File paperJar = null;
+        for (File f : files) {
+            String n = f.getName();
+            if (n.startsWith("AuthMe-") && n.contains("Spigot") && n.endsWith(".jar")) {
+                hasSpigot = true;
+            } else if (n.startsWith("AuthMe-") && n.contains("-Paper") && n.endsWith(".jar")) {
+                paperJar = f;
+            }
+        }
+        if (paperJar != null && hasSpigot) {
+            File disabled = new File(pluginsDir, paperJar.getName() + ".disabled");
+            if (paperJar.renameTo(disabled)) {
+                plugin.getLogger().warning("[AuthCheck] Disabled duplicate legacy " + paperJar.getName()
+                        + " in favor of AuthMe-Spigot-1.21.jar.");
+            }
+        }
     }
 
     private void ensureAuthPermissionDefaults() {
         PluginManager pm = Bukkit.getPluginManager();
         for (String permName : List.of(
+                "authme.player.register",
+                "authme.player.login",
+                "authme.player.logout",
+                "authme.player.changepassword",
+                "authme.player.unregister",
+                "authme.player.canbeforced",
+                "authme.player.seeownaccounts",
+                "authme.player.email.add",
+                "authme.player.email.change",
+                "authme.player.email.recover",
+                "authme.player.premium",
+                "authme.player.freemium",
                 "authme.register",
                 "authme.login",
                 "authme.logout",
@@ -100,13 +176,62 @@ public final class FallbackAuthManager implements Listener {
             Permission existing = pm.getPermission(permName);
             if (existing == null) {
                 pm.addPermission(new Permission(permName, "Default player auth access", PermissionDefault.TRUE));
-            } else if (existing.getDefault() == PermissionDefault.OP || existing.getDefault() == PermissionDefault.FALSE) {
+            } else if (existing.getDefault() != PermissionDefault.TRUE) {
                 existing.setDefault(PermissionDefault.TRUE);
             }
         }
     }
 
-    private void activateFallbackAuth() {
+    private final class AuthSyncAndPreprocessGuard implements Listener {
+        @EventHandler
+        public void onPlayerJoinRefreshCommands(PlayerJoinEvent event) {
+            Player player = event.getPlayer();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    player.updateCommands();
+                }
+            }, 2L);
+        }
+
+        @EventHandler(priority = EventPriority.LOW)
+        public void onPreprocessAuthFallback(PlayerCommandPreprocessEvent event) {
+            if (fallbackActive) {
+                return; // Handled directly by FallbackAuthManager listener
+            }
+            String raw = event.getMessage().trim();
+            if (!raw.startsWith("/")) return;
+            String[] tokens = raw.substring(1).split("\\s+");
+            if (tokens.length == 0) return;
+
+            String label = tokens[0].toLowerCase(Locale.ROOT);
+            int colon = label.indexOf(':');
+            if (colon >= 0) label = label.substring(colon + 1);
+
+            boolean isRegister = label.equals("register") || label.equals("reg");
+            boolean isLogin = label.equals("login") || label.equals("l") || label.equals("log");
+            if (!isRegister && !isLogin) return;
+
+            PluginManager pm = Bukkit.getPluginManager();
+            boolean paperJar = isPaperAuthMeJarLoaded(pm);
+            Command regCmd = Bukkit.getCommandMap().getCommand("register");
+            Command logCmd = Bukkit.getCommandMap().getCommand("login");
+            if (!paperJar && isAuthCommandFunctional(regCmd) && isAuthCommandFunctional(logCmd)) {
+                return; // AuthMe command pipeline is active and healthy
+            }
+
+            // Safety net: if AuthMe failed to expose /register or /login, never leave the player with "Unknown command"
+            activateFallbackAuth();
+            event.setCancelled(true);
+            String[] args = tokens.length > 1 ? Arrays.copyOfRange(tokens, 1, tokens.length) : new String[0];
+            if (isRegister) {
+                handleRegister(event.getPlayer(), args);
+            } else {
+                handleLogin(event.getPlayer(), args);
+            }
+        }
+    }
+
+    private synchronized void activateFallbackAuth() {
         if (fallbackActive) {
             return;
         }
@@ -123,7 +248,7 @@ public final class FallbackAuthManager implements Listener {
             }
         });
 
-        cmdMap.register("cyberauth", new AuthBukkitCommand("login", List.of("lauth"),
+        cmdMap.register("cyberauth", new AuthBukkitCommand("login", List.of("l", "lauth", "log"),
                 "Log in to your account", "/login <password>") {
             @Override
             public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
@@ -151,6 +276,9 @@ public final class FallbackAuthManager implements Listener {
         });
 
         syncServerCommands();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            online.updateCommands();
+        }
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -253,16 +381,15 @@ public final class FallbackAuthManager implements Listener {
         String key = player.getName().toLowerCase(Locale.ROOT);
         AccountRecord rec = accounts.get(key);
         if (rec == null || !sha256(rec.salt() + ":" + args[0]).equals(rec.hash())) {
-            player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cCurrent password is incorrect."));
+            player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cOld password is incorrect."));
             return;
         }
         if (args[1].length() < 4 || args[1].length() > 32) {
             player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cNew password must be 4-32 characters."));
             return;
         }
-        String newSalt = randomSalt();
-        accounts.put(key, new AccountRecord(newSalt, sha256(newSalt + ":" + args[1]),
-                rec.uuid(), rec.registeredAt()));
+        String salt = randomSalt();
+        accounts.put(key, new AccountRecord(salt, sha256(salt + ":" + args[1]), rec.uuid(), rec.registeredAt()));
         saveAccounts();
         player.sendMessage(AMP.deserialize("&b&lAUTH &8» &aPassword updated!"));
     }
@@ -272,47 +399,52 @@ public final class FallbackAuthManager implements Listener {
             sender.sendMessage("This command is for players only.");
             return;
         }
-        if (!isAuthenticated(player) || args.length < 1) {
+        if (!isAuthenticated(player)) {
+            player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cPlease log in first."));
+            return;
+        }
+        if (args.length < 1) {
             player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cUsage: &e/unregister <password>"));
             return;
         }
         String key = player.getName().toLowerCase(Locale.ROOT);
         AccountRecord rec = accounts.get(key);
         if (rec == null || !sha256(rec.salt() + ":" + args[0]).equals(rec.hash())) {
-            player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cPassword incorrect."));
+            player.sendMessage(AMP.deserialize("&b&lAUTH &8» &cIncorrect password."));
             return;
         }
         accounts.remove(key);
         authenticatedPlayers.remove(player.getUniqueId());
         saveAccounts();
-        player.sendMessage(AMP.deserialize("&b&lAUTH &8» &eAccount unregistered. Please run &a/register <password>&e."));
+        player.sendMessage(AMP.deserialize("&b&lAUTH &8» &eAccount unregistered. Use &a/register <password> &eto re-register."));
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         authenticatedPlayers.remove(player.getUniqueId());
-        player.getInventory().clear();
-
-        Location spawn = lobbyFeatureManager.getLobbySpawn();
-        if (spawn != null) {
-            player.teleport(spawn);
-        }
-
         String key = player.getName().toLowerCase(Locale.ROOT);
-        if (accounts.containsKey(key)) {
-            player.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &ePlease log in with &a/login <password>"));
-        } else {
-            player.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &ePlease register with &a/register <password>"));
-        }
-
-        UUID uuid = player.getUniqueId();
+        boolean registered = accounts.containsKey(key);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            Player p = Bukkit.getPlayer(uuid);
-            if (p != null && p.isOnline() && !authenticatedPlayers.contains(uuid)) {
-                p.kick(AMP.deserialize("&b&lCYBER&d&lCRAFT\n&cLogin timeout (120s). Please reconnect and register/login."));
+            if (!player.isOnline() || authenticatedPlayers.contains(player.getUniqueId())) return;
+            if (registered) {
+                player.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &ePlease login with: &b/login <password>"));
+            } else {
+                player.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &ePlease register with: &b/register <password>"));
             }
-        }, 2400L);
+        }, 10L);
+
+        Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            if (!player.isOnline() || authenticatedPlayers.contains(player.getUniqueId())) {
+                task.cancel();
+                return;
+            }
+            if (accounts.containsKey(key)) {
+                player.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &ePlease login with: &b/login <password>"));
+            } else {
+                player.sendMessage(AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &ePlease register with: &b/register <password>"));
+            }
+        }, 100L, 100L);
     }
 
     @EventHandler
@@ -322,107 +454,85 @@ public final class FallbackAuthManager implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (isAuthenticated(event.getPlayer())) {
-            return;
-        }
+        if (isAuthenticated(event.getPlayer())) return;
         Location from = event.getFrom();
         Location to = event.getTo();
-        if (to == null) {
-            return;
-        }
-        if (from.getX() != to.getX() || from.getY() != to.getY() || from.getZ() != to.getZ()) {
-            Location freeze = from.clone();
-            freeze.setYaw(to.getYaw());
-            freeze.setPitch(to.getPitch());
-            event.setTo(freeze);
+        if (to == null) return;
+        if (from.getBlockX() != to.getBlockX() || from.getBlockZ() != to.getBlockZ() || to.getY() > from.getY()) {
+            event.setTo(from);
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onCommand(PlayerCommandPreprocessEvent event) {
-        Player player = event.getPlayer();
-        if (isAuthenticated(player)) {
-            return;
-        }
-        String raw = event.getMessage().trim().toLowerCase(Locale.ROOT);
-        String base = raw.startsWith("/") ? raw.substring(1) : raw;
-        int space = base.indexOf(' ');
-        String label = space >= 0 ? base.substring(0, space) : base;
-        if (!label.equals("register") && !label.equals("reg")
-                && !label.equals("login") && !label.equals("lauth")) {
-            event.setCancelled(true);
-            String key = player.getName().toLowerCase(Locale.ROOT);
-            player.sendMessage(AMP.deserialize(accounts.containsKey(key)
-                    ? "&b&lAUTH &8» &cPlease run &a/login <password> &cfirst!"
-                    : "&b&lAUTH &8» &cPlease run &a/register <password> &cfirst!"));
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true)
     public void onChat(AsyncChatEvent event) {
         if (!isAuthenticated(event.getPlayer())) {
             event.setCancelled(true);
+            event.getPlayer().sendMessage(AMP.deserialize("&cPlease authenticate first: /register <password> or /login <password>"));
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onInteract(PlayerInteractEvent event) {
-        if (!isAuthenticated(event.getPlayer())) {
-            event.setCancelled(true);
+    @EventHandler(ignoreCancelled = true)
+    public void onCommandPreprocess(PlayerCommandPreprocessEvent event) {
+        if (isAuthenticated(event.getPlayer())) return;
+        String lower = event.getMessage().toLowerCase(Locale.ROOT);
+        if (lower.startsWith("/login") || lower.startsWith("/lauth") || lower.startsWith("/log ")
+                || lower.startsWith("/register") || lower.startsWith("/reg")) {
+            return;
         }
+        event.setCancelled(true);
+        event.getPlayer().sendMessage(AMP.deserialize("&cPlease authenticate first: /register <password> or /login <password>"));
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onDrop(PlayerDropItemEvent event) {
-        if (!isAuthenticated(event.getPlayer())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onInvClick(InventoryClickEvent event) {
-        if (event.getWhoClicked() instanceof Player p && !isAuthenticated(p)) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player p && !isAuthenticated(p)) {
             event.setCancelled(true);
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true)
     public void onAttack(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player p && !isAuthenticated(p)) {
             event.setCancelled(true);
         }
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent event) {
+        if (!isAuthenticated(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventory(InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player p && !isAuthenticated(p)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent event) {
+        if (!isAuthenticated(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
     private void loadAccounts() {
         accounts.clear();
-        if (!accountsFile.exists()) {
-            return;
-        }
+        if (!accountsFile.exists()) return;
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(accountsFile);
         ConfigurationSection sec = yaml.getConfigurationSection("accounts");
-        if (sec == null) {
-            return;
-        }
-        for (String name : sec.getKeys(false)) {
-            ConfigurationSection node = sec.getConfigurationSection(name);
-            if (node == null) continue;
-            String salt = node.getString("salt", "");
-            String hash = node.getString("hash", "");
-            if (!salt.isEmpty() && !hash.isEmpty()) {
-                accounts.put(name.toLowerCase(Locale.ROOT), new AccountRecord(
-                        salt,
-                        hash,
-                        node.getString("uuid", ""),
-                        node.getString("registeredAt", "")
-                ));
-            }
+        if (sec == null) return;
+        for (String key : sec.getKeys(false)) {
+            ConfigurationSection c = sec.getConfigurationSection(key);
+            if (c == null) continue;
+            accounts.put(key.toLowerCase(Locale.ROOT), new AccountRecord(
+                    c.getString("salt", ""),
+                    c.getString("hash", ""),
+                    c.getString("uuid", ""),
+                    c.getString("registered-at", "")
+            ));
         }
     }
 
@@ -433,19 +543,21 @@ public final class FallbackAuthManager implements Listener {
             yaml.set(base + ".salt", e.getValue().salt());
             yaml.set(base + ".hash", e.getValue().hash());
             yaml.set(base + ".uuid", e.getValue().uuid());
-            yaml.set(base + ".registeredAt", e.getValue().registeredAt());
+            yaml.set(base + ".registered-at", e.getValue().registeredAt());
         }
         try {
+            File parent = accountsFile.getParentFile();
+            if (parent != null) parent.mkdirs();
             yaml.save(accountsFile);
         } catch (IOException ex) {
-            plugin.getLogger().warning("Failed saving fallback accounts.yml: " + ex.getMessage());
+            plugin.getLogger().warning("Could not save accounts.yml: " + ex.getMessage());
         }
     }
 
     private static String randomSalt() {
-        byte[] bytes = new byte[12];
+        byte[] bytes = new byte[16];
         RNG.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        return Base64.getEncoder().encodeToString(bytes);
     }
 
     private static String sha256(String input) {
@@ -453,19 +565,22 @@ public final class FallbackAuthManager implements Listener {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] dig = md.digest(input.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder(dig.length * 2);
-            for (byte b : dig) {
-                sb.append(String.format("%02x", b));
-            }
+            for (byte b : dig) sb.append(String.format("%02x", b));
             return sb.toString();
         } catch (Exception ex) {
-            throw new IllegalStateException("SHA-256 unavailable", ex);
+            throw new IllegalStateException(ex);
         }
     }
 
     private abstract static class AuthBukkitCommand extends Command {
-        protected AuthBukkitCommand(@NotNull String name, @NotNull List<String> aliases,
-                                    @NotNull String description, @NotNull String usage) {
-            super(name, description, usage, aliases);
+        protected AuthBukkitCommand(String name, List<String> aliases, String desc, String usage) {
+            super(name, desc, usage, aliases);
+            setPermission(null);
+        }
+
+        @Override
+        public boolean testPermissionSilent(@NotNull CommandSender target) {
+            return true;
         }
     }
 }

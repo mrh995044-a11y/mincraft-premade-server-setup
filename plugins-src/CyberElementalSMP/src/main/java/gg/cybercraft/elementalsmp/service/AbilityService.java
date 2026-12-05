@@ -241,10 +241,22 @@ public final class AbilityService {
         BossBar.Color barColor = switch (element) {
             case FIRE -> BossBar.Color.RED;
             case WATER -> BossBar.Color.BLUE;
-            case EARTH -> BossBar.Color.GREEN;
-            case AIR -> BossBar.Color.WHITE;
+            case EARTH, NATURE -> BossBar.Color.GREEN;
+            case AIR, ICE -> BossBar.Color.WHITE;
+            case LIGHTNING -> BossBar.Color.YELLOW;
             case SHADOW -> BossBar.Color.PURPLE;
         };
+        Particle aura = switch (element) {
+            case FIRE -> Particle.FLAME;
+            case WATER -> Particle.SPLASH;
+            case EARTH -> Particle.HAPPY_VILLAGER;
+            case AIR -> Particle.CLOUD;
+            case LIGHTNING -> Particle.ELECTRIC_SPARK;
+            case ICE -> Particle.SNOWFLAKE;
+            case NATURE -> Particle.SPORE_BLOSSOM_AIR;
+            case SHADOW -> Particle.PORTAL;
+        };
+        player.getWorld().spawnParticle(aura, player.getLocation().add(0, 0.35, 0), 3, 0.35, 0.25, 0.35, 0.01);
         String barTitle = element.getColoredName()
                 + " &8[&eTier " + data.getLevel() + " Core&8] &8• &b✦ " + (int) Math.floor(current) + "&7/&b" + (int) maxMana
                 + " &8• &7RMB: T2 &8| &7Shift+RMB: T3";
@@ -307,6 +319,12 @@ public final class AbilityService {
                 }
             }
             case AIR -> refreshEffect(player, PotionEffectType.SPEED, 80, 0);
+            case LIGHTNING -> refreshEffect(player, PotionEffectType.SPEED, 80, 1);
+            case ICE -> player.setFreezeTicks(0);
+            case NATURE -> {
+                refreshEffect(player, PotionEffectType.REGENERATION, 80, 0);
+                player.removePotionEffect(PotionEffectType.POISON);
+            }
             case SHADOW -> {
                 refreshEffect(player, PotionEffectType.SPEED, 80, 0);
                 refreshEffect(player, PotionEffectType.NIGHT_VISION, 260, 0);
@@ -444,6 +462,9 @@ public final class AbilityService {
             case WATER -> castWater(player, slot);
             case EARTH -> castEarth(player, slot);
             case AIR -> castAir(player, slot);
+            case LIGHTNING -> castLightning(player, slot);
+            case ICE -> castIce(player, slot);
+            case NATURE -> castNature(player, slot);
             case SHADOW -> castShadow(player, slot);
         };
 
@@ -635,6 +656,129 @@ public final class AbilityService {
         return true;
     }
 
+    private boolean castLightning(Player player, int slot) {
+        double dmg = getSkillDamage(Element.LIGHTNING, slot);
+        if (slot == 2) {
+            Location eye = player.getEyeLocation();
+            Vector dir = eye.getDirection().normalize();
+            Location impact = eye.clone().add(dir.clone().multiply(16.0));
+            LivingEntity hitTarget = null;
+            for (double d = 2.0; d <= 24.0; d += 1.2) {
+                Location pt = eye.clone().add(dir.clone().multiply(d));
+                pt.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, pt, 8, 0.25, 0.25, 0.25, 0.06);
+                for (Entity e : pt.getWorld().getNearbyEntities(pt, 1.5, 1.5, 1.5)) {
+                    if (e instanceof LivingEntity le && canHarm(le, player)) {
+                        hitTarget = le;
+                        impact = le.getLocation();
+                        break;
+                    }
+                }
+                if (hitTarget != null || pt.getBlock().getType().isSolid()) {
+                    impact = pt;
+                    break;
+                }
+            }
+            impact.getWorld().strikeLightningEffect(impact);
+            for (Entity near : impact.getWorld().getNearbyEntities(impact, 3.5, 3.5, 3.5)) {
+                if (near instanceof LivingEntity le) damageWithProtectionCheck(le, player, dmg);
+            }
+            plugin.sendPrefixed(player, "&e&l⚡ Thunderbolt!");
+            return true;
+        }
+        Location c = player.getLocation();
+        c.getWorld().playSound(c, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.1f, 1.1f);
+        int struck = 0;
+        for (Entity near : c.getWorld().getNearbyEntities(c, 9.0, 5.0, 9.0)) {
+            if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
+                le.getWorld().strikeLightningEffect(le.getLocation());
+                le.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 80, 0));
+                struck++;
+                if (struck >= 5) break;
+            }
+        }
+        plugin.sendPrefixed(player, "&e&l⚡ Tempest Judgment! &7Struck " + struck + " targets!");
+        return true;
+    }
+
+    private boolean castIce(Player player, int slot) {
+        double dmg = getSkillDamage(Element.ICE, slot);
+        if (slot == 2) {
+            Location eye = player.getEyeLocation();
+            Vector dir = eye.getDirection().normalize();
+            player.playSound(eye, Sound.BLOCK_GLASS_BREAK, 1.0f, 1.4f);
+            for (double d = 1.8; d <= 18.0; d += 1.0) {
+                Location pt = eye.clone().add(dir.clone().multiply(d));
+                pt.getWorld().spawnParticle(Particle.SNOWFLAKE, pt, 10, 0.3, 0.3, 0.3, 0.04);
+                for (Entity e : pt.getWorld().getNearbyEntities(pt, 1.5, 1.5, 1.5)) {
+                    if (e instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
+                        le.setFreezeTicks(140);
+                        le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 1));
+                    }
+                }
+            }
+            plugin.sendPrefixed(player, "&3&l❄ Glacial Volley!");
+            return true;
+        }
+        Location c = player.getLocation();
+        c.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(0, 1.2, 0), 80, 4.0, 1.5, 4.0, 0.08);
+        c.getWorld().playSound(c, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.2f, 0.7f);
+        for (Entity near : c.getWorld().getNearbyEntities(c, 6.5, 4.0, 6.5)) {
+            if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
+                le.setFreezeTicks(180);
+                le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2));
+            }
+        }
+        plugin.sendPrefixed(player, "&3&l❄ Blizzard Domain!");
+        return true;
+    }
+
+    private boolean castNature(Player player, int slot) {
+        double dmg = getSkillDamage(Element.NATURE, slot);
+        if (slot == 2) {
+            LivingEntity target = findNearestTargetInFront(player, 14.0);
+            Location center = target != null ? target.getLocation().getBlock().getLocation()
+                    : player.getLocation().add(player.getLocation().getDirection().normalize().multiply(4));
+            List<Location> ring = new ArrayList<>();
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
+                        ring.add(center.clone().add(dx, 0, dz));
+                        ring.add(center.clone().add(dx, 1, dz));
+                    }
+                }
+            }
+            tempBlocks.placeTemporaryBlocks(ring, Material.MOSS_BLOCK, 80L);
+            for (Entity near : center.getWorld().getNearbyEntities(center, 4.0, 3.0, 4.0)) {
+                if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
+                    le.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 100, 1));
+                    le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 1));
+                }
+            }
+            center.getWorld().spawnParticle(Particle.SPORE_BLOSSOM_AIR, center.clone().add(0, 1, 0), 40, 1.5, 1.0, 1.5);
+            plugin.sendPrefixed(player, "&2&l🌿 Briar Snare!");
+            return true;
+        }
+        heal(player, 10.0);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 120, 1));
+        Location c = player.getLocation();
+        c.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, c.clone().add(0, 1.0, 0), 50, 3.0, 1.0, 3.0);
+        c.getWorld().playSound(c, Sound.BLOCK_AZALEA_LEAVES_BREAK, 1.2f, 0.9f);
+        for (Entity near : c.getWorld().getNearbyEntities(c, 5.5, 3.5, 5.5)) {
+            if (near instanceof LivingEntity le && !le.getUniqueId().equals(player.getUniqueId())) {
+                if (le instanceof Player ally && plugin.getClanManager().areAlliedOrSameClan(player.getUniqueId(), ally.getUniqueId())) {
+                    heal(ally, 8.0);
+                } else if (canHarm(le, player)) {
+                    damageWithProtectionCheck(le, player, dmg);
+                    Vector away = le.getLocation().toVector().subtract(c.toVector()).setY(0);
+                    if (away.lengthSquared() < 0.01) away = new Vector(1, 0, 0);
+                    le.setVelocity(away.normalize().multiply(1.4).setY(0.45));
+                }
+            }
+        }
+        plugin.sendPrefixed(player, "&2&l🌿 Overgrowth Burst!");
+        return true;
+    }
+
     private boolean castShadow(Player player, int slot) {
         if (slot == 1) {
             // Tier 1: Shadow Step (teleport + brief Invisibility)
@@ -731,6 +875,9 @@ public final class AbilityService {
                     case WATER -> slot == 1 ? 6.0 : (slot == 2 ? 20.0 : 28.0);
                     case EARTH -> slot == 2 ? 18.0 : 30.0;
                     case AIR -> slot == 1 ? 3.0 : (slot == 2 ? 12.0 : 25.0);
+                    case LIGHTNING -> slot == 2 ? 14.0 : 26.0;
+                    case ICE -> slot == 2 ? 14.0 : 28.0;
+                    case NATURE -> slot == 2 ? 16.0 : 26.0;
                     case SHADOW -> slot == 1 ? 12.0 : (slot == 2 ? 18.0 : 28.0);
                 });
     }
@@ -742,6 +889,9 @@ public final class AbilityService {
                     case WATER -> slot == 2 ? 3.0 : 4.0;
                     case EARTH -> slot == 2 ? 6.0 : 0.0;
                     case AIR -> slot == 2 ? 4.0 : 2.0;
+                    case LIGHTNING -> slot == 2 ? 7.0 : 6.0;
+                    case ICE -> slot == 2 ? 6.0 : 6.0;
+                    case NATURE -> slot == 2 ? 4.0 : 5.0;
                     case SHADOW -> slot == 2 ? 6.0 : 9.0;
                 });
     }

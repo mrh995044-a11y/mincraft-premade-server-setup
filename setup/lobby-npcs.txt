@@ -69,5 +69,15 @@
 /npc command add -l -r -p cyberwarp cyber_survival
 /npc lookclose --range 4
 
-# --- 10. Verify --------------------------------------------------------------
+# --- 10. GOD SMP (HAND OF GOD) ----------------------------------------------
+/npc create &6&lGOD SMP --type PLAYER --at -15.5:65:-5.5:world:0:0
+/npc command add -l -r -p cyberwarp god_smp
+/npc lookclose --range 4
+
+# --- 11. UNSTABLE SMP -------------------------------------------------------
+/npc create &c&lUNSTABLE SMP --type PLAYER --at 16.5:65:-5.5:world:0:0
+/npc command add -l -r -p cyberwarp unstable_smp
+/npc lookclose --range 4
+
+# --- 12. Verify --------------------------------------------------------------
 /npc list

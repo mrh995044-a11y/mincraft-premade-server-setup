@@ -1,0 +1,10 @@
+regions:
+  __global__:
+    type: global
+    priority: 0
+    flags:
+      pvp: allow
+      fall-damage: allow
+      passthrough: allow
+    owners: {}
+    members: {}

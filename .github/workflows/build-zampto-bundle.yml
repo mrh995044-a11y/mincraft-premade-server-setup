@@ -42,6 +42,26 @@ jobs:
           done
           exit 1
 
+      - name: Build CyberGodSMP plugin
+        run: |
+          if ! mvn -B clean package -f plugins-src/CyberGodSMP/pom.xml > /tmp/mvn-god.log 2>&1; then
+            cat /tmp/mvn-god.log
+            grep -E '^\[ERROR\]' /tmp/mvn-god.log | head -n 20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
+
+      - name: Build CyberUnstableSMP plugin
+        run: |
+          if ! mvn -B clean package -f plugins-src/CyberUnstableSMP/pom.xml > /tmp/mvn-unstable.log 2>&1; then
+            cat /tmp/mvn-unstable.log
+            grep -E '^\[ERROR\]' /tmp/mvn-unstable.log | head -n 20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
+
       - name: Build CyberBootstrap plugin
         run: |
           if ! mvn -B clean package -f plugins-src/CyberBootstrap/pom.xml > /tmp/mvn-bootstrap.log 2>&1; then
@@ -57,6 +77,8 @@ jobs:
           mkdir -p zampto-bundle
           cp -a server/. zampto-bundle/
           cp -f plugins-src/CyberElementalSMP/target/CyberElementalSMP-1.0.0.jar zampto-bundle/plugins/
+          cp -f plugins-src/CyberGodSMP/target/CyberGodSMP-1.0.0.jar zampto-bundle/plugins/
+          cp -f plugins-src/CyberUnstableSMP/target/CyberUnstableSMP-1.0.0.jar zampto-bundle/plugins/
           cp -f plugins-src/CyberBootstrap/target/CyberBootstrap-1.0.0.jar zampto-bundle/plugins/
           python3 setup/download-plugins.py zampto-bundle --skip-build
 
@@ -79,11 +101,10 @@ jobs:
           pre-configured WorldGuard regions + per-world Paper configs are
           ALREADY included in this archive. Zero manual downloads!
 
-          1. BEFORE OR AFTER EXTRACTING:
-             - Open server.properties and change:
-                 server-port=25565
-               to your server's exact Port shown in Zampto Network / Allocations!
-             - (eula.txt is already set to eula=true)
+          1. SERVER PORT & SETTINGS:
+             - server.properties is already configured for port 31604
+               (`server-port=31604` and `query.port=31604`) with `eula=true`.
+             - Change it only if your hosting allocation uses a different port.
 
           2. UPLOAD & EXTRACT TO HOST:
              - Upload this zip via Zampto Files or SFTP to /home/container/
@@ -149,7 +170,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 5
-            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nauthme register smoketest TestPass1234\nmvinv list\nrate\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss\ngod powers\nunstable\nauthme register smoketest TestPass1234\nmvinv list\nrate\n" >&3
             sleep 5
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -252,7 +273,7 @@ jobs:
 
           mvinv_groups_path = Path("/tmp/smoke-server/plugins/Multiverse-Inventories/groups.yml")
           mvinv_txt = mvinv_groups_path.read_text(errors="replace") if mvinv_groups_path.exists() else ""
-          mvinv_ok = all(g in mvinv_txt for g in ("lobby:", "survival:", "elemental_smp:", "mace_ffa:", "spear_ffa:", "elytra_ffa:", "duels:", "bedwars:", "skywars:"))
+          mvinv_ok = all(g in mvinv_txt for g in ("lobby:", "survival:", "elemental_smp:", "god_smp:", "unstable_smp:", "mace_ffa:", "spear_ffa:", "elytra_ffa:", "duels:", "bedwars:", "skywars:"))
 
           cit_saves_path = Path("/tmp/smoke-server/plugins/Citizens/saves.yml")
           cit_txt = cit_saves_path.read_text(errors="replace") if cit_saves_path.exists() else ""
@@ -279,17 +300,17 @@ jobs:
 
           tail_cmds = [l for l in lines if any(x in l for x in (
               "Server Plugins", "CyberCraft automatic setup COMPLETE",
-              "Verified all 13 CyberCraft worlds", "[CyberBootstrap]",
+              "Verified all 20 CyberCraft worlds", "[CyberBootstrap]",
               "LuckPerms", "state:", "Done (", "OldCombatMechanics",
               "DeluxeMenus", "PlaceholderAPI", "Duels", "Citizens",
               "AuthMe", "FastLogin", "smoketest", "registered",
-              "[AuthCheck]", "CyberElementalSMP"
+              "[AuthCheck]", "CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP"
           ))]
           emit_batched("notice", [
               f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} {auth_summary} {verify_summary} state={state_txt.replace(chr(10), ';')}"
           ] + tail_cmds, per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
-                  or "Verified all 13 CyberCraft worlds loaded." not in log_text
+                  or "Verified all 20 CyberCraft worlds loaded." not in log_text
                   or not bw_arena.exists()
                   or not rsw_maps.exists()
                   or not rsw_tpl.exists()

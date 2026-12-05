@@ -1,0 +1,8 @@
+enabled-worlds:
+  - god_smp
+  - god_smp_nether
+  - god_smp_the_end
+
+unlock-xp-levels: 30
+world-border-size: 10000.0
+prefix: '&6&lGOD&e&lSMP &8» '

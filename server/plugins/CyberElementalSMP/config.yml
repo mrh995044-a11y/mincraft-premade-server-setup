@@ -76,6 +76,21 @@ elements:
       '1': { damage: 0.0, cooldown: 3.0, mana: 0.0 }
       '2': { damage: 4.0, cooldown: 12.0, mana: 25.0 }
       '3': { damage: 2.0, cooldown: 25.0, mana: 45.0 }
+  lightning:
+    skills:
+      '1': { damage: 0.0, cooldown: 0.0, mana: 0.0 }
+      '2': { damage: 7.0, cooldown: 14.0, mana: 25.0 }
+      '3': { damage: 6.0, cooldown: 26.0, mana: 45.0 }
+  ice:
+    skills:
+      '1': { damage: 0.0, cooldown: 0.0, mana: 0.0 }
+      '2': { damage: 6.0, cooldown: 14.0, mana: 25.0 }
+      '3': { damage: 6.0, cooldown: 28.0, mana: 45.0 }
+  nature:
+    skills:
+      '1': { damage: 0.0, cooldown: 0.0, mana: 0.0 }
+      '2': { damage: 4.0, cooldown: 16.0, mana: 25.0 }
+      '3': { damage: 5.0, cooldown: 26.0, mana: 45.0 }
   shadow:
     skills:
       '1': { damage: 0.0, cooldown: 12.0, mana: 20.0 }

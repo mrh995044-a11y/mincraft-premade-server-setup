@@ -8,6 +8,7 @@ import gg.cybercraft.elementalsmp.listener.ElementListener;
 import gg.cybercraft.elementalsmp.listener.GuiListener;
 import gg.cybercraft.elementalsmp.manager.ClanManager;
 import gg.cybercraft.elementalsmp.manager.CooldownManager;
+import gg.cybercraft.elementalsmp.manager.ElementalBossManager;
 import gg.cybercraft.elementalsmp.manager.EventManager;
 import gg.cybercraft.elementalsmp.manager.ItemManager;
 import gg.cybercraft.elementalsmp.manager.TemporaryBlockManager;
@@ -37,6 +38,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
     private ItemManager itemManager;
     private ClanManager clanManager;
     private EventManager eventManager;
+    private ElementalBossManager bossManager;
     private AbilityService abilityService;
     private ElementGui elementGui;
     private ElementListener elementListener;
@@ -65,6 +67,9 @@ public final class ElementalSmpPlugin extends JavaPlugin {
 
         this.eventManager = new EventManager(this);
         this.eventManager.startScheduler();
+
+        this.bossManager = new ElementalBossManager(this);
+        this.bossManager.startScheduler();
 
         this.abilityService = new AbilityService(this, cooldownManager, tempBlockManager);
         this.elementGui = new ElementGui(this);
@@ -108,7 +113,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             }
         }, 10L, 10L);
 
-        getLogger().info("CyberElementalSMP (Fire/Water/Earth/Air + 1-of-1 Shadow/Void) enabled for: " + enabledWorlds);
+        getLogger().info("CyberElementalSMP (8 Elements + Mythic Forge + Elemental Titans) enabled for: " + enabledWorlds);
     }
 
     @Override
@@ -117,6 +122,9 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             if (abilityService != null) {
                 abilityService.clearPassives(player);
             }
+        }
+        if (bossManager != null) {
+            bossManager.clearBar();
         }
         if (eventManager != null) {
             eventManager.stopScheduler();
@@ -197,6 +205,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
     public ItemManager getItemManager() { return itemManager; }
     public ClanManager getClanManager() { return clanManager; }
     public EventManager getEventManager() { return eventManager; }
+    public ElementalBossManager getBossManager() { return bossManager; }
     public AbilityService getAbilityService() { return abilityService; }
     public ElementGui getElementGui() { return elementGui; }
     public ElementListener getElementListener() { return elementListener; }

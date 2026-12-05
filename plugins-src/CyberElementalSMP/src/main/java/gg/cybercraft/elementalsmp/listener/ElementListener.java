@@ -16,6 +16,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -69,7 +70,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ElementListener implements Listener {
 
     private static final Element[] STARTER_ELEMENTS = {
-            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR
+            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR, Element.LIGHTNING, Element.ICE
     };
 
     private static final Set<Material> STONE_AND_DIRT_BLOCKS = Set.of(
@@ -383,6 +384,15 @@ public final class ElementListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPearlLaunch(ProjectileLaunchEvent event) {
+        if (event.getEntity() instanceof AbstractArrow arrow && arrow.getShooter() instanceof Player shooter
+                && plugin.isEnabledWorld(shooter.getWorld())) {
+            ItemStack main = shooter.getInventory().getItemInMainHand();
+            if (plugin.getItemManager().isCustomItem(main, ItemManager.ID_WEAPON_STORM)) {
+                arrow.getPersistentDataContainer().set(
+                        new NamespacedKey(plugin, "storm_arrow"), PersistentDataType.BYTE, (byte) 1);
+            }
+            return;
+        }
         if (!(event.getEntity() instanceof EnderPearl pearl)
                 || !(pearl.getShooter() instanceof Player player)
                 || !plugin.isEnabledWorld(player.getWorld())) {
@@ -449,6 +459,9 @@ public final class ElementListener implements Listener {
         }
 
         if (customId != null) {
+            if (customId.startsWith("weapon_")) {
+                return;
+            }
             event.setCancelled(true);
             handleCustomItemUse(player, mainHand, customId);
             return;
@@ -554,6 +567,19 @@ public final class ElementListener implements Listener {
                 Bukkit.broadcast(plugin.color("&5&l★ MYTHIC AWAKENING! &f" + player.getName()
                         + " &dclaimed the 1-of-1 &5&lSHADOW / VOID &dElement! ★"));
             }
+            case ItemManager.ID_NATURE_CORE -> {
+                consumeOneFromHand(player, stack);
+                data.unlockElement(Element.NATURE);
+                plugin.getAbilityService().clearPassives(player);
+                plugin.getCooldownManager().clear(player.getUniqueId());
+                data.setElement(Element.NATURE);
+                data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+                plugin.getItemManager().syncRelicInInventory(player, Element.NATURE, data.getLevel());
+                plugin.getDataManager().saveAsync();
+                plugin.getAbilityService().applyPassives(player, data);
+                player.playSound(player.getLocation(), Sound.BLOCK_AZALEA_LEAVES_BREAK, 1.2f, 1.0f);
+                plugin.sendPrefixed(player, "&2&l🌿 NATURE AWAKENED! &aBonded with &2Nature / Venom &a!");
+            }
             default -> { }
         }
     }
@@ -612,10 +638,28 @@ public final class ElementListener implements Listener {
         PlayerData atkData = plugin.getDataManager().getOrCreate(attacker.getUniqueId());
         Element atkEl = atkData.getElement();
         if (atkEl == Element.FIRE) {
-            target.setFireTicks(Math.max(target.getFireTicks(), 80)); // Built-in Fire Aspect
+            target.setFireTicks(Math.max(target.getFireTicks(), 80));
             target.getWorld().spawnParticle(Particle.FLAME, target.getLocation().add(0, 1.0, 0), 8, 0.25, 0.3, 0.25, 0.03);
         } else if (atkEl == Element.SHADOW) {
             target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 40, 0));
+        } else if (atkEl == Element.ICE) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 0));
+            target.getWorld().spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 1.0, 0), 6, 0.2, 0.3, 0.2, 0.02);
+        } else if (atkEl == Element.LIGHTNING && attacker.getFallDistance() > 0.1f) {
+            target.getWorld().strikeLightningEffect(target.getLocation());
+            target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation().add(0, 1, 0), 10, 0.3, 0.4, 0.3, 0.05);
+        }
+
+        String weaponId = plugin.getItemManager().getCustomId(attacker.getInventory().getItemInMainHand());
+        if (ItemManager.ID_WEAPON_INFERNO.equals(weaponId)) {
+            target.setFireTicks(Math.max(target.getFireTicks(), 120));
+            target.getWorld().spawnParticle(Particle.FLAME, target.getLocation().add(0, 1, 0), 14, 0.5, 0.4, 0.5, 0.05);
+        } else if (ItemManager.ID_WEAPON_TECTONIC.equals(weaponId) && attacker.getFallDistance() > 1.2f) {
+            target.getWorld().spawnParticle(Particle.BLOCK, target.getLocation(), 20, 0.6, 0.2, 0.6, Material.STONE.createBlockData());
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 50, 1));
+        } else if (ItemManager.ID_WEAPON_VOID.equals(weaponId)) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 80, 1));
+            plugin.getAbilityService().heal(attacker, 2.0);
         }
 
         if (target instanceof Player victim) {
@@ -671,6 +715,15 @@ public final class ElementListener implements Listener {
 
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent event) {
+        if (event.getEntity() instanceof AbstractArrow arrow
+                && arrow.getPersistentDataContainer().has(new NamespacedKey(plugin, "storm_arrow"), PersistentDataType.BYTE)) {
+            Location hit = event.getHitEntity() != null ? event.getHitEntity().getLocation() : arrow.getLocation();
+            hit.getWorld().strikeLightningEffect(hit);
+            if (event.getHitEntity() instanceof LivingEntity le && arrow.getShooter() instanceof Player shooter) {
+                plugin.getAbilityService().damageWithProtectionCheck(le, shooter, 3.0);
+            }
+            return;
+        }
         if (!(event.getEntity() instanceof LargeFireball fireball)) return;
         PersistentDataContainer pdc = fireball.getPersistentDataContainer();
         Double damage = pdc.get(plugin.getAbilityService().getFireballDamageKey(), PersistentDataType.DOUBLE);
@@ -741,6 +794,11 @@ public final class ElementListener implements Listener {
         LivingEntity entity = event.getEntity();
         if (entity instanceof Player || !plugin.isEnabledWorld(entity.getWorld())) return;
         Player killer = entity.getKiller();
+        if (plugin.getBossManager().isElementalBoss(entity)) {
+            event.getDrops().clear();
+            plugin.getBossManager().onBossDefeated(killer, entity.getLocation());
+            return;
+        }
         if (killer == null) return;
         if (entity instanceof Monster) {
             plugin.getDataManager().getOrCreate(killer.getUniqueId()).incrementQuestMobKills();

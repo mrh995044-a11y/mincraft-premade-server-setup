@@ -607,3 +607,121 @@ world-settings:
             flying-monsters: 16
             tick-inactive-villagers: false
             ignore-spectators: true
+
+    # =======================================================================
+    #  GOD SMP & UNSTABLE SMP WORLDS
+    # =======================================================================
+    god_smp:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        merge-radius:
+            item: 3.0
+            exp: 6.0
+        item-despawn-rate: 3000
+        max-tnt-per-tick: 30
+        entity-activation-range:
+            animals: 16
+            monsters: 24
+            raiders: 32
+            misc: 8
+            water: 8
+            villagers: 16
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    god_smp_nether:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 24
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    god_smp_the_end:
+        view-distance: 6
+        simulation-distance: 3
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    unstable_smp:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        merge-radius:
+            item: 3.0
+            exp: 6.0
+        item-despawn-rate: 3000
+        max-tnt-per-tick: 40
+        entity-activation-range:
+            animals: 16
+            monsters: 24
+            raiders: 32
+            misc: 8
+            water: 8
+            villagers: 16
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    unstable_great_sea:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 16
+            monsters: 24
+            raiders: 16
+            misc: 8
+            water: 12
+            villagers: 16
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    unstable_farlands:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 16
+            monsters: 24
+            raiders: 16
+            misc: 8
+            water: 8
+            villagers: 16
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    unstable_underworld:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 24
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true

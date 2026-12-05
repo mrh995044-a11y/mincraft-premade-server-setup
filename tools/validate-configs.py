@@ -80,6 +80,13 @@ WORLDS = [
     "elemental_smp",
     "elemental_smp_nether",
     "elemental_smp_the_end",
+    "god_smp",
+    "god_smp_nether",
+    "god_smp_the_end",
+    "unstable_smp",
+    "unstable_great_sea",
+    "unstable_farlands",
+    "unstable_underworld",
     "bedwars_arena1",
     "skywars_arena1",
     "duels_arena1",
@@ -347,6 +354,12 @@ def main() -> int:
         "plugins-src/CyberElementalSMP/pom.xml",
         "plugins-src/CyberElementalSMP/src/main/resources/plugin.yml",
         "plugins-src/CyberElementalSMP/src/main/java/gg/cybercraft/elementalsmp/ElementalSmpPlugin.java",
+        "plugins-src/CyberGodSMP/pom.xml",
+        "plugins-src/CyberGodSMP/src/main/resources/plugin.yml",
+        "plugins-src/CyberGodSMP/src/main/java/gg/cybercraft/godsmp/GodSmpPlugin.java",
+        "plugins-src/CyberUnstableSMP/pom.xml",
+        "plugins-src/CyberUnstableSMP/src/main/resources/plugin.yml",
+        "plugins-src/CyberUnstableSMP/src/main/java/gg/cybercraft/unstablesmp/UnstableSmpPlugin.java",
         "plugins-src/CyberBootstrap/pom.xml",
         "plugins-src/CyberBootstrap/src/main/resources/plugin.yml",
         "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/CyberBootstrapPlugin.java",
@@ -403,6 +416,8 @@ def main() -> int:
         "server/plugins/Citizens/config.yml",
         "server/plugins/CyberElementalSMP/config.yml",
         "server/plugins/CyberElementalSMP/players.yml",
+        "server/plugins/CyberGodSMP/config.yml",
+        "server/plugins/CyberUnstableSMP/config.yml",
         "server/plugins/Essentials/config.yml",
         "server/plugins/Essentials/kits.yml",
         "server/plugins/Essentials/motd.txt",
@@ -419,6 +434,11 @@ def main() -> int:
         "server/plugins/WorldGuard/worlds/world/regions.yml",
         "server/plugins/WorldGuard/worlds/cyber_survival/regions.yml",
         "server/plugins/WorldGuard/worlds/elemental_smp/regions.yml",
+        "server/plugins/WorldGuard/worlds/god_smp/regions.yml",
+        "server/plugins/WorldGuard/worlds/unstable_smp/regions.yml",
+        "server/plugins/WorldGuard/worlds/unstable_great_sea/regions.yml",
+        "server/plugins/WorldGuard/worlds/unstable_farlands/regions.yml",
+        "server/plugins/WorldGuard/worlds/unstable_underworld/regions.yml",
         "server/plugins/WorldGuard/worlds/pvp_mace/regions.yml",
         "server/plugins/WorldGuard/worlds/pvp_spear/regions.yml",
         "server/plugins/WorldGuard/worlds/pvp_elytra/regions.yml",
@@ -473,12 +493,18 @@ def main() -> int:
                 default_modes = [str(m).lower() for m in (ocm_worlds.get("__default__") or [])]
                 if "old" in default_modes:
                     err(ocm_cfg, "__default__ modeset must NOT start with 'old' (breaks 1.21 mechanics)")
-                for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra", "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end"):
+                for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra",
+                                     "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
+                                     "god_smp", "god_smp_nether", "god_smp_the_end",
+                                     "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld"):
                     modes = [str(m).lower() for m in (ocm_worlds.get(modern_world) or [])]
                     if "old" in modes:
                         err(ocm_cfg, f"{modern_world!r} must NOT use 'old' OCM modeset (breaks 1.21 mechanics)")
             else:
-                for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra", "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end"):
+                for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra",
+                                     "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
+                                     "god_smp", "god_smp_nether", "god_smp_the_end",
+                                     "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld"):
                     if modern_world in set(ocm_worlds):
                         err(ocm_cfg, f"{modern_world!r} must NOT be in OCM worlds (breaks 1.21 mechanics)")
         except Exception as exc:
