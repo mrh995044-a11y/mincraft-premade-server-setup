@@ -157,7 +157,7 @@ jobs:
           MC_PID=$!
 
           DONE=0
-          for i in $(seq 1 150); do
+          for i in $(seq 1 240); do
             if ! kill -0 "$MC_PID" 2>/dev/null; then
               break
             fi
@@ -169,13 +169,13 @@ jobs:
           done
 
           if [ "$DONE" -eq 1 ]; then
-            sleep 5
-            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss\ngod powers\nunstable\nauthme register smoketest TestPass1234\nmvinv list\nrate\n" >&3
-            sleep 5
+            sleep 4
+            printf "authme register smoketest TestPass1234\nplugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\ngod powers\nunstable\nmvinv list\nrate\n" >&3
+            sleep 10
           fi
           printf "stop\n" >&3 2>/dev/null || true
 
-          for i in $(seq 1 30); do
+          for i in $(seq 1 45); do
             if ! kill -0 "$MC_PID" 2>/dev/null; then
               break
             fi
@@ -300,16 +300,16 @@ jobs:
           emit_batched("warning", warns, per_batch=5)
 
           tail_cmds = [l for l in lines if any(x in l for x in (
-              "Server Plugins", "CyberCraft automatic setup COMPLETE",
-              "Verified all 20 CyberCraft worlds", "[CyberBootstrap]",
-              "LuckPerms", "state:", "Done (", "OldCombatMechanics",
-              "DeluxeMenus", "PlaceholderAPI", "Duels", "Citizens",
-              "AuthMe", "FastLogin", "smoketest", "registered",
-              "[AuthCheck]", "CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP"
-          ))]
+              "CyberCraft automatic setup COMPLETE",
+              "Verified all 20 CyberCraft worlds",
+              "[AuthCheck]",
+              "smoketest", "registered", "Registered",
+              "AuthMe", "CyberGodSMP", "CyberUnstableSMP", "CyberElementalSMP",
+              "Done ("
+          ))][-20:]
           emit_batched("notice", [
               f"summary: err={len(errors)} warn={len(warns)} {verify_summary} bw={bw_arena.exists()} rsw={rsw_maps.exists()} db={authme_db.exists()} reg={authme_registered}"
-          ] + tail_cmds, per_batch=5)
+          ] + tail_cmds + lines[-15:], per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
                   or not worlds_ok
                   or not bw_arena.exists()

@@ -625,8 +625,8 @@ public final class BootstrapRunner {
         plugin.markCompleted();
         plugin.getLogger().info("========================================================");
         plugin.getLogger().info(" [6/6] CyberCraft automatic setup COMPLETE!");
-        plugin.getLogger().info(" Lobby, 13 worlds, 1.21 PvP arenas, Duels, LuckPerms,");
-        plugin.getLogger().info(" MV-Inventories, WorldGuard, and NPCs are live.");
+        plugin.getLogger().info(" Lobby, 20 worlds, PvP arenas, SMP realms, Duels,");
+        plugin.getLogger().info(" LuckPerms, MV-Inventories, WorldGuard, and NPCs are live.");
         plugin.getLogger().info("========================================================");
     }
 
