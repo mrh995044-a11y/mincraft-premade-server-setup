@@ -283,9 +283,10 @@ jobs:
           wg_ok = ("interact: allow" in wg_lobby_txt and "use: allow" in wg_lobby_txt)
 
           auth_check_ok = "[AuthCheck] AuthMe is enabled and /register + /login are registered in CommandMap." in log_text
+          worlds_ok = "Verified all 20 CyberCraft worlds loaded." in log_text
           verify_summary = (
-              f"duels_queues_ok={duels_queues_ok}({len(duels_queue_names)}) "
-              f"mvinv_ok={mvinv_ok} citizens_ok={citizens_ok} wg_ok={wg_ok} auth_check_ok={auth_check_ok}"
+              f"worlds_ok={worlds_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
+              f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} auth_cmd={auth_check_ok}"
           )
           print("=== gameplay & npc checks ===", verify_summary)
 
@@ -307,10 +308,10 @@ jobs:
               "[AuthCheck]", "CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP"
           ))]
           emit_batched("notice", [
-              f"counts: lines={len(lines)} uniq_err={len(errors)} uniq_warn={len(warns)} {auth_summary} {verify_summary} state={state_txt.replace(chr(10), ';')}"
+              f"summary: err={len(errors)} warn={len(warns)} {verify_summary} bw={bw_arena.exists()} rsw={rsw_maps.exists()} db={authme_db.exists()} reg={authme_registered}"
           ] + tail_cmds, per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
-                  or "Verified all 20 CyberCraft worlds loaded." not in log_text
+                  or not worlds_ok
                   or not bw_arena.exists()
                   or not rsw_maps.exists()
                   or not rsw_tpl.exists()

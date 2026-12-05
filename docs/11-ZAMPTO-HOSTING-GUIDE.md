@@ -1,7 +1,7 @@
 # 11 — Uploading & Running CyberCraft on Zampto.net
 
 This guide walks through deploying the complete **CyberCraft** setup
-(all 13 worlds, 1.8 + 1.21 PvP modes, and Elemental SMP) on **Zampto.net**
+(all 20 worlds, 1.8 + 1.21 PvP modes, Elemental SMP, Hand of God SMP, and Unstable SMP) on **Zampto.net**
 (`dash.zampto.net`).
 
 Because Zampto runs your server inside a **Docker container (`/home/container/`)**
@@ -10,7 +10,7 @@ Allocations, and SFTP) rather than full SSH root access, there are **4 Zampto-sp
 things** you must do differently from a raw Linux VPS:
 
 1. **Do NOT use `start.sh` / `install.sh` directly** — Zampto starts Java from the panel's **Startup** tab.
-2. **Match `server-port` to your Zampto allocation port** (usually NOT `25565`).
+2. **Match `server-port` to your Zampto allocation port** (pre-set to `31604` in `server.properties` — verify it matches your panel's **Allocations** port).
 3. **Upload `per-world/<world>/paper-world.yml` via Files/SFTP** (or use our GitHub Actions Zampto bundle where they are pre-staged).
 4. **Keep Chunky pre-generation small on Zampto's 10 GB free disk plan** (`2500` overworld instead of `5000+3500`).
 

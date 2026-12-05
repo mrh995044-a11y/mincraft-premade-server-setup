@@ -52,14 +52,18 @@ rg addowner elemental_spawn g:owner
 /npc lookclose --range 4
 
 # --- 4. VERIFY --------------------------------------------------------------
-# * Enter elemental_smp with a fresh test account -> randomly assigns 1 of 4
-#   starter Elements (Fire, Water, Earth, Air), binds an un-droppable
-#   Element Relic, grants a 48h PvP Grace Period, and opens the 10k x 10k
-#   world border with the South Wilderness RTP Portal.
+# * Enter elemental_smp with a fresh test account -> randomly assigns 1 of 6
+#   starter Elements (Fire, Water, Earth, Air, Lightning, Ice), binds an
+#   un-droppable Element Relic, grants a 48h PvP Grace Period, and opens
+#   the 10k x 10k world border with the South Wilderness RTP Portal.
 # * Verify ActionBar & BossBar HUD show Element, Core Tier (1-3), Grace,
-#   and Combat Tag.
+#   and Combat Tag, plus ambient Elemental Particle Auras (/element aura).
 # * Left-Click (Tier 1 / Hub), Right-Click (Tier 2), Sneak+Right-Click / F (Tier 3).
-# * Craft Reroll Scrolls or the 1-of-1 Mythic Shadow / Void Relic (/element recipes).
+# * Craft Reroll Scrolls, Nature Cores (7th Element), or the 1-of-1 Mythic
+#   Shadow / Void Relic (/element recipes).
+# * Open /element forge to craft Mythic Elemental Weapons (Inferno Edge,
+#   Tidal Trident, Tectonic Hammer, Stormcaller Bow, Abyssal Scythe) and
+#   summon the Elemental Titan boss (/element boss) in the wilderness.
 # * Verify PvP deaths drop Elemental Cores, 15s combat logout kills + drops
 #   all items + 1 Core, 10s Pearl CD, and no Offhand Totems or Overworld Anchors.
 # * Run /element event start convergence  (or heist) -> verify server events.

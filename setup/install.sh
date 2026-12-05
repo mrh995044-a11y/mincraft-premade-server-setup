@@ -82,7 +82,7 @@ cat <<NEXT
          $REPO/setup/apply-per-world-configs.sh $TARGET
 
    4. Start the server again and paste these into the CONSOLE, in order:
-         $REPO/setup/worlds-setup.txt        (create the 13 worlds)
+         $REPO/setup/worlds-setup.txt        (create the 20 worlds)
          $REPO/setup/luckperms-setup.txt     (8 ranks + permissions)
          $REPO/setup/placeholderapi-setup.txt
          $REPO/setup/worldguard-setup.txt    (stand in position first)

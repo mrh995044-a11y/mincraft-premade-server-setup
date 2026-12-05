@@ -113,7 +113,9 @@ public final class FallbackAuthManager implements Listener {
         if (authMe == null) return false;
         try {
             var loc = authMe.getClass().getProtectionDomain().getCodeSource().getLocation();
-            return loc != null && loc.getPath().toLowerCase(Locale.ROOT).contains("paper");
+            if (loc == null) return false;
+            String fileName = new File(loc.getPath()).getName().toLowerCase(Locale.ROOT);
+            return fileName.contains("-paper") || fileName.contains("paper-");
         } catch (Throwable ignored) {
             return false;
         }

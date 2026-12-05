@@ -92,7 +92,7 @@ if (-not $SkipPurpur) {
 }
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-foreach ($CustomName in @("CyberElementalSMP", "CyberBootstrap")) {
+foreach ($CustomName in @("CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP", "CyberBootstrap")) {
     $PluginSrc = Join-Path $RepoRoot "plugins-src\$CustomName"
     if ((Get-Command mvn -ErrorAction SilentlyContinue) -and (Test-Path $PluginSrc)) {
         Write-Host "[BUILD] $CustomName-1.0.0.jar..."
@@ -188,6 +188,6 @@ Write-Host "All official plugins downloaded into: $PluginsDir"
 Write-Host "Zero manual SpigotMC browser downloads required!"
 if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) {
     Write-Host "NOTE: Install Maven + JDK 21 (or grab the GitHub Actions bundle)"
-    Write-Host "      to compile CyberElementalSMP-1.0.0.jar and CyberBootstrap-1.0.0.jar."
+    Write-Host "      to compile CyberElementalSMP, CyberGodSMP, CyberUnstableSMP & CyberBootstrap."
 }
 Write-Host "=================================================================="

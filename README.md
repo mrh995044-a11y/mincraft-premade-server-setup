@@ -19,7 +19,8 @@ networks: one server, many worlds, every config pre-tuned.
 | **4. Ready-to-use YAML** — DeluxeMenus, TAB, LuckPerms | [`server/plugins/DeluxeMenus/`](server/plugins/DeluxeMenus) · [`server/plugins/TAB/`](server/plugins/TAB) · [`server/plugins/LuckPerms/`](server/plugins/LuckPerms) · [`setup/luckperms-setup.txt`](setup/luckperms-setup.txt) · branding in [`docs/05-RANKS-AND-BRANDING.md`](docs/05-RANKS-AND-BRANDING.md) |
 | **5. World layout + install guide** | [`docs/03-WORLD-LAYOUT.md`](docs/03-WORLD-LAYOUT.md) · [`docs/06-INSTALL-GUIDE.md`](docs/06-INSTALL-GUIDE.md) |
 | **1.21 PvP Modes** — Mace, Spear & Elytra (FFA + 1v1 Duels, custom arenas & kits) | [`docs/09-PVP-MODES.md`](docs/09-PVP-MODES.md) · [`setup/arena-builds/`](setup/arena-builds) · [`setup/pvp-modes-setup.txt`](setup/pvp-modes-setup.txt) |
-| **Elemental SMP** — 8 Elements (6 starter + Light/Shadow), 3 Skills, Passives, Custom Recipes, Clans & Events | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
+| **Elemental SMP** — 8 Elements (6 starters + Nature + 1-of-1 Shadow), 3 Skills, Passives, Elemental Titan Boss & Forge Mythic Weapons, Clans & Events | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
+| **Hand of God & Unstable SMP** — 9 Divine Powers (`CyberGodSMP`, 30-XP unlocks, Time Anchor) + 4 Custom Realms & Orbital Strike Rods (`CyberUnstableSMP`) | [`plugins-src/CyberGodSMP/`](plugins-src/CyberGodSMP) · [`plugins-src/CyberUnstableSMP/`](plugins-src/CyberUnstableSMP) |
 | **Turnkey Zampto.net Hosting & Plugin Downloader** — 100% auto-downloader, CI ZIP bundle, `CyberBootstrap` first-boot automation, port & 10 GB disk tips | [`docs/11-ZAMPTO-HOSTING-GUIDE.md`](docs/11-ZAMPTO-HOSTING-GUIDE.md) · [`plugins-src/CyberBootstrap/`](plugins-src/CyberBootstrap) · [`setup/download-plugins.sh`](setup/download-plugins.sh) · [`setup/download-plugins.ps1`](setup/download-plugins.ps1) |
 | **Bonus** — troubleshooting, version matrix, validator, backup, systemd unit | [`docs/07`](docs/07-TROUBLESHOOTING.md) · [`docs/08`](docs/08-VERSIONS-AND-COMPATIBILITY.md) · [`setup/`](setup) · [`tools/validate-configs.py`](tools/validate-configs.py) |
 
@@ -63,9 +64,16 @@ Single Purpur JVM — 6.5 GB heap — 2 vCores
 ├── cyber_survival           Cyber-Survival    SMP: claims, shops, auctions, jobs
 ├── cyber_survival_nether    Survival Nether
 ├── cyber_survival_the_end   Survival End
-├── elemental_smp            Elemental SMP     SMP + 8 Elements, passives, skills, recipes, clans & events
+├── elemental_smp            Elemental SMP     SMP + 8 Elements, Titan boss, Forge weapons, clans & events
 ├── elemental_smp_nether     Elemental Nether
 ├── elemental_smp_the_end    Elemental End
+├── god_smp                  Hand of God SMP   9 Divine Powers unlocked with 30 XP levels (/god)
+├── god_smp_nether           God SMP Nether
+├── god_smp_the_end          God SMP End
+├── unstable_smp             Unstable SMP      Shattered Overworld + Orbital Strike Rods (/unstable)
+├── unstable_great_sea       Great Sea         Custom ocean island realm
+├── unstable_farlands        Far Lands         Custom corrupted plateau realm
+├── unstable_underworld      Underworld        Custom basalt & obsidian cavern realm
 ├── bedwars_arena1           BEDWARS           void, all arenas in one world
 ├── skywars_arena1           SKYWARS           void
 ├── duels_arena1             DUELS (1.8)       void
@@ -171,7 +179,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 ├── setup/                        ← console command scripts & shell helpers
 │   ├── install.sh                        lay out a server directory
 │   ├── download-plugins.sh / .ps1        fetch Purpur + official plugin jars
-│   ├── worlds-setup.txt                  create the 13 worlds
+│   ├── worlds-setup.txt                  create the 20 worlds
 │   ├── elemental-smp-setup.txt           Elemental SMP setup & MV-Inv isolation
 │   ├── pvp-modes-setup.txt               Mace, Spear & Elytra (FFA + 1v1 Duels)
 │   ├── arena-builds/                     vanilla /fill builds for all 3 PvP worlds
@@ -185,7 +193,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │   ├── backup.sh                         ionice'd, hard-link incremental
 │   └── cybercraft.service                hardened systemd unit
 │
-├── plugins-src/CyberElementalSMP/ ← Maven source for CyberElementalSMP jar
+├── plugins-src/                  ← Maven sources: CyberElementalSMP, CyberGodSMP, CyberUnstableSMP, CyberBootstrap
 ├── docs/                         ← 01 … 11
 └── tools/validate-configs.py     ← lints every YAML in the repo
 ```

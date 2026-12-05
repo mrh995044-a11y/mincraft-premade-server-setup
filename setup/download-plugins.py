@@ -242,7 +242,7 @@ def main() -> int:
 
     # Custom Java 21 plugins (build locally if Maven + JDK 21 are installed)
     if not args.skip_build:
-        for custom_name in ("CyberElementalSMP", "CyberBootstrap"):
+        for custom_name in ("CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP", "CyberBootstrap"):
             try:
                 built = build_maven_plugin(repo_root, plugins_dir, custom_name)
                 if not built:
@@ -329,9 +329,11 @@ def main() -> int:
     if not shutil.which("mvn"):
         print("\nNOTE: Maven ('mvn') was not found on PATH, so custom plugins were skipped:")
         print("  - CyberElementalSMP-1.0.0.jar")
+        print("  - CyberGodSMP-1.0.0.jar")
+        print("  - CyberUnstableSMP-1.0.0.jar")
         print("  - CyberBootstrap-1.0.0.jar")
         print("  Download the ready-to-upload zip from GitHub Actions ('Build CyberCraft Zampto Bundle')")
-        print("  or compile both in plugins-src/ with JDK 21 + Maven.")
+        print("  or compile all four in plugins-src/ with JDK 21 + Maven.")
     print("=" * 70)
 
     if failures:
