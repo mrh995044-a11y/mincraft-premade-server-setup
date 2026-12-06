@@ -254,7 +254,14 @@ jobs:
                   " WARN]" in clean
                   and "[QuickShop-Hikari] Failed to load translation for " in clean
               )
-              if not is_benign_qs_lang and (
+              is_benign_update_403 = any(tok in clean for tok in (
+                  "com.fastasyncworldedit.core.util.UpdateNotification",
+                  "Failed to check for update: GitHub returned status code 403",
+                  "[packetevents] Failed to check for updates",
+                  "Failed to parse packetevents version!",
+                  "HTTP response code: 403 for URL: https://api.github.com/repos/retrooper/packetevents/",
+              ))
+              if not is_benign_qs_lang and not is_benign_update_403 and (
                       " ERROR]" in clean or " FATAL]" in clean or "Caused by:" in clean
                       or "Exception" in clean or "Could not load" in clean
                       or "Error occurred while enabling" in clean or "Failed to" in clean):
