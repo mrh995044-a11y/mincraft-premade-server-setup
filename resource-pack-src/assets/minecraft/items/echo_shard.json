@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/echo_shard"
+    },
+    "entries": [
+      {
+        "threshold": 2011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/shadow_core"
+        }
+      },
+      {
+        "threshold": 2012,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/echo_shard"
+        }
+      }
+    ]
+  }
+}

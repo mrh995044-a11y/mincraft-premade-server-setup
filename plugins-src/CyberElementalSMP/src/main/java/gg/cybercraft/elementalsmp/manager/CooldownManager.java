@@ -8,6 +8,7 @@ public final class CooldownManager {
 
     private final Map<String, Long> skillExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> manaCrystalExpirations = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> weaponExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> doubleJumpExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> riptideDashExpirations = new ConcurrentHashMap<>();
     private final Map<UUID, Long> combatTags = new ConcurrentHashMap<>();
@@ -70,6 +71,14 @@ public final class CooldownManager {
 
     public void setManaCrystalCooldown(UUID uuid, double seconds) {
         manaCrystalExpirations.put(uuid, System.currentTimeMillis() + Math.round(seconds * 1000.0));
+    }
+
+    public long getWeaponSkillRemainingMillis(UUID uuid) {
+        return getRemaining(weaponExpirations, uuid);
+    }
+
+    public void setWeaponSkillCooldown(UUID uuid, double seconds) {
+        weaponExpirations.put(uuid, System.currentTimeMillis() + Math.round(seconds * 1000.0));
     }
 
     public void tagCombat(UUID uuid, int seconds) {

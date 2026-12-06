@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/netherite_hoe"
+    },
+    "entries": [
+      {
+        "threshold": 2025,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/abyssal_scythe"
+        }
+      },
+      {
+        "threshold": 2026,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/netherite_hoe"
+        }
+      }
+    ]
+  }
+}

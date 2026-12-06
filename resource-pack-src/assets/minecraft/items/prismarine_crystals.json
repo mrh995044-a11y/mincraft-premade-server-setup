@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/prismarine_crystals"
+    },
+    "entries": [
+      {
+        "threshold": 2013,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/mana_crystal"
+        }
+      },
+      {
+        "threshold": 2014,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/prismarine_crystals"
+        }
+      }
+    ]
+  }
+}

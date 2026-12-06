@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/mace"
+    },
+    "entries": [
+      {
+        "threshold": 2023,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/tectonic_hammer"
+        }
+      },
+      {
+        "threshold": 2024,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/mace"
+        }
+      }
+    ]
+  }
+}

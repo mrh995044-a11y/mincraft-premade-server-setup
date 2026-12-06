@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/fishing_rod"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 3001
+      },
+      "model": "cybercraft:item/nuke_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3002
+      },
+      "model": "cybercraft:item/stab_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3003
+      },
+      "model": "cybercraft:item/dogs_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3005
+      },
+      "model": "cybercraft:item/stasis_rod"
+    }
+  ]
+}

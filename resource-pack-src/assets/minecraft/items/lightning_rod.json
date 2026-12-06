@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/lightning_rod"
+    },
+    "entries": [
+      {
+        "threshold": 2005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/lightning_relic"
+        }
+      },
+      {
+        "threshold": 2006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/lightning_rod"
+        }
+      }
+    ]
+  }
+}

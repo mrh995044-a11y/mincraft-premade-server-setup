@@ -11,6 +11,7 @@ cybercraft-server/
 *.jar.*
 *.tar.gz
 *.zip
+!server/resource-pack/cybercraft-pack.zip
 
 # Runtime state
 logs/

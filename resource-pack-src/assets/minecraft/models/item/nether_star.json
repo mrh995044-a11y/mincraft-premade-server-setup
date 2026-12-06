@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/nether_star"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1001
+      },
+      "model": "cybercraft:item/hog_celestial"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1002
+      },
+      "model": "cybercraft:item/hog_time"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1003
+      },
+      "model": "cybercraft:item/hog_reality"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1004
+      },
+      "model": "cybercraft:item/hog_matter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1005
+      },
+      "model": "cybercraft:item/hog_telekinesis"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1006
+      },
+      "model": "cybercraft:item/hog_speed"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1007
+      },
+      "model": "cybercraft:item/hog_heat_vision"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1008
+      },
+      "model": "cybercraft:item/hog_void"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1009
+      },
+      "model": "cybercraft:item/hog_electro"
+    }
+  ]
+}

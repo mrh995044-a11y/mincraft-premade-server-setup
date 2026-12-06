@@ -187,6 +187,15 @@ public final class GodAbilityService {
 
         GodPower active = data.getActivePower();
         if (active == null) active = GodPower.CELESTIAL;
+        if (plugin.getGodListener().isHandRelic(player.getInventory().getItemInMainHand())) {
+            switch (active) {
+                case CELESTIAL -> player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 40, 0, true, false, false));
+                case TIME -> player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 40, 0, true, false, false));
+                case SUPER_SPEED -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 40, 0, true, false, false));
+                case VOID -> player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 240, 0, true, false, false));
+                default -> { }
+            }
+        }
         long cd = getCooldownRemainingMillis(player.getUniqueId(), active);
         String cdStr = cd > 0L ? "&c" + String.format("%.1fs", cd / 1000.0) : "&aREADY";
         int unlocked = data.isOpAllUnlocked() ? GodPower.values().length : data.getUnlockedPowers().size();

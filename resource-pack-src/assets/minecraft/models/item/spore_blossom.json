@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/spore_blossom"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 2007
+      },
+      "model": "cybercraft:item/nature_relic"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2010
+      },
+      "model": "cybercraft:item/nature_core"
+    }
+  ]
+}

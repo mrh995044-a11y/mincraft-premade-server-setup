@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/copper_ingot"
+    },
+    "entries": [
+      {
+        "threshold": 2015,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/storm_core"
+        }
+      },
+      {
+        "threshold": 2016,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/copper_ingot"
+        }
+      }
+    ]
+  }
+}

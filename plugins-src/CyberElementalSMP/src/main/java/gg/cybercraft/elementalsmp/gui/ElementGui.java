@@ -37,12 +37,12 @@ public final class ElementGui {
         holder.setInventory(inv);
         fillBorder(inv);
 
-        inv.setItem(4, makeItem(Material.PAPER, "&b&l★ ROLL RANDOM ELEMENT ★",
+        inv.setItem(4, withCmd(makeItem(Material.PAPER, "&b&l★ ROLL RANDOM ELEMENT ★",
                 List.of("&7Randomly roll one of the 6 Base Elements:",
                         " &cFire &8· &bWater &8· &aEarth &8· &fAir &8· &eLightning &8· &3Frost",
                         "&aKeeps your current Core Tier!",
                         "",
-                        rerollMode ? "&b&lCLICK TO REROLL NOW!" : "&eAssigned randomly on entry!"), true));
+                        rerollMode ? "&b&lCLICK TO REROLL NOW!" : "&eAssigned randomly on entry!"), true), 2012));
 
         inv.setItem(10, buildElementPreview(Element.FIRE));
         inv.setItem(11, buildElementPreview(Element.WATER));
@@ -196,21 +196,21 @@ public final class ElementGui {
         holder.setInventory(inv);
         fillBorder(inv);
 
-        inv.setItem(11, makeItem(Material.PAPER, "&b&lBUY REROLL SCROLL", List.of(
+        inv.setItem(11, withCmd(makeItem(Material.PAPER, "&b&lBUY REROLL SCROLL", List.of(
                 "&7Receive 1 physical Reroll Scroll",
                 "&7Cost &8» &a" + plugin.formatMoney(price),
                 "&7Your Balance &8» &f" + plugin.formatMoney(bal),
                 "",
                 "&a&lCLICK TO PURCHASE"
-        ), true));
+        ), true), 2012));
 
-        inv.setItem(13, makeItem(Material.PRISMARINE_CRYSTALS, "&b&lBUY MANA CRYSTAL (x2)", List.of(
+        inv.setItem(13, withCmd(makeItem(Material.PRISMARINE_CRYSTALS, "&b&lBUY MANA CRYSTAL (x2)", List.of(
                 "&7Right-click to restore &b+60 Mana &7instantly!",
                 "&7Cost &8» &a" + plugin.formatMoney(manaPrice),
                 "&7Your Balance &8» &f" + plugin.formatMoney(bal),
                 "",
                 "&b&lCLICK TO PURCHASE"
-        ), true));
+        ), true), 2013));
 
         inv.setItem(15, makeItem(Material.NETHER_STAR, "&d&lBUY & REROLL NOW", List.of(
                 "&7Pay &a" + plugin.formatMoney(price) + " &7to immediately",
@@ -273,27 +273,43 @@ public final class ElementGui {
         holder.setInventory(inv);
         fillBorder(inv);
 
-        inv.setItem(10, forgeCard(Material.NETHERITE_SWORD, "&c&l🔥 INFERNO EDGE",
-                "Sharpness V + Fire Aspect III + Fire Cleave Burst", 2, 40000, bal, cores));
-        inv.setItem(11, forgeCard(Material.TRIDENT, "&b&l🌊 TIDAL TRIDENT",
-                "Impaling V + Loyalty III + Channeling", 2, 40000, bal, cores));
-        inv.setItem(12, forgeCard(Material.MACE, "&a&l🪨 TECTONIC HAMMER",
-                "Density IV + Wind Burst II + Seismic Stun Shockwave", 2, 45000, bal, cores));
-        inv.setItem(13, forgeCard(Material.BOW, "&e&l⚡ STORMCALLER BOW",
-                "Power V + Punch II + Flame + Lightning Arrows", 2, 40000, bal, cores));
-        inv.setItem(14, forgeCard(Material.NETHERITE_HOE, "&5&l🌑 ABYSSAL SCYTHE",
-                "Sharpness V + +2 HP Lifesteal + Wither II", 2, 45000, bal, cores));
-        inv.setItem(15, forgeCard(Material.SPORE_BLOSSOM, "&2&l🌿 NATURE AWAKENING CORE",
+        inv.setItem(10, forgeCard(Material.NETHERITE_SWORD, 2021, "&c&l🔥 INFERNO EDGE",
+                "Sharpness V + Fire Aspect III + Solar Flare Cleave (RMB)", 2, 40000, bal, cores));
+        inv.setItem(11, forgeCard(Material.TRIDENT, 2022, "&b&l🌊 TIDAL TRIDENT",
+                "Impaling V + Loyalty III + Maelstrom Vortex (Sneak+RMB)", 2, 40000, bal, cores));
+        inv.setItem(12, forgeCard(Material.MACE, 2023, "&a&l🪨 TECTONIC HAMMER",
+                "Density IV + Wind Burst II + Earthshaker Slam (RMB)", 2, 45000, bal, cores));
+        inv.setItem(13, forgeCard(Material.BOW, 2024, "&e&l⚡ STORMCALLER BOW",
+                "Power V + Lightning Arrows + Skyfall Fan (Sneak+LMB)", 2, 40000, bal, cores));
+        inv.setItem(14, forgeCard(Material.NETHERITE_HOE, 2025, "&5&l🌑 ABYSSAL SCYTHE",
+                "Sharpness V + +2 HP Lifesteal + Void Crescent Dash (RMB)", 2, 45000, bal, cores));
+        inv.setItem(15, forgeCard(Material.SPORE_BLOSSOM, 2010, "&2&l🌿 NATURE AWAKENING CORE",
                 "Unlocks Awakened Nature/Venom Element!", 2, 30000, bal, cores));
-        inv.setItem(16, forgeCard(Material.HEART_OF_THE_SEA, "&d&lELEMENTAL TALISMAN",
+        inv.setItem(16, forgeCard(Material.HEART_OF_THE_SEA, 2014, "&d&lELEMENTAL TALISMAN",
                 "+25 Max Mana, +15% Regen & -15% Cooldowns", 1, 20000, bal, cores));
+
+        inv.setItem(20, forgeCard(Material.COPPER_INGOT, 2015, "&e&l⚡ STORM AWAKENING CORE",
+                "Awakens the ⚡ Lightning Element (Speed II + Thunderbolt)", 2, 25000, bal, cores));
+        inv.setItem(21, forgeCard(Material.PACKED_ICE, 2016, "&3&l❄ FROST AWAKENING CORE",
+                "Awakens the ❄ Frost Element (Glacial Volley + Blizzard)", 2, 25000, bal, cores));
+
+        var activeBoss = plugin.getBossManager().getActiveBoss();
+        List<String> bossLore = activeBoss != null
+                ? List.of("&aActive Boss: " + plugin.getBossManager().getActiveBossTitle(),
+                        "&7Location: &e" + activeBoss.getLocation().getBlockX() + ", "
+                                + activeBoss.getLocation().getBlockY() + ", " + activeBoss.getLocation().getBlockZ(),
+                        "&7Drops: &62x Elemental Cores + Awakening Core + Mythic Weapon")
+                : List.of("&7No World Boss active right now.",
+                        "&7Titan & Abyssal Leviathan spawn automatically!",
+                        "&7Admins can trigger with &e/element boss [titan|leviathan]");
+        inv.setItem(24, makeItem(Material.WITHER_SKELETON_SKULL, "&6&l★ WORLD BOSS RADAR ★", bossLore, activeBoss != null));
 
         inv.setItem(31, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
         player.openInventory(inv);
     }
 
-    private ItemStack forgeCard(Material mat, String title, String effectDesc, int reqCores, double price, double bal, int haveCores) {
-        return makeItem(mat, title, List.of(
+    private ItemStack forgeCard(Material mat, int customModelData, String title, String effectDesc, int reqCores, double price, double bal, int haveCores) {
+        ItemStack card = makeItem(mat, title, List.of(
                 "&7" + effectDesc,
                 "",
                 "&6Cost &8» &e" + reqCores + "x Elemental Core &7+ &a" + plugin.formatMoney(price),
@@ -301,6 +317,12 @@ public final class ElementGui {
                 "",
                 "&a&lCLICK TO FORGE!"
         ), true);
+        ItemMeta meta = card.getItemMeta();
+        if (meta != null && customModelData > 0) {
+            meta.setCustomModelData(customModelData);
+            card.setItemMeta(meta);
+        }
+        return card;
     }
 
     public boolean consumeOneToken(Player player, PlayerData data) {
@@ -324,7 +346,13 @@ public final class ElementGui {
                 "&aTier 2 &8» &f" + el.getSkillName(2) + " &8- &7" + el.getSkillDesc(2),
                 "&dTier 3 &8» &f" + el.getSkillName(3) + " &8- &7" + el.getSkillDesc(3)
         );
-        return makeItem(el.getIcon(), el.getColoredName(), lore, false);
+        ItemStack preview = makeItem(el.getIcon(), el.getColoredName(), lore, false);
+        ItemMeta meta = preview.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(2001 + el.ordinal());
+            preview.setItemMeta(meta);
+        }
+        return preview;
     }
 
     private ItemStack buildSkillCard(Element el, int slot, int playerTier, String bindHint) {
@@ -362,6 +390,15 @@ public final class ElementGui {
         }
         Material mat = unlocked ? Material.EMERALD_BLOCK : (next ? Material.GOLD_BLOCK : Material.REDSTONE_BLOCK);
         return makeItem(mat, (unlocked ? "&a&l" : next ? "&e&l" : "&c&l") + "TIER " + tier + " CORE", lore, next);
+    }
+
+    private ItemStack withCmd(ItemStack stack, int cmd) {
+        ItemMeta meta = stack.getItemMeta();
+        if (meta != null && cmd > 0) {
+            meta.setCustomModelData(cmd);
+            stack.setItemMeta(meta);
+        }
+        return stack;
     }
 
     private ItemStack makeItem(Material mat, String name, List<String> loreLines, boolean glow) {

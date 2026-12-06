@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/blaze_powder"
+    },
+    "entries": [
+      {
+        "threshold": 2001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/fire_relic"
+        }
+      },
+      {
+        "threshold": 2002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/blaze_powder"
+        }
+      }
+    ]
+  }
+}

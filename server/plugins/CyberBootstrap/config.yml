@@ -1,0 +1,29 @@
+# ============================================================================
+#  CyberCraft - CyberBootstrap Configuration
+#  Manages Resource Pack delivery (/cyberpack) and optional built-in HTTP server
+# ============================================================================
+
+resource-pack:
+  # Direct HTTPS/HTTP download URL to cybercraft-pack.zip (e.g. from MCPacks, GitHub Releases, or self-hosted HTTP)
+  # Leave blank until hosted, or enable built-in-http below if your VPS/panel provides an open HTTP port.
+  url: ""
+
+  # "auto" reads resource-pack/cybercraft-pack.sha1 or hashes resource-pack/cybercraft-pack.zip on startup
+  sha1: "auto"
+
+  # Set true only if you want to require players on 1.21.4+ to accept the pack before playing
+  required: false
+
+  # Automatically prompt players to apply the pack when joining (only if url or built-in-http is configured)
+  auto-push-on-join: true
+
+  # Message shown in the Minecraft Resource Pack download prompt
+  prompt: "&b&lCYBERCRAFT &fHD Custom Items Pack (Hand of God, Elemental Weapons & Orbital Rods — Zero Mods Required!)"
+
+  built-in-http:
+    # Optional zero-dependency HTTP server serving resource-pack/cybercraft-pack.zip directly from Purpur.
+    # Enable ONLY if your hosting panel allows an extra open TCP port (besides 31604).
+    enabled: false
+    port: 31605
+    # Public IP or domain players use to connect to this server (e.g. "play.example.com" or "203.0.113.10")
+    public-host: ""

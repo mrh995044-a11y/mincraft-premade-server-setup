@@ -25,7 +25,7 @@ public final class GuiListener implements Listener {
     private final ElementalSmpPlugin plugin;
     private final Random random = new Random();
     private static final Element[] STARTER_ELEMENTS = {
-            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR
+            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR, Element.LIGHTNING, Element.ICE
     };
 
     public GuiListener(ElementalSmpPlugin plugin) {
@@ -275,6 +275,8 @@ public final class GuiListener implements Listener {
             case 14 -> new ForgeRecipe(ItemManager.ID_WEAPON_VOID, 2, 45000);
             case 15 -> new ForgeRecipe(ItemManager.ID_NATURE_CORE, 2, 30000);
             case 16 -> new ForgeRecipe(ItemManager.ID_TALISMAN, 1, 20000);
+            case 20 -> new ForgeRecipe(ItemManager.ID_STORM_CORE, 2, 25000);
+            case 21 -> new ForgeRecipe(ItemManager.ID_FROST_CORE, 2, 25000);
             default -> null;
         };
         if (recipe == null) return;

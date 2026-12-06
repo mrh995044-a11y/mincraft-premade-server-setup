@@ -1,0 +1,18 @@
+{
+  "pack": {
+    "description": "\u00a7b\u00a7lCYBER\u00a7d\u00a7lCRAFT \u00a77Custom Items (Hand of God, Elemental SMP & Orbital Rods)",
+    "pack_format": 75,
+    "supported_formats": [
+      46,
+      75
+    ],
+    "min_format": [
+      46,
+      0
+    ],
+    "max_format": [
+      75,
+      0
+    ]
+  }
+}

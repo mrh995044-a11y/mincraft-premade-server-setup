@@ -23,6 +23,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
     private LobbyFeatureManager lobbyFeatureManager;
     private ModeMenuManager modeMenuManager;
     private FallbackAuthManager fallbackAuthManager;
+    private ResourcePackManager resourcePackManager;
     private boolean bootstrapStarted;
     private boolean bootstrapRunning;
 
@@ -33,6 +34,15 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         }
         stateFile = new File(getDataFolder(), "state.yml");
         reloadState();
+
+        this.resourcePackManager = new ResourcePackManager(this);
+        this.resourcePackManager.start();
+        Bukkit.getPluginManager().registerEvents(resourcePackManager, this);
+        if (getCommand("cyberpack") != null) {
+            var packCmd = Objects.requireNonNull(getCommand("cyberpack"));
+            packCmd.setExecutor(resourcePackManager);
+            packCmd.setTabCompleter(resourcePackManager);
+        }
 
         this.lobbyFeatureManager = new LobbyFeatureManager(this);
         this.fallbackAuthManager = new FallbackAuthManager(this, lobbyFeatureManager);
@@ -65,6 +75,13 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
             getLogger().info("First-boot setup already completed (state.yml completed=true). Lobby items, AuthGuard & GUIs active.");
         } else {
             getLogger().info("First boot detected - scheduled CyberCraft automatic setup after ServerLoadEvent.");
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        if (resourcePackManager != null) {
+            resourcePackManager.stop();
         }
     }
 

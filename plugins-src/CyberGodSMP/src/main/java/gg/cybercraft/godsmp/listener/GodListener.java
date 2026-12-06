@@ -30,6 +30,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -74,6 +75,7 @@ public final class GodListener implements Listener {
                 plugin.color("&8Soulbound to God SMP")
         ));
         meta.setEnchantmentGlintOverride(true);
+        meta.setCustomModelData(1001 + active.ordinal());
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
         meta.getPersistentDataContainer().set(handKey, PersistentDataType.BYTE, (byte) 1);
         stack.setItemMeta(meta);
@@ -310,6 +312,35 @@ public final class GodListener implements Listener {
             GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
             plugin.getAbilityService().activate(player, data, player.isSneaking());
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSwapHand(PlayerSwapHandItemsEvent event) {
+        Player player = event.getPlayer();
+        if (!plugin.isEnabledWorld(player.getWorld())) return;
+        if (!isHandRelic(player.getInventory().getItemInMainHand())) return;
+        event.setCancelled(true);
+        if (!player.isSneaking()) {
+            plugin.sendPrefixed(player, "&eTip: &7Hold &fSneak + [F] &7to cycle unlocked Divine Powers!");
+            return;
+        }
+        GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        GodPower[] all = GodPower.values();
+        GodPower current = data.getActivePower() != null ? data.getActivePower() : GodPower.CELESTIAL;
+        boolean free = player.getGameMode() == GameMode.CREATIVE || data.isOpAllUnlocked();
+        for (int offset = 1; offset <= all.length; offset++) {
+            GodPower candidate = all[(current.ordinal() + offset) % all.length];
+            if (free || data.isUnlocked(candidate)) {
+                if (candidate == current) break;
+                data.setActivePower(candidate);
+                syncHandRelic(player);
+                plugin.getDataManager().saveAsync();
+                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.35f);
+                plugin.sendPrefixed(player, "&6Switched Hand of God to " + candidate.getColoredName() + "&6!");
+                return;
+            }
+        }
+        plugin.sendPrefixed(player, "&7Unlock more powers in &e/god &7(30 XP Levels each) to quick-cycle with &fSneak+F&7!");
     }
 
     // Time Manipulation Auto-Rewind on Lethal Damage

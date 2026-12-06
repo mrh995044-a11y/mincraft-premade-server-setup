@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/packed_ice"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 2016
+      },
+      "model": "cybercraft:item/frost_core"
+    }
+  ]
+}

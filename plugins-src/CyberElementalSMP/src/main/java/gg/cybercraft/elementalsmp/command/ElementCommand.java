@@ -125,18 +125,23 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             case "boss" -> {
                 if (!sender.hasPermission("elementalsmp.admin")) {
                     var active = plugin.getBossManager().getActiveBoss();
-                    if (active == null) plugin.sendPrefixed(sender, "&7No Elemental Titan is active right now.");
+                    if (active == null) plugin.sendPrefixed(sender, "&7No Elemental World Boss is active right now.");
                     else {
                         var loc = active.getLocation();
-                        plugin.sendPrefixed(sender, "&6&lELEMENTAL TITAN &7is active at &e"
+                        plugin.sendPrefixed(sender, plugin.getBossManager().getActiveBossTitle() + " &7is active at &e"
                                 + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ() + "&7!");
                     }
                     return true;
                 }
-                var loc = plugin.getBossManager().spawnWildernessBoss();
+                var bm = plugin.getBossManager();
+                var loc = (args.length >= 2 && args[1].equalsIgnoreCase("leviathan"))
+                        ? bm.spawnBossType(gg.cybercraft.elementalsmp.manager.ElementalBossManager.BossType.LEVIATHAN)
+                        : (args.length >= 2 && args[1].equalsIgnoreCase("titan")
+                            ? bm.spawnBossType(gg.cybercraft.elementalsmp.manager.ElementalBossManager.BossType.TITAN)
+                            : bm.spawnWildernessBoss());
                 plugin.sendPrefixed(sender, loc != null
-                        ? "&aSpawned Elemental Titan at &e" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ()
-                        : "&cFailed to spawn Titan (world unloaded?).");
+                        ? "&aSpawned World Boss at &e" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ()
+                        : "&cFailed to spawn World Boss (world unloaded?).");
                 return true;
             }
             case "select" -> {
@@ -410,6 +415,8 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
             case "mana", "crystal" -> ItemManager.ID_MANA_CRYSTAL;
             case "talisman" -> ItemManager.ID_TALISMAN;
             case "nature", "naturecore" -> ItemManager.ID_NATURE_CORE;
+            case "stormcore", "lightningcore" -> ItemManager.ID_STORM_CORE;
+            case "frostcore", "icecore" -> ItemManager.ID_FROST_CORE;
             case "inferno" -> ItemManager.ID_WEAPON_INFERNO;
             case "tidal" -> ItemManager.ID_WEAPON_TIDAL;
             case "tectonic" -> ItemManager.ID_WEAPON_TECTONIC;
@@ -466,8 +473,11 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                 || "give".equalsIgnoreCase(args[0]) || "unlock".equalsIgnoreCase(args[0]))) {
             return null;
         }
+        if (args.length == 2 && "boss".equalsIgnoreCase(args[0]) && sender.hasPermission("elementalsmp.admin")) {
+            return filterPrefix(List.of("titan", "leviathan"), args[1]);
+        }
         if (args.length == 3 && "give".equalsIgnoreCase(args[0])) {
-            return filterPrefix(List.of("reroll", "core", "mana", "talisman", "nature",
+            return filterPrefix(List.of("reroll", "core", "mana", "talisman", "nature", "stormcore", "frostcore",
                     "inferno", "tidal", "tectonic", "storm", "scythe", "shadow"), args[2]);
         }
         return List.of();

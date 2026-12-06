@@ -19,6 +19,8 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -928,5 +930,105 @@ public final class AbilityService {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (bd.isValid()) bd.remove();
         }, lifeTicks);
+    }
+
+    public boolean activateMythicWeaponSkill(Player player, String weaponId) {
+        if (!plugin.isEnabledWorld(player.getWorld())) return false;
+        long silRem = cooldowns.getSilenceRemainingMillis(player.getUniqueId());
+        if (silRem > 0L) {
+            plugin.sendPrefixed(player, "&5&lSILENCED! &7Cannot cast Mythic skill for &f"
+                    + String.format("%.1fs", silRem / 1000.0));
+            return false;
+        }
+        long cd = cooldowns.getWeaponSkillRemainingMillis(player.getUniqueId());
+        if (cd > 0L) {
+            plugin.sendPrefixed(player, "&eMythic Weapon Skill recharging: &f"
+                    + String.format("%.1fs", cd / 1000.0));
+            return false;
+        }
+
+        Location loc = player.getLocation();
+        Vector dir = player.getEyeLocation().getDirection().normalize();
+        switch (weaponId) {
+            case ItemManager.ID_WEAPON_INFERNO -> {
+                player.getWorld().playSound(loc, Sound.ENTITY_BLAZE_SHOOT, 1.1f, 0.85f);
+                player.getWorld().spawnParticle(Particle.FLAME, loc.clone().add(0, 1.1, 0), 45, 1.4, 0.6, 1.4, 0.12);
+                for (int i = -1; i <= 1; i++) {
+                    Vector arc = dir.clone().rotateAroundY(i * 0.35).multiply(3.5);
+                    spawnTempPillar(loc.clone().add(arc).add(0, 0.2, 0), Material.MAGMA_BLOCK, 0.55f, 1.6f, 20L);
+                }
+                for (Entity near : player.getWorld().getNearbyEntities(loc.clone().add(dir.clone().multiply(3.0)), 4.2, 3.0, 4.2)) {
+                    if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 7.0)) {
+                        target.setFireTicks(Math.max(target.getFireTicks(), 120));
+                    }
+                }
+                plugin.sendPrefixed(player, "&c&l🔥 SOLAR FLARE CLEAVE!");
+            }
+            case ItemManager.ID_WEAPON_TIDAL -> {
+                Vector surge = dir.clone().multiply(1.45);
+                surge.setY(Math.max(0.35, surge.getY() + 0.2));
+                player.setVelocity(surge);
+                player.getWorld().playSound(loc, Sound.ITEM_TRIDENT_RIPTIDE_3, 1.1f, 1.1f);
+                player.getWorld().spawnParticle(Particle.SPLASH, loc.clone().add(0, 1.0, 0), 50, 1.5, 0.8, 1.5, 0.2);
+                spawnTempPillar(loc.clone().add(dir.clone().multiply(2.0)), Material.PRISMARINE_BRICKS, 1.4f, 0.6f, 25L);
+                for (Entity near : player.getWorld().getNearbyEntities(loc, 5.5, 3.5, 5.5)) {
+                    if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 6.0)) {
+                        target.setVelocity(target.getLocation().toVector().subtract(loc.toVector()).normalize().multiply(0.95).setY(0.45));
+                    }
+                }
+                plugin.sendPrefixed(player, "&b&l🌊 MAELSTROM VORTEX!");
+            }
+            case ItemManager.ID_WEAPON_TECTONIC -> {
+                player.getWorld().playSound(loc, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.2f, 0.65f);
+                player.getWorld().spawnParticle(Particle.BLOCK, loc, 60, 2.5, 0.4, 2.5, Material.MOSS_BLOCK.createBlockData());
+                for (int i = 0; i < 6; i++) {
+                    double ang = (Math.PI * 2.0 * i) / 6.0;
+                    spawnTempPillar(loc.clone().add(Math.cos(ang) * 2.8, 0, Math.sin(ang) * 2.8),
+                            Material.COBBLESTONE, 0.6f, 1.8f, 28L);
+                }
+                for (Entity near : player.getWorld().getNearbyEntities(loc, 6.0, 3.5, 6.0)) {
+                    if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 7.5)) {
+                        target.setVelocity(new Vector(0, 0.85, 0));
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
+                    }
+                }
+                plugin.sendPrefixed(player, "&a&l🪨 EARTHSHAKER SLAM!");
+            }
+            case ItemManager.ID_WEAPON_STORM -> {
+                player.getWorld().playSound(loc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.8f, 1.5f);
+                NamespacedKey arrowKey = new NamespacedKey(plugin, "storm_arrow");
+                for (int i = -1; i <= 1; i++) {
+                    Vector spread = dir.clone().rotateAroundY(i * 0.14).multiply(2.4);
+                    Arrow arrow = player.launchProjectile(Arrow.class, spread);
+                    arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
+                    arrow.setCritical(true);
+                    arrow.getPersistentDataContainer().set(arrowKey, PersistentDataType.BYTE, (byte) 1);
+                }
+                plugin.sendPrefixed(player, "&e&l⚡ SKYFALL ARROW FAN!");
+            }
+            case ItemManager.ID_WEAPON_VOID -> {
+                Location dest = loc.clone().add(dir.clone().multiply(7.5));
+                dest.setYaw(loc.getYaw());
+                dest.setPitch(loc.getPitch());
+                if (!dest.getBlock().isPassable()) dest.add(0, 1.0, 0);
+                player.getWorld().spawnParticle(Particle.PORTAL, loc.clone().add(0, 1.0, 0), 40, 0.6, 0.8, 0.6, 0.15);
+                player.teleport(dest);
+                player.getWorld().playSound(dest, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.7f);
+                spawnTempPillar(dest.clone(), Material.CRYING_OBSIDIAN, 0.75f, 2.2f, 22L);
+                for (Entity near : dest.getWorld().getNearbyEntities(dest, 4.5, 3.0, 4.5)) {
+                    if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 6.5)) {
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 80, 1));
+                        if (target instanceof Player victim) cooldowns.silence(victim.getUniqueId(), 3);
+                        heal(player, 3.0);
+                    }
+                }
+                plugin.sendPrefixed(player, "&5&l🌑 VOID CRESCENT DASH!");
+            }
+            default -> {
+                return false;
+            }
+        }
+        cooldowns.setWeaponSkillCooldown(player.getUniqueId(), 12.0);
+        return true;
     }
 }

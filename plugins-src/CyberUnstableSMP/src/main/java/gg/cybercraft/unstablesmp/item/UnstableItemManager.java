@@ -100,6 +100,18 @@ public final class UnstableItemManager {
         meta.lore(loreRaw.stream().map(plugin::color).toList());
         meta.setEnchantmentGlintOverride(true);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
+        Integer cmd = switch (id) {
+            case ROD_NUKE -> 3001;
+            case ROD_STAB -> 3002;
+            case ROD_DOGS -> 3003;
+            case ROD_CHUNK -> 3004;
+            case ROD_STASIS -> 3005;
+            case TOKEN_PROTAGONIST -> 3006;
+            default -> null;
+        };
+        if (cmd != null) {
+            meta.setCustomModelData(cmd);
+        }
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(itemKey, PersistentDataType.STRING, id);
         stack.setItemMeta(meta);

@@ -9,6 +9,8 @@ on:
       - 'setup/download-plugins.py'
       - 'setup/luckperms-setup.txt'
       - 'setup/arena-builds/**'
+      - 'tools/**'
+      - 'resource-pack-src/**'
       - '.github/workflows/build-zampto-bundle.yml'
 
 jobs:
@@ -23,9 +25,10 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Validate all repository YAML and server configs
+      - name: Validate all repository YAML and build Resource Pack
         run: |
           pip install --quiet pyyaml
+          python3 tools/build-resource-pack.py
           python3 tools/validate-configs.py
 
       - name: Build CyberElementalSMP plugin
@@ -145,9 +148,16 @@ jobs:
 
           5. AUTH & GAMEPLAY QUICK GUIDE:
              - Cracked join: single-argument `/register <password>` & `/login <password>`.
-             - God SMP: `/god` (Skill Tree), `/hog settings` (Biome/HUD/Quality/Sky).
+             - God SMP: `/god` (Skill Tree + Sneak+F Quick Swap), `/hog settings` (Biome/HUD/Quality/Sky).
              - Unstable SMP: `/unstable` (Shop & Realms), `/orbital <wolf|wither|tnt>`.
-             - Elemental SMP: `/element` (Guide), `/element forge`, `/element boss`.
+             - Elemental SMP: `/element` (Guide), `/element forge`, `/element boss [titan|leviathan]`.
+
+          6. CUSTOM HD RESOURCE PACK (`/cyberpack`):
+             - Bundled at `resource-pack/cybercraft-pack.zip` (Minecraft 1.21.4 - 1.21.11).
+             - Clients WITHOUT the pack still join with zero mods & clean vanilla textures!
+             - Upload `cybercraft-pack.zip` to MC-Packs/GitHub Releases and run:
+                 `/cyberpack seturl <direct-zip-url>`
+               OR open TCP port 31605 and enable `built-in-http` in `plugins/CyberBootstrap/config.yml`!
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
@@ -177,7 +187,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 4
-            printf "authme register smoketest TestPass1234\nplugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\ngod powers\nunstable\nmvinv list\nrate\n" >&3
+            printf "authme register smoketest TestPass1234\nplugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable\nmvinv list\ncyberpack status\nrate\n" >&3
             sleep 10
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -291,9 +301,12 @@ jobs:
 
           auth_check_ok = "[AuthCheck] AuthMe is enabled and /register + /login are registered in CommandMap." in log_text
           worlds_ok = "Verified all 20 CyberCraft worlds loaded." in log_text
+          rp_zip_ok = Path("/tmp/smoke-server/resource-pack/cybercraft-pack.zip").is_file()
+          rp_log_ok = "[ResourcePack]" in log_text
           verify_summary = (
               f"worlds_ok={worlds_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
-              f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} auth_cmd={auth_check_ok}"
+              f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} auth_cmd={auth_check_ok} "
+              f"rp_zip={rp_zip_ok} rp_log={rp_log_ok}"
           )
           print("=== gameplay & npc checks ===", verify_summary)
 
@@ -330,6 +343,8 @@ jobs:
                   or not citizens_ok
                   or not wg_ok
                   or not auth_check_ok
+                  or not rp_zip_ok
+                  or not rp_log_ok
                   or errors):
               raise SystemExit(1)
           PY
@@ -351,4 +366,11 @@ jobs:
         with:
           name: cybercraft-zampto-bundle
           path: cybercraft-zampto-bundle.zip
+          retention-days: 30
+
+      - name: Upload standalone Resource Pack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cybercraft-resource-pack
+          path: server/resource-pack/cybercraft-pack.zip
           retention-days: 30

@@ -57,6 +57,11 @@ commands:
     usage: /lobbyitems
     aliases: [hubitems]
     permission: cybercraft.lobby
+  cyberpack:
+    description: Apply or configure the CyberCraft HD Custom Resource Pack
+    usage: /cyberpack [status|seturl <url>|pushall|reload]
+    aliases: [pack, rp, resourcepack]
+    permission: cybercraft.lobby
 
 permissions:
   cyberbootstrap.admin:

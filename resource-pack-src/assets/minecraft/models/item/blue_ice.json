@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/blue_ice"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 2006
+      },
+      "model": "cybercraft:item/ice_relic"
+    }
+  ]
+}

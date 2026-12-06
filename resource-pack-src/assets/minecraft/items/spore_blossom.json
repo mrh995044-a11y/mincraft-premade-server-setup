@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/spore_blossom"
+    },
+    "entries": [
+      {
+        "threshold": 2007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/nature_relic"
+        }
+      },
+      {
+        "threshold": 2008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/spore_blossom"
+        }
+      },
+      {
+        "threshold": 2010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/nature_core"
+        }
+      },
+      {
+        "threshold": 2011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/spore_blossom"
+        }
+      }
+    ]
+  }
+}

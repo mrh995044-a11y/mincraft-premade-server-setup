@@ -429,18 +429,25 @@ public final class ElementListener implements Listener {
         String customId = plugin.getItemManager().getCustomId(mainHand);
 
         if ((action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK)
-                && ItemManager.ID_RELIC.equals(customId)
-                && player.hasPermission("elementalsmp.use")) {
-            event.setCancelled(true);
-            PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-            if (data.getElement() == Element.WATER && (player.isInWater() || player.isInRain())) {
-                plugin.getAbilityService().activateRiptideDash(player, data);
-            } else if (data.getElement() == Element.SHADOW) {
-                plugin.getAbilityService().activateSkill(player, data, 1);
-            } else {
-                plugin.getElementGui().openMainGui(player);
+                && customId != null) {
+            if (ItemManager.ID_RELIC.equals(customId) && player.hasPermission("elementalsmp.use")) {
+                event.setCancelled(true);
+                PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+                if (data.getElement() == Element.WATER && (player.isInWater() || player.isInRain())) {
+                    plugin.getAbilityService().activateRiptideDash(player, data);
+                } else if (data.getElement() == Element.SHADOW) {
+                    plugin.getAbilityService().activateSkill(player, data, 1);
+                } else {
+                    plugin.getElementGui().openMainGui(player);
+                }
+                return;
             }
-            return;
+            if ((ItemManager.ID_WEAPON_STORM.equals(customId) && player.isSneaking())
+                    || (ItemManager.ID_WEAPON_TIDAL.equals(customId) && action == Action.LEFT_CLICK_AIR)) {
+                event.setCancelled(true);
+                plugin.getAbilityService().activateMythicWeaponSkill(player, customId);
+                return;
+            }
         }
 
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
@@ -460,6 +467,12 @@ public final class ElementListener implements Listener {
 
         if (customId != null) {
             if (customId.startsWith("weapon_")) {
+                if (ItemManager.ID_WEAPON_STORM.equals(customId)) return; // Preserve bow draw
+                if (ItemManager.ID_WEAPON_TIDAL.equals(customId) && !player.isSneaking()) return; // Preserve trident throw
+                if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
+                        && event.getClickedBlock().getType().isInteractable()) return;
+                event.setCancelled(true);
+                plugin.getAbilityService().activateMythicWeaponSkill(player, customId);
                 return;
             }
             event.setCancelled(true);
@@ -579,6 +592,32 @@ public final class ElementListener implements Listener {
                 plugin.getAbilityService().applyPassives(player, data);
                 player.playSound(player.getLocation(), Sound.BLOCK_AZALEA_LEAVES_BREAK, 1.2f, 1.0f);
                 plugin.sendPrefixed(player, "&2&l🌿 NATURE AWAKENED! &aBonded with &2Nature / Venom &a!");
+            }
+            case ItemManager.ID_STORM_CORE -> {
+                consumeOneFromHand(player, stack);
+                data.unlockElement(Element.LIGHTNING);
+                plugin.getAbilityService().clearPassives(player);
+                plugin.getCooldownManager().clear(player.getUniqueId());
+                data.setElement(Element.LIGHTNING);
+                data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+                plugin.getItemManager().syncRelicInInventory(player, Element.LIGHTNING, data.getLevel());
+                plugin.getDataManager().saveAsync();
+                plugin.getAbilityService().applyPassives(player, data);
+                player.getWorld().strikeLightningEffect(player.getLocation());
+                plugin.sendPrefixed(player, "&e&l⚡ STORM AWAKENED! &eBonded with &e&lLIGHTNING&e!");
+            }
+            case ItemManager.ID_FROST_CORE -> {
+                consumeOneFromHand(player, stack);
+                data.unlockElement(Element.ICE);
+                plugin.getAbilityService().clearPassives(player);
+                plugin.getCooldownManager().clear(player.getUniqueId());
+                data.setElement(Element.ICE);
+                data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+                plugin.getItemManager().syncRelicInInventory(player, Element.ICE, data.getLevel());
+                plugin.getDataManager().saveAsync();
+                plugin.getAbilityService().applyPassives(player, data);
+                player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.2f, 1.4f);
+                plugin.sendPrefixed(player, "&3&l❄ FROST AWAKENED! &bBonded with &3&lFROST&b!");
             }
             default -> { }
         }

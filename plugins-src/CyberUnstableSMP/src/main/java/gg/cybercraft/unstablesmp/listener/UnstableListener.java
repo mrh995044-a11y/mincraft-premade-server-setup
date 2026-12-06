@@ -191,7 +191,9 @@ public final class UnstableListener implements Listener {
                 String[] parts = raw.split(",");
                 World w = Bukkit.getWorld(parts[0]);
                 if (w != null) {
-                    p.teleport(new Location(w, Integer.parseInt(parts[1]) + 0.5, Integer.parseInt(parts[2]), Integer.parseInt(parts[3]) + 0.5));
+                    Location dest = new Location(w, Integer.parseInt(parts[1]) + 0.5, Integer.parseInt(parts[2]), Integer.parseInt(parts[3]) + 0.5);
+                    p.teleport(dest);
+                    plugin.getService().spawnStasisDome(dest);
                     p.playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.1f);
                     plugin.sendPrefixed(p, "&dSnapped back to Stasis Anchor!");
                 }

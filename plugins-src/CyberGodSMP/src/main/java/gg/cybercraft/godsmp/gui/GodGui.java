@@ -111,6 +111,7 @@ public final class GodGui {
 
         inv.setItem(34, icon(Material.BOOK, "&6&lDIVINE GUIDE", List.of(
                 "&7Left-Click Hand of God / &e/god &7» Open Menu",
+                "&7Sneak + [F] &7» Cycle Powers & Swap Texture Live",
                 "&7Right-Click &7» Cast Active Power",
                 "&7Shift+Right-Click &7» Moonfall / Time Anchor / Slam",
                 "&7Unlock each power for &a" + unlockCost + " XP Levels!"

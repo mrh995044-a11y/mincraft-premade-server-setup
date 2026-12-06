@@ -166,6 +166,61 @@ public final class UnstableService {
         }, lifeTicks);
     }
 
+    private void spawnOrbitalReticle(Location center, Material mat, float radius, long lifeTicks) {
+        World w = center.getWorld();
+        if (w == null) return;
+        float armLen = radius * 2.0f;
+        BlockDisplay armX = w.spawn(center.clone(), BlockDisplay.class, bd -> {
+            bd.setBlock(mat.createBlockData());
+            bd.setBrightness(new Display.Brightness(15, 15));
+            bd.setTransformation(new Transformation(
+                    new Vector3f(-radius, 0.08f, -0.15f),
+                    new AxisAngle4f(),
+                    new Vector3f(armLen, 0.14f, 0.3f),
+                    new AxisAngle4f()
+            ));
+        });
+        BlockDisplay armZ = w.spawn(center.clone(), BlockDisplay.class, bd -> {
+            bd.setBlock(mat.createBlockData());
+            bd.setBrightness(new Display.Brightness(15, 15));
+            bd.setTransformation(new Transformation(
+                    new Vector3f(-0.15f, 0.08f, -radius),
+                    new AxisAngle4f(),
+                    new Vector3f(0.3f, 0.14f, armLen),
+                    new AxisAngle4f()
+            ));
+        });
+        tempDisplays.add(armX.getUniqueId());
+        tempDisplays.add(armZ.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            tempDisplays.remove(armX.getUniqueId());
+            tempDisplays.remove(armZ.getUniqueId());
+            if (armX.isValid()) armX.remove();
+            if (armZ.isValid()) armZ.remove();
+        }, lifeTicks);
+    }
+
+    public void spawnStasisDome(Location center) {
+        World w = center.getWorld();
+        if (w == null) return;
+        BlockDisplay dome = w.spawn(center.clone(), BlockDisplay.class, bd -> {
+            bd.setBlock(Material.CYAN_STAINED_GLASS.createBlockData());
+            bd.setBrightness(new Display.Brightness(15, 15));
+            bd.setTransformation(new Transformation(
+                    new Vector3f(-1.2f, 0.0f, -1.2f),
+                    new AxisAngle4f(0.35f, 0f, 1f, 0f),
+                    new Vector3f(2.4f, 2.8f, 2.4f),
+                    new AxisAngle4f()
+            ));
+        });
+        tempDisplays.add(dome.getUniqueId());
+        w.spawnParticle(Particle.PORTAL, center.clone().add(0, 1.2, 0), 45, 0.8, 0.8, 0.8, 0.25);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            tempDisplays.remove(dome.getUniqueId());
+            if (dome.isValid()) dome.remove();
+        }, 35L);
+    }
+
     public void tickSecond() {
         if (anomalySecondsLeft > 0) {
             anomalySecondsLeft--;
@@ -306,6 +361,7 @@ public final class UnstableService {
         plugin.sendPrefixed(p, "&c&l☢ ORBITAL NUKE LOCKED! &7Laser lock established — impact imminent!");
         spawnOrbitalBeam(target, Material.RED_STAINED_GLASS, 0.9f, 75L);
         spawnOrbitalBeam(target, Material.ORANGE_STAINED_GLASS, 0.4f, 75L);
+        spawnOrbitalReticle(target, Material.RED_STAINED_GLASS, 6.0f, 75L);
         target.getWorld().playSound(target, Sound.ENTITY_WITHER_SPAWN, 1.4f, 0.7f);
         new BukkitRunnable() {
             int wave = 0;
@@ -336,6 +392,7 @@ public final class UnstableService {
         }
         plugin.sendPrefixed(p, "&6&l⚡ STAB SHOT ACTIVATED! &7Vertical orbital beam drilling toward Bedrock!");
         spawnOrbitalBeam(target, Material.YELLOW_STAINED_GLASS, 0.7f, 65L);
+        spawnOrbitalReticle(target, Material.YELLOW_STAINED_GLASS, 3.5f, 65L);
         new BukkitRunnable() {
             int depth = 0;
             @Override
@@ -380,6 +437,7 @@ public final class UnstableService {
         }
         plugin.sendPrefixed(p, "&4&l💥 CHUNK EATER ARMED! &7Detonating heavy orbital laser barrage...");
         spawnOrbitalBeam(center, Material.PURPLE_STAINED_GLASS, 1.3f, 80L);
+        spawnOrbitalReticle(center, Material.MAGENTA_STAINED_GLASS, 8.0f, 80L);
         center.getWorld().playSound(center, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.6f);
         for (int i = 0; i < 18; i++) {
             Location drop = center.clone().add((random.nextDouble() - 0.5) * 14, 18 + (i % 5) * 4, (random.nextDouble() - 0.5) * 14);

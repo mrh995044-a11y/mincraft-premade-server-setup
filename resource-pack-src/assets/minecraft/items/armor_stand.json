@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/armor_stand"
+    },
+    "entries": [
+      {
+        "threshold": 3004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/chunk_rod"
+        }
+      },
+      {
+        "threshold": 3005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/armor_stand"
+        }
+      }
+    ]
+  }
+}

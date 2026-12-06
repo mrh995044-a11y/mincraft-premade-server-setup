@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/packed_ice"
+    },
+    "entries": [
+      {
+        "threshold": 2016,
+        "model": {
+          "type": "minecraft:model",
+          "model": "cybercraft:item/frost_core"
+        }
+      },
+      {
+        "threshold": 2017,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/packed_ice"
+        }
+      }
+    ]
+  }
+}

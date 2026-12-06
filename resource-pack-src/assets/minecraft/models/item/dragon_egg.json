@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/dragon_egg"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 2008
+      },
+      "model": "cybercraft:item/shadow_relic"
+    }
+  ]
+}
