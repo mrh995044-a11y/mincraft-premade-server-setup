@@ -117,6 +117,20 @@ header-footer:
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
         - "&7Shop & Info: &c/unstable   &8|   &7Strike: &e/orbital <wolf|wither|tnt>   &8|   &7Wild: &a/unstable rtp"
         - "&8&m                                                "
+    horror-smp:
+      display-condition: "%world%=horror_smp|%world%=horror_smp_nether|%world%=horror_smp_the_end"
+      header:
+        - "&8&m                                                "
+        - ""
+        - "&4&l  C Y B E R &c&l C R A F T &8— &4&lHORROR SMP"
+        - "&7&lSanity · Blood Moons · 3D Shadow Stalkers · Cursed Relics"
+        - ""
+        - "&8&m                                                "
+      footer:
+        - "&8&m                                                "
+        - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
+        - "&7Sanity Hub: &c/horror   &8|   &7Quests: &e/horror quests   &8|   &7Wild: &a/horror rtp"
+        - "&8&m                                                "
 
     default:
       header:
@@ -325,6 +339,19 @@ scoreboard:
         - ""
         - "&b&lRANK &8\u00BB %vault_prefix%"
         - "&7Balance &8\u00BB &a$%vault_eco_balance_formatted%"
+        - "&7Online &8\u00BB &f%online%"
+        - "&8&m                         "
+    horror-smp:
+      title: "&4&l☠ HORROR SMP"
+      display-condition: "%world%=horror_smp|%world%=horror_smp_nether|%world%=horror_smp_the_end"
+      lines:
+        - "&8&m                         "
+        - "&c&lNIGHTMARE REALM"
+        - "&7Hub & Shop &8\u00BB &c/horror"
+        - "&7Quests &8\u00BB &e/horror quests"
+        - "&7Ritual &8\u00BB &5/horror ritual"
+        - ""
+        - "&b&lRANK &8\u00BB %vault_prefix%"
         - "&7Online &8\u00BB &f%online%"
         - "&8&m                         "
     arena:

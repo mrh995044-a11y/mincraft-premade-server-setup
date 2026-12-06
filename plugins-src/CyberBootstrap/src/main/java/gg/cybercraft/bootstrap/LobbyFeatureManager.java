@@ -90,17 +90,12 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
     private final Map<UUID, Integer> ratings = new ConcurrentHashMap<>();
     private final Map<UUID, Long> boostCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> portalCooldowns = new ConcurrentHashMap<>();
-    private FallbackAuthManager fallbackAuthManager;
 
     public LobbyFeatureManager(CyberBootstrapPlugin plugin) {
         this.plugin = plugin;
         this.actionKey = new NamespacedKey(plugin, "lobby_action");
         this.ratingsFile = new File(plugin.getDataFolder(), "ratings.yml");
         loadRatings();
-    }
-
-    public void setFallbackAuthManager(FallbackAuthManager fallbackAuthManager) {
-        this.fallbackAuthManager = fallbackAuthManager;
     }
 
     public Location getLobbySpawn() {
@@ -134,6 +129,11 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                 List.of("&7Jump straight into Elemental SMP!", "&7Master &cFire&7, &bWater&7, &aEarth&7, &fAir&7, &eLightning&7, &3Frost&7,", "&7Forge Mythic Weapons & hunt &5★ Shadow/Void&7!"),
                 true));
 
+        inv.setItem(2, makeLobbyItem(Material.SOUL_LANTERN, "horror_warp",
+                "&4&lHORROR SMP &8(&cSanity · Blood Moon&8)",
+                List.of("&7Dare enter the haunted realm?", "&7Survive &cBlood Moons&7, &5Shadow Stalkers&7,", "&7Sanity dread, Cursed Relics & Rituals!"),
+                true));
+
         inv.setItem(3, makeLobbyItem(Material.FEATHER, "cyber_wings",
                 "&d&lCYBER WINGS &8(&7Skyscraper Boost&8)",
                 List.of("&7Right-click to launch into the sky!", "&7Explore the skyscrapers & floating islands."),
@@ -162,34 +162,13 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (!isPlayerAuthenticated(player)) {
-            player.showTitle(Title.title(
-                    AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT"),
-                    AMPERSAND.deserialize("&eRegister: &a/register <password>  &8|  &7Login: &a/login <password>"),
-                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(4500), Duration.ofMillis(400))
-            ));
-            waitForAuthThenWelcome(player, 0);
-            return;
-        }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> finishLobbyWelcome(player), 6L);
-    }
-
-    private void waitForAuthThenWelcome(Player player, int checks) {
-        if (!player.isOnline() || checks >= 240) { // up to 120s
-            return;
-        }
-        if (isPlayerAuthenticated(player)) {
-            finishLobbyWelcome(player);
-            return;
-        }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> waitForAuthThenWelcome(player, checks + 1), 10L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> finishLobbyWelcome(player), 4L);
     }
 
     private void finishLobbyWelcome(Player player) {
         if (!player.isOnline()) {
             return;
         }
-        // Clear AuthMe's 1200-tick limbo noDamageTicks immediately upon login so combat works right away.
         player.setNoDamageTicks(0);
         if (isLobbyWorld(player.getWorld())) {
             equipLobbyHotbar(player);
@@ -202,23 +181,6 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             stripLobbyItemsIfOutsideLobby(player);
         }
         sendQuickActionChatBar(player);
-    }
-
-    private boolean isPlayerAuthenticated(Player player) {
-        if (fallbackAuthManager != null && fallbackAuthManager.isFallbackActive()) {
-            return fallbackAuthManager.isAuthenticated(player);
-        }
-        if (!Bukkit.getPluginManager().isPluginEnabled("AuthMe")) {
-            return true;
-        }
-        try {
-            Class<?> apiClass = Class.forName("fr.xephi.authme.api.v3.AuthMeApi");
-            Object api = apiClass.getMethod("getInstance").invoke(null);
-            Object res = apiClass.getMethod("isAuthenticated", Player.class).invoke(api, player);
-            return Boolean.TRUE.equals(res);
-        } catch (Throwable ignored) {
-            return true;
-        }
     }
 
     public void stripLobbyItemsIfOutsideLobby(Player player) {
@@ -337,6 +299,9 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         } else if (Math.abs(bx - 28) <= 2 && bz == -42) {
             triggerPortalCooldown(player, () ->
                     Bukkit.dispatchCommand(player, "cyberwarp unstable_smp"));
+        } else if (Math.abs(bx + 28) <= 2 && bz == 42) {
+            triggerPortalCooldown(player, () ->
+                    Bukkit.dispatchCommand(player, "cyberwarp horror_smp"));
         }
     }
 
@@ -415,6 +380,8 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             case "game_selector" -> Bukkit.dispatchCommand(player, "menu");
             case "elemental_warp" ->
                     Bukkit.dispatchCommand(player, "cyberwarp elemental_smp");
+            case "horror_warp" ->
+                    Bukkit.dispatchCommand(player, "cyberwarp horror_smp");
             case "cyber_wings" -> activateCyberWings(player);
             case "goto_lobby" -> teleportToLobby(player);
             case "rate_server" -> openRateGui(player);

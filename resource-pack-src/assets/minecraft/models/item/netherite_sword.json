@@ -9,6 +9,12 @@
         "custom_model_data": 2021
       },
       "model": "cybercraft:item/inferno_edge_3d"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4002
+      },
+      "model": "cybercraft:item/bloodletter_blade_3d"
     }
   ]
 }

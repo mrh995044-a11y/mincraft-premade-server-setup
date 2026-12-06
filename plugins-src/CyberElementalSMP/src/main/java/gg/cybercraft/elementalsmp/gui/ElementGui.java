@@ -90,6 +90,8 @@ public final class ElementGui {
 
         List<String> infoLore = new ArrayList<>();
         infoLore.add("&7Core Tier &8» &eTier " + level + "&7/&e3 &8(" + level + " Cores)");
+        infoLore.add("&7Ascension Power &8» &d⚡ " + data.getAscensionPower() + "&7/5"
+                + (data.isPhaseTwoAwakened() ? " &a[AWAKENED]" : " &8(Reach P3 for Fusion)"));
         infoLore.add("&7Mana &8» &b" + (int) maxMana + " &8(&a+" + String.format("%.1f", regen) + "/s&8)");
         infoLore.add("&7K/D &8» &a" + data.getKills() + " &7Kills &8/ &c" + data.getDeaths() + " &7Deaths");
         infoLore.add("&7PvP Grace &8» " + (graceMs > 0L ? "&a" + AbilityService.formatDuration(graceMs) + " left" : "&cInactive"));
@@ -100,8 +102,8 @@ public final class ElementGui {
         inv.setItem(4, makeItem(el.getIcon(), el.getColoredName() + " &8(&fTier " + level + "&8)", infoLore, true));
 
         inv.setItem(19, buildSkillCard(el, 1, level, "Passive / Left-Click Relic"));
-        inv.setItem(20, buildSkillCard(el, 2, level, "Right-Click / /cast 2"));
-        inv.setItem(21, buildSkillCard(el, 3, level, "Sneak+Right-Click / F / /cast 3"));
+        inv.setItem(20, buildSkillCard(el, 2, level, "Right-Click / /ecast 2"));
+        inv.setItem(21, buildSkillCard(el, 3, level, "Sneak+Right-Click / F / /ecast 3"));
 
         inv.setItem(23, makeItem(Material.MAGMA_CREAM, "&6&lUPGRADE CORES (TIER 1–3)", List.of(
                 "&7Kill players to drop &6Elemental Cores&7!",

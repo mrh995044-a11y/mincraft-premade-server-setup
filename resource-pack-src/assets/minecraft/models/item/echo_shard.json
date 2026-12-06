@@ -9,6 +9,12 @@
         "custom_model_data": 2011
       },
       "model": "cybercraft:item/shadow_core_3d"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4006
+      },
+      "model": "cybercraft:item/void_whispers_tome_3d"
     }
   ]
 }

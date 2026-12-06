@@ -1,0 +1,20 @@
+# CyberCraft MysticHorror Configuration
+# Global & local automatic timers are disabled so Horror events NEVER bleed into
+# Lobby, BedWars, SkyWars, Duels, Survival, God SMP, or Elemental SMP.
+# CyberHorrorSMP triggers MysticHorror local effects exclusively inside horror_smp*!
+
+local-events:
+  enabled: false
+  interval: 999999
+  chance-min: 0
+  chance-max: 0
+  cooldown-min: 60
+  cooldown-max: 180
+
+global-events:
+  enabled: false
+  interval: 999999
+  chance-min: 0
+  chance-max: 0
+  cooldown-min: 180
+  cooldown-max: 300

@@ -1,0 +1,31 @@
+name: CyberHorrorSMP
+version: '${project.version}'
+main: gg.cybercraft.horrorsmp.HorrorSmpPlugin
+api-version: '1.21'
+author: CyberCraft
+description: Psychological Horror SMP with live Sanity Meter, Blood Moons, 3D Shadow Stalkers, Quests, Haunted Obelisks & Custom 3D Cursed Relics.
+softdepend:
+  - MysticHorror
+  - Noctyss
+  - Vault
+  - PlaceholderAPI
+  - CyberBootstrap
+
+commands:
+  horror:
+    description: Open Horror SMP Cursed Menu, Shop, Quests, Rituals & Events
+    usage: /horror [shop|quest|ritual|obelisk|rtp|event|give]
+    aliases: [horrorsmp, scary]
+    permission: horrorsmp.use
+  sanity:
+    description: Check your current Sanity Meter & Horror SMP stats
+    usage: /sanity
+    permission: horrorsmp.use
+
+permissions:
+  horrorsmp.use:
+    description: Play Horror SMP, earn Cursed Tokens, and use Horror relics
+    default: true
+  horrorsmp.admin:
+    description: Trigger Blood Moons, Nightmare events, and spawn Cursed Relics
+    default: op

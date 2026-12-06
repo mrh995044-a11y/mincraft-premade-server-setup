@@ -1,0 +1,16 @@
+# CyberCraft MagicSpells mana.yml — keep XP bar untouched for God SMP & Survival!
+enable-mana-system: true
+default-prefix: "Mana:"
+default-symbol: '='
+default-size: 25
+default-color-full: 1
+default-color-empty: 0
+default-max-mana: 100
+default-starting-mana: 100
+default-regen-amount: 8
+default-regen-interval: 20
+show-mana-on-use: false
+show-mana-on-regen: false
+show-mana-on-hunger-bar: false
+show-mana-on-action-bar: false
+show-mana-on-experience-bar: false

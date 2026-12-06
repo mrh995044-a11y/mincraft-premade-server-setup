@@ -40,7 +40,7 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
-        if (command.getName().equalsIgnoreCase("cast")) {
+        if (command.getName().equalsIgnoreCase("ecast") || command.getName().equalsIgnoreCase("cast")) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage("Players only.");
                 return true;
@@ -64,6 +64,13 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
                 if (!(sender instanceof Player player)) return true;
                 String[] sliced = args.length > 1 ? new String[]{args[1]} : new String[0];
                 return handleCast(player, sliced);
+            }
+            case "fusion", "ascension" -> {
+                if (!(sender instanceof Player player)) return true;
+                if (!checkEnabledWorld(player)) return true;
+                PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+                plugin.getAbilityService().activateFusionUltimate(player, data);
+                return true;
             }
             case "rtp" -> {
                 if (!(sender instanceof Player player)) return true;
@@ -261,16 +268,20 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleCast(Player player, String[] args) {
         if (!checkEnabledWorld(player)) return true;
+        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        if (args.length >= 1 && (args[0].equalsIgnoreCase("fusion") || args[0].equalsIgnoreCase("4") || args[0].equalsIgnoreCase("f"))) {
+            plugin.getAbilityService().activateFusionUltimate(player, data);
+            return true;
+        }
         int slot = 2;
         if (args.length >= 1) {
             try {
                 slot = Math.max(1, Math.min(3, Integer.parseInt(args[0])));
             } catch (NumberFormatException ignored) {
-                plugin.sendPrefixed(player, "&cUsage: /cast <1|2|3>");
+                plugin.sendPrefixed(player, "&cUsage: /ecast <1|2|3|fusion>");
                 return true;
             }
         }
-        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         plugin.getAbilityService().activateSkill(player, data, slot);
         return true;
     }
@@ -458,12 +469,12 @@ public final class ElementCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (command.getName().equalsIgnoreCase("cast")) {
-            return args.length == 1 ? List.of("1", "2", "3") : List.of();
+        if (command.getName().equalsIgnoreCase("ecast") || command.getName().equalsIgnoreCase("cast")) {
+            return args.length == 1 ? filterPrefix(List.of("1", "2", "3", "fusion"), args[0]) : List.of();
         }
         if (args.length == 1) {
             List<String> list = new ArrayList<>(List.of(
-                    "rtp", "upgrade", "shop", "forge", "recipes", "quests", "grace", "guide", "boss", "clan", "event", "cast"));
+                    "rtp", "upgrade", "shop", "forge", "recipes", "quests", "grace", "guide", "boss", "clan", "fusion", "event", "cast"));
             if (sender.hasPermission("elementalsmp.admin")) {
                 list.addAll(List.of("reroll", "give", "unlock", "reload"));
             }

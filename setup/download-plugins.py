@@ -248,7 +248,7 @@ def main() -> int:
 
     # Custom Java 21 plugins (build locally if Maven + JDK 21 are installed)
     if not args.skip_build:
-        for custom_name in ("CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP", "CyberBootstrap"):
+        for custom_name in ("CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP", "CyberHorrorSMP", "CyberBootstrap"):
             try:
                 built = build_maven_plugin(repo_root, plugins_dir, custom_name)
                 if not built:
@@ -274,11 +274,6 @@ def main() -> int:
         ("ViaVersion", lambda: pick_github_asset("ViaVersion/ViaVersion", r"ViaVersion-[\d.]+\.jar")),
         ("ViaBackwards", lambda: pick_github_asset("ViaVersion/ViaBackwards", r"ViaBackwards-[\d.]+\.jar")),
         ("ViaRewind", lambda: pick_github_asset("ViaVersion/ViaRewind", r"ViaRewind-[\d.]+\.jar")),
-        ("AuthMeReloaded", lambda: pick_github_asset("AuthMe/AuthMeReloaded", r"AuthMe-.*-Spigot-1\.21\.jar")),
-        ("FastLogin", lambda: (
-            "FastLoginBukkit.jar",
-            "https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar",
-        )),
         ("TAB", lambda: pick_github_asset("NEZNAMY/TAB", r"TAB\.v[\d.]+\.jar", exclude=r"Paper\.1\.20\.5")),
         ("DeluxeMenus", lambda: pick_hangar_jar("DeluxeMenus")),
         ("Citizens2", pick_citizens2_1_21_11),
@@ -290,6 +285,11 @@ def main() -> int:
         ("RealSkywars", lambda: pick_modrinth_jar("realskywars")),
         ("Duels-Optimised", lambda: pick_modrinth_jar("duels-optimised")),
         ("OldCombatMechanics", lambda: pick_github_asset("kernitus/BukkitOldCombatMechanics", r"OldCombatMechanics\.jar")),
+        ("MagicSpells", lambda: pick_github_tag_asset("TheComputerGeek2/MagicSpells", "4.0-Beta-18", r"MagicSpells-.*\.jar")),
+        ("Bending", lambda: pick_github_tag_asset("PrimordialMoros/Bending", "v3.15.0", r"bending-paper-.*\.jar")),
+        ("ElementalStones", lambda: pick_modrinth_jar("elementalstones")),
+        ("MysticHorror", lambda: pick_modrinth_jar("mystichorror")),
+        ("Noctyss", lambda: pick_hangar_jar("Noctyss")),
     ]
 
     if not args.no_temp:
@@ -308,12 +308,12 @@ def main() -> int:
             download_file(url, dest)
             print(f"  OK   {filename}")
         except Exception as exc:
-            # FastLogin fallback to GitHub release if CodeMC is momentarily unavailable
-            if label == "FastLogin":
+            if label == "Noctyss":
                 try:
-                    fname, furl = pick_github_asset("TuxCoding/FastLogin", r"FastLoginBukkit\.jar")
+                    fname = "Noctyss-1.1.0.jar"
+                    furl = "https://hangarcdn.papermc.io/plugins/epphy/Noctyss/versions/1.1.0/PAPER/Noctyss-1.1.0.jar"
                     download_file(furl, plugins_dir / fname)
-                    print(f"  OK   {fname} (GitHub fallback)")
+                    print(f"  OK   {fname} (Hangar CDN fallback)")
                     continue
                 except Exception:
                     pass
@@ -337,6 +337,7 @@ def main() -> int:
         print("  - CyberElementalSMP-1.0.0.jar")
         print("  - CyberGodSMP-1.0.0.jar")
         print("  - CyberUnstableSMP-1.0.0.jar")
+        print("  - CyberHorrorSMP-1.0.0.jar")
         print("  - CyberBootstrap-1.0.0.jar")
         print("  Download the ready-to-upload zip from GitHub Actions ('Build CyberCraft Zampto Bundle')")
         print("  or compile all four in plugins-src/ with JDK 21 + Maven.")

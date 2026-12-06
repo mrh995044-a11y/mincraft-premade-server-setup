@@ -1,0 +1,12 @@
+_version: 31
+
+environment:
+    disable-thunder: false
+    disable-ice-and-snow: false
+    generate-flat-bedrock: true
+
+chunks:
+    delay-chunk-unloads-by: 30s
+
+unsupported-settings:
+    disable-world-ticking-when-empty: true

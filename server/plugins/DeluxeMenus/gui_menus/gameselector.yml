@@ -32,7 +32,8 @@ items:
     slots:
       - 0-8
       - 18-19
-      - 21-23
+      - 21
+      - 23
       - 25-26
       - 36-44
     display_name: ' '
@@ -120,6 +121,28 @@ items:
     right_click_commands:
       - '[close]'
       - '[console] cyberwarp god_smp %player_name%'
+
+  'horror_smp':
+    material: SOUL_LANTERN
+    slot: 22
+    priority: 1
+    display_name: '&4&l☠ HORROR SMP &8(&cSanity · Blood Moon&8)'
+    lore:
+      - '&7Psychological Horror Survival — zero client mods required!'
+      - '&7Guard your &bSanity Meter &7before the &5Shadow Stalker &7finds you.'
+      - ''
+      - '&c&lNIGHTMARE MECHANICS'
+      - ' &8• &7Live Sanity BossBar, Whispers & &53D Apparition Jumpscares'
+      - ' &8• &cBlood Moon & Nightmare Waves &8· &7Haunted Cursed Obelisks'
+      - ' &8• &76 Custom 3D Horror Relics &8(&c/horror shop&8) · &7/horror · /sanity'
+      - ''
+      - '&4&lCLICK TO ENTER CURSED SANCTUM'
+    left_click_commands:
+      - '[close]'
+      - '[console] cyberwarp horror_smp %player_name%'
+    right_click_commands:
+      - '[close]'
+      - '[console] cyberwarp horror_smp %player_name%'
 
   'unstable_smp':
     material: TNT

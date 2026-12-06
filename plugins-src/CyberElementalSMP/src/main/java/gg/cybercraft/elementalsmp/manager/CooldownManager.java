@@ -42,7 +42,7 @@ public final class CooldownManager {
     }
 
     public void clear(UUID uuid) {
-        for (int slot = 1; slot <= 3; slot++) {
+        for (int slot = 1; slot <= 4; slot++) {
             skillExpirations.remove(skillKey(uuid, slot));
         }
         doubleJumpExpirations.remove(uuid);

@@ -22,9 +22,10 @@ While in `elemental_smp*`, a zero-lag ActionBar HUD continuously displays:
 
 | Skill Slot | Unlock Tier | Java / Bedrock Triggers | Base Mana Cap / Regen |
 |---|---|---|---|
-| **Skill 1** | Level 1 (Starter) | **Right-Click** (empty hand) or `/cast 1` | `100 Mana` · `+8/s` |
-| **Skill 2** | Level 2 | **Sneak + Right-Click** (empty hand) or `/cast 2` | `125 Mana` · `+10/s` |
-| **Skill 3 (Ultimate)** | Level 3 | **Press `F`** (empty hand / sneaking) or `/cast 3` | `150 Mana` · `+12/s` |
+| **Skill 1** | Level 1 (Starter) | **Right-Click** (empty hand) or `/ecast 1` | `100 Mana` · `+8/s` |
+| **Skill 2** | Level 2 | **Sneak + Right-Click** (empty hand) or `/ecast 2` | `125 Mana` · `+10/s` |
+| **Skill 3 (Ultimate)** | Level 3 | **Press `F`** (empty hand / sneaking) or `/ecast 3` | `150 Mana` · `+12/s` |
+| **Ascension Fusion** | Ascension Power `3+` or Tier `3` | **`/element fusion`** or **`/ecast fusion`** | `60 Mana` · `45s CD` |
 
 *(Hold an **Elemental Talisman** in your offhand for `+25 Max Mana`, `+15% Mana Regen`, and `-15% Skill Cooldowns`.)*
 
@@ -197,7 +198,7 @@ Both events spawn automatically on schedule outside `elemental_spawn` (and can b
 | Command | Permission | Description |
 |---|---|---|
 | `/element` (`/el`) | `elementalsmp.use` (`default`) | Opens Main Hub (or 8-Element Selector if unbonded) |
-| `/cast <1\|2\|3>` | `elementalsmp.use` (`default`) | Casts Skill 1, 2, or 3 directly (Bedrock & hotkey friendly) |
+| `/ecast <1\|2\|3\|fusion>` | `elementalsmp.use` (`default`) | Casts Skill 1, 2, 3, or Ascension Fusion directly (`MagicSpells` uses `/cast <spell>`) |
 | `/element upgrade` | `elementalsmp.upgrade` (`default`) | Upgrade Lv.1 → Lv.3 using Vault money or Core Fragments |
 | `/element shop` | `elementalsmp.shop` (`default`) | Buy Elemental Rerollers (`$15,000`) & Mana Crystals (`$2,500`) |
 | `/element recipes` | `elementalsmp.use` (`default`) | Displays all 6 custom 3×3 crafting recipes |

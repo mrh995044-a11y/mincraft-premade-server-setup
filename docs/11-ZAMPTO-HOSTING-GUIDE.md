@@ -1,7 +1,7 @@
 # 11 — Uploading & Running CyberCraft on Zampto.net
 
 This guide walks through deploying the complete **CyberCraft** setup
-(all 20 worlds, 1.8 + 1.21 PvP modes, Elemental SMP, Hand of God SMP, and Unstable SMP) on **Zampto.net**
+(all 23 worlds, 1.8 + 1.21 PvP modes, Elemental SMP, Hand of God SMP, Horror SMP, and Unstable SMP) on **Zampto.net**
 (`dash.zampto.net`).
 
 Because Zampto runs your server inside a **Docker container (`/home/container/`)**
@@ -45,10 +45,10 @@ Pick **either Option A (Browser-Only)** or **Option B (Your PC)**:
 2. Wait ~1 minute and download the generated **`cybercraft-zampto-bundle`** artifact (`.zip`).
 3. Upload the `.zip` directly to Zampto and click **Unarchive** — it **already contains**:
    - **`purpur.jar`** (Purpur 1.21.11)
-   - **ALL 28 external plugin jars** (including `ProtocolLib`, `CMILib`, `Jobs`, `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `AuthMe`, `FastLogin`, etc.) + pre-installed PlaceholderAPI expansions
-   - Compiled **`CyberElementalSMP-1.0.0.jar`** + **`CyberBootstrap-1.0.0.jar`** (Biophilic-Cyberpunk Lobby, Join Hotbar + `/lobby`, `/rate`, `/staff`, 8-Element Elemental SMP Sanctuary & Arenas)
+   - **ALL external plugin jars** (including `ProtocolLib`, `CMILib`, `Jobs`, `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `MagicSpells`, `Bending`, `ElementalStones`, `MysticHorror`, `Noctyss`, etc.) + pre-installed PlaceholderAPI expansions (zero AuthMe/FastLogin required — players spawn straight into the lobby)
+   - Compiled **`CyberElementalSMP-1.0.0.jar`**, **`CyberGodSMP-1.0.0.jar`**, **`CyberUnstableSMP-1.0.0.jar`**, **`CyberHorrorSMP-1.0.0.jar`**, and **`CyberBootstrap-1.0.0.jar`**
    - Pre-staged **`server/plugins/WorldGuard/worlds/*/regions.yml`** safezones
-   - Pre-staged **`<world>/paper-world.yml`** overrides in all 13 world folders
+   - Pre-staged **`<world>/paper-world.yml`** overrides in all 23 world folders
 
 ### Option B — Build on Your Own PC
 

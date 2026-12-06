@@ -83,7 +83,72 @@ CUSTOM_ITEMS: list[tuple[int, str, str, str]] = [
     (3003, "fishing_rod", "dogs_rod", "handheld"),
     (3004, "armor_stand", "chunk_rod", "handheld"),
     (3005, "fishing_rod", "stasis_rod", "handheld"),
+
+    # --- Horror SMP Cursed Relics (CMD 4001-4006) ---
+    (4001, "soul_lantern", "cursed_lantern", "generated"),
+    (4002, "netherite_sword", "bloodletter_blade", "handheld"),
+    (4003, "totem_of_undying", "phantom_totem", "generated"),
+    (4004, "carved_pumpkin", "nightmare_crown", "generated"),
+    (4005, "amethyst_shard", "sanity_elixir", "generated"),
+    (4006, "echo_shard", "void_whispers_tome", "generated"),
 ]
+
+EXTRA_VARIANT_MODELS: list[tuple[str, str]] = [
+    ("stormcaller_bow_pulling_0", "generated"),
+    ("stormcaller_bow_pulling_1", "generated"),
+    ("stormcaller_bow_pulling_2", "generated"),
+    ("nuke_rod_cast", "handheld"),
+    ("stab_rod_cast", "handheld"),
+    ("dogs_rod_cast", "handheld"),
+    ("stasis_rod_cast", "handheld"),
+]
+
+
+def _ctx_split(model_id: str) -> dict:
+    return {
+        "type": "minecraft:select",
+        "property": "minecraft:display_context",
+        "cases": [
+            {
+                "when": ["gui"],
+                "model": {
+                    "type": "minecraft:model",
+                    "model": f"cybercraft:item/{model_id}",
+                },
+            }
+        ],
+        "fallback": {
+            "type": "minecraft:model",
+            "model": f"cybercraft:item/{model_id}_3d",
+        },
+    }
+
+
+def custom_item_model(base_item: str, model_id: str) -> dict:
+    if base_item == "bow" and model_id == "stormcaller_bow":
+        return {
+            "type": "minecraft:condition",
+            "property": "minecraft:using_item",
+            "on_false": _ctx_split("stormcaller_bow"),
+            "on_true": {
+                "type": "minecraft:range_dispatch",
+                "property": "minecraft:use_duration",
+                "scale": 0.05,
+                "fallback": _ctx_split("stormcaller_bow_pulling_0"),
+                "entries": [
+                    {"threshold": 0.65, "model": _ctx_split("stormcaller_bow_pulling_1")},
+                    {"threshold": 0.90, "model": _ctx_split("stormcaller_bow_pulling_2")},
+                ],
+            },
+        }
+    if base_item == "fishing_rod" and f"{model_id}_cast" in rp_art.ITEM_DRAWERS:
+        return {
+            "type": "minecraft:condition",
+            "property": "minecraft:fishing_rod/cast",
+            "on_false": _ctx_split(model_id),
+            "on_true": _ctx_split(f"{model_id}_cast"),
+        }
+    return _ctx_split(model_id)
 
 
 def vanilla_fallback(base_item: str) -> dict:
@@ -204,9 +269,10 @@ def main() -> int:
         (tex_dir / f"{mat_id}.png.mcmeta").write_text(json.dumps(anim_meta, indent=2) + "\n", encoding="utf-8")
         available_textures.add(mat_id)
 
-    # 3. Render 36 animated 32x32 sprites + 2D GUI models + true 3D `_3d` models
+    # 3. Render animated 32x32 sprites + 2D GUI models + true 3D `_3d` models
     by_base: dict[str, list[tuple[int, str, str]]] = {}
-    for cmd, base_item, model_id, gui_parent in CUSTOM_ITEMS:
+    all_render_specs: list[tuple[str, str]] = [(m, gp) for _, _, m, gp in CUSTOM_ITEMS] + EXTRA_VARIANT_MODELS
+    for model_id, gui_parent in all_render_specs:
         png_bytes, anim_meta = rp_art.build_item_png(model_id)
         (tex_dir / f"{model_id}.png").write_bytes(png_bytes)
         (tex_dir / f"{model_id}.png.mcmeta").write_text(json.dumps(anim_meta, indent=2) + "\n", encoding="utf-8")
@@ -224,6 +290,7 @@ def main() -> int:
         validate_3d_model(model_id, model_3d, available_textures)
         (mod_dir / f"{model_id}_3d.json").write_text(json.dumps(model_3d, indent=2) + "\n", encoding="utf-8")
 
+    for cmd, base_item, model_id, gui_parent in CUSTOM_ITEMS:
         by_base.setdefault(base_item, []).append((cmd, model_id, gui_parent))
 
     # 4. Emit 1.21.4+ `assets/minecraft/items/<base>.json` with `display_context` 2D-GUI / 3D-World split
@@ -234,23 +301,7 @@ def main() -> int:
         for idx, (cmd, model_id, _) in enumerate(variants_sorted):
             entries.append({
                 "threshold": cmd,
-                "model": {
-                    "type": "minecraft:select",
-                    "property": "minecraft:display_context",
-                    "cases": [
-                        {
-                            "when": ["gui"],
-                            "model": {
-                                "type": "minecraft:model",
-                                "model": f"cybercraft:item/{model_id}",
-                            },
-                        }
-                    ],
-                    "fallback": {
-                        "type": "minecraft:model",
-                        "model": f"cybercraft:item/{model_id}_3d",
-                    },
-                },
+                "model": custom_item_model(base_item, model_id),
             })
             overrides.append({
                 "predicate": {"custom_model_data": cmd},

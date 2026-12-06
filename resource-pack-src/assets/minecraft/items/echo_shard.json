@@ -36,6 +36,35 @@
           "type": "minecraft:model",
           "model": "minecraft:item/echo_shard"
         }
+      },
+      {
+        "threshold": 4006,
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/void_whispers_tome"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/void_whispers_tome_3d"
+          }
+        }
+      },
+      {
+        "threshold": 4007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/echo_shard"
+        }
       }
     ]
   }

@@ -76,7 +76,7 @@ public final class ElementalSmpPlugin extends JavaPlugin {
         this.elementListener = new ElementListener(this);
 
         ElementCommand executor = new ElementCommand(this);
-        for (String cmdName : new String[]{"element", "cast"}) {
+        for (String cmdName : new String[]{"element", "ecast"}) {
             PluginCommand cmd = getCommand(cmdName);
             if (cmd != null) {
                 cmd.setExecutor(executor);
@@ -122,6 +122,9 @@ public final class ElementalSmpPlugin extends JavaPlugin {
             if (abilityService != null) {
                 abilityService.clearPassives(player);
             }
+        }
+        if (abilityService != null) {
+            abilityService.cleanupAllTempDisplays();
         }
         if (bossManager != null) {
             bossManager.clearBar();

@@ -763,6 +763,131 @@ def draw_stasis_rod(c: Canvas, f: int) -> None:
     c.outline(hex_rgba("#070d2e"))
 
 
+# ===========================================================================
+# 4B. BOW PULLING STATES & ORBITAL ROD CAST STATES (Dynamic 1.21.4+ Variants)
+# ===========================================================================
+def _draw_bow_stage(c: Canvas, f: int, pull: int) -> None:
+    # pull 0=light, 1=mid, 2=full charged storm bow
+    sx = 15 + pull * 2  # string pull x
+    ax = 14 - pull * 2  # arrow nock x
+    c.bezier((21, 3), (6, 8), (6, 16), hex_rgba("#ffdf47"), hex_rgba("#2a75d6"), 1.7, 1.5)
+    c.bezier((6, 16), (6, 24), (21, 29), hex_rgba("#2a75d6"), hex_rgba("#ffdf47"), 1.5, 1.7)
+    c.disc(7.5, 16.0, 2.6, hex_rgba("#ffffff"), hex_rgba("#38e3ff"))
+    c.line(21, 4, sx, 16, hex_rgba("#a8faff"), 0.6)
+    c.line(sx, 16, 21, 28, hex_rgba("#a8faff"), 0.6)
+    c.line(ax, 16, 28 - pull, 16, hex_rgba("#ffe45c"), 0.95)
+    c.diamond(28 - pull, 16, 2.8 + pull * 0.4, 2.1 + pull * 0.3, hex_rgba("#ffffff"),
+              hex_rgba("#ffea61") if pull == 2 else hex_rgba("#38e3ff"))
+    if pull >= 1 or f % 2 == 0:
+        c.lightning([(24, 11), (26, 14), (29, 13)], hex_rgba("#ffffff"), hex_rgba("#42e9ff"), 0.65)
+    if pull == 2:
+        c.star(27, 16, 4.5, 2.2, hex_rgba("#ffffff"), hex_rgba("#ffe45c"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#0b1838"))
+
+
+def _draw_cast_rod_overlay(c: Canvas, base_fn: Callable[[Canvas, int], None], f: int, glow_c: RGBA) -> None:
+    base_fn(c, f)
+    # Glowing retracted plasma tether trail along tip
+    c.bezier((24, 8), (27, 14), (25, 24), glow_c, hex_rgba("#ffffff"), 0.7, 0.4)
+
+
+# ===========================================================================
+# 4C. HORROR SMP — 6 Cursed Relics (CMD 4001-4006, 32x32 8-Frame Animated)
+# ===========================================================================
+def draw_cursed_lantern(c: Canvas, f: int) -> None:
+    # Dark-Iron Spectral Cage Lantern with pulsing Soul/Blood flame
+    c.ring(16, 5, 2.2, 3.6, hex_rgba("#6e788a"), tilt=1.0)
+    c.rect(10, 8, 22, 10, hex_rgba("#2b2e3b"))
+    c.rect(10, 25, 22, 27, hex_rgba("#2b2e3b"))
+    c.rect(10, 10, 11, 25, hex_rgba("#3c4052"))
+    c.rect(21, 10, 22, 25, hex_rgba("#3c4052"))
+    # Pulsing ectoplasmic cyan / nightmare crimson core
+    pulse = 0.5 + 0.5 * math.sin(f * math.pi / 4.0)
+    flame = lerp_rgba(hex_rgba("#1cd6ff"), hex_rgba("#ff2659"), pulse * 0.6)
+    c.rect(12, 11, 20, 24, hex_rgba("#0c1824"))
+    c.disc(16, 18.5, 4.2, hex_rgba("#ffffff"), flame)
+    c.diamond(16, 15, 2.8, 4.2, hex_rgba("#ffffff"), hex_rgba("#4ef2ff"))
+    c.put(8, 12 + (f % 4), hex_rgba("#4ef2ff"))
+    c.put(24, 21 - (f % 4), hex_rgba("#ff4d79"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#090b12"))
+
+
+def draw_bloodletter_blade(c: Canvas, f: int) -> None:
+    # Serrated Abyssal Crimson Greatsword
+    c.disc(5, 27, 2.1, hex_rgba("#ff3352"), hex_rgba("#470614"))
+    c.line(5, 27, 11, 21, hex_rgba("#301018"), 1.6)
+    c.line(8, 14, 18, 24, hex_rgba("#b8954d"), 1.7)
+    c.disc(13, 19, 2.2, hex_rgba("#ffffff"), hex_rgba("#ff1c42"))
+    # Broad crimson-obsidian serrated blade
+    c.line(13, 19, 28, 4, hex_rgba("#520819"), 2.8)
+    c.line(14, 18, 28, 4, hex_rgba("#c9143b"), 1.6)
+    pulse = hex_rgba("#ff9eb2") if (f % 4 < 2) else hex_rgba("#ff2952")
+    c.line(14, 18, 26, 6, pulse, 0.75)
+    c.put(22, 16 + (f % 3), hex_rgba("#ff2449"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#1f0208"))
+
+
+def draw_phantom_totem(c: Canvas, f: int) -> None:
+    # Spectral Bone-Gold Wraith Idol with crimson glowing eyes
+    c.bezier((11, 14), (4, 11), (3, 18), hex_rgba("#e8d399"), hex_rgba("#6e5324"), 1.9, 1.0)
+    c.bezier((21, 14), (28, 11), (29, 18), hex_rgba("#e8d399"), hex_rgba("#6e5324"), 1.9, 1.0)
+    c.disc(16, 12, 5.2, hex_rgba("#fff0c7"), hex_rgba("#8c6b32"))
+    c.rect(12, 16, 20, 27, hex_rgba("#d9be79"))
+    c.rect(13, 18, 19, 25, hex_rgba("#4d0d2e"))
+    eye = hex_rgba("#ff1e4d") if f % 2 == 0 else hex_rgba("#4ef2ff")
+    c.put(14, 11, eye)
+    c.put(18, 11, eye)
+    c.diamond(16, 21, 2.6, 3.0, hex_rgba("#ffffff"), hex_rgba("#bd42ff"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#1c1104"))
+
+
+def draw_nightmare_crown(c: Canvas, f: int) -> None:
+    # Spiked Abyssal Warden Helmet Mask
+    c.disc(16, 17, 8.8, hex_rgba("#2c1836"), hex_rgba("#12071a"))
+    # Horns & Crown Spikes
+    c.bezier((9, 11), (5, 5), (9, 2), hex_rgba("#7a1b38"), hex_rgba("#ff2e63"), 1.8, 0.7)
+    c.bezier((23, 11), (27, 5), (23, 2), hex_rgba("#7a1b38"), hex_rgba("#ff2e63"), 1.8, 0.7)
+    c.diamond(16, 7, 2.4, 4.2, hex_rgba("#ffd266"), hex_rgba("#ff2659"))
+    # Glowing horror visor eyes
+    visor = hex_rgba("#ff3366") if (f % 4 < 2) else hex_rgba("#ff99b8")
+    c.line(11, 16, 14, 17, visor, 0.9)
+    c.line(21, 16, 18, 17, visor, 0.9)
+    c.line(12, 22, 20, 22, hex_rgba("#9c7aa8"), 0.8)
+    c.shade_bevel()
+    c.outline(hex_rgba("#09020d"))
+
+
+def draw_sanity_elixir(c: Canvas, f: int) -> None:
+    # Luminous Cyan-Emerald Apothecary Elixir Vial
+    c.rect(13, 4, 19, 7, hex_rgba("#b57e3b"))
+    c.rect(14, 7, 18, 10, hex_rgba("#d9f6ff"))
+    c.disc(16, 19, 7.6, hex_rgba("#b0efff"), hex_rgba("#2f5878"))
+    swirl = lerp_rgba(hex_rgba("#00f7ff"), hex_rgba("#4dff9e"), 0.5 + 0.5 * math.sin(f * math.pi / 4.0))
+    c.disc(16, 20, 5.8, hex_rgba("#ffffff"), swirl)
+    c.star(15, 19, 3.0, 1.5, hex_rgba("#ffffff"), hex_rgba("#78ffff"))
+    c.put(18, 15 - (f % 3), hex_rgba("#ffffff"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#072230"))
+
+
+def draw_void_whispers_tome(c: Canvas, f: int) -> None:
+    # Abyssal Grimoire with Eldritch Eye & Violet Energy
+    c.rect(6, 5, 25, 27, hex_rgba("#2b1045"))
+    c.rect(8, 6, 24, 26, hex_rgba("#47176e"))
+    c.rect(6, 5, 9, 27, hex_rgba("#d4a43b"))
+    c.rect(23, 5, 25, 7, hex_rgba("#ffd85e"))
+    c.rect(23, 25, 25, 27, hex_rgba("#ffd85e"))
+    c.diamond(17, 16, 5.5, 3.8, hex_rgba("#e8b8ff"), hex_rgba("#8e24ff"))
+    c.disc(17, 16, 1.8, hex_rgba("#ff2659") if f % 2 == 0 else hex_rgba("#00f0ff"), hex_rgba("#120224"))
+    c.put(12 + (f % 4), 10, hex_rgba("#00f0ff"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#10021c"))
+
+
 def draw_protagonist_token(c: Canvas, f: int) -> None:
     # Angel-Winged Golden Overdrive Star Emblem
     c.bezier((12, 16), (5, 11), (3, 4), hex_rgba("#fff099"), hex_rgba("#ff5cc8"), 2.0, 0.9)
@@ -828,6 +953,8 @@ MATERIAL_DEFS: dict[str, tuple[str, str, str, str]] = {
     "mat_void": ("#140429", "#5c17ad", "#00f0ff", "void"),
     "mat_crimson": ("#590922", "#d91c4e", "#ff99b8", "magma"),
     "mat_nuke": ("#2b2e3b", "#5c6075", "#ff3b29", "hazard"),
+    "mat_blood": ("#3b0310", "#8f0b29", "#ff385c", "magma"),
+    "mat_ectoplasm": ("#092630", "#197a8c", "#4ef2ff", "water"),
 }
 
 
@@ -861,26 +988,39 @@ ITEM_DRAWERS: dict[str, Callable[[Canvas, int], None]] = {
     "tidal_trident": draw_tidal_trident,
     "tectonic_hammer": draw_tectonic_hammer,
     "stormcaller_bow": draw_stormcaller_bow,
+    "stormcaller_bow_pulling_0": lambda c, f: _draw_bow_stage(c, f, 0),
+    "stormcaller_bow_pulling_1": lambda c, f: _draw_bow_stage(c, f, 1),
+    "stormcaller_bow_pulling_2": lambda c, f: _draw_bow_stage(c, f, 2),
     "abyssal_scythe": draw_abyssal_scythe,
     "nuke_rod": draw_nuke_rod,
+    "nuke_rod_cast": lambda c, f: _draw_cast_rod_overlay(c, draw_nuke_rod, f, hex_rgba("#ff3b29")),
     "stab_rod": draw_stab_rod,
+    "stab_rod_cast": lambda c, f: _draw_cast_rod_overlay(c, draw_stab_rod, f, hex_rgba("#ffe45c")),
     "dogs_rod": draw_dogs_rod,
+    "dogs_rod_cast": lambda c, f: _draw_cast_rod_overlay(c, draw_dogs_rod, f, hex_rgba("#00f7ff")),
     "chunk_rod": draw_chunk_rod,
     "stasis_rod": draw_stasis_rod,
+    "stasis_rod_cast": lambda c, f: _draw_cast_rod_overlay(c, draw_stasis_rod, f, hex_rgba("#e352ff")),
     "protagonist_token": draw_protagonist_token,
+    "cursed_lantern": draw_cursed_lantern,
+    "bloodletter_blade": draw_bloodletter_blade,
+    "phantom_totem": draw_phantom_totem,
+    "nightmare_crown": draw_nightmare_crown,
+    "sanity_elixir": draw_sanity_elixir,
+    "void_whispers_tome": draw_void_whispers_tome,
 }
 
 
 def build_item_png(model_id: str) -> tuple[bytes, dict]:
     fn = ITEM_DRAWERS[model_id]
-    png = render_animated(fn, frames=4)
-    mcmeta = {"animation": {"frametime": 4, "interpolate": False}}
+    png = render_animated(fn, frames=8)
+    mcmeta = {"animation": {"frametime": 2, "interpolate": True}}
     return png, mcmeta
 
 
 def build_material_png(mat_id: str) -> tuple[bytes, dict]:
     base_h, hi_h, vein_h, mode = MATERIAL_DEFS[mat_id]
     base, hi, vein = hex_rgba(base_h), hex_rgba(hi_h), hex_rgba(vein_h)
-    png = render_animated(lambda c, f: _draw_mat_tile(c, f, base, hi, vein, mode), frames=4)
-    mcmeta = {"animation": {"frametime": 4, "interpolate": False}}
+    png = render_animated(lambda c, f: _draw_mat_tile(c, f, base, hi, vein, mode), frames=8)
+    mcmeta = {"animation": {"frametime": 2, "interpolate": True}}
     return png, mcmeta

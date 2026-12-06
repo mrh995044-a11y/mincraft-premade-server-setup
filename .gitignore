@@ -6,12 +6,14 @@
 cybercraft-server/
 /server-*/
 
-# Server binaries
+# Server & build outputs
 *.jar
 *.jar.*
 *.tar.gz
 *.zip
 !server/resource-pack/cybercraft-pack.zip
+target/
+zampto-bundle/
 
 # Runtime state
 logs/

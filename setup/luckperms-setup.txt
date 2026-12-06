@@ -192,12 +192,8 @@ lp group default permission set duels.toggle true
 lp group default permission set duels.top true
 lp group default permission set duels.kits.* true
 
-# --- AuthMe / login ---------------------------------------------------------
-lp group default permission set authme.player.* true
-lp group default permission set authme.register true
-lp group default permission set authme.login true
-lp group default permission set authme.logout true
-lp group default permission set authme.changepassword true
+# --- Direct Seamless Join (AuthMe / Login Walls Removed) ------------------
+# Players enter Cyber-Lobby directly without /register or /login prompts.
 
 # --- TAB --------------------------------------------------------------------
 lp group default permission set tab.togglex true
@@ -223,20 +219,38 @@ lp group default permission set griefprevention.claims true world=elemental_smp_
 lp group default permission set griefprevention.claims true world=god_smp
 lp group default permission set griefprevention.claims true world=god_smp_nether
 lp group default permission set griefprevention.claims true world=god_smp_the_end
+lp group default permission set griefprevention.claims true world=horror_smp
+lp group default permission set griefprevention.claims true world=horror_smp_nether
+lp group default permission set griefprevention.claims true world=horror_smp_the_end
 lp group default permission set griefprevention.claims true world=unstable_smp
 lp group default permission set griefprevention.claims true world=unstable_great_sea
 lp group default permission set griefprevention.claims true world=unstable_farlands
 lp group default permission set griefprevention.claims true world=unstable_underworld
 
-# --- Elemental SMP (CyberElementalSMP) --------------------------------------
+# --- Elemental SMP (CyberElementalSMP + Bending + MagicSpells + ElementalStones) ---
 lp group default permission set elementalsmp.use true
 lp group default permission set elementalsmp.select true
 lp group default permission set elementalsmp.upgrade true
 lp group default permission set elementalsmp.shop true
 lp group default permission set elementalsmp.skill true
+lp group default permission set bending.player true world=elemental_smp
+lp group default permission set bending.player true world=elemental_smp_nether
+lp group default permission set bending.player true world=elemental_smp_the_end
+lp group default permission set magicspells.cast.inferno_nova true world=elemental_smp
+lp group default permission set magicspells.cast.tempest_dash true world=elemental_smp
+lp group default permission set magicspells.cast.frost_prison true world=elemental_smp
+lp group default permission set magicspells.cast.shadow_step true world=elemental_smp
+lp group default permission set magicspells.grant.inferno_nova true world=elemental_smp
+lp group default permission set magicspells.grant.tempest_dash true world=elemental_smp
+lp group default permission set magicspells.grant.frost_prison true world=elemental_smp
+lp group default permission set magicspells.grant.shadow_step true world=elemental_smp
+lp group default permission set elementalstones.use true world=elemental_smp
+lp group default permission set elementalstones.use true world=elemental_smp_nether
+lp group default permission set elementalstones.use true world=elemental_smp_the_end
 
-# --- God SMP & Unstable SMP -------------------------------------------------
+# --- God SMP, Horror SMP & Unstable SMP -------------------------------------
 lp group default permission set godsmp.use true
+lp group default permission set horrorsmp.use true
 lp group default permission set unstablesmp.use true
 
 # --- World-context example 3: 1.21 PvP kits ONLY in their arena worlds -----
@@ -384,7 +398,6 @@ lp group admin permission set chunky.* true
 lp group admin permission set spark.* true
 lp group admin permission set viaversion.* true
 lp group admin permission set tab.* true
-lp group admin permission set authme.admin true
 lp group admin permission set bw.* true
 lp group admin permission set rsw.* true
 lp group admin permission set duels.* true
@@ -392,6 +405,11 @@ lp group admin permission set jobs.admin.* true
 lp group admin permission set crazyauctions.* true
 lp group admin permission set quickshop.admin true
 lp group admin permission set elementalsmp.* true
+lp group admin permission set godsmp.* true
+lp group admin permission set horrorsmp.* true
+lp group admin permission set unstablesmp.* true
+lp group admin permission set bending.* true
+lp group admin permission set magicspells.* true
 
 
 # ============================================================================

@@ -895,3 +895,42 @@ world-settings:
         blocks:
             leaves:
                 instant-decay: true
+
+    # =======================================================================
+    #  HORROR SMP WORLDS
+    # =======================================================================
+    horror_smp:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: true
+                raid-patrols: false
+                village-cats: false
+                village-sieges: true
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    horror_smp_nether:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true
+
+    horror_smp_the_end:
+        gameplay-mechanics:
+            mob-spawning:
+                phantoms: false
+                raid-patrols: false
+                village-cats: false
+                village-sieges: false
+                wandering-traders: false
+        blocks:
+            leaves:
+                instant-decay: true

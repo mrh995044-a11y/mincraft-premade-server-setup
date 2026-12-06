@@ -52,6 +52,9 @@ public final class BootstrapRunner {
             new WorldSpec("god_smp", World.Environment.NORMAL, false, null),
             new WorldSpec("god_smp_nether", World.Environment.NETHER, false, null),
             new WorldSpec("god_smp_the_end", World.Environment.THE_END, false, null),
+            new WorldSpec("horror_smp", World.Environment.NORMAL, false, null),
+            new WorldSpec("horror_smp_nether", World.Environment.NETHER, false, null),
+            new WorldSpec("horror_smp_the_end", World.Environment.THE_END, false, null),
             new WorldSpec("unstable_smp", World.Environment.NORMAL, false, "CyberUnstableSMP:shattered"),
             new WorldSpec("unstable_great_sea", World.Environment.NORMAL, false, "CyberUnstableSMP:great_sea"),
             new WorldSpec("unstable_farlands", World.Environment.NORMAL, false, "CyberUnstableSMP:farlands"),
@@ -186,6 +189,19 @@ public final class BootstrapRunner {
                     "mv modify god_smp_the_end set pvp true",
                     "mv modify god_smp_the_end set gamemode survival",
 
+                    "mv entity-spawn-config modify horror_smp animal set spawn true",
+                    "mv entity-spawn-config modify horror_smp monster set spawn true",
+                    "mv modify horror_smp set pvp true",
+                    "mv modify horror_smp set gamemode survival",
+                    "mv modify horror_smp set hunger true",
+                    "mv modify horror_smp set difficulty hard",
+                    "mv modify horror_smp_nether set pvp true",
+                    "mv modify horror_smp_nether set gamemode survival",
+                    "mv modify horror_smp_nether set difficulty hard",
+                    "mv modify horror_smp_the_end set pvp true",
+                    "mv modify horror_smp_the_end set gamemode survival",
+                    "mv modify horror_smp_the_end set difficulty hard",
+
                     "mv modify unstable_smp set pvp true",
                     "mv modify unstable_smp set gamemode survival",
                     "mv modify unstable_smp set hunger true",
@@ -254,6 +270,9 @@ public final class BootstrapRunner {
         setBorder("god_smp", 10000);
         setBorder("god_smp_nether", 3000);
         setBorder("god_smp_the_end", 3000);
+        setBorder("horror_smp", 10000);
+        setBorder("horror_smp_nether", 3000);
+        setBorder("horror_smp_the_end", 3000);
         setBorder("unstable_smp", 8000);
         setBorder("unstable_great_sea", 8000);
         setBorder("unstable_farlands", 8000);
@@ -315,6 +334,16 @@ public final class BootstrapRunner {
                         "mv setspawn unstable_smp:0.5,200.0,-7.5,0,0 --unsafe");
             }
             plugin.getLogger().info("[2/6] Built Unstable SMP Shattered Citadel & 3 Realm Portals at Y=200.");
+        }
+        World horrorSmp = Bukkit.getWorld("horror_smp");
+        if (horrorSmp != null) {
+            arenaBuilder.buildHorrorSanctumSpawn(horrorSmp, 200);
+            setSpawn("horror_smp", 0, 200, -10, 0.0f, 0.0f);
+            if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        "mv setspawn horror_smp:0.5,200.0,-10.5,0,0 --unsafe");
+            }
+            plugin.getLogger().info("[2/6] Built Horror SMP Cursed Sanctum at Y=200.");
         }
 
         // Build Biophilic-Cyberpunk Lobby + 1.21 PvP Arenas + BedWars/SkyWars Multi-Island Arenas
@@ -416,6 +445,10 @@ public final class BootstrapRunner {
 
                     "npc create &c&lUNSTABLE SMP --type PLAYER --at 16.5:65:-5.5:world:0:0",
                     "npc command add -l -r -p cyberwarp unstable_smp",
+                    "npc lookclose --range 4",
+
+                    "npc create &4&lHORROR SMP --type PLAYER --at -18.5:65:-8.5:world:0:0",
+                    "npc command add -l -r -p cyberwarp horror_smp",
                     "npc lookclose --range 4"
             ));
 
@@ -433,6 +466,11 @@ public final class BootstrapRunner {
             if (Bukkit.getWorld("unstable_smp") != null) {
                 npcCmds.add("npc create &c&lORBITAL &e&lARMORY --type PLAYER --at 3.5:200.0:-7.5:unstable_smp:135:0");
                 npcCmds.add("npc command add -l -r -p unstable");
+                npcCmds.add("npc lookclose --range 4");
+            }
+            if (Bukkit.getWorld("horror_smp") != null) {
+                npcCmds.add("npc create &4&lCURSED &c&lORACLE --type PLAYER --at 3.5:200.0:-9.5:horror_smp:135:0");
+                npcCmds.add("npc command add -l -r -p horror");
                 npcCmds.add("npc lookclose --range 4");
             }
 
@@ -453,20 +491,21 @@ public final class BootstrapRunner {
         setBorder("world", 1500);
         setBorder("elemental_smp", 10000);
         setBorder("god_smp", 10000);
+        setBorder("horror_smp", 10000);
         setBorder("unstable_smp", 8000);
         ensureMvInventoryGroups();
         duelsSeeder.seedAndReload();
         patchLegacyCitizensSaves();
 
-        if (plugin.getStateConfig().getInt("lobbyVersion", 0) < 3) {
+        if (plugin.getStateConfig().getInt("lobbyVersion", 0) < 4) {
             World lobby = Bukkit.getWorld("world");
             if (lobby != null) {
                 arenaBuilder.executeBlockOpsAsyncTicked(
                         arenaBuilder.buildGrandLobbyExpansionOps(lobby.getName()),
                         () -> arenaBuilder.spawnLobbyHolograms(lobby));
-                plugin.getStateConfig().set("lobbyVersion", 3);
+                plugin.getStateConfig().set("lobbyVersion", 4);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Expanded Cyber-Lobby to 150x150 Grand Cyber-City (v3 with Launch Pads & Obelisks).");
+                plugin.getLogger().info("[Maintenance] Upgraded Cyber-Lobby to v4 (150x150 Cyber-City + Horror SMP Portal).");
             }
         }
 
@@ -514,6 +553,21 @@ public final class BootstrapRunner {
                 plugin.getLogger().info("[Maintenance] Built Unstable SMP Shattered Citadel v2 at Y=200.");
             }
         }
+
+        if (plugin.getStateConfig().getInt("horrorSmpVersion", 0) < 1) {
+            World horror = Bukkit.getWorld("horror_smp");
+            if (horror != null) {
+                arenaBuilder.buildHorrorSanctumSpawn(horror, 200);
+                setSpawn("horror_smp", 0, 200, -10, 0.0f, 0.0f);
+                if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                            "mv setspawn horror_smp:0.5,200.0,-10.5,0,0 --unsafe");
+                }
+                plugin.getStateConfig().set("horrorSmpVersion", 1);
+                plugin.saveStateConfig();
+                plugin.getLogger().info("[Maintenance] Built Horror SMP Cursed Sanctum v1 at Y=200.");
+            }
+        }
     }
 
     private void ensureMvInventoryGroups() {
@@ -532,6 +586,7 @@ public final class BootstrapRunner {
                 new String[]{"survival", "cyber_survival,cyber_survival_nether,cyber_survival_the_end"},
                 new String[]{"elemental_smp", "elemental_smp,elemental_smp_nether,elemental_smp_the_end"},
                 new String[]{"god_smp", "god_smp,god_smp_nether,god_smp_the_end"},
+                new String[]{"horror_smp", "horror_smp,horror_smp_nether,horror_smp_the_end"},
                 new String[]{"unstable_smp", "unstable_smp,unstable_great_sea,unstable_farlands,unstable_underworld"},
                 new String[]{"mace_ffa", "pvp_mace"},
                 new String[]{"spear_ffa", "pvp_spear"},
@@ -625,7 +680,7 @@ public final class BootstrapRunner {
         plugin.markCompleted();
         plugin.getLogger().info("========================================================");
         plugin.getLogger().info(" [6/6] CyberCraft automatic setup COMPLETE!");
-        plugin.getLogger().info(" Lobby, 20 worlds, PvP arenas, SMP realms, Duels,");
+        plugin.getLogger().info(" Lobby, " + (1 + EXTRA_WORLDS.size()) + " worlds, PvP arenas, Horror & Elemental SMPs,");
         plugin.getLogger().info(" LuckPerms, MV-Inventories, WorldGuard, and NPCs are live.");
         plugin.getLogger().info("========================================================");
     }
@@ -690,6 +745,7 @@ public final class BootstrapRunner {
         for (String survName : List.of("cyber_survival", "cyber_survival_nether", "cyber_survival_the_end",
                 "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
                 "god_smp", "god_smp_nether", "god_smp_the_end",
+                "horror_smp", "horror_smp_nether", "horror_smp_the_end",
                 "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld")) {
             World w = Bukkit.getWorld(survName);
             if (w == null) continue;
@@ -699,6 +755,10 @@ public final class BootstrapRunner {
             w.setGameRule(GameRules.FIRE_DAMAGE, true);
             w.setGameRule(GameRules.DROWNING_DAMAGE, true);
             w.setGameRule(GameRules.FREEZE_DAMAGE, true);
+            if ("horror_smp".equals(survName)) {
+                w.setDifficulty(org.bukkit.Difficulty.HARD);
+                w.setTime(15000L);
+            }
         }
 
         for (String arenaName : List.of("bedwars_arena1", "skywars_arena1", "duels_arena1",

@@ -526,7 +526,10 @@ public final class ElementListener implements Listener {
     private void handleCustomItemUse(Player player, ItemStack stack, String id) {
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         switch (id) {
-            case ItemManager.ID_REROLL -> plugin.getElementGui().openSelectGui(player, true);
+            case ItemManager.ID_REROLL -> {
+                plugin.getAbilityService().spawnScrollRitualVfx(player.getLocation());
+                plugin.getElementGui().openSelectGui(player, true);
+            }
             case ItemManager.ID_CORE_FRAGMENT -> {
                 if (data.getLevel() >= 3) {
                     plugin.sendPrefixed(player, "&eYour Element is already &dTier 3 Max (3 Cores)&e!");
@@ -877,10 +880,19 @@ public final class ElementListener implements Listener {
                 victimData.setLevel(oldTier - 1);
                 plugin.sendPrefixed(victim, "&cYou lost 1 Elemental Core (now &eTier " + victimData.getLevel() + "&c).");
             }
+            if (victimData.getAscensionPower() > 0) {
+                victimData.addAscensionPower(-1);
+                plugin.sendPrefixed(victim, "&cAscension Power dropped to &d⚡ " + victimData.getAscensionPower() + "&c/5.");
+            }
 
             long guardSecs = plugin.getConfig().getLong("death.anti-farm-cooldown-seconds", 60L);
             boolean rewardAllowed = plugin.getCooldownManager()
                     .canGrantKillReward(killer.getUniqueId(), victim.getUniqueId(), guardSecs);
+            if (rewardAllowed && killerData.getAscensionPower() < 5) {
+                killerData.addAscensionPower(1);
+                plugin.sendPrefixed(killer, "&d⚡ &lASCENSION POWER UP! &fPower &d" + killerData.getAscensionPower() + "&f/5"
+                        + (killerData.getAscensionPower() == 3 ? " &a— Unlocked &e/element fusion &aPhase 2!" : ""));
+            }
 
             if (killerData.getElement() == Element.SHADOW && rewardAllowed) {
                 plugin.getAbilityService().heal(killer, 6.0);

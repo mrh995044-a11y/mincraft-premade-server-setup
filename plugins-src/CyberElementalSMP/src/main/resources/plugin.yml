@@ -4,17 +4,18 @@ main: gg.cybercraft.elementalsmp.ElementalSmpPlugin
 api-version: '1.21'
 authors: [CyberCraft]
 description: RedishSMP-inspired Elemental SMP plugin (Fire, Water, Earth, Air + 1-of-1 Mythic Shadow/Void, Elemental Cores, Reroll Scrolls, Combat Rules) for Purpur 1.21.11
-softdepend: [Vault, Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core]
+softdepend: [Vault, Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core, MagicSpells, Bending, ElementalStones]
 
 commands:
   element:
-    description: Open Elemental SMP hub, upgrades, recipes, RTP, grace period, clans, or admin tools
-    usage: /element [rtp|upgrade|shop|recipes|quests|grace|guide|clan|event|cast <1-3>|unlock|reroll|give|reload]
+    description: Open Elemental SMP hub, upgrades, recipes, RTP, grace period, clans, fusion, or admin tools
+    usage: /element [rtp|upgrade|shop|forge|recipes|quests|grace|guide|clan|fusion|event|cast <1-3|fusion>|unlock|reroll|give|reload]
     aliases: [el, elements, elementalsmp]
     permission: elementalsmp.use
-  cast:
-    description: Cast Elemental Ability Tier 1, 2, or 3 directly
-    usage: /cast <1|2|3>
+  ecast:
+    description: Cast Elemental Ability Tier 1, 2, 3, or Ascension Fusion directly
+    usage: /ecast <1|2|3|fusion>
+    aliases: [elcast, elementcast]
     permission: elementalsmp.use
 
 permissions:

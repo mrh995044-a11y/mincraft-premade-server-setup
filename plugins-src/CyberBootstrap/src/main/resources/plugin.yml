@@ -21,6 +21,12 @@ softdepend:
   - CyberElementalSMP
   - CyberGodSMP
   - CyberUnstableSMP
+  - CyberHorrorSMP
+  - MagicSpells
+  - Bending
+  - ElementalStones
+  - MysticHorror
+  - Noctyss
 
 commands:
   cyberbootstrap:

@@ -725,3 +725,55 @@ world-settings:
             flying-monsters: 24
             tick-inactive-villagers: false
             ignore-spectators: true
+
+    # =======================================================================
+    #  HORROR SMP WORLDS (SCARY / Noctyss / MysticHorror / CyberHorrorSMP)
+    # =======================================================================
+    horror_smp:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 5
+        merge-radius:
+            item: 3.0
+            exp: 6.0
+        item-despawn-rate: 3000
+        entity-activation-range:
+            animals: 16
+            monsters: 32
+            raiders: 32
+            misc: 8
+            water: 8
+            villagers: 16
+            flying-monsters: 32
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    horror_smp_nether:
+        view-distance: 6
+        simulation-distance: 4
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 24
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 24
+            tick-inactive-villagers: false
+            ignore-spectators: true
+
+    horror_smp_the_end:
+        view-distance: 6
+        simulation-distance: 3
+        mob-spawn-range: 4
+        entity-activation-range:
+            animals: 8
+            monsters: 16
+            raiders: 16
+            misc: 8
+            water: 0
+            villagers: 0
+            flying-monsters: 16
+            tick-inactive-villagers: false
+            ignore-spectators: true

@@ -33,6 +33,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -55,6 +56,17 @@ public final class AbilityService {
     private final NamespacedKey earthHpKey;
     private final Map<UUID, Boolean> damageCheckResults = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> hudBars = new ConcurrentHashMap<>();
+    private final Set<UUID> tempDisplays = ConcurrentHashMap.newKeySet();
+
+    public void cleanupAllTempDisplays() {
+        for (UUID id : tempDisplays) {
+            Entity entity = Bukkit.getEntity(id);
+            if (entity != null && entity.isValid()) {
+                entity.remove();
+            }
+        }
+        tempDisplays.clear();
+    }
 
     public AbilityService(ElementalSmpPlugin plugin, CooldownManager cooldowns, TemporaryBlockManager tempBlocks) {
         this.plugin = plugin;
@@ -156,10 +168,11 @@ public final class AbilityService {
 
     private double applyOffensiveModifier(Player caster, double amount) {
         PlayerData data = plugin.getDataManager().getOrCreate(caster.getUniqueId());
+        double scaled = amount * (1.0 + data.getAscensionPower() * 0.04);
         if (data.getElement() == Element.AIR && caster.getLocation().getY() < 16.0) {
-            return amount * 0.90;
+            return scaled * 0.90;
         }
-        return amount;
+        return scaled;
     }
 
     public boolean hasTalisman(Player player) {
@@ -192,6 +205,7 @@ public final class AbilityService {
             case 3 -> 12.0;
             default -> 8.0;
         };
+        base *= (1.0 + data.getAscensionPower() * 0.10);
         if (hasTalisman(player)) {
             base *= 1.15;
         }
@@ -213,7 +227,7 @@ public final class AbilityService {
 
         StringBuilder sb = new StringBuilder();
         sb.append(element.getColoredName())
-                .append(" &8[&eTier ").append(data.getLevel()).append("/3 Cores&8] ");
+                .append(" &8[&eT").append(data.getLevel()).append(" &d⚡P").append(data.getAscensionPower()).append("&8] ");
 
         if (element == Element.SHADOW) {
             appendSlotStatus(sb, player, data, 1);
@@ -229,6 +243,10 @@ public final class AbilityService {
         appendSlotStatus(sb, player, data, 2);
         sb.append(" &8| ");
         appendSlotStatus(sb, player, data, 3);
+        if (data.isPhaseTwoAwakened()) {
+            long fusMs = cooldowns.getRemainingMillis(player.getUniqueId(), 4);
+            sb.append(" &8| ").append(fusMs <= 0L ? "&d[Fusion:Ready]" : "&e[Fus:" + String.format("%.0fs", fusMs / 1000.0) + "]");
+        }
 
         long silenceMs = cooldowns.getSilenceRemainingMillis(player.getUniqueId());
         if (silenceMs > 0L) {
@@ -265,8 +283,9 @@ public final class AbilityService {
         };
         player.getWorld().spawnParticle(aura, player.getLocation().add(0, 0.35, 0), 3, 0.35, 0.25, 0.35, 0.01);
         String barTitle = element.getColoredName()
-                + " &8[&eTier " + data.getLevel() + " Core&8] &8• &b✦ " + (int) Math.floor(current) + "&7/&b" + (int) maxMana
-                + " &8• &7RMB: T2 &8| &7Shift+RMB: T3";
+                + " &8[&eT" + data.getLevel() + " &d⚡P" + data.getAscensionPower() + "&8] &8• &b✦ "
+                + (int) Math.floor(current) + "&7/&b" + (int) maxMana
+                + (data.isPhaseTwoAwakened() ? " &8• &d/element fusion" : " &8• &7RMB: T2 &8| &7Shift+RMB: T3");
         BossBar bar = hudBars.computeIfAbsent(player.getUniqueId(),
                 id -> BossBar.bossBar(plugin.color(barTitle), progress, barColor, BossBar.Overlay.NOTCHED_10));
         bar.name(plugin.color(barTitle));
@@ -489,7 +508,7 @@ public final class AbilityService {
     private boolean castFire(Player player, int slot) {
         double dmg = getSkillDamage(Element.FIRE, slot);
         if (slot == 2) {
-            // Tier 2: Fireball Blast (15s CD)
+            // Tier 2: Fireball Blast + 3D Solar Ring (15s CD)
             Location eye = player.getEyeLocation();
             Vector dir = eye.getDirection().normalize();
             LargeFireball fb = player.launchProjectile(LargeFireball.class, dir.multiply(1.45));
@@ -498,16 +517,18 @@ public final class AbilityService {
             fb.getPersistentDataContainer().set(fireballDamageKey, PersistentDataType.DOUBLE, dmg);
             fb.getPersistentDataContainer().set(fireballRadiusKey, PersistentDataType.DOUBLE, 4.2);
             fb.getPersistentDataContainer().set(fireballCasterKey, PersistentDataType.STRING, player.getUniqueId().toString());
-            player.getWorld().spawnParticle(Particle.FLAME, eye.add(dir.multiply(1.1)), 22, 0.3, 0.3, 0.3, 0.06);
+            player.getWorld().spawnParticle(Particle.FLAME, eye.clone().add(dir.clone().multiply(1.1)), 22, 0.3, 0.3, 0.3, 0.06);
+            spawnTempPillar(eye.clone().add(dir.clone().multiply(1.6)), Material.ORANGE_STAINED_GLASS, 0.65f, 0.65f, 12L);
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.95f);
             plugin.sendPrefixed(player, "&c&lFireball Blast!");
             return true;
         }
-        // Tier 3: Inferno Dash (flame-trail dash)
+        // Tier 3: Inferno Dash (3D Flame Vortex Rings along dash)
         Vector dir = player.getLocation().getDirection().normalize().multiply(1.65);
         dir.setY(Math.max(dir.getY(), 0.28));
         player.setVelocity(dir);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.0f, 0.8f);
+        spawnExpandingRing3D(player.getLocation(), Material.MAGMA_BLOCK, 1.2, 4.5, 6, 18L);
         Set<UUID> hit = new HashSet<>();
         for (int t = 0; t <= 8; t += 2) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -515,6 +536,7 @@ public final class AbilityService {
                 Location c = player.getLocation().add(0, 0.9, 0);
                 c.getWorld().spawnParticle(Particle.FLAME, c, 28, 0.65, 0.5, 0.65, 0.08);
                 c.getWorld().spawnParticle(Particle.LAVA, c, 6, 0.4, 0.3, 0.4, 0.05);
+                spawnTempPillar(c.clone().subtract(0, 0.5, 0), Material.ORANGE_STAINED_GLASS, 0.7f, 1.5f, 14L);
                 for (Entity e : c.getWorld().getNearbyEntities(c, 3.0, 2.5, 3.0)) {
                     if (e instanceof LivingEntity le && hit.add(le.getUniqueId())) {
                         if (damageWithProtectionCheck(le, player, dmg)) {
@@ -531,11 +553,13 @@ public final class AbilityService {
     private boolean castWater(Player player, int slot) {
         double dmg = getSkillDamage(Element.WATER, slot);
         if (slot == 2) {
-            // Tier 2: Tidal Wave (KB enemies + heal allies within 5 blocks, 20s CD)
+            // Tier 2: Tidal Wave (Expanding 3D Prismarine Surge + heal allies, 20s CD)
             Location center = player.getLocation();
             center.getWorld().spawnParticle(Particle.SPLASH, center.clone().add(0, 0.8, 0), 80, 3.5, 0.7, 3.5, 0.25);
             center.getWorld().spawnParticle(Particle.BUBBLE_POP, center.clone().add(0, 0.8, 0), 40, 3.0, 0.6, 3.0, 0.1);
             center.getWorld().playSound(center, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1.1f, 0.85f);
+            spawnExpandingRing3D(center, Material.PRISMARINE_BRICKS, 1.4, 5.2, 10, 22L);
+            spawnExpandingRing3D(center.clone().add(0, 0.8, 0), Material.LIGHT_BLUE_STAINED_GLASS, 1.2, 4.8, 8, 22L);
 
             heal(player, 6.0);
             player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 2.0, 0), 5, 0.4, 0.3, 0.4);
@@ -579,6 +603,12 @@ public final class AbilityService {
             }
         }
         tempBlocks.placeTemporaryBlocks(shell, Material.PACKED_ICE, 60L); // 3 seconds = 60 ticks
+        spawnTempPillar(trapCenter.clone().add(0.5, 3.5, 0.5), Material.SEA_LANTERN, 1.8f, 0.55f, 56L);
+        for (int i = 0; i < 4; i++) {
+            double ang = Math.PI * 0.5 * i;
+            spawnTempPillar(trapCenter.clone().add(0.5 + Math.cos(ang) * 2.5, 0, 0.5 + Math.sin(ang) * 2.5),
+                    Material.BLUE_ICE, 0.65f, 3.8f, 56L);
+        }
         if (target != null && canHarm(target, player)) {
             target.teleport(trapCenter.clone().add(0.5, 0.1, 0.5));
             target.setFreezeTicks(Math.max(target.getFreezeTicks(), 100));
@@ -599,6 +629,11 @@ public final class AbilityService {
             center.getWorld().spawnParticle(Particle.BLOCK, center, 45, 2.5, 0.3, 2.5, Material.STONE.createBlockData());
             center.getWorld().playSound(center, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.2f, 0.6f);
             spawnTempPillar(center.clone().add(0, 0.1, 0), Material.DEEPSLATE_BRICKS, 1.8f, 2.8f, 24L);
+            for (int i = 0; i < 8; i++) {
+                double ang = (Math.PI * 2.0 * i) / 8.0;
+                spawnTempPillar(center.clone().add(Math.cos(ang) * 3.2, 0.0, Math.sin(ang) * 3.2),
+                        Material.BASALT, 0.55f, 2.2f, 26L);
+            }
 
             for (Entity near : center.getWorld().getNearbyEntities(center, 6.0, 3.5, 6.0)) {
                 if (near instanceof LivingEntity target && dealArmorPiercingDamage(target, player, dmg)) {
@@ -611,12 +646,13 @@ public final class AbilityService {
             return true;
         }
 
-        // Tier 3: Bedrock Skin (Resistance II for 6s = 120 ticks, 30s CD)
+        // Tier 3: Bedrock Skin (Resistance II + 3D Orbiting Obsidian Shield Plates for 6s = 120 ticks, 30s CD)
         player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 120, 1, false, true, true));
         player.getWorld().spawnParticle(Particle.BLOCK, player.getLocation().add(0, 1.0, 0), 30, 0.6, 0.9, 0.6,
                 Material.BEDROCK.createBlockData());
+        spawnExpandingRing3D(player.getLocation().add(0, 0.8, 0), Material.OBSIDIAN, 1.5, 1.8, 4, 80L);
         player.getWorld().playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.8f, 0.75f);
-        plugin.sendPrefixed(player, "&a&lBedrock Skin! &7(Resistance II for 6s)");
+        plugin.sendPrefixed(player, "&a&lBedrock Skin! &7(Resistance II + 3D Obsidian Aegis for 6s)");
         return true;
     }
 
@@ -641,6 +677,7 @@ public final class AbilityService {
                 player.setVelocity(vel);
             }
             center.getWorld().spawnParticle(Particle.CLOUD, center.clone().add(0, 1.0, 0), 40, 1.4, 0.7, 1.4, 0.12);
+            spawnExpandingRing3D(center.clone().add(0, 0.7, 0), Material.WHITE_STAINED_GLASS, 1.2, 5.2, 10, 18L);
             center.getWorld().playSound(center, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.1f, 1.1f);
             plugin.sendPrefixed(player, "&f&lWind Gust!");
             return true;
@@ -659,6 +696,7 @@ public final class AbilityService {
         target.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 60, 1));
         target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0));
         target.getWorld().spawnParticle(Particle.CLOUD, target.getLocation().add(0, 1.0, 0), 35, 0.6, 0.9, 0.6, 0.06);
+        spawnExpandingRing3D(target.getLocation().add(0, 1.3, 0), Material.QUARTZ_BLOCK, 1.8, 0.9, 8, 45L);
         target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PHANTOM_BITE, 1.0f, 0.7f);
         plugin.sendPrefixed(player, "&f&lSuffocate! &7(" + target.getName() + " levitated & blinded for 3s)");
         return true;
@@ -687,6 +725,10 @@ public final class AbilityService {
                 }
             }
             impact.getWorld().strikeLightningEffect(impact);
+            spawnBeamDisplay(eye.clone().add(dir.clone().multiply(0.9)), impact.clone().add(0, 0.9, 0),
+                    Material.YELLOW_STAINED_GLASS, 0.24f, 16L);
+            spawnBeamDisplay(eye.clone().add(dir.clone().multiply(0.9)), impact.clone().add(0, 0.9, 0),
+                    Material.SEA_LANTERN, 0.11f, 16L);
             for (Entity near : impact.getWorld().getNearbyEntities(impact, 3.5, 3.5, 3.5)) {
                 if (near instanceof LivingEntity le) damageWithProtectionCheck(le, player, dmg);
             }
@@ -695,10 +737,14 @@ public final class AbilityService {
         }
         Location c = player.getLocation();
         c.getWorld().playSound(c, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.1f, 1.1f);
+        spawnTempPillar(c.clone().add(0, 0.2, 0), Material.YELLOW_STAINED_GLASS, 0.65f, 22.0f, 24L);
+        spawnExpandingRing3D(c.clone().add(0, 0.5, 0), Material.SEA_LANTERN, 1.5, 7.5, 10, 22L);
         int struck = 0;
         for (Entity near : c.getWorld().getNearbyEntities(c, 9.0, 5.0, 9.0)) {
             if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
                 le.getWorld().strikeLightningEffect(le.getLocation());
+                spawnBeamDisplay(c.clone().add(0, 18.0, 0), le.getLocation().add(0, 0.8, 0),
+                        Material.LIGHT_BLUE_STAINED_GLASS, 0.28f, 18L);
                 le.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 80, 0));
                 struck++;
                 if (struck >= 5) break;
@@ -714,6 +760,9 @@ public final class AbilityService {
             Location eye = player.getEyeLocation();
             Vector dir = eye.getDirection().normalize();
             player.playSound(eye, Sound.BLOCK_GLASS_BREAK, 1.0f, 1.4f);
+            Location endPt = eye.clone().add(dir.clone().multiply(18.0));
+            spawnBeamDisplay(eye.clone().add(dir.clone().multiply(1.0)), endPt, Material.BLUE_ICE, 0.24f, 16L);
+            spawnBeamDisplay(eye.clone().add(dir.clone().multiply(1.0)), endPt, Material.WHITE_STAINED_GLASS, 0.36f, 14L);
             for (double d = 1.8; d <= 18.0; d += 1.0) {
                 Location pt = eye.clone().add(dir.clone().multiply(d));
                 pt.getWorld().spawnParticle(Particle.SNOWFLAKE, pt, 10, 0.3, 0.3, 0.3, 0.04);
@@ -731,6 +780,11 @@ public final class AbilityService {
         c.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(0, 1.2, 0), 80, 4.0, 1.5, 4.0, 0.08);
         c.getWorld().playSound(c, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.2f, 0.7f);
         spawnTempPillar(c.clone().add(0, 0.2, 0), Material.BLUE_ICE, 2.2f, 3.6f, 26L);
+        for (int i = 0; i < 6; i++) {
+            double ang = (Math.PI * 2.0 * i) / 6.0;
+            spawnTempPillar(c.clone().add(Math.cos(ang) * 4.2, 0.0, Math.sin(ang) * 4.2),
+                    Material.PACKED_ICE, 0.55f, 3.4f, 32L);
+        }
         for (Entity near : c.getWorld().getNearbyEntities(c, 6.5, 4.0, 6.5)) {
             if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
                 le.setFreezeTicks(180);
@@ -757,6 +811,8 @@ public final class AbilityService {
                 }
             }
             tempBlocks.placeTemporaryBlocks(ring, Material.MOSS_BLOCK, 80L);
+            spawnTempPillar(center.clone().add(0.5, 0, 0.5), Material.OAK_LOG, 0.65f, 2.8f, 32L);
+            spawnExpandingRing3D(center.clone().add(0.5, 1.2, 0.5), Material.FLOWERING_AZALEA_LEAVES, 1.2, 3.6, 8, 30L);
             for (Entity near : center.getWorld().getNearbyEntities(center, 4.0, 3.0, 4.0)) {
                 if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
                     le.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 100, 1));
@@ -772,6 +828,8 @@ public final class AbilityService {
         Location c = player.getLocation();
         c.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, c.clone().add(0, 1.0, 0), 50, 3.0, 1.0, 3.0);
         c.getWorld().playSound(c, Sound.BLOCK_AZALEA_LEAVES_BREAK, 1.2f, 0.9f);
+        spawnExpandingRing3D(c.clone().add(0, 0.8, 0), Material.FLOWERING_AZALEA_LEAVES, 1.3, 5.2, 10, 26L);
+        spawnTempPillar(c.clone().add(0, 0.2, 0), Material.AMETHYST_BLOCK, 0.55f, 3.2f, 24L);
         for (Entity near : c.getWorld().getNearbyEntities(c, 5.5, 3.5, 5.5)) {
             if (near instanceof LivingEntity le && !le.getUniqueId().equals(player.getUniqueId())) {
                 if (le instanceof Player ally && plugin.getClanManager().areAlliedOrSameClan(player.getUniqueId(), ally.getUniqueId())) {
@@ -814,11 +872,12 @@ public final class AbilityService {
             return true;
         }
         if (slot == 2) {
-            // Tier 2: Void Pulse
+            // Tier 2: Void Pulse (3D Spinning Singularity Ring)
             double dmg = getSkillDamage(Element.SHADOW, 2);
             Location c = player.getLocation();
             c.getWorld().spawnParticle(Particle.SQUID_INK, c.clone().add(0, 1.0, 0), 40, 2.5, 0.8, 2.5, 0.08);
             c.getWorld().playSound(c, Sound.ENTITY_WITHER_SHOOT, 0.9f, 0.75f);
+            spawnExpandingRing3D(c.clone().add(0, 0.8, 0), Material.PURPLE_STAINED_GLASS, 1.2, 5.5, 10, 22L);
             for (Entity near : c.getWorld().getNearbyEntities(c, 6.0, 3.5, 6.0)) {
                 if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, dmg)) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0));
@@ -829,11 +888,16 @@ public final class AbilityService {
             plugin.sendPrefixed(player, "&5&lVoid Pulse!");
             return true;
         }
-        // Tier 3: Abyssal Banish
+        // Tier 3: Abyssal Banish (Colossal 3D Void Eclipse Halo + Shadow Pillars)
         double dmg = getSkillDamage(Element.SHADOW, 3);
         Location c = player.getLocation();
         c.getWorld().spawnParticle(Particle.PORTAL, c.clone().add(0, 1.2, 0), 75, 3.2, 1.2, 3.2, 0.25);
         c.getWorld().playSound(c, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.85f, 0.75f);
+        spawnExpandingRing3D(c.clone().add(0, 1.2, 0), Material.CRYING_OBSIDIAN, 1.4, 6.5, 12, 28L);
+        for (int i = 0; i < 4; i++) {
+            double ang = (Math.PI * 0.5) * i;
+            spawnTempPillar(c.clone().add(Math.cos(ang) * 4.5, 0, Math.sin(ang) * 4.5), Material.CRYING_OBSIDIAN, 0.65f, 4.2f, 28L);
+        }
         player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 80, 0, true, false, true));
         for (Entity near : c.getWorld().getNearbyEntities(c, 7.0, 4.0, 7.0)) {
             if (near instanceof LivingEntity target && dealArmorPiercingDamage(target, player, dmg)) {
@@ -920,16 +984,194 @@ public final class AbilityService {
         BlockDisplay bd = w.spawn(loc, BlockDisplay.class, d -> {
             d.setBlock(mat.createBlockData());
             d.setBrightness(new Display.Brightness(15, 15));
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(Math.min(6, (int) lifeTicks / 3));
             d.setTransformation(new Transformation(
                     new Vector3f(-width * 0.5f, 0f, -width * 0.5f),
                     new AxisAngle4f(0.4f, 0f, 1f, 0f),
-                    new Vector3f(width, height, width),
+                    new Vector3f(width, 0.1f, width),
                     new AxisAngle4f()
             ));
         });
+        tempDisplays.add(bd.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!bd.isValid()) return;
+            bd.setInterpolationDelay(0);
+            bd.setInterpolationDuration(Math.min(8, (int) Math.max(2, lifeTicks / 3)));
+            bd.setTransformation(new Transformation(
+                    new Vector3f(-width * 0.5f, 0f, -width * 0.5f),
+                    new AxisAngle4f(0.8f, 0f, 1f, 0f),
+                    new Vector3f(width, height, width),
+                    new AxisAngle4f()
+            ));
+        }, 1L);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (bd.isValid()) bd.remove();
+            tempDisplays.remove(bd.getUniqueId());
         }, lifeTicks);
+    }
+
+    private void spawnBeamDisplay(Location from, Location to, Material mat, float thickness, long lifeTicks) {
+        World w = from.getWorld();
+        if (w == null || to.getWorld() == null || !w.equals(to.getWorld())) return;
+        Vector3f delta = new Vector3f(
+                (float) (to.getX() - from.getX()),
+                (float) (to.getY() - from.getY()),
+                (float) (to.getZ() - from.getZ())
+        );
+        float len = delta.length();
+        if (len < 0.15f) return;
+        Quaternionf rot = new Quaternionf().rotationTo(new Vector3f(0f, 1f, 0f), delta.normalize());
+        BlockDisplay bd = w.spawn(from, BlockDisplay.class, d -> {
+            d.setBlock(mat.createBlockData());
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setTransformation(new Transformation(
+                    new Vector3f(-thickness * 0.5f, 0f, -thickness * 0.5f),
+                    rot,
+                    new Vector3f(thickness, len, thickness),
+                    new AxisAngle4f()
+            ));
+        });
+        tempDisplays.add(bd.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (bd.isValid()) bd.remove();
+            tempDisplays.remove(bd.getUniqueId());
+        }, lifeTicks);
+    }
+
+    private void spawnExpandingRing3D(Location center, Material mat, double startRadius, double endRadius, int count, long lifeTicks) {
+        World w = center.getWorld();
+        if (w == null) return;
+        List<BlockDisplay> nodes = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            double ang = (Math.PI * 2.0 * i) / count;
+            Location spawnLoc = center.clone().add(Math.cos(ang) * startRadius, 0.0, Math.sin(ang) * startRadius);
+            BlockDisplay bd = w.spawn(spawnLoc, BlockDisplay.class, d -> {
+                d.setBlock(mat.createBlockData());
+                d.setBrightness(new Display.Brightness(15, 15));
+                d.setTransformation(new Transformation(
+                        new Vector3f(-0.32f, -0.32f, -0.32f),
+                        new AxisAngle4f((float) ang, 0f, 1f, 0f),
+                        new Vector3f(0.64f, 0.64f, 0.64f),
+                        new AxisAngle4f()
+                ));
+            });
+            tempDisplays.add(bd.getUniqueId());
+            nodes.add(bd);
+        }
+        int steps = Math.max(2, (int) Math.min(8, lifeTicks / 2));
+        for (int s = 1; s <= steps; s++) {
+            final int step = s;
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                double frac = (double) step / steps;
+                double r = startRadius + (endRadius - startRadius) * frac;
+                for (int i = 0; i < nodes.size(); i++) {
+                    BlockDisplay bd = nodes.get(i);
+                    if (!bd.isValid()) continue;
+                    double ang = ((Math.PI * 2.0 * i) / nodes.size()) + frac * Math.PI * 0.65;
+                    Location nextLoc = center.clone().add(Math.cos(ang) * r, 0.15 * Math.sin(frac * Math.PI), Math.sin(ang) * r);
+                    bd.teleport(nextLoc);
+                    bd.setInterpolationDelay(0);
+                    bd.setInterpolationDuration(2);
+                    float scale = (float) (0.72 * (1.0 - 0.35 * frac));
+                    bd.setTransformation(new Transformation(
+                            new Vector3f(-scale * 0.5f, -scale * 0.5f, -scale * 0.5f),
+                            new AxisAngle4f((float) (ang * 2.0), 0f, 1f, 0.4f),
+                            new Vector3f(scale, scale, scale),
+                            new AxisAngle4f()
+                    ));
+                }
+            }, (long) step * 2L);
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            for (BlockDisplay bd : nodes) {
+                if (bd.isValid()) bd.remove();
+                tempDisplays.remove(bd.getUniqueId());
+            }
+        }, lifeTicks + 2L);
+    }
+
+    public void spawnScrollRitualVfx(Location center) {
+        if (center.getWorld() == null) return;
+        spawnExpandingRing3D(center.clone().add(0, 1.1, 0), Material.AMETHYST_BLOCK, 1.0, 2.8, 8, 28L);
+        spawnTempPillar(center.clone().add(0, 0.2, 0), Material.BEACON, 0.45f, 3.0f, 24L);
+        center.getWorld().playSound(center, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.1f, 1.35f);
+        center.getWorld().spawnParticle(Particle.ENCHANT, center.clone().add(0, 1.5, 0), 40, 0.8, 0.8, 0.8, 0.6);
+    }
+
+    public boolean activateFusionUltimate(Player player, PlayerData data) {
+        if (!plugin.isEnabledWorld(player.getWorld())) {
+            plugin.sendPrefixed(player, plugin.getConfig().getString("messages.wrong-world",
+                    "&cElemental powers are only active inside &6Elemental SMP&c!"));
+            return false;
+        }
+        Element element = data.getElement();
+        if (element == null) {
+            plugin.sendPrefixed(player, "&cSelect an Element first!");
+            return false;
+        }
+        if (!data.isPhaseTwoAwakened()) {
+            plugin.sendPrefixed(player, "&dElemental Fusion &cunlocks at &eTier 3 Core &cor &dAscension Power 3+&c!");
+            return false;
+        }
+        long silMs = cooldowns.getSilenceRemainingMillis(player.getUniqueId());
+        if (silMs > 0L) {
+            plugin.sendPrefixed(player, "&5&lSILENCED! &7Cannot cast Fusion for &f" + String.format("%.1fs", silMs / 1000.0));
+            return false;
+        }
+        long cdMs = cooldowns.getRemainingMillis(player.getUniqueId(), 4);
+        if (cdMs > 0L) {
+            plugin.sendPrefixed(player, "&dElemental Fusion &crecharging (&f" + String.format("%.1fs", cdMs / 1000.0) + "&c).");
+            return false;
+        }
+        double cost = 60.0;
+        if (data.getMana() < cost) {
+            plugin.sendPrefixed(player, "&bNot enough Mana for Fusion! Need &f60 &b(have &f" + (int) Math.floor(data.getMana()) + "&b).");
+            return false;
+        }
+        data.setMana(data.getMana() - cost);
+        cooldowns.setCooldownSeconds(player.getUniqueId(), 4, hasTalisman(player) ? 38.0 : 45.0);
+        data.incrementQuestSkillCasts();
+
+        Location c = player.getLocation();
+        Material outerMat = switch (element) {
+            case FIRE -> Material.MAGMA_BLOCK;
+            case WATER -> Material.SEA_LANTERN;
+            case EARTH -> Material.EMERALD_BLOCK;
+            case AIR -> Material.QUARTZ_BLOCK;
+            case LIGHTNING -> Material.GOLD_BLOCK;
+            case ICE -> Material.BLUE_ICE;
+            case NATURE -> Material.FLOWERING_AZALEA_LEAVES;
+            case SHADOW -> Material.CRYING_OBSIDIAN;
+        };
+        spawnExpandingRing3D(c.clone().add(0, 1.0, 0), outerMat, 1.4, 7.5, 12, 34L);
+        spawnExpandingRing3D(c.clone().add(0, 2.2, 0), Material.AMETHYST_BLOCK, 1.2, 6.2, 8, 30L);
+        spawnTempPillar(c.clone().add(0, 0.2, 0), Material.BEACON, 0.85f, 16.0f, 30L);
+        c.getWorld().playSound(c, Sound.ENTITY_WITHER_SPAWN, 0.85f, 1.25f);
+        c.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, c.clone().add(0, 1.5, 0), 2, 0.6, 0.4, 0.6);
+
+        double dmg = 10.0 + data.getAscensionPower() * 1.2;
+        int hit = 0;
+        for (Entity near : c.getWorld().getNearbyEntities(c, 8.0, 4.5, 8.0)) {
+            if (near instanceof LivingEntity target && dealArmorPiercingDamage(target, player, dmg)) {
+                hit++;
+                switch (element) {
+                    case FIRE -> target.setFireTicks(140);
+                    case WATER, ICE -> target.setFreezeTicks(140);
+                    case LIGHTNING -> target.getWorld().strikeLightningEffect(target.getLocation());
+                    case NATURE -> target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 120, 1));
+                    case SHADOW -> {
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 100, 1));
+                        if (target instanceof Player v) cooldowns.silence(v.getUniqueId(), 4);
+                    }
+                    case EARTH, AIR -> target.setVelocity(new Vector(0, 1.15, 0));
+                }
+            }
+        }
+        heal(player, 6.0);
+        plugin.sendPrefixed(player, "&d&l★ ELEMENTAL FUSION CONVERGENCE! &f(" + element.getColoredName()
+                + " &8· &fHit " + hit + " targets!)");
+        return true;
     }
 
     public boolean activateMythicWeaponSkill(Player player, String weaponId) {
@@ -953,9 +1195,10 @@ public final class AbilityService {
             case ItemManager.ID_WEAPON_INFERNO -> {
                 player.getWorld().playSound(loc, Sound.ENTITY_BLAZE_SHOOT, 1.1f, 0.85f);
                 player.getWorld().spawnParticle(Particle.FLAME, loc.clone().add(0, 1.1, 0), 45, 1.4, 0.6, 1.4, 0.12);
+                spawnExpandingRing3D(loc.clone().add(0, 0.9, 0), Material.MAGMA_BLOCK, 1.2, 4.6, 8, 20L);
                 for (int i = -1; i <= 1; i++) {
                     Vector arc = dir.clone().rotateAroundY(i * 0.35).multiply(3.5);
-                    spawnTempPillar(loc.clone().add(arc).add(0, 0.2, 0), Material.MAGMA_BLOCK, 0.55f, 1.6f, 20L);
+                    spawnTempPillar(loc.clone().add(arc).add(0, 0.2, 0), Material.MAGMA_BLOCK, 0.55f, 1.8f, 22L);
                 }
                 for (Entity near : player.getWorld().getNearbyEntities(loc.clone().add(dir.clone().multiply(3.0)), 4.2, 3.0, 4.2)) {
                     if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 7.0)) {
@@ -970,7 +1213,8 @@ public final class AbilityService {
                 player.setVelocity(surge);
                 player.getWorld().playSound(loc, Sound.ITEM_TRIDENT_RIPTIDE_3, 1.1f, 1.1f);
                 player.getWorld().spawnParticle(Particle.SPLASH, loc.clone().add(0, 1.0, 0), 50, 1.5, 0.8, 1.5, 0.2);
-                spawnTempPillar(loc.clone().add(dir.clone().multiply(2.0)), Material.PRISMARINE_BRICKS, 1.4f, 0.6f, 25L);
+                spawnExpandingRing3D(loc.clone().add(0, 0.8, 0), Material.PRISMARINE_BRICKS, 1.1, 4.8, 8, 22L);
+                spawnTempPillar(loc.clone().add(dir.clone().multiply(2.0)), Material.SEA_LANTERN, 1.4f, 0.6f, 25L);
                 for (Entity near : player.getWorld().getNearbyEntities(loc, 5.5, 3.5, 5.5)) {
                     if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 6.0)) {
                         target.setVelocity(target.getLocation().toVector().subtract(loc.toVector()).normalize().multiply(0.95).setY(0.45));
@@ -981,10 +1225,11 @@ public final class AbilityService {
             case ItemManager.ID_WEAPON_TECTONIC -> {
                 player.getWorld().playSound(loc, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.2f, 0.65f);
                 player.getWorld().spawnParticle(Particle.BLOCK, loc, 60, 2.5, 0.4, 2.5, Material.MOSS_BLOCK.createBlockData());
+                spawnExpandingRing3D(loc.clone().add(0, 0.4, 0), Material.MOSS_BLOCK, 1.3, 5.6, 8, 24L);
                 for (int i = 0; i < 6; i++) {
                     double ang = (Math.PI * 2.0 * i) / 6.0;
                     spawnTempPillar(loc.clone().add(Math.cos(ang) * 2.8, 0, Math.sin(ang) * 2.8),
-                            Material.COBBLESTONE, 0.6f, 1.8f, 28L);
+                            Material.COBBLESTONE, 0.6f, 2.2f, 28L);
                 }
                 for (Entity near : player.getWorld().getNearbyEntities(loc, 6.0, 3.5, 6.0)) {
                     if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 7.5)) {
@@ -999,6 +1244,8 @@ public final class AbilityService {
                 NamespacedKey arrowKey = new NamespacedKey(plugin, "storm_arrow");
                 for (int i = -1; i <= 1; i++) {
                     Vector spread = dir.clone().rotateAroundY(i * 0.14).multiply(2.4);
+                    spawnBeamDisplay(player.getEyeLocation(), player.getEyeLocation().add(spread.clone().multiply(5.0)),
+                            Material.YELLOW_STAINED_GLASS, 0.12f, 10L);
                     Arrow arrow = player.launchProjectile(Arrow.class, spread);
                     arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
                     arrow.setCritical(true);
@@ -1012,9 +1259,11 @@ public final class AbilityService {
                 dest.setPitch(loc.getPitch());
                 if (!dest.getBlock().isPassable()) dest.add(0, 1.0, 0);
                 player.getWorld().spawnParticle(Particle.PORTAL, loc.clone().add(0, 1.0, 0), 40, 0.6, 0.8, 0.6, 0.15);
+                spawnBeamDisplay(loc.clone().add(0, 1.0, 0), dest.clone().add(0, 1.0, 0), Material.PURPLE_STAINED_GLASS, 0.25f, 16L);
                 player.teleport(dest);
                 player.getWorld().playSound(dest, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.7f);
-                spawnTempPillar(dest.clone(), Material.CRYING_OBSIDIAN, 0.75f, 2.2f, 22L);
+                spawnTempPillar(dest.clone(), Material.CRYING_OBSIDIAN, 0.75f, 2.4f, 22L);
+                spawnExpandingRing3D(dest.clone().add(0, 0.8, 0), Material.CRYING_OBSIDIAN, 1.0, 4.4, 8, 22L);
                 for (Entity near : dest.getWorld().getNearbyEntities(dest, 4.5, 3.0, 4.5)) {
                     if (near instanceof LivingEntity target && damageWithProtectionCheck(target, player, 6.5)) {
                         target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 80, 1));

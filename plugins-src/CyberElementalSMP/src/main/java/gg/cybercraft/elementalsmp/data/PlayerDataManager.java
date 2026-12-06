@@ -49,6 +49,7 @@ public final class PlayerDataManager {
                 int tokens = entry.getInt("reroll-tokens", 0);
                 long chosenAt = entry.getLong("chosen-at", 0L);
                 PlayerData data = new PlayerData(uuid, element, level, tokens, chosenAt);
+                data.setAscensionPower(entry.getInt("ascension-power", 0));
                 data.setKills(entry.getInt("kills", 0));
                 data.setDeaths(entry.getInt("deaths", 0));
                 data.setReceivedCodex(entry.getBoolean("received-codex", false));
@@ -109,6 +110,7 @@ public final class PlayerDataManager {
                 String base = "players." + entry.getKey();
                 yaml.set(base + ".element", data.getElement() != null ? data.getElement().name() : "NONE");
                 yaml.set(base + ".level", data.getLevel());
+                yaml.set(base + ".ascension-power", data.getAscensionPower());
                 yaml.set(base + ".reroll-tokens", data.getRerollTokens());
                 yaml.set(base + ".chosen-at", data.getChosenAt());
                 yaml.set(base + ".kills", data.getKills());

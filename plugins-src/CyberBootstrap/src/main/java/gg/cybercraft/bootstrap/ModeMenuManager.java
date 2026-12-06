@@ -141,7 +141,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             return;
         }
         Location targetLoc;
-        if ("elemental_smp".equals(worldName) || "god_smp".equals(worldName)) {
+        if ("elemental_smp".equals(worldName) || "god_smp".equals(worldName) || "horror_smp".equals(worldName)) {
             targetLoc = new Location(dest, 0.5, 200.0, -10.5, 0.0f, 0.0f);
         } else if ("unstable_smp".equals(worldName)) {
             targetLoc = new Location(dest, 0.5, 200.0, -7.5, 0.0f, 0.0f);
@@ -178,6 +178,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         spawnHoleRing("elemental_smp", 0.5, 201.5, 14.0, Particle.SOUL_FIRE_FLAME);
         spawnHoleRing("god_smp", 0.5, 201.5, 14.0, Particle.FLAME);
         spawnHoleRing("unstable_smp", 0.5, 201.5, 14.0, Particle.CRIMSON_SPORE);
+        spawnHoleRing("horror_smp", 0.5, 201.5, 14.0, Particle.SOUL);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             String w = player.getWorld().getName();
@@ -273,6 +274,12 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                     jumpCooldowns.put(player.getUniqueId(), now);
                     warpToModeWorld(player, "unstable_underworld");
                 }
+            } else if ("horror_smp".equals(w)
+                    && loc.getY() >= 199.5 && loc.getY() <= 204.5
+                    && Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
+                jumpCooldowns.put(player.getUniqueId(), now);
+                player.playSound(loc, Sound.AMBIENT_CAVE, 0.9f, 0.7f);
+                Bukkit.dispatchCommand(player, "horror rtp");
             }
         }
     }
@@ -311,7 +318,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             Location bLoc = event.getClickedBlock().getLocation();
             String w = player.getWorld().getName();
             if ("world".equals(w)
-                    || (("elemental_smp".equals(w) || "god_smp".equals(w) || "unstable_smp".equals(w)) && bLoc.getY() >= 195)
+                    || (("elemental_smp".equals(w) || "god_smp".equals(w) || "unstable_smp".equals(w) || "horror_smp".equals(w)) && bLoc.getY() >= 195)
                     || ("cyber_survival".equals(w) && bLoc.getY() >= 145)
                     || ("bedwars_arena1".equals(w) && bLoc.getY() >= 118)
                     || ("skywars_arena1".equals(w) && bLoc.getY() >= 92)
@@ -564,6 +571,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                         case "elemental_smp" -> Bukkit.dispatchCommand(player, "element");
                         case "god_smp" -> Bukkit.dispatchCommand(player, "god");
                         case "unstable_smp" -> Bukkit.dispatchCommand(player, "unstable");
+                        case "horror_smp" -> Bukkit.dispatchCommand(player, "horror");
                         default -> Bukkit.dispatchCommand(player, "menu");
                     }
                 } else if (slot == 15) {

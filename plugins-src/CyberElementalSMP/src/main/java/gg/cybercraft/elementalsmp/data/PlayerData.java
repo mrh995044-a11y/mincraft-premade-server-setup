@@ -13,6 +13,7 @@ public final class PlayerData {
     private final UUID uuid;
     private volatile @Nullable Element element;
     private volatile int level; // Elemental Core Tier: 1..3
+    private volatile int ascensionPower; // 0..5 Elemental Ascension Power
     private volatile int rerollTokens;
     private volatile long chosenAt;
     private volatile int kills;
@@ -142,4 +143,9 @@ public final class PlayerData {
 
     public double getMana() { return mana; }
     public void setMana(double mana) { this.mana = Math.max(0.0, mana); }
+
+    public int getAscensionPower() { return ascensionPower; }
+    public void setAscensionPower(int power) { this.ascensionPower = Math.max(0, Math.min(5, power)); }
+    public void addAscensionPower(int delta) { setAscensionPower(this.ascensionPower + delta); }
+    public boolean isPhaseTwoAwakened() { return ascensionPower >= 3 || level >= 3; }
 }

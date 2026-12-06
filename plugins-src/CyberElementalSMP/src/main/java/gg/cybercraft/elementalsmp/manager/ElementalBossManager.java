@@ -262,6 +262,14 @@ public final class ElementalBossManager {
         loc.getWorld().playSound(loc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.4f, 1.0f);
 
         String who = killer != null ? killer.getName() : "Heroes";
+        if (killer != null) {
+            var kData = plugin.getDataManager().getOrCreate(killer.getUniqueId());
+            if (kData.getAscensionPower() < 5) {
+                kData.addAscensionPower(1);
+                plugin.getDataManager().saveAsync();
+                plugin.sendPrefixed(killer, "&d⚡ &lBOSS ASCENSION! &fPower increased to &d" + kData.getAscensionPower() + "&f/5!");
+            }
+        }
         Bukkit.broadcast(plugin.color(defeated.getBarPrefix() + " SLAIN! &e" + who
                 + " &fdefeated the World Boss and won &62x Elemental Cores, Awakening Core & a Mythic Weapon&f!"));
     }

@@ -1,0 +1,9 @@
+# CyberHorrorSMP Configuration — strictly isolated to Horror SMP worlds
+prefix: "&4&lHORROR&c&lSMP &8» "
+world-border-size: 10000
+enabled-worlds:
+  - horror_smp
+  - horror_smp_nether
+  - horror_smp_the_end
+blood-moon-interval-seconds: 480
+blood-moon-duration-seconds: 120

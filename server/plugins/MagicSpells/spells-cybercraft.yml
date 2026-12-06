@@ -1,0 +1,52 @@
+# Custom CyberCraft Elemental Spells for Elemental SMP (/cast <spell>)
+inferno_nova:
+    spell-class: ".instant.ExplosionSpell"
+    cooldown: 12
+    description: Detonate a solar inferno burst around your crosshair.
+    range: 22
+    explosion-size: 3.0
+    damage-multiplier: 1.15
+    break-blocks: false
+    add-fire: false
+    prevent-block-damage: true
+    cost:
+        - mana 25
+    str-cost: 25 mana
+    str-cast-self: "&6&lFIRE MAGIC &8» &eCast Inferno Nova!"
+
+tempest_dash:
+    spell-class: ".instant.VelocitySpell"
+    cooldown: 8
+    description: Surge forward on a whirlwind gale.
+    speed: 24
+    cost:
+        - mana 15
+    str-cost: 15 mana
+    str-cast-self: "&f&lAIR MAGIC &8» &bCast Tempest Dash!"
+
+frost_prison:
+    spell-class: ".targeted.PotionEffectSpell"
+    cooldown: 14
+    description: Freeze your target with glacial slowness and weakness.
+    range: 20
+    type: slowness
+    strength: 3
+    duration: 120
+    targeted: true
+    can-target: players,monsters
+    obey-los: true
+    cost:
+        - mana 20
+    str-cost: 20 mana
+    str-cast-self: "&3&lFROST MAGIC &8» &bLocked %t in Frost Prison!"
+
+shadow_step:
+    spell-class: ".targeted.BlinkSpell"
+    cooldown: 10
+    description: Blink cleanly across the battlefield through void mist.
+    range: 22
+    pass-through-ceiling: false
+    cost:
+        - mana 20
+    str-cost: 20 mana
+    str-cast-self: "&5&lSHADOW MAGIC &8» &dStepped through the Void!"

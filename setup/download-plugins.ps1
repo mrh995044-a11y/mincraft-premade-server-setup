@@ -125,8 +125,6 @@ $Jobs = @(
     @{ Label = "ViaVersion"; Get = { Get-GitHubAsset "ViaVersion/ViaVersion" "ViaVersion-[\d.]+\.jar" } },
     @{ Label = "ViaBackwards"; Get = { Get-GitHubAsset "ViaVersion/ViaBackwards" "ViaBackwards-[\d.]+\.jar" } },
     @{ Label = "ViaRewind"; Get = { Get-GitHubAsset "ViaVersion/ViaRewind" "ViaRewind-[\d.]+\.jar" } },
-    @{ Label = "AuthMeReloaded"; Get = { Get-GitHubAsset "AuthMe/AuthMeReloaded" "AuthMe-.*-Spigot-1\.21\.jar" } },
-    @{ Label = "FastLogin"; Get = { @{ Name = "FastLoginBukkit.jar"; Url = "https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar" } } },
     @{ Label = "TAB"; Get = { Get-GitHubAsset "NEZNAMY/TAB" "TAB\.v[\d.]+\.jar" "Paper\.1\.20\.5" } },
     @{ Label = "DeluxeMenus"; Get = { Get-HangarJar "DeluxeMenus" } },
     # Build #4250 is the final Citizens2 build bundling v1_21_R7 (Minecraft 1.21.11)
@@ -141,6 +139,11 @@ $Jobs = @(
     @{ Label = "RealSkywars"; Get = { Get-ModrinthJar "realskywars" } },
     @{ Label = "Duels-Optimised"; Get = { Get-ModrinthJar "duels-optimised" } },
     @{ Label = "OldCombatMechanics"; Get = { Get-GitHubAsset "kernitus/BukkitOldCombatMechanics" "OldCombatMechanics\.jar" } },
+    @{ Label = "MagicSpells"; Get = { @{ Name = "MagicSpells-4.0-Beta-18.jar"; Url = "https://github.com/TheComputerGeek2/MagicSpells/releases/download/4.0-Beta-18/MagicSpells-4.0-Beta-18.jar" } } },
+    @{ Label = "Bending"; Get = { @{ Name = "bending-paper-3.15.0.jar"; Url = "https://github.com/PrimordialMoros/Bending/releases/download/v3.15.0/bending-paper-3.15.0.jar" } } },
+    @{ Label = "ElementalStones"; Get = { Get-ModrinthJar "elementalstones" } },
+    @{ Label = "MysticHorror"; Get = { Get-ModrinthJar "mystichorror" } },
+    @{ Label = "Noctyss"; Get = { Get-HangarJar "Noctyss" } },
     @{ Label = "FastAsyncWorldEdit"; Get = { Get-GitHubAsset "IntellectualSites/FastAsyncWorldEdit" "FastAsyncWorldEdit-Paper-[\d.]+\.jar" } }
 )
 

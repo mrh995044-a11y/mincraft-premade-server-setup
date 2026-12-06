@@ -276,8 +276,11 @@ def build_weapon_3d(model_id: str) -> dict:
         ]
         return _wrap(tex, e, _display_weapon())
 
-    if model_id == "stormcaller_bow":
+    if model_id.startswith("stormcaller_bow"):
+        pull = 2 if model_id.endswith("_2") else (1 if model_id.endswith("_1") else (0 if model_id.endswith("_0") else -1))
         tex = {"metal": "cybercraft:item/mat_lightning", "gold": "cybercraft:item/mat_gold", "glow": "cybercraft:item/mat_ice"}
+        str_z = 14.5 + max(0, pull + 1) * 1.4
+        arr_z = max(0.5, 0.5 + max(0, pull + 1) * 1.2)
         e = [
             # Crystal Grip
             _box(6.8, 5.0, 6.8, 9.2, 11.0, 9.2, "#glow", glow=True),
@@ -286,11 +289,15 @@ def build_weapon_3d(model_id: str) -> dict:
             _box(7.1, 17.0, 10.2, 8.9, 23.0, 11.8, "#metal", rot=(45, "x", [8, 17, 11])),
             _box(7.0, -2.0, 7.0, 9.0, 5.0, 9.0, "#gold", rot=(-22.5, "x", [8, 5, 8])),
             _box(7.1, -7.0, 10.2, 8.9, -1.0, 11.8, "#metal", rot=(-45, "x", [8, -1, 11])),
-            # Glowing Electric Bowstring
-            _box(7.7, -4.5, 14.2, 8.3, 20.5, 14.8, "#glow", glow=True),
+            # Glowing Electric Bowstring (pulled back during draw states)
+            _box(7.7, 8.0, str_z, 8.3, 20.5, str_z + 0.6, "#glow", glow=True,
+                 rot=(-22.5, "x", [8, 8, str_z]) if pull >= 1 else None),
+            _box(7.7, -4.5, str_z, 8.3, 8.0, str_z + 0.6, "#glow", glow=True,
+                 rot=(22.5, "x", [8, 8, str_z]) if pull >= 1 else None),
             # Nocked Thunder Arrow
-            _box(7.6, 7.5, 0.5, 8.4, 8.5, 15.0, "#gold", glow=True),
-            _box(7.0, 7.0, -2.5, 9.0, 9.0, 1.0, "#glow", glow=True),
+            _box(7.6, 7.5, arr_z, 8.4, 8.5, str_z, "#gold", glow=True),
+            _box(6.8 if pull == 2 else 7.0, 6.8 if pull == 2 else 7.0, arr_z - 3.0,
+                 9.2 if pull == 2 else 9.0, 9.2 if pull == 2 else 9.0, arr_z + 0.6, "#glow", glow=True),
         ]
         return _wrap(tex, e, _display_weapon())
 
@@ -394,13 +401,15 @@ def build_orbital_3d(model_id: str) -> dict:
         ]
         return _wrap(tex, e, _display_relic())
 
+    cast = model_id.endswith("_cast")
+    base_id = model_id[:-5] if cast else model_id
     mats = {
         "nuke_rod": ("mat_nuke", "mat_gold", "mat_fire"),
         "stab_rod": ("mat_obsidian", "mat_gold", "mat_lightning"),
         "dogs_rod": ("mat_water", "mat_air", "mat_ice"),
         "stasis_rod": ("mat_obsidian", "mat_lightning", "mat_void"),
     }
-    m, a, g = mats[model_id]
+    m, a, g = mats[base_id]
     tex = {"metal": f"cybercraft:item/{m}", "accent": f"cybercraft:item/{a}", "glow": f"cybercraft:item/{g}"}
     e = [
         _box(7.2, -3.0, 7.2, 8.8, 19.0, 8.8, "#metal"),
@@ -409,14 +418,99 @@ def build_orbital_3d(model_id: str) -> dict:
         _box(4.2, 18.0, 7.2, 5.6, 23.0, 8.8, "#accent", rot=(22.5, "z", [5, 18, 8])),
         _box(10.4, 18.0, 7.2, 11.8, 23.0, 8.8, "#accent", rot=(-22.5, "z", [11, 18, 8])),
     ]
+    if cast:
+        e.append(_box(7.6, 24.5, 7.6, 8.4, 31.5, 8.4, "#glow", glow=True))
     return _wrap(tex, e, _display_weapon())
+
+
+# ---------------------------------------------------------------------------
+# 4. CyberHorrorSMP 6 Cursed Relics (CMD 4001 - 4006)
+# ---------------------------------------------------------------------------
+def build_horror_3d(model_id: str) -> dict:
+    if model_id == "cursed_lantern":
+        tex = {"metal": "cybercraft:item/mat_obsidian", "accent": "cybercraft:item/mat_blood", "glow": "cybercraft:item/mat_ectoplasm"}
+        e = [
+            _box(4.0, 2.0, 4.0, 12.0, 3.6, 12.0, "#metal"),
+            _box(4.0, 13.0, 4.0, 12.0, 14.6, 12.0, "#metal"),
+            _box(6.2, 14.6, 7.2, 9.8, 17.5, 8.8, "#accent"),
+            _box(4.2, 3.6, 4.2, 5.2, 13.0, 5.2, "#metal"),
+            _box(10.8, 3.6, 4.2, 11.8, 13.0, 5.2, "#metal"),
+            _box(4.2, 3.6, 10.8, 5.2, 13.0, 11.8, "#metal"),
+            _box(10.8, 3.6, 10.8, 11.8, 13.0, 11.8, "#metal"),
+            _box(5.6, 4.5, 5.6, 10.4, 12.0, 10.4, "#glow", glow=True, rot=(45, "y", [8, 8, 8])),
+        ]
+        return _wrap(tex, e, _display_relic())
+
+    if model_id == "bloodletter_blade":
+        tex = {"metal": "cybercraft:item/mat_obsidian", "gold": "cybercraft:item/mat_blood", "glow": "cybercraft:item/mat_crimson"}
+        e = [
+            _box(6.8, -5.0, 6.8, 9.2, -2.5, 9.2, "#gold"),
+            _box(7.2, -2.5, 7.2, 8.8, 5.0, 8.8, "#metal"),
+            _box(2.5, 5.0, 6.5, 13.5, 7.4, 9.5, "#gold"),
+            _box(6.5, 5.0, 6.0, 9.5, 7.8, 10.0, "#glow", glow=True),
+            _box(5.6, 7.4, 7.3, 10.4, 27.5, 8.7, "#metal"),
+            _box(6.6, 27.5, 7.4, 9.4, 31.2, 8.6, "#glow", glow=True),
+            _box(7.0, 8.0, 6.9, 9.0, 27.0, 9.1, "#glow", glow=True),
+        ]
+        return _wrap(tex, e, _display_weapon())
+
+    if model_id == "phantom_totem":
+        tex = {"metal": "cybercraft:item/mat_gold", "accent": "cybercraft:item/mat_blood", "glow": "cybercraft:item/mat_ectoplasm"}
+        e = [
+            _box(5.2, 2.5, 6.2, 10.8, 11.5, 9.8, "#metal"),
+            _box(4.8, 11.5, 5.8, 11.2, 16.0, 10.2, "#metal"),
+            _box(1.0, 8.5, 7.0, 5.2, 14.0, 9.0, "#accent", rot=(22.5, "z", [5, 11, 8])),
+            _box(10.8, 8.5, 7.0, 15.0, 14.0, 9.0, "#accent", rot=(-22.5, "z", [11, 11, 8])),
+            _box(5.8, 13.0, 5.2, 7.0, 14.2, 10.8, "#glow", glow=True),
+            _box(9.0, 13.0, 5.2, 10.2, 14.2, 10.8, "#glow", glow=True),
+            _box(6.5, 6.0, 5.5, 9.5, 9.2, 10.5, "#glow", glow=True, rot=(45, "z", [8, 7.6, 8])),
+        ]
+        return _wrap(tex, e, _display_relic())
+
+    if model_id == "nightmare_crown":
+        tex = {"metal": "cybercraft:item/mat_obsidian", "accent": "cybercraft:item/mat_blood", "glow": "cybercraft:item/mat_crimson"}
+        e = [
+            _box(4.0, 4.0, 4.0, 12.0, 12.0, 12.0, "#metal"),
+            _box(4.5, 8.0, 3.5, 11.5, 9.5, 4.2, "#glow", glow=True),
+            _box(2.0, 11.0, 6.5, 4.2, 17.5, 9.0, "#accent", rot=(22.5, "z", [4, 12, 8])),
+            _box(11.8, 11.0, 6.5, 14.0, 17.5, 9.0, "#accent", rot=(-22.5, "z", [12, 12, 8])),
+            _box(6.8, 12.0, 4.2, 9.2, 16.5, 6.2, "#glow", glow=True),
+        ]
+        disp = _display_relic()
+        disp["head"] = {"rotation": [0, 0, 0], "translation": [0, 0.5, 0], "scale": [1.55, 1.55, 1.55]}
+        return _wrap(tex, e, disp)
+
+    if model_id == "sanity_elixir":
+        tex = {"metal": "cybercraft:item/mat_gold", "accent": "cybercraft:item/mat_water", "glow": "cybercraft:item/mat_ectoplasm"}
+        e = [
+            _box(4.8, 2.0, 4.8, 11.2, 10.0, 11.2, "#accent"),
+            _box(5.4, 2.8, 5.4, 10.6, 8.8, 10.6, "#glow", glow=True),
+            _box(6.4, 10.0, 6.4, 9.6, 13.0, 9.6, "#accent"),
+            _box(6.6, 13.0, 6.6, 9.4, 15.2, 9.4, "#metal"),
+        ]
+        return _wrap(tex, e, _display_relic())
+
+    # void_whispers_tome
+    tex = {"metal": "cybercraft:item/mat_obsidian", "accent": "cybercraft:item/mat_gold", "glow": "cybercraft:item/mat_void"}
+    e = [
+        _box(3.5, 2.0, 5.5, 12.5, 14.0, 10.5, "#metal"),
+        _box(3.0, 2.0, 5.2, 4.6, 14.0, 10.8, "#accent"),
+        _box(11.0, 2.0, 5.2, 12.6, 3.6, 10.8, "#accent"),
+        _box(11.0, 12.4, 5.2, 12.6, 14.0, 10.8, "#accent"),
+        _box(6.0, 6.0, 4.8, 10.0, 10.0, 11.2, "#glow", glow=True, rot=(45, "z", [8, 8, 8])),
+    ]
+    return _wrap(tex, e, _display_relic())
 
 
 def build_3d_model(model_id: str) -> dict:
     if model_id.startswith("hog_"):
         return build_gauntlet_3d(model_id)
-    if model_id in ("inferno_edge", "tidal_trident", "tectonic_hammer", "stormcaller_bow", "abyssal_scythe"):
+    if (model_id in ("inferno_edge", "tidal_trident", "tectonic_hammer", "abyssal_scythe")
+            or model_id.startswith("stormcaller_bow")):
         return build_weapon_3d(model_id)
-    if model_id in ("nuke_rod", "stab_rod", "dogs_rod", "chunk_rod", "stasis_rod", "protagonist_token"):
+    if (model_id in ("chunk_rod", "protagonist_token")
+            or model_id.startswith(("nuke_rod", "stab_rod", "dogs_rod", "stasis_rod"))):
         return build_orbital_3d(model_id)
+    if model_id in ("cursed_lantern", "bloodletter_blade", "phantom_totem", "nightmare_crown", "sanity_elixir", "void_whispers_tome"):
+        return build_horror_3d(model_id)
     return build_relic_3d(model_id)

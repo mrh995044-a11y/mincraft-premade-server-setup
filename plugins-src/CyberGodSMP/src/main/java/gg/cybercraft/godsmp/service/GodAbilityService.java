@@ -30,6 +30,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -141,7 +142,8 @@ public final class GodAbilityService {
                                                float rotAngle, long lifeTicks) {
         World w = loc.getWorld();
         if (w == null) return null;
-        BlockDisplay bd = w.spawn(loc, BlockDisplay.class, d -> {
+        Location clean = new Location(w, loc.getX(), loc.getY(), loc.getZ(), 0f, 0f);
+        BlockDisplay bd = w.spawn(clean, BlockDisplay.class, d -> {
             d.setBlock(mat.createBlockData());
             d.setBrightness(new Display.Brightness(15, 15));
             d.setInterpolationDuration(2);
@@ -160,6 +162,40 @@ public final class GodAbilityService {
             }, lifeTicks);
         }
         return bd;
+    }
+
+    private BlockDisplay spawnBeamDisplay(Location from, Location to, Material mat, float thickness, long lifeTicks) {
+        World w = from.getWorld();
+        if (w == null || to.getWorld() == null || !w.equals(to.getWorld())) return null;
+        Vector delta = to.toVector().subtract(from.toVector());
+        double len = delta.length();
+        if (len < 0.08) return null;
+        Vector dir = delta.clone().normalize();
+        Quaternionf rot = new Quaternionf().rotationTo(
+                new Vector3f(0f, 0f, 1f),
+                new Vector3f((float) dir.getX(), (float) dir.getY(), (float) dir.getZ())
+        );
+        Vector3f trans = rot.transform(new Vector3f(-thickness * 0.5f, -thickness * 0.5f, 0f));
+        Location origin = new Location(w, from.getX(), from.getY(), from.getZ(), 0f, 0f);
+        BlockDisplay beam = w.spawn(origin, BlockDisplay.class, d -> {
+            d.setBlock(mat.createBlockData());
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setInterpolationDuration(2);
+            d.setTransformation(new Transformation(
+                    trans,
+                    rot,
+                    new Vector3f(thickness, thickness, (float) len),
+                    new Quaternionf()
+            ));
+        });
+        tempDisplays.add(beam.getUniqueId());
+        if (lifeTicks > 0L) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                tempDisplays.remove(beam.getUniqueId());
+                if (beam.isValid()) beam.remove();
+            }, lifeTicks);
+        }
+        return beam;
     }
 
     private void setTempBlock(Block block, Material mat, long restoreTicks) {
@@ -252,15 +288,15 @@ public final class GodAbilityService {
         return true;
     }
 
-    // 1. CELESTIAL: 3D Giant Sun/Moon Display Orb + Sky Darken + Crater Shockwave
+    // 1. CELESTIAL: Sky Pull Beam -> 3-Layer Rotating Sun/Moon Orb + 8 Equatorial Satellites -> Crater Debris
     private void castCelestial(Player player, GodPlayerData data, boolean lunar, double q) {
         World w = player.getWorld();
-        Location start = player.getEyeLocation().clone().add(0, 2.2, 0);
+        Location start = player.getEyeLocation().clone().add(0, 2.5, 0);
         Vector dir = player.getEyeLocation().getDirection().normalize();
-        player.playSound(player.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.8f, lunar ? 1.45f : 0.7f);
+        player.playSound(player.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.85f, lunar ? 1.45f : 0.7f);
         player.sendMessage(plugin.color(lunar
-                ? "&b&l☽ MOONFALL! &7Pulling the Moon into your hand..."
-                : "&6&l☀ SOLAR DROP! &7Pulling the Sun out of the sky..."));
+                ? "&b&l☽ MOONFALL! &7Pulling the Moon out of orbit..."
+                : "&6&l☀ SOLAR DROP! &7Pulling the Sun out of the heavens..."));
 
         if (data.isCelestialSkyDarken() && plugin.getConfig().getBoolean("celestial-sky-darken", true)) {
             for (Player near : w.getPlayers()) {
@@ -273,15 +309,28 @@ public final class GodAbilityService {
                 for (Player near : Bukkit.getOnlinePlayers()) {
                     if (near.isOnline() && plugin.isEnabledWorld(near.getWorld())) near.resetPlayerTime();
                 }
-            }, 110L);
+            }, 115L);
         }
 
         Material coreMat = lunar ? Material.SEA_LANTERN : Material.SHROOMLIGHT;
         Material outerMat = lunar ? Material.BLUE_ICE : Material.MAGMA_BLOCK;
-        BlockDisplay orbCore = spawnTempBlockDisplay(start, coreMat, new Vector3f(-0.9f, -0.9f, -0.9f),
-                new Vector3f(1.8f, 1.8f, 1.8f), 0.3f, 80L);
-        BlockDisplay orbShell = spawnTempBlockDisplay(start, outerMat, new Vector3f(-1.2f, -1.2f, -1.2f),
-                new Vector3f(2.4f, 2.4f, 2.4f), 0.8f, 80L);
+        Material ringMat = lunar ? Material.LIGHT_BLUE_STAINED_GLASS : Material.GOLD_BLOCK;
+
+        // Vertical celestial tether beam descending from sky into caster's orb during chargeup
+        spawnBeamDisplay(start.clone().add(0, 24.0, 0), start, ringMat, 0.35f, 10L);
+
+        BlockDisplay orbCore = spawnTempBlockDisplay(start, coreMat, new Vector3f(-0.95f, -0.95f, -0.95f),
+                new Vector3f(1.9f, 1.9f, 1.9f), 0.3f, 80L);
+        BlockDisplay orbShell = spawnTempBlockDisplay(start, outerMat, new Vector3f(-1.25f, -1.25f, -1.25f),
+                new Vector3f(2.5f, 2.5f, 2.5f), 0.8f, 80L);
+
+        int ringCount = q >= 0.9 ? 6 : 3;
+        List<BlockDisplay> ringNodes = new ArrayList<>();
+        for (int i = 0; i < ringCount; i++) {
+            BlockDisplay node = spawnTempBlockDisplay(start, ringMat, new Vector3f(-0.22f, -0.1f, -0.22f),
+                    new Vector3f(0.44f, 0.2f, 0.44f), 0f, 80L);
+            if (node != null) ringNodes.add(node);
+        }
 
         new BukkitRunnable() {
             int step = 0;
@@ -289,48 +338,62 @@ public final class GodAbilityService {
 
             @Override
             public void run() {
-                if (!player.isOnline() || step > 28) {
-                    if (orbCore != null && orbCore.isValid()) orbCore.remove();
-                    if (orbShell != null && orbShell.isValid()) orbShell.remove();
+                if (!player.isOnline() || step > 30) {
+                    cleanupOrbDisplays();
                     explodeCelestial(player, cur, lunar, q);
                     cancel();
                     return;
                 }
-                if (step < 6) {
-                    // Hover and grow slightly above caster's hand before launch
-                    cur = player.getEyeLocation().clone().add(0, 2.4, 0);
+                if (step < 8) {
+                    cur = player.getEyeLocation().clone().add(0, 2.6, 0);
                 } else {
-                    cur.add(dir.clone().multiply(1.55));
+                    cur.add(dir.clone().multiply(1.65));
                 }
+                float chargeScale = step < 8 ? (0.55f + 0.06f * step) : 1.05f;
                 if (orbCore != null && orbCore.isValid()) {
                     orbCore.teleport(cur);
                     orbCore.setTransformation(new Transformation(
-                            new Vector3f(-0.9f, -0.9f, -0.9f),
+                            new Vector3f(-0.95f * chargeScale, -0.95f * chargeScale, -0.95f * chargeScale),
                             new AxisAngle4f(step * 0.28f, 0.4f, 1.0f, 0.2f),
-                            new Vector3f(1.8f, 1.8f, 1.8f),
+                            new Vector3f(1.9f * chargeScale, 1.9f * chargeScale, 1.9f * chargeScale),
                             new AxisAngle4f(0f, 0f, 1f, 0f)
                     ));
                 }
                 if (orbShell != null && orbShell.isValid()) {
                     orbShell.teleport(cur);
                     orbShell.setTransformation(new Transformation(
-                            new Vector3f(-1.2f, -1.2f, -1.2f),
+                            new Vector3f(-1.25f * chargeScale, -1.25f * chargeScale, -1.25f * chargeScale),
                             new AxisAngle4f(-step * 0.22f, 1.0f, 0.3f, 0.5f),
-                            new Vector3f(2.4f, 2.4f, 2.4f),
+                            new Vector3f(2.5f * chargeScale, 2.5f * chargeScale, 2.5f * chargeScale),
                             new AxisAngle4f(0f, 0f, 1f, 0f)
                     ));
                 }
+                for (int i = 0; i < ringNodes.size(); i++) {
+                    BlockDisplay node = ringNodes.get(i);
+                    if (node == null || !node.isValid()) continue;
+                    double ang = step * 0.35 + (i * Math.PI * 2.0 / ringNodes.size());
+                    double rad = 2.2 * chargeScale;
+                    Location nLoc = cur.clone().add(Math.cos(ang) * rad, Math.sin(ang * 2.0) * 0.45, Math.sin(ang) * rad);
+                    node.teleport(nLoc);
+                }
 
-                w.spawnParticle(lunar ? Particle.SNOWFLAKE : Particle.FLAME, cur, (int) (22 * q), 0.9, 0.9, 0.9, 0.03);
-                w.spawnParticle(Particle.FIREWORK, cur, (int) (4 * q), 0.3, 0.3, 0.3, 0.02);
+                w.spawnParticle(lunar ? Particle.SNOWFLAKE : Particle.FLAME, cur, (int) (24 * q), 1.0, 1.0, 1.0, 0.03);
+                w.spawnParticle(Particle.FIREWORK, cur, (int) (5 * q), 0.35, 0.35, 0.35, 0.02);
 
-                if (step >= 6 && (!cur.getBlock().isPassable() || hasLivingHit(cur, player))) {
-                    if (orbCore != null && orbCore.isValid()) orbCore.remove();
-                    if (orbShell != null && orbShell.isValid()) orbShell.remove();
+                if (step >= 8 && (!cur.getBlock().isPassable() || hasLivingHit(cur, player))) {
+                    cleanupOrbDisplays();
                     explodeCelestial(player, cur, lunar, q);
                     cancel();
                 }
                 step++;
+            }
+
+            private void cleanupOrbDisplays() {
+                if (orbCore != null && orbCore.isValid()) orbCore.remove();
+                if (orbShell != null && orbShell.isValid()) orbShell.remove();
+                for (BlockDisplay node : ringNodes) {
+                    if (node != null && node.isValid()) node.remove();
+                }
             }
         }.runTaskTimer(plugin, 0L, 1L);
     }
@@ -345,23 +408,69 @@ public final class GodAbilityService {
     private void explodeCelestial(Player player, Location impact, boolean lunar, double q) {
         World w = impact.getWorld();
         if (w == null) return;
-        w.spawnParticle(Particle.EXPLOSION_EMITTER, impact, 3, 0.8, 0.5, 0.8);
-        w.spawnParticle(lunar ? Particle.SOUL_FIRE_FLAME : Particle.LAVA, impact, (int) (80 * q), 3.2, 1.6, 3.2, 0.1);
-        w.playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.8f, 0.55f);
-        w.playSound(impact, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f, 0.8f);
+        w.spawnParticle(Particle.EXPLOSION_EMITTER, impact, 4, 1.0, 0.6, 1.0);
+        w.spawnParticle(lunar ? Particle.SOUL_FIRE_FLAME : Particle.LAVA, impact, (int) (95 * q), 3.5, 1.8, 3.5, 0.12);
+        w.playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.55f);
+        w.playSound(impact, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.3f, 0.8f);
 
-        // Expanding ground shockwave ring
-        for (int r = 2; r <= 7; r += 2) {
+        // 3D Shockwave Ring expanding outward smoothly
+        BlockDisplay shockRing = spawnTempBlockDisplay(impact.clone().add(0, 0.4, 0),
+                lunar ? Material.LIGHT_BLUE_STAINED_GLASS : Material.ORANGE_STAINED_GLASS,
+                new Vector3f(-0.5f, -0.08f, -0.5f), new Vector3f(1.0f, 0.16f, 1.0f), 0f, 14L);
+        if (shockRing != null) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (shockRing.isValid()) {
+                    shockRing.setInterpolationDuration(10);
+                    shockRing.setInterpolationDelay(0);
+                    shockRing.setTransformation(new Transformation(
+                            new Vector3f(-5.5f, -0.05f, -5.5f),
+                            new AxisAngle4f(0.8f, 0f, 1f, 0f),
+                            new Vector3f(11.0f, 0.12f, 11.0f),
+                            new AxisAngle4f()
+                    ));
+                }
+            }, 1L);
+        }
+
+        // Launching 3D Crater Boulders arcing outward
+        int boulders = q >= 0.9 ? 6 : 3;
+        Material bMat = lunar ? Material.PACKED_ICE : Material.MAGMA_BLOCK;
+        for (int i = 0; i < boulders; i++) {
+            double ang = (Math.PI * 2.0 * i) / boulders + random.nextDouble() * 0.4;
+            Vector vel = new Vector(Math.cos(ang) * 0.65, 0.72 + random.nextDouble() * 0.35, Math.sin(ang) * 0.65);
+            BlockDisplay boulder = spawnTempBlockDisplay(impact, bMat,
+                    new Vector3f(-0.35f, -0.35f, -0.35f), new Vector3f(0.7f, 0.7f, 0.7f), (float) ang, 24L);
+            if (boulder != null) {
+                new BukkitRunnable() {
+                    int t = 0;
+                    Location bLoc = impact.clone();
+                    Vector v = vel.clone();
+                    @Override
+                    public void run() {
+                        if (!boulder.isValid() || t++ > 20) {
+                            cancel();
+                            return;
+                        }
+                        v.setY(v.getY() - 0.08);
+                        bLoc.add(v);
+                        boulder.teleport(bLoc);
+                        w.spawnParticle(lunar ? Particle.SNOWFLAKE : Particle.FLAME, bLoc, 2, 0.1, 0.1, 0.1, 0.01);
+                    }
+                }.runTaskTimer(plugin, 1L, 1L);
+            }
+        }
+
+        for (int r = 2; r <= 8; r += 2) {
             final int radius = r;
             Bukkit.getScheduler().runTaskLater(plugin, () -> drawRing(impact.clone().add(0, 0.4, 0), radius,
                     lunar ? Particle.END_ROD : Particle.FLAME, q), r);
         }
 
-        for (Entity e : w.getNearbyEntities(impact, 7.5, 7.5, 7.5)) {
+        for (Entity e : w.getNearbyEntities(impact, 8.0, 8.0, 8.0)) {
             if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
-                le.damage(12.0, player);
-                Vector push = le.getLocation().toVector().subtract(impact.toVector()).normalize().multiply(1.3);
-                push.setY(0.55);
+                le.damage(12.5, player);
+                Vector push = le.getLocation().toVector().subtract(impact.toVector()).normalize().multiply(1.35);
+                push.setY(0.6);
                 le.setVelocity(push);
                 if (lunar) {
                     le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 120, 3));
@@ -385,7 +494,7 @@ public final class GodAbilityService {
         }
     }
 
-    // 2. TIME: Clockwork Acceleration + 3D Floating Anchor Marker & Rewind
+    // 2. TIME: 3D Rotating Clockwork Mandala + 3D Floating Anchor Shrine & Auto-Rewind
     private void castTime(Player player, GodPlayerData data, boolean anchorMode, double q) {
         if (anchorMode) {
             Location existing = data.getActiveTimeAnchor();
@@ -400,14 +509,17 @@ public final class GodAbilityService {
                 id.setBillboard(Display.Billboard.CENTER);
                 id.setBrightness(new Display.Brightness(15, 15));
                 id.setTransformation(new Transformation(new Vector3f(0, 0, 0), new AxisAngle4f(),
-                        new Vector3f(1.25f, 1.25f, 1.25f), new AxisAngle4f()));
+                        new Vector3f(1.35f, 1.35f, 1.35f), new AxisAngle4f()));
             });
-            TextDisplay label = here.getWorld().spawn(here.clone().add(0, 3.0, 0), TextDisplay.class, td -> {
+            BlockDisplay halo = spawnTempBlockDisplay(here.clone().add(0, 0.25, 0), Material.GOLD_BLOCK,
+                    new Vector3f(-0.9f, -0.05f, -0.9f), new Vector3f(1.8f, 0.1f, 1.8f), 0f, 0L);
+            TextDisplay label = here.getWorld().spawn(here.clone().add(0, 3.15, 0), TextDisplay.class, td -> {
                 td.text(plugin.color("&e&l⏳ TIME ANCHOR\n&7" + player.getName()));
                 td.setBillboard(Display.Billboard.CENTER);
                 td.setShadowed(true);
             });
             markerIds.add(clock.getUniqueId());
+            if (halo != null) markerIds.add(halo.getUniqueId());
             markerIds.add(label.getUniqueId());
             tempDisplays.addAll(markerIds);
 
@@ -417,7 +529,7 @@ public final class GodAbilityService {
             }, 90 * 20L + 5L);
 
             player.playSound(here, Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
-            here.getWorld().spawnParticle(Particle.ENCHANT, here.clone().add(0, 1, 0), (int) (45 * q), 0.5, 1.0, 0.5, 0.4);
+            here.getWorld().spawnParticle(Particle.ENCHANT, here.clone().add(0, 1, 0), (int) (55 * q), 0.5, 1.0, 0.5, 0.4);
             plugin.sendPrefixed(player, "&e&l⏳ TIME ANCHOR SET! &7Active for 90s (auto-rewinds on lethal damage!).");
             return;
         }
@@ -425,27 +537,52 @@ public final class GodAbilityService {
         player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 160, 2));
         player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 160, 2));
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1));
-        player.playSound(player.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.5f, 1.8f);
+        player.playSound(player.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.55f, 1.8f);
         for (Entity near : player.getNearbyEntities(10.0, 6.0, 10.0)) {
             if (near instanceof LivingEntity le && canAffectTarget(le, player)) {
                 le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 3));
             }
         }
         World w = player.getWorld();
+        int orbitCount = q >= 0.9 ? 6 : 3;
+        List<ItemDisplay> clockRing = new ArrayList<>();
+        for (int i = 0; i < orbitCount; i++) {
+            ItemDisplay cd = w.spawn(player.getLocation().add(0, 1.5, 0), ItemDisplay.class, id -> {
+                id.setItemStack(new ItemStack(Material.CLOCK));
+                id.setBillboard(Display.Billboard.CENTER);
+                id.setBrightness(new Display.Brightness(15, 15));
+                id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
+                        new Vector3f(0.55f, 0.55f, 0.55f), new AxisAngle4f()));
+            });
+            tempDisplays.add(cd.getUniqueId());
+            clockRing.add(cd);
+        }
+
         new BukkitRunnable() {
             int ticks = 0;
             @Override
             public void run() {
-                if (!player.isOnline() || ticks >= 50) {
+                if (!player.isOnline() || ticks >= 54) {
+                    for (ItemDisplay cd : clockRing) {
+                        tempDisplays.remove(cd.getUniqueId());
+                        if (cd.isValid()) cd.remove();
+                    }
                     cancel();
                     return;
                 }
-                w.setTime(w.getTime() + 65L);
-                w.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), (int) (8 * q), 0.7, 0.8, 0.7, 0.03);
+                w.setTime(w.getTime() + 70L);
+                Location base = player.getLocation().add(0, 1.35, 0);
+                for (int i = 0; i < clockRing.size(); i++) {
+                    ItemDisplay cd = clockRing.get(i);
+                    if (!cd.isValid()) continue;
+                    double ang = (ticks * 0.25) + (i * Math.PI * 2.0 / clockRing.size());
+                    cd.teleport(base.clone().add(Math.cos(ang) * 2.1, Math.sin(ticks * 0.2 + i) * 0.3, Math.sin(ang) * 2.1));
+                }
+                w.spawnParticle(Particle.END_ROD, base, (int) (10 * q), 0.9, 0.8, 0.9, 0.03);
                 ticks += 2;
             }
         }.runTaskTimer(plugin, 0L, 2L);
-        plugin.sendPrefixed(player, "&e&l⏳ TIME ACCELERATION! &7World time fast-forwarded & foes slowed for 8s.");
+        plugin.sendPrefixed(player, "&e&l⏳ TIME ACCELERATION! &7World clock fast-forwarded & foes slowed for 8s.");
     }
 
     public void triggerAnchorRewind(Player player, GodPlayerData data, Location anchor, boolean deathSave) {
@@ -454,6 +591,7 @@ public final class GodAbilityService {
 
         Location from = player.getLocation().clone();
         if (from.getWorld() != null && from.getWorld().equals(anchor.getWorld()) && from.distanceSquared(anchor) <= 64 * 64) {
+            spawnBeamDisplay(from.clone().add(0, 1.0, 0), anchor.clone().add(0, 1.0, 0), Material.GOLD_BLOCK, 0.16f, 16L);
             drawLine(from.add(0, 1, 0), anchor.clone().add(0, 1, 0), Particle.END_ROD, Color.YELLOW, 1.0);
         }
 
@@ -465,13 +603,13 @@ public final class GodAbilityService {
         player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 200, 1));
         player.playSound(anchor, deathSave ? Sound.ITEM_TOTEM_USE : Sound.BLOCK_BELL_RESONATE, 1.1f, 1.4f);
         anchor.getWorld().spawnParticle(deathSave ? Particle.TOTEM_OF_UNDYING : Particle.PORTAL,
-                anchor.clone().add(0, 1, 0), 50, 0.6, 1.0, 0.6, 0.3);
+                anchor.clone().add(0, 1, 0), 60, 0.7, 1.0, 0.7, 0.3);
         plugin.sendPrefixed(player, deathSave
                 ? "&e&l⏳ TIME ANCHOR REWIND! &aDeath prevented — time rewound to your saved state!"
                 : "&e&l⏳ TIME REWOUND! &7Snapped back to your Time Anchor!");
     }
 
-    // 3. REALITY: Expanding Wave + Live Biome Rewriting + Block Palette Shift
+    // 3. REALITY: Rising 3D Crystal/Sculk Monolith Spike Wave + Live Biome Rewriting
     private void castReality(Player player, GodPlayerData data, double q) {
         Location center = player.getLocation();
         World w = player.getWorld();
@@ -492,10 +630,10 @@ public final class GodAbilityService {
         int cz = center.getBlockZ();
 
         new BukkitRunnable() {
-            int radius = 1;
+            int radius = 2;
             @Override
             public void run() {
-                if (radius > 9 || !player.isOnline()) {
+                if (radius > 10 || !player.isOnline()) {
                     if (!isProtectedSpawnLocation(center)) {
                         for (int chx = (cx - 10) >> 4; chx <= (cx + 10) >> 4; chx++) {
                             for (int chz = (cz - 10) >> 4; chz <= (cz + 10) >> 4; chz++) {
@@ -507,8 +645,31 @@ public final class GodAbilityService {
                     return;
                 }
                 drawRing(center.clone().add(0, 0.5, 0), radius, Particle.WITCH, q);
+                // 3D Crystal Monolith Spikes surging up along expanding wave front
+                int spikes = q >= 0.9 ? 6 : 3;
+                for (int i = 0; i < spikes; i++) {
+                    double ang = (Math.PI * 2.0 * i) / spikes + radius * 0.35;
+                    Location spLoc = center.clone().add(Math.cos(ang) * radius, 0.0, Math.sin(ang) * radius);
+                    Material spikeMat = palette[i % palette.length];
+                    BlockDisplay spike = spawnTempBlockDisplay(spLoc, spikeMat,
+                            new Vector3f(-0.28f, -0.8f, -0.28f), new Vector3f(0.56f, 0.4f, 0.56f), (float) ang, 16L);
+                    if (spike != null) {
+                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                            if (spike.isValid()) {
+                                spike.setInterpolationDuration(4);
+                                spike.setInterpolationDelay(0);
+                                spike.setTransformation(new Transformation(
+                                        new Vector3f(-0.28f, 0.0f, -0.28f),
+                                        new AxisAngle4f((float) ang + 0.4f, 0f, 1f, 0f),
+                                        new Vector3f(0.56f, 2.2f, 0.56f),
+                                        new AxisAngle4f()
+                                ));
+                            }
+                        }, 1L);
+                    }
+                }
                 if (!isProtectedSpawnLocation(center)) {
-                    int rMin = (radius - 1) * (radius - 1);
+                    int rMin = Math.max(0, (radius - 2) * (radius - 2));
                     int rMax = radius * radius;
                     int idx = 0;
                     for (int dx = -radius; dx <= radius; dx++) {
@@ -529,7 +690,7 @@ public final class GodAbilityService {
             }
         }.runTaskTimer(plugin, 0L, 3L);
 
-        for (Entity e : w.getNearbyEntities(center, 9.0, 5.0, 9.0)) {
+        for (Entity e : w.getNearbyEntities(center, 9.5, 5.0, 9.5)) {
             if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
                 le.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 120, 1));
                 le.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 120, 0));
@@ -539,33 +700,73 @@ public final class GodAbilityService {
         plugin.sendPrefixed(player, "&d&l◈ REALITY REWRITTEN! &7World warped to " + choice.getColoredLabel() + "&7!");
     }
 
-    // 4. MATTER: Finger Snap Disintegration into Drifting Block Dust & Ash
+    // 4. MATTER: Expanding White-Gold Snap Halo + Drifting 3D Ash Disintegration Cubes
     private void castMatter(Player player, double q) {
         Location center = player.getLocation();
         World w = player.getWorld();
         w.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_BREAK, 1.2f, 1.8f);
         w.playSound(center, Sound.ENTITY_WITHER_BREAK_BLOCK, 1.0f, 0.7f);
-        w.spawnParticle(Particle.ASH, center.clone().add(0, 1.2, 0), (int) (110 * q), 5.0, 1.6, 5.0, 0.05);
+        w.spawnParticle(Particle.ASH, center.clone().add(0, 1.2, 0), (int) (130 * q), 5.5, 1.8, 5.5, 0.05);
+
+        BlockDisplay snapHalo = spawnTempBlockDisplay(center.clone().add(0, 1.1, 0), Material.WHITE_STAINED_GLASS,
+                new Vector3f(-0.5f, -0.05f, -0.5f), new Vector3f(1.0f, 0.1f, 1.0f), 0f, 14L);
+        if (snapHalo != null) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (snapHalo.isValid()) {
+                    snapHalo.setInterpolationDuration(9);
+                    snapHalo.setInterpolationDelay(0);
+                    snapHalo.setTransformation(new Transformation(
+                            new Vector3f(-7.5f, -0.04f, -7.5f),
+                            new AxisAngle4f(1.2f, 0f, 1f, 0f),
+                            new Vector3f(15.0f, 0.08f, 15.0f),
+                            new AxisAngle4f()
+                    ));
+                }
+            }, 1L);
+        }
 
         BlockData dustMat = Material.GRAY_CONCRETE.createBlockData();
         int disintegrated = 0;
-        for (Entity e : w.getNearbyEntities(center, 10.0, 6.0, 10.0)) {
+        for (Entity e : w.getNearbyEntities(center, 10.5, 6.0, 10.5)) {
             if (!(e instanceof LivingEntity le) || !canAffectTarget(le, player)) continue;
             Location ml = le.getLocation().add(0, 1.0, 0);
-            w.spawnParticle(Particle.BLOCK, ml, (int) (35 * q), 0.45, 0.7, 0.45, 0.08, dustMat);
-            w.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, ml, (int) (16 * q), 0.35, 0.6, 0.35, 0.05);
+            w.spawnParticle(Particle.BLOCK, ml, (int) (40 * q), 0.45, 0.7, 0.45, 0.08, dustMat);
+            w.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, ml, (int) (18 * q), 0.35, 0.6, 0.35, 0.05);
+            // Spawn 3D drifting ash shards rising and blowing away
+            int shards = q >= 0.9 ? 4 : 2;
+            for (int s = 0; s < shards; s++) {
+                Location ashLoc = ml.clone().add((random.nextDouble() - 0.5) * 0.6, random.nextDouble() * 0.6, (random.nextDouble() - 0.5) * 0.6);
+                BlockDisplay ash = spawnTempBlockDisplay(ashLoc, s % 2 == 0 ? Material.GRAY_CONCRETE : Material.LIGHT_GRAY_CONCRETE,
+                        new Vector3f(-0.15f, -0.15f, -0.15f), new Vector3f(0.3f, 0.3f, 0.3f), s * 0.7f, 22L);
+                if (ash != null) {
+                    Vector wind = new Vector(0.18 + random.nextDouble() * 0.1, 0.14, (random.nextDouble() - 0.5) * 0.16);
+                    new BukkitRunnable() {
+                        int t = 0;
+                        Location cur = ashLoc.clone();
+                        @Override
+                        public void run() {
+                            if (!ash.isValid() || t++ > 18) {
+                                cancel();
+                                return;
+                            }
+                            cur.add(wind);
+                            ash.teleport(cur);
+                        }
+                    }.runTaskTimer(plugin, 1L, 1L);
+                }
+            }
             if (le instanceof Monster && !(le instanceof org.bukkit.entity.Boss)) {
                 le.setHealth(0.0);
                 disintegrated++;
             } else {
-                le.damage(9.0, player);
+                le.damage(9.5, player);
                 le.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 1));
             }
         }
         plugin.sendPrefixed(player, "&8&l💀 MATTER SNAP! &7Disintegrated &f" + disintegrated + " &7mobs into blowing dust.");
     }
 
-    // 5. TELEKINESIS: Orbiting 3D Crimson Energy Ring + Hold / Hurl / Ground-Slam
+    // 5. TELEKINESIS: Twin Intersecting 3D Crimson Energy Rings + Beam Tether + Slam
     private void castTelekinesis(Player player, double q) {
         LivingEntity target = findLookTarget(player, 18.0);
         if (target == null || !canAffectTarget(target, player)) {
@@ -576,9 +777,12 @@ public final class GodAbilityService {
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 1.6f);
         plugin.sendPrefixed(player, "&c&l◉ TELEKINESIS! &7RMB = Hurl &8| &7Shift+RMB = Ground Slam!");
 
-        BlockDisplay cage = spawnTempBlockDisplay(target.getLocation().add(0, 1.0, 0),
-                Material.RED_STAINED_GLASS, new Vector3f(-0.75f, -0.75f, -0.75f),
-                new Vector3f(1.5f, 1.5f, 1.5f), 0f, 80L);
+        BlockDisplay cageA = spawnTempBlockDisplay(target.getLocation().add(0, 1.0, 0),
+                Material.RED_STAINED_GLASS, new Vector3f(-0.85f, -0.12f, -0.85f),
+                new Vector3f(1.7f, 0.24f, 1.7f), 0f, 80L);
+        BlockDisplay cageB = spawnTempBlockDisplay(target.getLocation().add(0, 1.0, 0),
+                Material.REDSTONE_BLOCK, new Vector3f(-0.12f, -0.85f, -0.85f),
+                new Vector3f(0.24f, 1.7f, 1.7f), 0.7f, 80L);
 
         new BukkitRunnable() {
             int ticks = 0;
@@ -586,7 +790,8 @@ public final class GodAbilityService {
             public void run() {
                 if (!player.isOnline() || target.isDead() || ticks > 70
                         || !target.getUniqueId().equals(telekinesisHold.get(player.getUniqueId()))) {
-                    if (cage != null && cage.isValid()) cage.remove();
+                    if (cageA != null && cageA.isValid()) cageA.remove();
+                    if (cageB != null && cageB.isValid()) cageB.remove();
                     cancel();
                     return;
                 }
@@ -594,16 +799,26 @@ public final class GodAbilityService {
                 Vector pull = anchor.toVector().subtract(target.getLocation().toVector()).multiply(0.45);
                 target.setVelocity(pull);
                 target.setFallDistance(0.0f);
-                if (cage != null && cage.isValid()) {
-                    cage.teleport(target.getLocation().add(0, 1.0, 0));
-                    cage.setTransformation(new Transformation(
-                            new Vector3f(-0.75f, -0.75f, -0.75f),
-                            new AxisAngle4f(ticks * 0.25f, 0.2f, 1.0f, 0.3f),
-                            new Vector3f(1.5f, 1.5f, 1.5f),
+                Location center = target.getLocation().add(0, 1.0, 0);
+                if (cageA != null && cageA.isValid()) {
+                    cageA.teleport(center);
+                    cageA.setTransformation(new Transformation(
+                            new Vector3f(-0.85f, -0.12f, -0.85f),
+                            new AxisAngle4f(ticks * 0.28f, 0.25f, 1.0f, 0.35f),
+                            new Vector3f(1.7f, 0.24f, 1.7f),
                             new AxisAngle4f()
                     ));
                 }
-                drawLine(player.getEyeLocation(), target.getLocation().add(0, 1.0, 0), Particle.DUST, Color.RED, q);
+                if (cageB != null && cageB.isValid()) {
+                    cageB.teleport(center);
+                    cageB.setTransformation(new Transformation(
+                            new Vector3f(-0.12f, -0.85f, -0.85f),
+                            new AxisAngle4f(-ticks * 0.24f, 1.0f, 0.3f, 0.2f),
+                            new Vector3f(0.24f, 1.7f, 1.7f),
+                            new AxisAngle4f()
+                    ));
+                }
+                drawLine(player.getEyeLocation(), center, Particle.DUST, Color.RED, q);
                 ticks += 2;
             }
         }.runTaskTimer(plugin, 0L, 2L);
@@ -616,16 +831,19 @@ public final class GodAbilityService {
         if (e instanceof LivingEntity target && target.isValid()) {
             if (slam) {
                 target.setVelocity(new Vector(0, -2.5, 0));
-                target.damage(9.0, player);
-                target.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, target.getLocation(), 1);
-                drawRing(target.getLocation().add(0, 0.4, 0), 4, Particle.FLAME, q);
-                player.playSound(target.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.7f);
+                target.damage(9.5, player);
+                Location hit = target.getLocation();
+                target.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, hit, 1);
+                drawRing(hit.clone().add(0, 0.4, 0), 4.5, Particle.FLAME, q);
+                spawnTempBlockDisplay(hit.clone().add(0, 0.2, 0), Material.RED_STAINED_GLASS,
+                        new Vector3f(-2.5f, -0.05f, -2.5f), new Vector3f(5.0f, 0.1f, 5.0f), 0f, 10L);
+                player.playSound(hit, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.7f);
                 plugin.sendPrefixed(player, "&c&l◉ TELEKINESIS SLAM!");
             } else {
-                Vector launch = player.getEyeLocation().getDirection().normalize().multiply(2.5);
+                Vector launch = player.getEyeLocation().getDirection().normalize().multiply(2.6);
                 launch.setY(Math.max(0.6, launch.getY() + 0.35));
                 target.setVelocity(launch);
-                target.damage(6.0, player);
+                target.damage(6.5, player);
                 player.playSound(player.getLocation(), Sound.ENTITY_BREEZE_SHOOT, 1.0f, 0.7f);
                 target.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation(), 1);
                 plugin.sendPrefixed(player, "&c&l◉ HURLED!");
@@ -633,12 +851,14 @@ public final class GodAbilityService {
         }
     }
 
-    // 6. SUPER SPEED: World Slow-Mo + 3D Luminous Afterimage Shards
+    // 6. SUPER SPEED: Sonic Boom Ring + 3D Cyan Holographic Humanoid Afterimages
     private void castSuperSpeed(Player player, double q) {
         player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 160, 4));
         player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 160, 3));
         player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 160, 1));
         player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_FLAP, 1.0f, 1.8f);
+        player.getWorld().spawnParticle(Particle.SONIC_BOOM, player.getLocation().add(0, 1.0, 0), 1);
+
         for (Entity e : player.getNearbyEntities(12.0, 6.0, 12.0)) {
             if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
                 le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 130, 4));
@@ -653,34 +873,57 @@ public final class GodAbilityService {
                     cancel();
                     return;
                 }
-                Location trailLoc = player.getLocation().add(0, 0.6, 0);
-                player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, trailLoc, (int) (8 * q), 0.25, 0.5, 0.25, 0.02);
-                player.getWorld().spawnParticle(Particle.END_ROD, trailLoc, (int) (3 * q), 0.2, 0.4, 0.2, 0.01);
-                if (q >= 0.9 && ticks % 8 == 0) {
-                    spawnTempBlockDisplay(trailLoc, Material.LIGHT_BLUE_STAINED_GLASS,
-                            new Vector3f(-0.25f, -0.55f, -0.25f), new Vector3f(0.5f, 1.4f, 0.5f),
-                            ticks * 0.2f, 12L);
+                Location base = player.getLocation().clone();
+                player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 0.8, 0), (int) (10 * q), 0.3, 0.5, 0.3, 0.02);
+                player.getWorld().spawnParticle(Particle.END_ROD, base.clone().add(0, 0.8, 0), (int) (4 * q), 0.25, 0.4, 0.25, 0.01);
+                if (q >= 0.9 && ticks % 6 == 0) {
+                    float yawRad = (float) Math.toRadians(-base.getYaw());
+                    // Multi-part cyan crystal player afterimage silhouette (legs/torso + head)
+                    BlockDisplay body = spawnTempBlockDisplay(base.clone().add(0, 0.7, 0),
+                            Material.LIGHT_BLUE_STAINED_GLASS, new Vector3f(-0.26f, -0.7f, -0.14f),
+                            new Vector3f(0.52f, 1.35f, 0.28f), 0f, 14L);
+                    if (body != null) {
+                        body.setTransformation(new Transformation(
+                                new Vector3f(-0.26f, -0.7f, -0.14f),
+                                new AxisAngle4f(yawRad, 0f, 1f, 0f),
+                                new Vector3f(0.52f, 1.35f, 0.28f),
+                                new AxisAngle4f()
+                        ));
+                    }
+                    BlockDisplay head = spawnTempBlockDisplay(base.clone().add(0, 1.65, 0),
+                            Material.CYAN_STAINED_GLASS, new Vector3f(-0.22f, -0.22f, -0.22f),
+                            new Vector3f(0.44f, 0.44f, 0.44f), 0f, 14L);
+                    if (head != null) {
+                        head.setTransformation(new Transformation(
+                                new Vector3f(-0.22f, -0.22f, -0.22f),
+                                new AxisAngle4f(yawRad, 0f, 1f, 0f),
+                                new Vector3f(0.44f, 0.44f, 0.44f),
+                                new AxisAngle4f()
+                        ));
+                    }
                 }
-                ticks += 4;
+                ticks += 3;
             }
-        }.runTaskTimer(plugin, 0L, 4L);
-        plugin.sendPrefixed(player, "&b&l⚡ SUPER SPEED! &7World slowed around you — afterimage overdrive for 8s.");
+        }.runTaskTimer(plugin, 0L, 3L);
+        plugin.sendPrefixed(player, "&b&l⚡ SUPER SPEED! &7World slowed around you — sonic afterimage overdrive for 8s.");
     }
 
-    // 7. HEAT VISION: Twin Left/Right Eye Lasers + Tree/Sand Cutting
+    // 7. HEAT VISION: Twin Thick 3D Plasma Laser Eye Beams + Tree/Sand Cutting & Molten Scorch
     private void castHeatVision(Player player, double q) {
         Location eye = player.getEyeLocation();
         Vector dir = eye.getDirection().normalize();
-        Vector right = new Vector(-dir.getZ(), 0, dir.getX()).normalize().multiply(0.18);
+        Vector right = new Vector(-dir.getZ(), 0, dir.getX());
+        if (right.lengthSquared() < 0.0001) right = new Vector(1, 0, 0);
+        right.normalize().multiply(0.18);
         Location leftEye = eye.clone().subtract(right);
         Location rightEye = eye.clone().add(right);
 
         World w = player.getWorld();
-        player.playSound(eye, Sound.ENTITY_GUARDIAN_ATTACK, 1.1f, 0.65f);
-        drawLine(leftEye, leftEye.clone().add(dir.clone().multiply(28.0)), Particle.DUST, Color.fromRGB(255, 30, 30), q);
-        drawLine(rightEye, rightEye.clone().add(dir.clone().multiply(28.0)), Particle.DUST, Color.fromRGB(255, 130, 30), q);
+        player.playSound(eye, Sound.ENTITY_GUARDIAN_ATTACK, 1.15f, 0.65f);
 
-        for (double d = 1.5; d <= 28.0; d += 0.9) {
+        double hitDist = 28.0;
+        Location impactPt = eye.clone().add(dir.clone().multiply(hitDist));
+        for (double d = 1.5; d <= 28.0; d += 0.85) {
             Location pt = eye.clone().add(dir.clone().multiply(d));
             Block b = pt.getBlock();
             if (!isProtectedSpawnLocation(pt)) {
@@ -690,27 +933,88 @@ public final class GodAbilityService {
                 } else if (b.getType() == Material.SAND || b.getType() == Material.RED_SAND) {
                     setTempBlock(b, Material.GLASS, 200L);
                 } else if (b.getType().isSolid() && !matName.contains("GLASS")) {
-                    w.spawnParticle(Particle.LAVA, pt, (int) (10 * q), 0.2, 0.2, 0.2, 0.04);
+                    w.spawnParticle(Particle.LAVA, pt, (int) (14 * q), 0.25, 0.25, 0.25, 0.05);
+                    hitDist = d;
+                    impactPt = pt;
                     break;
                 }
             } else if (b.getType().isSolid()) {
+                hitDist = d;
+                impactPt = pt;
                 break;
             }
-            for (Entity e : w.getNearbyEntities(pt, 1.5, 1.5, 1.5)) {
+            for (Entity e : w.getNearbyEntities(pt, 1.6, 1.6, 1.6)) {
                 if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
-                    le.damage(9.0, player);
+                    le.damage(9.5, player);
                     le.setFireTicks(120);
                 }
             }
         }
+
+        // True continuous 3D laser beams from both eyes to impact point!
+        Location leftEnd = leftEye.clone().add(dir.clone().multiply(hitDist));
+        Location rightEnd = rightEye.clone().add(dir.clone().multiply(hitDist));
+        spawnBeamDisplay(leftEye, leftEnd, Material.RED_CONCRETE, 0.09f, 10L);
+        spawnBeamDisplay(rightEye, rightEnd, Material.RED_CONCRETE, 0.09f, 10L);
+        if (q >= 0.9) {
+            spawnBeamDisplay(leftEye, leftEnd, Material.ORANGE_STAINED_GLASS, 0.16f, 10L);
+            spawnBeamDisplay(rightEye, rightEnd, Material.ORANGE_STAINED_GLASS, 0.16f, 10L);
+        }
+        drawLine(leftEye, leftEnd, Particle.DUST, Color.fromRGB(255, 30, 30), q);
+        drawLine(rightEye, rightEnd, Particle.DUST, Color.fromRGB(255, 130, 30), q);
+        spawnTempBlockDisplay(impactPt, Material.MAGMA_BLOCK, new Vector3f(-0.4f, -0.06f, -0.4f),
+                new Vector3f(0.8f, 0.12f, 0.8f), 0f, 18L);
     }
 
-    // 8. VOID: Darkness Cone + Wall/Floor Shadow Silhouette Burn Imprints
+    // 8. VOID: Spinning 3D Black Hole Singularity + Inward Pull + Multi-Part Burned Shadow Silhouettes
     private void castVoid(Player player, double q) {
         Location origin = player.getEyeLocation();
         Vector dir = origin.getDirection().normalize();
         World w = player.getWorld();
-        w.playSound(origin, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.9f, 0.5f);
+        w.playSound(origin, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.95f, 0.5f);
+
+        Location holeCenter = origin.clone().add(dir.clone().multiply(8.0));
+        BlockDisplay singularity = spawnTempBlockDisplay(holeCenter, Material.BLACK_CONCRETE,
+                new Vector3f(-0.8f, -0.8f, -0.8f), new Vector3f(1.6f, 1.6f, 1.6f), 0.5f, 32L);
+        BlockDisplay accretion = spawnTempBlockDisplay(holeCenter, Material.PURPLE_STAINED_GLASS,
+                new Vector3f(-1.8f, -0.1f, -1.8f), new Vector3f(3.6f, 0.2f, 3.6f), 0f, 32L);
+
+        new BukkitRunnable() {
+            int t = 0;
+            @Override
+            public void run() {
+                if (t > 24 || !player.isOnline()) {
+                    if (singularity != null && singularity.isValid()) singularity.remove();
+                    if (accretion != null && accretion.isValid()) accretion.remove();
+                    cancel();
+                    return;
+                }
+                if (singularity != null && singularity.isValid()) {
+                    singularity.setTransformation(new Transformation(
+                            new Vector3f(-0.8f, -0.8f, -0.8f),
+                            new AxisAngle4f(t * 0.35f, 0.4f, 1.0f, 0.3f),
+                            new Vector3f(1.6f, 1.6f, 1.6f),
+                            new AxisAngle4f()
+                    ));
+                }
+                if (accretion != null && accretion.isValid()) {
+                    accretion.setTransformation(new Transformation(
+                            new Vector3f(-1.8f, -0.1f, -1.8f),
+                            new AxisAngle4f(-t * 0.45f, 0.15f, 1.0f, 0.25f),
+                            new Vector3f(3.6f, 0.2f, 3.6f),
+                            new AxisAngle4f()
+                    ));
+                }
+                w.spawnParticle(Particle.SQUID_INK, holeCenter, (int) (18 * q), 1.4, 1.0, 1.4, 0.04);
+                for (Entity e : w.getNearbyEntities(holeCenter, 7.0, 5.0, 7.0)) {
+                    if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
+                        Vector pull = holeCenter.toVector().subtract(le.getLocation().toVector()).multiply(0.18);
+                        le.setVelocity(pull);
+                    }
+                }
+                t += 2;
+            }
+        }.runTaskTimer(plugin, 0L, 2L);
 
         for (double d = 2.0; d <= 14.0; d += 1.4) {
             Location pt = origin.clone().add(dir.clone().multiply(d));
@@ -721,41 +1025,62 @@ public final class GodAbilityService {
                     setTempBlock(below, Material.BLACK_CONCRETE, 160L);
                 }
             }
-            for (Entity e : w.getNearbyEntities(pt, 2.3, 2.3, 2.3)) {
+            for (Entity e : w.getNearbyEntities(pt, 2.4, 2.4, 2.4)) {
                 if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
                     Location mobLoc = le.getLocation().clone();
                     le.damage(9.5, player);
                     le.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 110, 1));
                     le.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 70, 0));
-                    // Burn flat black shadow silhouette onto the ground/wall behind hit target!
-                    spawnTempBlockDisplay(mobLoc.clone().add(0, 0.06, 0), Material.BLACK_CONCRETE,
-                            new Vector3f(-0.45f, 0.0f, -0.8f), new Vector3f(0.9f, 0.05f, 1.6f), 0f, 160L);
+                    // Multi-part burned shadow silhouette (head + torso + arms + legs) flattened on ground!
+                    float yawRad = (float) Math.toRadians(-mobLoc.getYaw());
+                    BlockDisplay torso = spawnTempBlockDisplay(mobLoc.clone().add(0, 0.05, 0), Material.BLACK_CONCRETE,
+                            new Vector3f(-0.28f, 0.0f, -0.55f), new Vector3f(0.56f, 0.04f, 0.85f), 0f, 180L);
+                    if (torso != null) {
+                        torso.setTransformation(new Transformation(new Vector3f(-0.28f, 0f, -0.55f),
+                                new AxisAngle4f(yawRad, 0f, 1f, 0f), new Vector3f(0.56f, 0.04f, 0.85f), new AxisAngle4f()));
+                    }
+                    BlockDisplay head = spawnTempBlockDisplay(mobLoc.clone().add(0, 0.055, 0), Material.BLACK_CONCRETE,
+                            new Vector3f(-0.22f, 0.0f, -1.0f), new Vector3f(0.44f, 0.04f, 0.44f), 0f, 180L);
+                    if (head != null) {
+                        head.setTransformation(new Transformation(new Vector3f(-0.22f, 0f, -1.0f),
+                                new AxisAngle4f(yawRad, 0f, 1f, 0f), new Vector3f(0.44f, 0.04f, 0.44f), new AxisAngle4f()));
+                    }
+                    BlockDisplay arms = spawnTempBlockDisplay(mobLoc.clone().add(0, 0.05, 0), Material.BLACK_CONCRETE,
+                            new Vector3f(-0.62f, 0.0f, -0.45f), new Vector3f(1.24f, 0.04f, 0.24f), 0f, 180L);
+                    if (arms != null) {
+                        arms.setTransformation(new Transformation(new Vector3f(-0.62f, 0f, -0.45f),
+                                new AxisAngle4f(yawRad, 0f, 1f, 0f), new Vector3f(1.24f, 0.04f, 0.24f), new AxisAngle4f()));
+                    }
                 }
             }
         }
-        plugin.sendPrefixed(player, "&5&l🌑 VOID ERASURE! &7Shadows burned onto the battlefield.");
+        plugin.sendPrefixed(player, "&5&l🌑 VOID ERASURE! &7Singularity collapsed & shadows burned into terrain.");
     }
 
-    // 9. ELECTROKINESIS: Jagged Chain Lightning + Sky Launch + Thunder-Dive Shockwave
+    // 9. ELECTROKINESIS: 3D Jagged Chain Lightning Bolts + Tesla Orbitals + Sky-Splitting Dive Pillar
     private void castElectrokinesis(Player player, double q) {
         Location loc = player.getLocation();
         World w = player.getWorld();
-        w.playSound(loc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f, 1.2f);
-        w.spawnParticle(Particle.ELECTRIC_SPARK, loc.clone().add(0, 1, 0), (int) (55 * q), 1.5, 1.0, 1.5, 0.25);
+        w.playSound(loc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.25f, 1.2f);
+        w.spawnParticle(Particle.ELECTRIC_SPARK, loc.clone().add(0, 1, 0), (int) (60 * q), 1.6, 1.0, 1.6, 0.25);
 
-        Vector launch = player.getLocation().getDirection().multiply(1.0);
-        launch.setY(1.22);
+        Vector launch = player.getLocation().getDirection().multiply(1.05);
+        launch.setY(1.24);
         player.setVelocity(launch);
         player.setFallDistance(0.0f);
         electroDivePending.add(player.getUniqueId());
 
+        // Tesla ring while soaring
+        spawnTempBlockDisplay(loc.clone().add(0, 1.0, 0), Material.LIGHT_BLUE_STAINED_GLASS,
+                new Vector3f(-1.2f, -0.06f, -1.2f), new Vector3f(2.4f, 0.12f, 2.4f), 0.4f, 18L);
+
         int hits = 0;
         Location prevAnchor = loc.clone().add(0, 1.2, 0);
-        for (Entity e : w.getNearbyEntities(loc, 12.0, 7.0, 12.0)) {
+        for (Entity e : w.getNearbyEntities(loc, 13.0, 7.0, 13.0)) {
             if (e instanceof LivingEntity le && canAffectTarget(le, player) && hits < 6) {
                 drawJaggedLightning(prevAnchor, le.getLocation().add(0, 1.0, 0), q);
                 w.strikeLightningEffect(le.getLocation());
-                le.damage(7.0, player);
+                le.damage(7.5, player);
                 prevAnchor = le.getLocation().add(0, 1.0, 0);
                 hits++;
             }
@@ -767,15 +1092,21 @@ public final class GodAbilityService {
         World w = player.getWorld();
         double q = data.getQuality().getMultiplier();
         w.strikeLightningEffect(loc);
+        // Colossal 26-block 3D Sky-Splitting Lightning Pillar + Shockwave Ring
+        spawnBeamDisplay(loc.clone().add(0, 26.0, 0), loc, Material.LIGHT_BLUE_CONCRETE, 0.42f, 14L);
+        spawnBeamDisplay(loc.clone().add(0, 26.0, 0), loc, Material.YELLOW_STAINED_GLASS, 0.65f, 14L);
+        spawnTempBlockDisplay(loc.clone().add(0, 0.25, 0), Material.CYAN_STAINED_GLASS,
+                new Vector3f(-3.2f, -0.06f, -3.2f), new Vector3f(6.4f, 0.12f, 6.4f), 0f, 14L);
+
         w.spawnParticle(Particle.EXPLOSION_EMITTER, loc, 1);
-        w.spawnParticle(Particle.ELECTRIC_SPARK, loc, (int) (80 * q), 3.2, 0.8, 3.2, 0.2);
-        drawRing(loc.clone().add(0, 0.35, 0), 5, Particle.ELECTRIC_SPARK, q);
-        w.playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 1.15f);
-        for (Entity e : w.getNearbyEntities(loc, 6.0, 4.0, 6.0)) {
+        w.spawnParticle(Particle.ELECTRIC_SPARK, loc, (int) (90 * q), 3.4, 0.8, 3.4, 0.22);
+        drawRing(loc.clone().add(0, 0.35, 0), 5.5, Particle.ELECTRIC_SPARK, q);
+        w.playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 1.3f, 1.15f);
+        for (Entity e : w.getNearbyEntities(loc, 6.5, 4.0, 6.5)) {
             if (e instanceof LivingEntity le && canAffectTarget(le, player)) {
-                le.damage(8.0, player);
-                Vector knock = le.getLocation().toVector().subtract(loc.toVector()).normalize().multiply(1.2);
-                knock.setY(0.55);
+                le.damage(8.5, player);
+                Vector knock = le.getLocation().toVector().subtract(loc.toVector()).normalize().multiply(1.25);
+                knock.setY(0.58);
                 le.setVelocity(knock);
             }
         }
@@ -813,13 +1144,16 @@ public final class GodAbilityService {
         World w = from.getWorld();
         if (w == null) return;
         Vector delta = to.toVector().subtract(from.toVector());
-        int segments = 6;
+        int segments = 5;
         Location prev = from.clone();
         for (int i = 1; i <= segments; i++) {
             double frac = i / (double) segments;
             Location next = from.clone().add(delta.clone().multiply(frac));
             if (i < segments) {
                 next.add((random.nextDouble() - 0.5) * 1.1, (random.nextDouble() - 0.5) * 0.9, (random.nextDouble() - 0.5) * 1.1);
+            }
+            if (q >= 0.9) {
+                spawnBeamDisplay(prev, next, (i % 2 == 0) ? Material.CYAN_CONCRETE : Material.YELLOW_CONCRETE, 0.11f, 10L);
             }
             drawLine(prev, next, Particle.ELECTRIC_SPARK, Color.AQUA, q);
             prev = next;

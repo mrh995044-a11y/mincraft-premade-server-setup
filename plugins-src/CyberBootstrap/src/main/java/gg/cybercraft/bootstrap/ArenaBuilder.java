@@ -146,9 +146,9 @@ public final class ArenaBuilder {
             }
         }
 
-        // 11 NPC pedestals matching setup/lobby-npcs.txt coordinates (north arc facing spawn)
+        // 12 NPC pedestals matching north semicircle facing spawn
         int[][] pedestals = {
-                {-16, -6}, {-13, -8}, {-10, -10}, {-7, -11}, {-4, -12}, {0, -13},
+                {-19, -9}, {-16, -6}, {-13, -8}, {-10, -10}, {-7, -11}, {-4, -12}, {0, -13},
                 {4, -12}, {7, -11}, {10, -10}, {13, -8}, {16, -6}
         };
         for (int idx = 0; idx < pedestals.length; idx++) {
@@ -268,6 +268,12 @@ public final class ArenaBuilder {
         ops.add(new BlockOp(w, 26, 64, -43, 30, 64, -41, Material.AMETHYST_BLOCK));
         addCyberPortalOps(ops, w, 28, 65, -42, true, Material.RED_STAINED_GLASS_PANE, Material.AMETHYST_BLOCK);
         addBeaconOps(ops, w, 28, 60, -39, Material.RED_STAINED_GLASS);
+
+        // South Promenade Mega-Portal (z=+42): Horror SMP (-28)
+        ops.add(new BlockOp(w, -33, 64, 38, -23, 64, 44, Material.CRYING_OBSIDIAN));
+        ops.add(new BlockOp(w, -30, 64, 41, -26, 64, 43, Material.RED_NETHER_BRICKS));
+        addCyberPortalOps(ops, w, -28, 65, 42, true, Material.RED_STAINED_GLASS_PANE, Material.RED_STAINED_GLASS);
+        addBeaconOps(ops, w, -28, 60, 39, Material.RED_STAINED_GLASS);
 
         // EAST DISTRICT (x=50..74, z=-18..18): Cyber Coliseum & Parkour Plaza
         ops.add(new BlockOp(w, 50, 65, -18, 74, 78, 18, Material.AIR));
@@ -681,6 +687,64 @@ public final class ArenaBuilder {
         spawnHologram(world, 5.5, floorY + 2.2, -8.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
     }
 
+    public void buildHorrorSanctumSpawn(World world, int templeY) {
+        if (world == null) return;
+        int floorY = templeY - 1;
+        for (Entity e : world.getEntities()) {
+            if ((e instanceof TextDisplay || e instanceof ItemDisplay)
+                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+                e.remove();
+            }
+        }
+        fill(world, -19, floorY + 1, -19, 19, floorY + 16, 19, Material.AIR);
+        for (int dx = -17; dx <= 17; dx++) {
+            for (int dz = -17; dz <= 17; dz++) {
+                if (dx * dx + dz * dz > 289) continue;
+                for (int y = floorY - 2; y <= floorY - 1; y++) {
+                    world.getBlockAt(dx, y, dz).setType(Material.OBSIDIAN, false);
+                }
+                Material floor = (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) ? Material.CRYING_OBSIDIAN
+                        : (Math.abs(dx) == 0 || Math.abs(dz) == 0) ? Material.RED_NETHER_BRICKS
+                        : ((dx + dz) % 2 == 0) ? Material.DEEPSLATE_TILES : Material.POLISHED_BLACKSTONE;
+                world.getBlockAt(dx, floorY, dz).setType(floor, false);
+            }
+        }
+        for (int[] col : new int[][]{{-12, -12}, {12, -12}, {-12, 12}, {12, 12}, {-14, 0}, {14, 0}, {0, -14}}) {
+            for (int y = floorY + 1; y <= floorY + 8; y++) {
+                world.getBlockAt(col[0], y, col[1]).setType(
+                        (y % 3 == 0) ? Material.CRYING_OBSIDIAN : Material.RED_NETHER_BRICKS, false);
+            }
+            world.getBlockAt(col[0], floorY + 9, col[1]).setType(Material.SOUL_LANTERN, false);
+        }
+        // Dark Crimson & Soul Ritual Shrine in Center
+        world.getBlockAt(0, floorY - 1, 0).setType(Material.CRYING_OBSIDIAN, false);
+        world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
+        world.getBlockAt(0, floorY + 1, 0).setType(Material.RED_STAINED_GLASS, false);
+        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.SOUL_LANTERN, 1.45f);
+        spawnHologram(world, 0.5, floorY + 4.9, 0.5,
+                "&4&l☠ HORROR SMP — THE CURSED SANCTUM ☠\n&cLive Sanity Meter · Blood Moons · 3D Shadow Stalkers\n&fCommands: &c/horror &8| &c/sanity &8| &c/horror shop &8| &7Rituals & Obelisks");
+
+        for (int[] brazier : new int[][]{{-8, -6}, {8, -6}, {-8, 6}, {8, 6}}) {
+            world.getBlockAt(brazier[0], floorY + 1, brazier[1]).setType(Material.SOUL_SAND, false);
+            world.getBlockAt(brazier[0], floorY + 2, brazier[1]).setType(Material.SOUL_FIRE, false);
+        }
+
+        for (int dx = -3; dx <= 3; dx++) {
+            world.getBlockAt(dx, floorY, 14).setType(Material.CRYING_OBSIDIAN, false);
+            for (int h = 1; h <= 5; h++) {
+                world.getBlockAt(dx, floorY + h, 14).setType(
+                        (Math.abs(dx) == 3 || h == 5) ? Material.OBSIDIAN : Material.RED_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
+                "&4&l▼ DROP INTO CURSED WILDERNESS ▼\n&7Walk through Portal or run &c/horror rtp &8(10,000 × 10,000)");
+        world.getBlockAt(-5, floorY + 1, -12).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -4.5, floorY + 2.8, -11.5, "&c&lCURSED CRATE\n&eClick for Rewards & /horror");
+        world.getBlockAt(5, floorY, -12).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(5, floorY - 1, -12).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 5.5, floorY + 2.2, -11.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+    }
+
     private void spawnFloatingSymbol(World world, double x, double y, double z, Material mat, float scale) {
         Location loc = new Location(world, x, y, z);
         world.spawn(loc, ItemDisplay.class, id -> {
@@ -859,12 +923,14 @@ public final class ArenaBuilder {
                 "&6&l★ GOD SMP (HAND OF GOD) ★\n&e9 Divine Powers · 30 XP Levels\n&7/cyberwarp god_smp");
         spawnHologram(world, 28.5, 70.5, -41.5,
                 "&c&l⚡ UNSTABLE SMP ⚡\n&f4 Custom Realms · Orbital Strike Rods\n&7/cyberwarp unstable_smp");
+        spawnHologram(world, -27.5, 70.5, 41.5,
+                "&4&l☠ HORROR SMP ☠\n&cSanity Meter · Blood Moon · Shadow Stalkers\n&7/cyberwarp horror_smp");
         spawnHologram(world, 62.5, 70.5, 0.5,
                 "&b&lCYBER COLISEUM & PARKOUR\n&7East District · Sparring & Sky Parkour!");
         spawnHologram(world, -62.5, 70.5, 0.5,
                 "&2&lENCHANTED ARBORETUM\n&7West District · Glowing Willow Gardens!");
         spawnHologram(world, 0.5, 70.5, -60.5,
-                "&d&lGRAND CYBER PANTHEON\n&7North Promenade · Explore All 10 Modes!");
+                "&d&lGRAND CYBER PANTHEON\n&7North Promenade · Explore All 11 Modes!");
         spawnHologram(world, 0.5, 66.8, 16.5, "&a&l▲ LAUNCH PAD ▲\n&7Step to Rocket High!");
         spawnHologram(world, 0.5, 66.8, -33.5, "&a&l▲ SMP PROMENADE BOOST ▲\n&7Step to Launch North!");
     }

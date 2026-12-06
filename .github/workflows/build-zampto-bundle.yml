@@ -65,6 +65,16 @@ jobs:
             exit 1
           fi
 
+      - name: Build CyberHorrorSMP plugin
+        run: |
+          if ! mvn -B clean package -f plugins-src/CyberHorrorSMP/pom.xml > /tmp/mvn-horror.log 2>&1; then
+            cat /tmp/mvn-horror.log
+            grep -E '^\[ERROR\]' /tmp/mvn-horror.log | head -n 20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
+
       - name: Build CyberBootstrap plugin
         run: |
           if ! mvn -B clean package -f plugins-src/CyberBootstrap/pom.xml > /tmp/mvn-bootstrap.log 2>&1; then
@@ -84,6 +94,7 @@ jobs:
           cp -f plugins-src/CyberElementalSMP/target/CyberElementalSMP-1.0.0.jar zampto-bundle/plugins/
           cp -f plugins-src/CyberGodSMP/target/CyberGodSMP-1.0.0.jar zampto-bundle/plugins/
           cp -f plugins-src/CyberUnstableSMP/target/CyberUnstableSMP-1.0.0.jar zampto-bundle/plugins/
+          cp -f plugins-src/CyberHorrorSMP/target/CyberHorrorSMP-1.0.0.jar zampto-bundle/plugins/
           cp -f plugins-src/CyberBootstrap/target/CyberBootstrap-1.0.0.jar zampto-bundle/plugins/
           python3 setup/download-plugins.py zampto-bundle --skip-build
           # Pre-populate Paper/Spigot libraries cache for Citizens (prevents Maven Central 429/503 on boot)
@@ -110,7 +121,7 @@ jobs:
           echo "Verified live Resource Pack URL: $PACK_URL (expected=$PACK_SHA actual=$DL_SHA)"
           [ "$DL_SHA" = "$PACK_SHA" ]
 
-          # Pre-place per-world Paper configs into the 20 world folders (no SSH needed on Zampto)
+          # Pre-place per-world Paper configs into the 23 world folders (no SSH needed on Zampto)
           for wdir in zampto-bundle/per-world/*; do
             wname="$(basename "$wdir")"
             mkdir -p "zampto-bundle/$wname"
@@ -122,10 +133,10 @@ jobs:
           CyberCraft Turnkey Server Bundle (Purpur 1.21.11)
           ==================================================
 
-          EVERY plugin (31 permanent + Chunky) + Purpur 1.21.11 + CyberBootstrap
-          + CyberElementalSMP + CyberGodSMP + CyberUnstableSMP + pre-installed
-          PlaceholderAPI expansions + WorldGuard regions + 20 per-world Paper
-          configs are ALREADY included in this archive. Zero manual downloads!
+          EVERY plugin + Purpur 1.21.11 + CyberBootstrap + CyberElementalSMP
+          + CyberGodSMP + CyberUnstableSMP + CyberHorrorSMP + pre-installed
+          PlaceholderAPI expansions + WorldGuard regions + 23 per-world Paper
+          configs + 42-item 3D animated Resource Pack are ALREADY included.
 
           1. SERVER PORT & SETTINGS:
              - server.properties is already configured for port 31604
@@ -142,40 +153,39 @@ jobs:
 
           4. PRESS START (100% AUTOMATIC FIRST-BOOT SETUP):
              - CyberBootstrap runs ONCE on first boot and automatically:
-                 * Builds the 150x150 Cyber-City Hub v3 at world (0, 65, 2)
+                 * Builds the 150x150 Cyber-City Hub v4 at world (0, 65, 2)
                    (Neon Plaza, 4 Skyscrapers, Glowing Willows, Floating Islands,
-                   Boulevard Arches, Obelisks, Emerald Sky Launch Pads & Portals)
+                   Boulevard Arches, Obelisks, 6 Mega-Portals & Lobby NPCs)
                  * Equips Join Hotbar (Game Selector, Elemental SMP, Cyber Wings,
                    Go to Lobby, Rate Server 1-5★, Online Staff/Tools, Profile/Ranks)
-                 * Creates all 19 extra worlds (20 total):
+                 * Creates all 22 extra worlds (23 total):
                      - Cyber-Survival (Overworld, Nether, End)
-                     - Elemental SMP (8 Elements, 3-Phase Titans, Mythic Forge)
-                     - God SMP (Hand of God: 9 Powers w/ 3D Display visuals, /hog)
-                     - Unstable SMP (Shattered, Coral Great Sea, Far Lands, Underworld
-                       + 3D Orbital Strike Rods, Rift Supply Crates & Overdrive)
+                     - Elemental SMP (8 Elements + 3D Display Skills + Ascension Power 0-5
+                       + Fusion Ultimates `/element fusion` + Bending + MagicSpells `/cast` + ElementalStones `/es`)
+                     - God SMP (Hand of God: 9 Powers w/ JOML 3D Display VFX, `/hog`)
+                     - Unstable SMP (Shattered, Coral Great Sea, Far Lands, Underworld + 3D Orbital Rods)
+                     - Horror SMP (Sanity BossBar, Blood Moons, 3D Shadow Stalkers, Cursed Relics,
+                       Noctyss & MysticHorror strictly isolated to horror_smp*)
                      - BedWars, SkyWars, 1.8 Duels, 1.21 Mace / Spear / Elytra PvP
-                 * Configures LuckPerms (8 ranks + permissions), full MV-Inventories
-                   isolation across all modes & lobby, WorldGuard regions,
-                   PlaceholderAPI expansions, Left+Right clickable Lobby Citizens
-                   NPCs, Auto-Kits, and all 7 Duels 1.8/1.21.11 kits & queues!
-                 * Guards `/register` and `/login` automatically via AuthMe Spigot 1.21
-                   with CyberBootstrap FallbackAuthManager backup!
+                 * Configures LuckPerms (8 ranks + per-world scoped skill perms), full
+                   MV-Inventories isolation across all modes, WorldGuard regions,
+                   Citizens NPCs, Auto-Kits, and all 7 Duels 1.8/1.21.11 kits & queues!
+                 * Instant zero-auth spawn directly into Cyber-City Lobby (no /register or /login).
              - Once console prints "CyberCraft automatic setup COMPLETE!", join and play!
 
-          5. AUTH & GAMEPLAY QUICK GUIDE:
-             - Cracked join: single-argument `/register <password>` & `/login <password>`.
-             - God SMP: `/god` (Skill Tree + Sneak+F Quick Swap), `/hog settings` (Biome/HUD/Quality/Sky).
+          5. GAMEPLAY QUICK GUIDE:
+             - Elemental SMP: `/element`, `/ecast <1-3|fusion>`, `/cast <spell>` (MagicSpells), `/b` (Bending), `/es`.
+             - God SMP: `/god` (Skill Tree + Sneak+F Quick Swap), `/hog settings`.
+             - Horror SMP: `/horror`, `/horror quests`, `/horror shop`, `/horror ritual`, `/horror rtp`.
              - Unstable SMP: `/unstable` (Shop & Realms), `/orbital <wolf|wither|tnt>`.
-             - Elemental SMP: `/element` (Guide), `/element forge`, `/element boss [titan|leviathan]`.
 
           6. CUSTOM HD RESOURCE PACK (`/cyberpack`):
-             - AUTO-LOADS AUTOMATICALLY ON JOIN! No client mods or extra steps needed.
-             - Players without the pack still join fine with clean vanilla textures.
+             - AUTO-LOADS AUTOMATICALLY ON JOIN! (8-frame animated 32x32 sprites + 3D models)
              - Commands: `/pack` (re-apply), `/cyberpack status`, `/cyberpack seturl <url>`.
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
-      - name: Live-boot smoke test Purpur 1.21.11 + all 32 plugins
+      - name: Live-boot smoke test Purpur 1.21.11 + all plugins
         run: |
           rm -rf /tmp/smoke-server /tmp/mc-in /tmp/mc-out.log
           cp -a zampto-bundle /tmp/smoke-server
@@ -201,7 +211,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 4
-            printf "authme register smoketest TestPass1234\nplugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable\nmvinv list\ncyberpack status\nrate\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable\nhorror status\nhorror summon\nmvinv list\ncyberpack status\nrate\n" >&3
             sleep 10
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -268,31 +278,21 @@ jobs:
           bw_arena = Path("/tmp/smoke-server/plugins/BedWars/arenas/CyberBedWars.yml")
           rsw_maps = Path("/tmp/smoke-server/plugins/RealSkywars/maps.yml")
           rsw_tpl = Path("/tmp/smoke-server/plugins/RealSkywars/maps/skywars_arena1/region")
-          authme_db = Path("/tmp/smoke-server/plugins/AuthMe/cybercraft_authme.db")
-          authme_registered = False
-          if authme_db.exists():
-              import sqlite3
-              with sqlite3.connect(str(authme_db)) as conn:
-                  rows = conn.execute("SELECT username FROM authme WHERE LOWER(username) = 'smoketest'").fetchall()
-                  authme_registered = len(rows) == 1
-          fastlogin_cfg = Path("/tmp/smoke-server/plugins/FastLogin/config.yml").read_text(errors="replace")
-          authme_cfg = Path("/tmp/smoke-server/plugins/AuthMe/config.yml").read_text(errors="replace")
-          auth_flags_ok = (
-              "autoRegister: false" in fastlogin_cfg
-              and "secondAttemptCracked: false" in fastlogin_cfg
-              and "nameChangeCheck: false" in fastlogin_cfg
-              and "perPlayerLocale: false" in authme_cfg
-              and "enableAntiBot: false" in authme_cfg
-              and "denyCommandsBeforeMilliseconds: 0" in authme_cfg
-          )
-          auth_summary = (
-              f"bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} "
-              f"rsw_tpl_regions={rsw_tpl.exists()} authme_db={authme_db.exists()} "
-              f"authme_registered={authme_registered} auth_flags_ok={auth_flags_ok}"
-          )
-          print("=== minigames & auth ===", auth_summary)
+          authme_jars = list(Path("/tmp/smoke-server/plugins").glob("*AuthMe*")) + list(Path("/tmp/smoke-server/plugins").glob("*FastLogin*"))
+          no_auth_ok = (len(authme_jars) == 0 and not Path("/tmp/smoke-server/plugins/AuthMe").exists() and not Path("/tmp/smoke-server/plugins/FastLogin").exists())
+          print("=== minigames & zero-auth ===", f"bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} rsw_tpl_regions={rsw_tpl.exists()} no_auth={no_auth_ok}")
 
-          # Verify Duels 7 queues, MV-Inv groups, Citizens hand=BOTH + cyberwarp, WG interact/use, AuthCheck
+          # Inspect generated ElementalStones/Noctyss/MysticHorror/Bending configs so we verify world-isolation & RP safety
+          for pname in ("ElementalStones", "Noctyss", "MysticHorror", "Bending", "MagicSpells"):
+              pdir = Path(f"/tmp/smoke-server/plugins/{pname}")
+              if pdir.exists():
+                  files = sorted(str(p.relative_to(pdir)) for p in pdir.rglob("*") if p.is_file())
+                  print(f"=== {pname} files ===", files)
+                  for f in sorted(pdir.rglob("*.yml")) + sorted(pdir.rglob("*.conf")):
+                      if f.stat().st_size < 16000:
+                          print(f"--- {pname}/{f.relative_to(pdir)} ---\n" + f.read_text(errors="replace")[:2000])
+
+          # Verify Duels 7 queues, MV-Inv groups, Citizens hand=BOTH + cyberwarp, WG interact/use, Horror+Elemental+23 worlds
           import json
           duels_queues_path = Path("/tmp/smoke-server/plugins/Duels/queues.json")
           duels_queues_ok = False
@@ -304,23 +304,23 @@ jobs:
 
           mvinv_groups_path = Path("/tmp/smoke-server/plugins/Multiverse-Inventories/groups.yml")
           mvinv_txt = mvinv_groups_path.read_text(errors="replace") if mvinv_groups_path.exists() else ""
-          mvinv_ok = all(g in mvinv_txt for g in ("lobby:", "survival:", "elemental_smp:", "god_smp:", "unstable_smp:", "mace_ffa:", "spear_ffa:", "elytra_ffa:", "duels:", "bedwars:", "skywars:"))
+          mvinv_ok = all(g in mvinv_txt for g in ("lobby:", "survival:", "elemental_smp:", "god_smp:", "horror_smp:", "unstable_smp:", "mace_ffa:", "spear_ffa:", "elytra_ffa:", "duels:", "bedwars:", "skywars:"))
 
           cit_saves_path = Path("/tmp/smoke-server/plugins/Citizens/saves.yml")
           cit_txt = cit_saves_path.read_text(errors="replace") if cit_saves_path.exists() else ""
-          citizens_ok = ("hand: BOTH" in cit_txt and "cyberwarp elemental_smp" in cit_txt and "mv tp %player%" not in cit_txt)
+          citizens_ok = ("hand: BOTH" in cit_txt and "cyberwarp elemental_smp" in cit_txt and "cyberwarp horror_smp" in cit_txt and "mv tp %player%" not in cit_txt)
 
           wg_lobby_txt = Path("/tmp/smoke-server/plugins/WorldGuard/worlds/world/regions.yml").read_text(errors="replace")
           wg_ok = ("interact: allow" in wg_lobby_txt and "use: allow" in wg_lobby_txt)
 
-          auth_check_ok = "[AuthCheck] AuthMe is enabled and /register + /login are registered in CommandMap." in log_text
-          worlds_ok = "Verified all 20 CyberCraft worlds loaded." in log_text
+          horror_ok = "[CyberHorrorSMP]" in log_text
+          worlds_ok = "Verified all 23 CyberCraft worlds loaded." in log_text
           rp_zip_ok = Path("/tmp/smoke-server/resource-pack/cybercraft-pack.zip").is_file()
           rp_log_ok = "[ResourcePack] Active URL=" in log_text
           verify_summary = (
               f"worlds_ok={worlds_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
-              f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} auth_cmd={auth_check_ok} "
-              f"rp_zip={rp_zip_ok} rp_log={rp_log_ok}"
+              f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} no_auth={no_auth_ok} "
+              f"horror={horror_ok} rp_zip={rp_zip_ok} rp_log={rp_log_ok}"
           )
           print("=== gameplay & npc checks ===", verify_summary)
 
@@ -335,28 +335,25 @@ jobs:
 
           tail_cmds = [l for l in lines if any(x in l for x in (
               "CyberCraft automatic setup COMPLETE",
-              "Verified all 20 CyberCraft worlds",
-              "[AuthCheck]",
-              "smoketest", "registered", "Registered",
-              "AuthMe", "CyberGodSMP", "CyberUnstableSMP", "CyberElementalSMP",
+              "Verified all 23 CyberCraft worlds",
+              "CyberGodSMP", "CyberUnstableSMP", "CyberElementalSMP", "CyberHorrorSMP",
+              "Bending", "MagicSpells", "ElementalStones", "MysticHorror", "Noctyss",
               "Done ("
           ))][-20:]
           emit_batched("notice", [
-              f"summary: err={len(errors)} warn={len(warns)} {verify_summary} bw={bw_arena.exists()} rsw={rsw_maps.exists()} db={authme_db.exists()} reg={authme_registered}"
+              f"summary: err={len(errors)} warn={len(warns)} {verify_summary} bw={bw_arena.exists()} rsw={rsw_maps.exists()}"
           ] + tail_cmds + lines[-15:], per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
                   or not worlds_ok
                   or not bw_arena.exists()
                   or not rsw_maps.exists()
                   or not rsw_tpl.exists()
-                  or not authme_db.exists()
-                  or not authme_registered
-                  or not auth_flags_ok
+                  or not no_auth_ok
+                  or not horror_ok
                   or not duels_queues_ok
                   or not mvinv_ok
                   or not citizens_ok
                   or not wg_ok
-                  or not auth_check_ok
                   or not rp_zip_ok
                   or not rp_log_ok
                   or errors):

@@ -9,6 +9,12 @@
         "custom_model_data": 3006
       },
       "model": "cybercraft:item/protagonist_token_3d"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4003
+      },
+      "model": "cybercraft:item/phantom_totem_3d"
     }
   ]
 }

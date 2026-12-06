@@ -87,6 +87,9 @@ WORLDS = [
     "unstable_great_sea",
     "unstable_farlands",
     "unstable_underworld",
+    "horror_smp",
+    "horror_smp_nether",
+    "horror_smp_the_end",
     "bedwars_arena1",
     "skywars_arena1",
     "duels_arena1",
@@ -360,6 +363,9 @@ def main() -> int:
         "plugins-src/CyberUnstableSMP/pom.xml",
         "plugins-src/CyberUnstableSMP/src/main/resources/plugin.yml",
         "plugins-src/CyberUnstableSMP/src/main/java/gg/cybercraft/unstablesmp/UnstableSmpPlugin.java",
+        "plugins-src/CyberHorrorSMP/pom.xml",
+        "plugins-src/CyberHorrorSMP/src/main/resources/plugin.yml",
+        "plugins-src/CyberHorrorSMP/src/main/java/gg/cybercraft/horrorsmp/HorrorSmpPlugin.java",
         "plugins-src/CyberBootstrap/pom.xml",
         "plugins-src/CyberBootstrap/src/main/resources/plugin.yml",
         "plugins-src/CyberBootstrap/src/main/java/gg/cybercraft/bootstrap/CyberBootstrapPlugin.java",
@@ -411,20 +417,23 @@ def main() -> int:
 
     # 6. Every plugin config.yml referenced by the docs must exist
     expected_plugin_configs = [
-        "server/plugins/AuthMe/config.yml",
         "server/plugins/Chunky/config.yml",
         "server/plugins/Citizens/config.yml",
         "server/plugins/CyberElementalSMP/config.yml",
         "server/plugins/CyberElementalSMP/players.yml",
         "server/plugins/CyberGodSMP/config.yml",
+        "server/plugins/CyberHorrorSMP/config.yml",
         "server/plugins/CyberUnstableSMP/config.yml",
         "server/plugins/Essentials/config.yml",
         "server/plugins/Essentials/kits.yml",
         "server/plugins/Essentials/motd.txt",
-        "server/plugins/FastLogin/config.yml",
         "server/plugins/GriefPreventionData/config.yml",
         "server/plugins/Jobs/config.yml",
+        "server/plugins/MagicSpells/general.yml",
+        "server/plugins/MagicSpells/mana.yml",
+        "server/plugins/MagicSpells/spells-cybercraft.yml",
         "server/plugins/Multiverse-Core/config.yml",
+        "server/plugins/MysticHorror/config.yml",
         "server/plugins/OldCombatMechanics/config.yml",
         "server/plugins/PlaceholderAPI/config.yml",
         "server/plugins/ViaBackwards/config.yml",
@@ -435,6 +444,7 @@ def main() -> int:
         "server/plugins/WorldGuard/worlds/cyber_survival/regions.yml",
         "server/plugins/WorldGuard/worlds/elemental_smp/regions.yml",
         "server/plugins/WorldGuard/worlds/god_smp/regions.yml",
+        "server/plugins/WorldGuard/worlds/horror_smp/regions.yml",
         "server/plugins/WorldGuard/worlds/unstable_smp/regions.yml",
         "server/plugins/WorldGuard/worlds/unstable_great_sea/regions.yml",
         "server/plugins/WorldGuard/worlds/unstable_farlands/regions.yml",
@@ -496,6 +506,7 @@ def main() -> int:
                 for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra",
                                      "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
                                      "god_smp", "god_smp_nether", "god_smp_the_end",
+                                     "horror_smp", "horror_smp_nether", "horror_smp_the_end",
                                      "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld"):
                     modes = [str(m).lower() for m in (ocm_worlds.get(modern_world) or [])]
                     if "old" in modes:
@@ -504,6 +515,7 @@ def main() -> int:
                 for modern_world in ("pvp_mace", "pvp_spear", "pvp_elytra",
                                      "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
                                      "god_smp", "god_smp_nether", "god_smp_the_end",
+                                     "horror_smp", "horror_smp_nether", "horror_smp_the_end",
                                      "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld"):
                     if modern_world in set(ocm_worlds):
                         err(ocm_cfg, f"{modern_world!r} must NOT be in OCM worlds (breaks 1.21 mechanics)")

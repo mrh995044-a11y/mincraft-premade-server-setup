@@ -1,0 +1,23 @@
+# CyberCraft MagicSpells general.yml (4.0-Beta-18, Paper 1.21.11)
+# Per-world spell isolation + LuckPerms world-context gating keep spells strictly in elemental_smp*!
+debug: false
+enable-error-logging: true
+enable-profiling: false
+text-color: 3
+broadcast-range: 20
+ops-have-all-spells: false
+default-all-perms-false: true
+ignore-grant-perms: false
+ignore-cast-perms: false
+enable-tempgrant-perms: true
+separate-player-spells-per-world: true
+allow-cycle-to-no-spell: false
+only-cycle-to-castable-spells: true
+allow-cast-with-fist: false
+cast-with-left-click: true
+cast-with-right-click: false
+check-world-pvp-flag: true
+use-exp-bar-as-cast-time-bar: false
+cooldowns-persist-through-reload: true
+str-wrong-world: You cannot cast Elemental Magic here. Visit Elemental SMP!
+str-cant-cast: You can only cast Elemental Spells inside Elemental SMP!
