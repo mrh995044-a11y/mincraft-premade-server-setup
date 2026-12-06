@@ -11,8 +11,23 @@
       {
         "threshold": 2012,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/reroll_scroll"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/reroll_scroll"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/reroll_scroll_3d"
+          }
         }
       },
       {

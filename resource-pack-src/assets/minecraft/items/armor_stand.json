@@ -11,8 +11,23 @@
       {
         "threshold": 3004,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/chunk_rod"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/chunk_rod"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/chunk_rod_3d"
+          }
         }
       },
       {

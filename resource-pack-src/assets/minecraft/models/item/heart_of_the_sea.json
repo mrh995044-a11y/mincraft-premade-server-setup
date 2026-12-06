@@ -8,13 +8,13 @@
       "predicate": {
         "custom_model_data": 2002
       },
-      "model": "cybercraft:item/water_relic"
+      "model": "cybercraft:item/water_relic_3d"
     },
     {
       "predicate": {
         "custom_model_data": 2014
       },
-      "model": "cybercraft:item/elemental_talisman"
+      "model": "cybercraft:item/elemental_talisman_3d"
     }
   ]
 }

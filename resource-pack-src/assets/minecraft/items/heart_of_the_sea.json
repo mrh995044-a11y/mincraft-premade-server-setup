@@ -11,8 +11,23 @@
       {
         "threshold": 2002,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/water_relic"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/water_relic"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/water_relic_3d"
+          }
         }
       },
       {
@@ -25,8 +40,23 @@
       {
         "threshold": 2014,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/elemental_talisman"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/elemental_talisman"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/elemental_talisman_3d"
+          }
         }
       },
       {

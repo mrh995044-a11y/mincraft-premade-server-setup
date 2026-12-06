@@ -11,8 +11,23 @@
       {
         "threshold": 2025,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/abyssal_scythe"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/abyssal_scythe"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/abyssal_scythe_3d"
+          }
         }
       },
       {

@@ -8,55 +8,55 @@
       "predicate": {
         "custom_model_data": 1001
       },
-      "model": "cybercraft:item/hog_celestial"
+      "model": "cybercraft:item/hog_celestial_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1002
       },
-      "model": "cybercraft:item/hog_time"
+      "model": "cybercraft:item/hog_time_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1003
       },
-      "model": "cybercraft:item/hog_reality"
+      "model": "cybercraft:item/hog_reality_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1004
       },
-      "model": "cybercraft:item/hog_matter"
+      "model": "cybercraft:item/hog_matter_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1005
       },
-      "model": "cybercraft:item/hog_telekinesis"
+      "model": "cybercraft:item/hog_telekinesis_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1006
       },
-      "model": "cybercraft:item/hog_speed"
+      "model": "cybercraft:item/hog_speed_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1007
       },
-      "model": "cybercraft:item/hog_heat_vision"
+      "model": "cybercraft:item/hog_heat_vision_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1008
       },
-      "model": "cybercraft:item/hog_void"
+      "model": "cybercraft:item/hog_void_3d"
     },
     {
       "predicate": {
         "custom_model_data": 1009
       },
-      "model": "cybercraft:item/hog_electro"
+      "model": "cybercraft:item/hog_electro_3d"
     }
   ]
 }

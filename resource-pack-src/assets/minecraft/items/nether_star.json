@@ -11,64 +11,199 @@
       {
         "threshold": 1001,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_celestial"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_celestial"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_celestial_3d"
+          }
         }
       },
       {
         "threshold": 1002,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_time"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_time"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_time_3d"
+          }
         }
       },
       {
         "threshold": 1003,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_reality"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_reality"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_reality_3d"
+          }
         }
       },
       {
         "threshold": 1004,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_matter"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_matter"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_matter_3d"
+          }
         }
       },
       {
         "threshold": 1005,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_telekinesis"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_telekinesis"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_telekinesis_3d"
+          }
         }
       },
       {
         "threshold": 1006,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_speed"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_speed"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_speed_3d"
+          }
         }
       },
       {
         "threshold": 1007,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_heat_vision"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_heat_vision"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_heat_vision_3d"
+          }
         }
       },
       {
         "threshold": 1008,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_void"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_void"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_void_3d"
+          }
         }
       },
       {
         "threshold": 1009,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/hog_electro"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/hog_electro"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/hog_electro_3d"
+          }
         }
       },
       {

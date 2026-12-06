@@ -11,8 +11,23 @@
       {
         "threshold": 2016,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/frost_core"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/frost_core"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/frost_core_3d"
+          }
         }
       },
       {

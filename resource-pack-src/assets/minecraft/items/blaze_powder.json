@@ -11,8 +11,23 @@
       {
         "threshold": 2001,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/fire_relic"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/fire_relic"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/fire_relic_3d"
+          }
         }
       },
       {

@@ -19,22 +19,67 @@
       {
         "threshold": 3001,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/nuke_rod"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/nuke_rod"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/nuke_rod_3d"
+          }
         }
       },
       {
         "threshold": 3002,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/stab_rod"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/stab_rod"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/stab_rod_3d"
+          }
         }
       },
       {
         "threshold": 3003,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/dogs_rod"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/dogs_rod"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/dogs_rod_3d"
+          }
         }
       },
       {
@@ -55,8 +100,23 @@
       {
         "threshold": 3005,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/stasis_rod"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/stasis_rod"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/stasis_rod_3d"
+          }
         }
       },
       {

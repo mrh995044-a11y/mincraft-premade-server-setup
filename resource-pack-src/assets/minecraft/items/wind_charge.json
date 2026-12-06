@@ -11,8 +11,23 @@
       {
         "threshold": 2004,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/air_relic"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/air_relic"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/air_relic_3d"
+          }
         }
       },
       {

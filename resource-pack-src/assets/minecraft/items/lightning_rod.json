@@ -11,8 +11,23 @@
       {
         "threshold": 2005,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/lightning_relic"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/lightning_relic"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/lightning_relic_3d"
+          }
         }
       },
       {

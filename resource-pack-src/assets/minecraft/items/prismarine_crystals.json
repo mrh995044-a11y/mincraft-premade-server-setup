@@ -11,8 +11,23 @@
       {
         "threshold": 2013,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/mana_crystal"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/mana_crystal"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/mana_crystal_3d"
+          }
         }
       },
       {

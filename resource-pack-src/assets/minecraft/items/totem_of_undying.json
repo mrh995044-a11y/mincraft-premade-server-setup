@@ -11,8 +11,23 @@
       {
         "threshold": 3006,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/protagonist_token"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/protagonist_token"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/protagonist_token_3d"
+          }
         }
       },
       {

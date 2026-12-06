@@ -11,8 +11,23 @@
       {
         "threshold": 2021,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/inferno_edge"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/inferno_edge"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/inferno_edge_3d"
+          }
         }
       },
       {

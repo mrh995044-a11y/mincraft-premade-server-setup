@@ -11,8 +11,23 @@
       {
         "threshold": 2007,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/nature_relic"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/nature_relic"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/nature_relic_3d"
+          }
         }
       },
       {
@@ -25,8 +40,23 @@
       {
         "threshold": 2010,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/nature_core"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/nature_core"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/nature_core_3d"
+          }
         }
       },
       {

@@ -8,13 +8,13 @@
       "predicate": {
         "custom_model_data": 2007
       },
-      "model": "cybercraft:item/nature_relic"
+      "model": "cybercraft:item/nature_relic_3d"
     },
     {
       "predicate": {
         "custom_model_data": 2010
       },
-      "model": "cybercraft:item/nature_core"
+      "model": "cybercraft:item/nature_core_3d"
     }
   ]
 }

@@ -8,25 +8,25 @@
       "predicate": {
         "custom_model_data": 3001
       },
-      "model": "cybercraft:item/nuke_rod"
+      "model": "cybercraft:item/nuke_rod_3d"
     },
     {
       "predicate": {
         "custom_model_data": 3002
       },
-      "model": "cybercraft:item/stab_rod"
+      "model": "cybercraft:item/stab_rod_3d"
     },
     {
       "predicate": {
         "custom_model_data": 3003
       },
-      "model": "cybercraft:item/dogs_rod"
+      "model": "cybercraft:item/dogs_rod_3d"
     },
     {
       "predicate": {
         "custom_model_data": 3005
       },
-      "model": "cybercraft:item/stasis_rod"
+      "model": "cybercraft:item/stasis_rod_3d"
     }
   ]
 }

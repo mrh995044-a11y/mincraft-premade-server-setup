@@ -40,8 +40,23 @@
       {
         "threshold": 2024,
         "model": {
-          "type": "minecraft:model",
-          "model": "cybercraft:item/stormcaller_bow"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/stormcaller_bow"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/stormcaller_bow_3d"
+          }
         }
       },
       {
