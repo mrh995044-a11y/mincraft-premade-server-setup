@@ -102,6 +102,9 @@ lp group default permission set multiverse.access.elemental_smp_the_end true
 lp group default permission set multiverse.access.god_smp true
 lp group default permission set multiverse.access.god_smp_nether true
 lp group default permission set multiverse.access.god_smp_the_end true
+lp group default permission set multiverse.access.horror_smp true
+lp group default permission set multiverse.access.horror_smp_nether true
+lp group default permission set multiverse.access.horror_smp_the_end true
 lp group default permission set multiverse.access.unstable_smp true
 lp group default permission set multiverse.access.unstable_great_sea true
 lp group default permission set multiverse.access.unstable_farlands true
@@ -138,7 +141,8 @@ lp group default permission set essentials.signs.use.free true
 # 2 homes for free players. Raised per rank below.
 lp group default permission set essentials.sethome.multiple.default true
 
-# --- Menus ------------------------------------------------------------------
+# --- Menus & Lobby NPCs -----------------------------------------------------
+lp group default permission set citizens.npc.talk true
 lp group default permission set deluxemenus.open true
 lp group default permission set deluxemenus.menu.* true
 lp group default permission set cybercraft.menu.gameselector true
@@ -178,12 +182,17 @@ lp group default permission set bw.cmd.party true
 lp group default permission set rsw.join true
 lp group default permission set rsw.leave true
 lp group default permission set rsw.lobby true
+lp group default permission set rsw.list true
+lp group default permission set rsw.play true
+lp group default permission set rsw.menu true
 lp group default permission set rsw.kits true
 lp group default permission set rsw.shop true
 lp group default permission set rsw.spectatorshop true
 lp group default permission set rsw.coins true
 lp group default permission set griefprevention.nopvpimmunity true
 lp group default permission set duels.use.* true
+lp group default permission set duels.use.queue true
+lp group default permission set duels.use.duel true
 lp group default permission set duels.duel true
 lp group default permission set duels.queue true
 lp group default permission set duels.stats true
@@ -245,10 +254,18 @@ lp group default permission set magicspells.grant.tempest_dash true world=elemen
 lp group default permission set magicspells.grant.frost_prison true world=elemental_smp
 lp group default permission set magicspells.grant.shadow_step true world=elemental_smp
 
-# --- God SMP, Horror SMP & Unstable SMP -------------------------------------
+# --- God SMP, Horror SMP (+ Herobrine isolation) & Unstable SMP ---------------
 lp group default permission set godsmp.use true
 lp group default permission set horrorsmp.use true
 lp group default permission set unstablesmp.use true
+lp group default permission set herobrine.bypass true
+lp group default permission set herobrine.altar false
+lp group default permission set herobrine.bypass false world=horror_smp
+lp group default permission set herobrine.bypass false world=horror_smp_nether
+lp group default permission set herobrine.bypass false world=horror_smp_the_end
+lp group default permission set herobrine.altar true world=horror_smp
+lp group default permission set herobrine.altar true world=horror_smp_nether
+lp group default permission set herobrine.altar true world=horror_smp_the_end
 
 # --- World-context example 3: 1.21 PvP kits ONLY in their arena worlds -----
 # Players can claim /kit mace, /kit spear, /kit elytra freely inside each
@@ -407,6 +424,7 @@ lp group admin permission set horrorsmp.* true
 lp group admin permission set unstablesmp.* true
 lp group admin permission set bending.* true
 lp group admin permission set magicspells.* true
+lp group admin permission set herobrine.admin true
 
 
 # ============================================================================

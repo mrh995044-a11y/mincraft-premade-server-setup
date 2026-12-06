@@ -5,14 +5,18 @@ import gg.cybercraft.horrorsmp.data.HorrorPlayerData;
 import gg.cybercraft.horrorsmp.gui.HorrorGui;
 import gg.cybercraft.horrorsmp.item.HorrorItemManager;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.entity.Creaking;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -21,12 +25,14 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 public final class HorrorListener implements Listener {
 
     private final HorrorSmpPlugin plugin;
+    private final NamespacedKey spawnWatcherKey = new NamespacedKey("cyberbootstrap", "spawn_watcher");
 
     public HorrorListener(HorrorSmpPlugin plugin) {
         this.plugin = plugin;
@@ -80,11 +86,19 @@ public final class HorrorListener implements Listener {
 
         HorrorPlayerData data = plugin.getDataManager().getOrCreate(killer.getUniqueId());
         boolean isStalker = plugin.getHorrorEngine().isShadowStalkerMob(victim);
+        boolean isPaleStalker = plugin.getHorrorEngine().isPaleStalkerMob(victim);
 
         if (isStalker) {
             data.setStalkersSlain(data.getStalkersSlain() + 1);
             data.addTokens(10);
             plugin.sendPrefixed(killer, "&5Shadow Stalker banished! &d+10 Cursed Tokens!");
+            if (data.getQuestStage() % 3 == 1) {
+                plugin.getHorrorEngine().advanceQuest(killer, data, 1);
+            }
+        } else if (isPaleStalker || victim instanceof Creaking) {
+            data.setStalkersSlain(data.getStalkersSlain() + 1);
+            data.addTokens(8);
+            plugin.sendPrefixed(killer, "&4Pale Stalker banished! &d+8 Cursed Tokens!");
             if (data.getQuestStage() % 3 == 1) {
                 plugin.getHorrorEngine().advanceQuest(killer, data, 1);
             }
@@ -101,6 +115,18 @@ public final class HorrorListener implements Listener {
             data.addSanity(8.0);
             killer.setHealth(Math.min(20.0, killer.getHealth() + 4.0));
             killer.getWorld().spawnParticle(Particle.CRIT, victim.getLocation().add(0, 1, 0), 18, 0.4, 0.6, 0.4, 0.08);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onSpawnWatcherDamage(EntityDamageByEntityEvent event) {
+        if (event.getDamager().getPersistentDataContainer().has(spawnWatcherKey, PersistentDataType.BYTE)
+                || (event.getEntity() instanceof Player p && plugin.isProtectedSpawn(p.getLocation()))) {
+            event.setCancelled(true);
+            return;
+        }
+        if (event.getEntity().getPersistentDataContainer().has(spawnWatcherKey, PersistentDataType.BYTE)) {
+            event.setCancelled(true);
         }
     }
 

@@ -72,6 +72,9 @@ public final class HorrorSmpPlugin extends JavaPlugin {
         if (w != null && size > 0) {
             w.getWorldBorder().setCenter(0.0, 0.0);
             w.getWorldBorder().setSize(size);
+            w.setDifficulty(org.bukkit.Difficulty.HARD);
+            w.setTime(18000L);
+            w.setGameRule(org.bukkit.GameRules.ADVANCE_TIME, false);
         }
     }
 

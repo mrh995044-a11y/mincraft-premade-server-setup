@@ -129,7 +129,8 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         stateConfig.set("shrineVersion", 3);
         stateConfig.set("godSmpVersion", 2);
         stateConfig.set("unstableSmpVersion", 2);
-        stateConfig.set("horrorSmpVersion", 1);
+        stateConfig.set("horrorSmpVersion", 2);
+        stateConfig.set("permissionsVersion", 2);
         saveState();
         bootstrapRunning = false;
     }

@@ -2,6 +2,7 @@ package gg.cybercraft.bootstrap;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -16,12 +17,17 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -47,8 +53,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ModeMenuManager implements Listener, CommandExecutor {
 
     private static final LegacyComponentSerializer AMP = LegacyComponentSerializer.legacyAmpersand();
+    private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
 
-    private enum MenuType { BEDWARS, SKYWARS, DUELS, MACE, SPEAR, ELYTRA, CRATE }
+    private enum MenuType { BEDWARS, SKYWARS, DUELS, MACE, SPEAR, ELYTRA, CRATE, SELECTOR }
 
     private static final class ModeHolder implements InventoryHolder {
         private final MenuType type;
@@ -78,6 +85,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
     private final NamespacedKey homeBedKey;
     private final Map<UUID, Long> jumpCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> padCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> npcMenuCooldowns = new ConcurrentHashMap<>();
 
     public ModeMenuManager(CyberBootstrapPlugin plugin, LobbyFeatureManager lobbyFeatureManager) {
         this.plugin = plugin;
@@ -108,6 +116,9 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 sender.sendMessage("Player not found.");
                 return true;
             }
+            if (!claimNpcGuard(target)) {
+                return true;
+            }
             warpToModeWorld(target, worldName);
             return true;
         }
@@ -116,7 +127,10 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             sender.sendMessage("This command is for players only.");
             return true;
         }
-        String mode = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
+        String mode = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "selector";
+        if (!claimNpcGuard(player)) {
+            return true;
+        }
         switch (mode) {
             case "bedwars", "bw" -> openBedWarsMenu(player);
             case "skywars", "sw" -> openSkyWarsMenu(player);
@@ -125,8 +139,111 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             case "spear", "pvp_spear" -> openPvpModeMenu(player, MenuType.SPEAR);
             case "elytra", "pvp_elytra" -> openPvpModeMenu(player, MenuType.ELYTRA);
             case "crate" -> openCrateMenu(player, player.getWorld().getName());
-            default -> Bukkit.dispatchCommand(player, "menu");
+            default -> openServerSelector(player);
         }
+        return true;
+    }
+
+    private boolean claimNpcGuard(Player player) {
+        long now = System.currentTimeMillis();
+        Long last = npcMenuCooldowns.get(player.getUniqueId());
+        if (last != null && now - last < 350L) {
+            return false;
+        }
+        npcMenuCooldowns.put(player.getUniqueId(), now);
+        return true;
+    }
+
+    public void openServerSelector(Player player) {
+        if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) return;
+                boolean dispatched = Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                        "dm open gameselector " + player.getName());
+                if (!dispatched) {
+                    openFallbackSelectorMenu(player);
+                }
+            });
+            return;
+        }
+        openFallbackSelectorMenu(player);
+    }
+
+    private void runPlayerCmd(Player player, String commandLine) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                player.performCommand(commandLine);
+            }
+        });
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onNpcRightClick(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (dispatchNpcByEntity(event.getPlayer(), event.getRightClicked())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onNpcLeftClick(EntityDamageByEntityEvent event) {
+        Player attacker = null;
+        if (event.getDamager() instanceof Player p) {
+            attacker = p;
+        } else if (event.getDamager() instanceof Projectile proj && proj.getShooter() instanceof Player p) {
+            attacker = p;
+        }
+        if (attacker == null) {
+            return;
+        }
+        if (dispatchNpcByEntity(attacker, event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean dispatchNpcByEntity(Player player, Entity target) {
+        if (target == null || !target.hasMetadata("NPC")) {
+            return false;
+        }
+        Component custom = target.customName();
+        String raw = custom != null ? PLAIN.serialize(custom) : target.getName();
+        String normalized = raw.replaceAll("[&§][0-9a-fk-orx]", "")
+                .replaceAll("\\s+", " ")
+                .trim()
+                .toUpperCase(Locale.ROOT);
+        if (normalized.isEmpty()) {
+            return false;
+        }
+
+        Runnable action = switch (normalized) {
+            case "BEDWARS" -> () -> openBedWarsMenu(player);
+            case "SKYWARS" -> () -> openSkyWarsMenu(player);
+            case "DUELS" -> () -> openDuelsMenu(player);
+            case "CYBER-MACE" -> () -> openPvpModeMenu(player, MenuType.MACE);
+            case "SELECT GAME", "SERVER SELECTOR" -> () -> openServerSelector(player);
+            case "CYBER-SPEAR" -> () -> openPvpModeMenu(player, MenuType.SPEAR);
+            case "CYBER-ELYTRA" -> () -> openPvpModeMenu(player, MenuType.ELYTRA);
+            case "ELEMENTAL SMP" -> () -> warpToModeWorld(player, "elemental_smp");
+            case "CYBER-SURVIVAL" -> () -> warpToModeWorld(player, "cyber_survival");
+            case "GOD SMP" -> () -> warpToModeWorld(player, "god_smp");
+            case "UNSTABLE SMP" -> () -> warpToModeWorld(player, "unstable_smp");
+            case "HORROR SMP" -> () -> warpToModeWorld(player, "horror_smp");
+            case "ELEMENTAL MASTER" -> () -> runPlayerCmd(player, "element");
+            case "OLYMPUS ORACLE" -> () -> runPlayerCmd(player, "god");
+            case "ORBITAL ARMORY" -> () -> runPlayerCmd(player, "unstable");
+            case "CURSED ORACLE" -> () -> runPlayerCmd(player, "horror");
+            default -> null;
+        };
+        if (action == null) {
+            return false;
+        }
+        if (!claimNpcGuard(player)) {
+            return true;
+        }
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.25f);
+        action.run();
         return true;
     }
 
@@ -191,7 +308,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 if (now - lastPad > 2500L) {
                     padCooldowns.put(player.getUniqueId(), now);
                     player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
-                    Bukkit.dispatchCommand(player, "lobby");
+                    lobbyFeatureManager.teleportToLobby(player);
                     continue;
                 }
             }
@@ -213,13 +330,13 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                     && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
-                Bukkit.dispatchCommand(player, "bw autojoin");
+                runPlayerCmd(player, "bw autojoin");
             } else if ("skywars_arena1".equals(w)
                     && loc.getY() >= 86.0 && loc.getY() <= 93.3
                     && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
-                Bukkit.dispatchCommand(player, "sw play SOLO");
+                runPlayerCmd(player, "sw play SOLO");
             } else if ("duels_arena1".equals(w)
                     && loc.getY() >= 76.0 && loc.getY() <= 83.3
                     && Math.abs(loc.getX() - 0.5) <= 2.2 && Math.abs(loc.getZ() - 0.5) <= 2.2) {
@@ -252,18 +369,18 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                     && Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
-                Bukkit.dispatchCommand(player, "element rtp");
+                runPlayerCmd(player, "element rtp");
             } else if ("god_smp".equals(w)
                     && loc.getY() >= 199.5 && loc.getY() <= 204.5
                     && Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.3f);
-                Bukkit.dispatchCommand(player, "god rtp");
+                runPlayerCmd(player, "god rtp");
             } else if ("unstable_smp".equals(w) && loc.getY() >= 199.5 && loc.getY() <= 204.5) {
                 if (Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
                     jumpCooldowns.put(player.getUniqueId(), now);
                     player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.1f);
-                    Bukkit.dispatchCommand(player, "unstable rtp");
+                    runPlayerCmd(player, "unstable rtp");
                 } else if (loc.getX() <= -12.0 && loc.getX() >= -14.2 && Math.abs(loc.getZ() - 0.5) <= 2.5) {
                     jumpCooldowns.put(player.getUniqueId(), now);
                     warpToModeWorld(player, "unstable_great_sea");
@@ -279,7 +396,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                     && Math.abs(loc.getX() - 0.5) <= 2.5 && loc.getZ() >= 13.2 && loc.getZ() <= 15.2) {
                 jumpCooldowns.put(player.getUniqueId(), now);
                 player.playSound(loc, Sound.AMBIENT_CAVE, 0.9f, 0.7f);
-                Bukkit.dispatchCommand(player, "horror rtp");
+                runPlayerCmd(player, "horror rtp");
             }
         }
     }
@@ -309,7 +426,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                 && held.hasItemMeta()
                 && held.getItemMeta().getPersistentDataContainer().has(homeBedKey, PersistentDataType.BYTE)) {
             event.setCancelled(true);
-            Bukkit.dispatchCommand(player, "lobby");
+            lobbyFeatureManager.teleportToLobby(player);
             return;
         }
 
@@ -409,7 +526,7 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         inv.setItem(13, makeItem(Material.MAP, "&b&lSKYWARS MAP BROWSER", List.of(
                 "&7Open the RealSkywars arena & status menu.",
                 "",
-                "&e&lCLICK TO OPEN &8(/sw)"
+                "&e&lCLICK TO OPEN &8(/sw list)"
         ), false));
 
         inv.setItem(15, makeItem(Material.EMERALD, "&a&lKITS & COSMETICS SHOP", List.of(
@@ -528,6 +645,27 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         player.openInventory(inv);
     }
 
+    private void openFallbackSelectorMenu(Player player) {
+        ModeHolder holder = new ModeHolder(MenuType.SELECTOR);
+        Inventory inv = Bukkit.createInventory(holder, 45, AMP.deserialize("&b&lCYBER&d&lCRAFT &8» &fSelect Game"));
+        holder.setInventory(inv);
+        fillBorder(inv, Material.CYAN_STAINED_GLASS_PANE);
+
+        inv.setItem(10, makeItem(Material.GRASS_BLOCK, "&a&lCYBER-SURVIVAL", List.of("&7Claims, Shops, Auctions & Jobs", "", "&a&lCLICK TO JOIN"), false));
+        inv.setItem(12, makeItem(Material.BLAZE_POWDER, "&6&lELEMENTAL SMP", List.of("&78 Elements, Forging, Bending & Fusion", "", "&6&lCLICK TO JOIN"), true));
+        inv.setItem(14, makeItem(Material.RED_BED, "&d&lBEDWARS", List.of("&74-Team Void Islands", "", "&d&lCLICK TO OPEN MENU"), false));
+        inv.setItem(16, makeItem(Material.ENDER_EYE, "&e&lSKYWARS", List.of("&78-Player Solo SkyWars", "", "&e&lCLICK TO OPEN MENU"), false));
+        inv.setItem(20, makeItem(Material.NETHER_STAR, "&6&l★ GOD SMP", List.of("&7Hand of God: 9 Divine Powers", "", "&6&lCLICK TO JOIN"), true));
+        inv.setItem(22, makeItem(Material.SOUL_LANTERN, "&4&l☠ HORROR SMP", List.of("&7Pale Oak Night, Creakings, Herobrine & Sanity", "", "&4&lCLICK TO JOIN"), true));
+        inv.setItem(24, makeItem(Material.TNT, "&c&l⚡ UNSTABLE SMP", List.of("&74 Custom Realms & Orbital Rods", "", "&c&lCLICK TO JOIN"), false));
+        inv.setItem(28, makeItem(Material.IRON_SWORD, "&9&l1.8 DUELS", List.of("&7Nodebuff · Sumo · Boxing · BuildUHC", "", "&9&lCLICK TO OPEN MENU"), false));
+        inv.setItem(30, makeItem(Material.MACE, "&5&lCYBER-MACE", List.of("&71.21 Mace FFA + 1v1", "", "&5&lCLICK TO OPEN MENU"), false));
+        inv.setItem(32, makeItem(Material.NETHERITE_SPEAR, "&3&lCYBER-SPEAR", List.of("&71.21.11 Lunge Spear FFA + 1v1", "", "&3&lCLICK TO OPEN MENU"), false));
+        inv.setItem(34, makeItem(Material.ELYTRA, "&b&lCYBER-ELYTRA", List.of("&7Aerial Mace & Spear FFA + 1v1", "", "&b&lCLICK TO OPEN MENU"), false));
+        inv.setItem(40, makeItem(Material.BARRIER, "&c&lCLOSE", List.of("&7Close selector"), false));
+        player.openInventory(inv);
+    }
+
     @EventHandler
     public void onMenuClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) {
@@ -545,6 +683,23 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);
 
         switch (holder.getType()) {
+            case SELECTOR -> {
+                switch (slot) {
+                    case 10 -> { player.closeInventory(); warpToModeWorld(player, "cyber_survival"); }
+                    case 12 -> { player.closeInventory(); warpToModeWorld(player, "elemental_smp"); }
+                    case 14 -> openBedWarsMenu(player);
+                    case 16 -> openSkyWarsMenu(player);
+                    case 20 -> { player.closeInventory(); warpToModeWorld(player, "god_smp"); }
+                    case 22 -> { player.closeInventory(); warpToModeWorld(player, "horror_smp"); }
+                    case 24 -> { player.closeInventory(); warpToModeWorld(player, "unstable_smp"); }
+                    case 28 -> openDuelsMenu(player);
+                    case 30 -> openPvpModeMenu(player, MenuType.MACE);
+                    case 32 -> openPvpModeMenu(player, MenuType.SPEAR);
+                    case 34 -> openPvpModeMenu(player, MenuType.ELYTRA);
+                    case 40 -> player.closeInventory();
+                    default -> { }
+                }
+            }
             case CRATE -> {
                 if (slot == 11) {
                     long last = player.getPersistentDataContainer().getOrDefault(crateCooldownKey, PersistentDataType.LONG, 0L);
@@ -568,63 +723,66 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
                         case "pvp_mace" -> openPvpModeMenu(player, MenuType.MACE);
                         case "pvp_spear" -> openPvpModeMenu(player, MenuType.SPEAR);
                         case "pvp_elytra" -> openPvpModeMenu(player, MenuType.ELYTRA);
-                        case "elemental_smp" -> Bukkit.dispatchCommand(player, "element");
-                        case "god_smp" -> Bukkit.dispatchCommand(player, "god");
-                        case "unstable_smp" -> Bukkit.dispatchCommand(player, "unstable");
-                        case "horror_smp" -> Bukkit.dispatchCommand(player, "horror");
-                        default -> Bukkit.dispatchCommand(player, "menu");
+                        case "elemental_smp" -> runPlayerCmd(player, "element");
+                        case "god_smp" -> runPlayerCmd(player, "god");
+                        case "unstable_smp" -> runPlayerCmd(player, "unstable");
+                        case "horror_smp" -> runPlayerCmd(player, "horror");
+                        default -> openServerSelector(player);
                     }
                 } else if (slot == 15) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "lobby");
+                    lobbyFeatureManager.teleportToLobby(player);
                 }
             }
             case BEDWARS -> {
                 if (slot == 11) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "bw autojoin");
+                    runPlayerCmd(player, "bw autojoin");
                 } else if (slot == 13) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "bw join CyberBedWars");
+                    runPlayerCmd(player, "bw join CyberBedWars");
                 } else if (slot == 15) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "bw stats");
+                    runPlayerCmd(player, "bw stats");
                 } else if (slot == 22) {
-                    Bukkit.dispatchCommand(player, "menu");
+                    player.closeInventory();
+                    openServerSelector(player);
                 }
             }
             case SKYWARS -> {
                 if (slot == 11) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "sw play SOLO");
+                    runPlayerCmd(player, "sw play SOLO");
                 } else if (slot == 13) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "sw");
+                    runPlayerCmd(player, (player.isOp() || player.hasPermission("rsw.admin")) ? "sw list" : "sw");
                 } else if (slot == 15) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "sw shop");
+                    runPlayerCmd(player, "sw shop");
                 } else if (slot == 22) {
-                    Bukkit.dispatchCommand(player, "menu");
+                    player.closeInventory();
+                    openServerSelector(player);
                 }
             }
             case DUELS -> {
                 if (slot == 10) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join Nodebuff");
+                    runPlayerCmd(player, "queue join Nodebuff");
                 } else if (slot == 12) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join Sumo");
+                    runPlayerCmd(player, "queue join Sumo");
                 } else if (slot == 14) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join Boxing");
+                    runPlayerCmd(player, "queue join Boxing");
                 } else if (slot == 16) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue join BuildUHC");
+                    runPlayerCmd(player, "queue join BuildUHC");
                 } else if (slot == 20) {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "queue");
+                    runPlayerCmd(player, "queue");
                 } else if (slot == 22) {
-                    Bukkit.dispatchCommand(player, "menu");
+                    player.closeInventory();
+                    openServerSelector(player);
                 }
             }
             case MACE -> handlePvpClick(player, slot, "pvp_mace", "Mace");
@@ -639,9 +797,10 @@ public final class ModeMenuManager implements Listener, CommandExecutor {
             warpToModeWorld(player, worldName);
         } else if (slot == 15) {
             player.closeInventory();
-            Bukkit.dispatchCommand(player, "queue join " + queueKit);
+            runPlayerCmd(player, "queue join " + queueKit);
         } else if (slot == 22) {
-            Bukkit.dispatchCommand(player, "menu");
+            player.closeInventory();
+            openServerSelector(player);
         }
     }
 

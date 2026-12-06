@@ -396,84 +396,40 @@ public final class BootstrapRunner {
         dispatchBatch(lpCmds, 25, 2L, this::phase4CitizensNpcs);
     }
 
+    private record NpcSpec(String rawName, String plainKey, String world, String coords, String command) {}
+
+    private static final List<NpcSpec> REQUIRED_NPCS = List.of(
+            new NpcSpec("&d&lBEDWARS", "BEDWARS", "world", "-12.5:65:-7.5:world:0:0", "cybermenu bedwars"),
+            new NpcSpec("&e&lSKYWARS", "SKYWARS", "world", "-9.5:65:-9.5:world:0:0", "cybermenu skywars"),
+            new NpcSpec("&9&lDUELS", "DUELS", "world", "-6.5:65:-10.5:world:0:0", "cybermenu duels"),
+            new NpcSpec("&5&lCYBER-MACE", "CYBER-MACE", "world", "-3.5:65:-11.5:world:0:0", "cybermenu mace"),
+            new NpcSpec("&b&lSELECT &8&lGAME", "SELECT GAME", "world", "0.5:65:-12.5:world:0:0", "cybermenu selector"),
+            new NpcSpec("&3&lCYBER-SPEAR", "CYBER-SPEAR", "world", "4.5:65:-11.5:world:0:0", "cybermenu spear"),
+            new NpcSpec("&b&lCYBER-ELYTRA", "CYBER-ELYTRA", "world", "7.5:65:-10.5:world:0:0", "cybermenu elytra"),
+            new NpcSpec("&6&lELEMENTAL SMP", "ELEMENTAL SMP", "world", "10.5:65:-9.5:world:0:0", "cyberwarp elemental_smp"),
+            new NpcSpec("&a&lCYBER-SURVIVAL", "CYBER-SURVIVAL", "world", "13.5:65:-7.5:world:0:0", "cyberwarp cyber_survival"),
+            new NpcSpec("&6&lGOD SMP", "GOD SMP", "world", "-15.5:65:-5.5:world:0:0", "cyberwarp god_smp"),
+            new NpcSpec("&c&lUNSTABLE SMP", "UNSTABLE SMP", "world", "16.5:65:-5.5:world:0:0", "cyberwarp unstable_smp"),
+            new NpcSpec("&4&lHORROR SMP", "HORROR SMP", "world", "-18.5:65:-8.5:world:0:0", "cyberwarp horror_smp"),
+            new NpcSpec("&6&lELEMENTAL &d&lMASTER", "ELEMENTAL MASTER", "elemental_smp", "3.5:200.0:-9.5:elemental_smp:135:0", "element"),
+            new NpcSpec("&6&lOLYMPUS &e&lORACLE", "OLYMPUS ORACLE", "god_smp", "3.5:200.0:-9.5:god_smp:135:0", "god"),
+            new NpcSpec("&c&lORBITAL &e&lARMORY", "ORBITAL ARMORY", "unstable_smp", "3.5:200.0:-7.5:unstable_smp:135:0", "unstable"),
+            new NpcSpec("&4&lCURSED &c&lORACLE", "CURSED ORACLE", "horror_smp", "3.5:200.0:-9.5:horror_smp:135:0", "horror")
+    );
+
     private void phase4CitizensNpcs() {
         plugin.getLogger().info("[4/6] Spawning Citizens Lobby & Arena NPCs...");
 
         if (Bukkit.getPluginManager().isPluginEnabled("Citizens") && citizensIsEmpty()) {
-            List<String> npcCmds = new ArrayList<>(List.of(
-                    // 9 Cyber-Lobby NPCs arranged in a semicircle facing spawn (0.5, 65, 2.5)
-                    // Always bind BOTH Left & Right click (-l -r) and run player-safe CyberBootstrap commands!
-                    "npc create &d&lBEDWARS --type PLAYER --at -12.5:65:-7.5:world:0:0",
-                    "npc command add -l -r -p cybermenu bedwars",
-                    "npc lookclose --range 4",
-
-                    "npc create &e&lSKYWARS --type PLAYER --at -9.5:65:-9.5:world:0:0",
-                    "npc command add -l -r -p cybermenu skywars",
-                    "npc lookclose --range 4",
-
-                    "npc create &9&lDUELS --type PLAYER --at -6.5:65:-10.5:world:0:0",
-                    "npc command add -l -r -p cybermenu duels",
-                    "npc lookclose --range 4",
-
-                    "npc create &5&lCYBER-MACE --type PLAYER --at -3.5:65:-11.5:world:0:0",
-                    "npc command add -l -r -p cybermenu mace",
-                    "npc lookclose --range 4",
-
-                    "npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0",
-                    "npc command add -l -r -p dm open gameselector",
-                    "npc lookclose --range 4",
-
-                    "npc create &3&lCYBER-SPEAR --type PLAYER --at 4.5:65:-11.5:world:0:0",
-                    "npc command add -l -r -p cybermenu spear",
-                    "npc lookclose --range 4",
-
-                    "npc create &b&lCYBER-ELYTRA --type PLAYER --at 7.5:65:-10.5:world:0:0",
-                    "npc command add -l -r -p cybermenu elytra",
-                    "npc lookclose --range 4",
-
-                    "npc create &6&lELEMENTAL SMP --type PLAYER --at 10.5:65:-9.5:world:0:0",
-                    "npc command add -l -r -p cyberwarp elemental_smp",
-                    "npc lookclose --range 4",
-
-                    "npc create &a&lCYBER-SURVIVAL --type PLAYER --at 13.5:65:-7.5:world:0:0",
-                    "npc command add -l -r -p cyberwarp cyber_survival",
-                    "npc lookclose --range 4",
-
-                    "npc create &6&lGOD SMP --type PLAYER --at -15.5:65:-5.5:world:0:0",
-                    "npc command add -l -r -p cyberwarp god_smp",
-                    "npc lookclose --range 4",
-
-                    "npc create &c&lUNSTABLE SMP --type PLAYER --at 16.5:65:-5.5:world:0:0",
-                    "npc command add -l -r -p cyberwarp unstable_smp",
-                    "npc lookclose --range 4",
-
-                    "npc create &4&lHORROR SMP --type PLAYER --at -18.5:65:-8.5:world:0:0",
-                    "npc command add -l -r -p cyberwarp horror_smp",
-                    "npc lookclose --range 4"
-            ));
-
-            World elementalWorld = Bukkit.getWorld("elemental_smp");
-            if (elementalWorld != null) {
-                npcCmds.add("npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at 3.5:200.0:-9.5:elemental_smp:135:0");
-                npcCmds.add("npc command add -l -r -p element");
+            List<String> npcCmds = new ArrayList<>();
+            for (NpcSpec spec : REQUIRED_NPCS) {
+                if (Bukkit.getWorld(spec.world()) == null) {
+                    continue;
+                }
+                npcCmds.add("npc create " + spec.rawName() + " --type PLAYER --at " + spec.coords());
+                npcCmds.add("npc command add -l -r -p " + spec.command());
                 npcCmds.add("npc lookclose --range 4");
             }
-            if (Bukkit.getWorld("god_smp") != null) {
-                npcCmds.add("npc create &6&lOLYMPUS &e&lORACLE --type PLAYER --at 3.5:200.0:-9.5:god_smp:135:0");
-                npcCmds.add("npc command add -l -r -p god");
-                npcCmds.add("npc lookclose --range 4");
-            }
-            if (Bukkit.getWorld("unstable_smp") != null) {
-                npcCmds.add("npc create &c&lORBITAL &e&lARMORY --type PLAYER --at 3.5:200.0:-7.5:unstable_smp:135:0");
-                npcCmds.add("npc command add -l -r -p unstable");
-                npcCmds.add("npc lookclose --range 4");
-            }
-            if (Bukkit.getWorld("horror_smp") != null) {
-                npcCmds.add("npc create &4&lCURSED &c&lORACLE --type PLAYER --at 3.5:200.0:-9.5:horror_smp:135:0");
-                npcCmds.add("npc command add -l -r -p horror");
-                npcCmds.add("npc lookclose --range 4");
-            }
-
             npcCmds.add("citizens save");
             dispatchBatch(npcCmds, 8, 2L, this::phase5DuelsAndFinish);
             return;
@@ -496,6 +452,17 @@ public final class BootstrapRunner {
         ensureMvInventoryGroups();
         duelsSeeder.seedAndReload();
         patchLegacyCitizensSaves();
+        ensureMissingCitizensNpcs();
+
+        if (plugin.getStateConfig().getInt("permissionsVersion", 0) < 2
+                && Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+            List<String> lpCmds = loadBundledCommands("luckperms-setup.txt");
+            dispatchBatch(lpCmds, 25, 2L, () -> {
+                plugin.getStateConfig().set("permissionsVersion", 2);
+                plugin.saveStateConfig();
+                plugin.getLogger().info("[Maintenance] Upgraded LuckPerms permissions to v2 (Citizens, RealSkywars, Duels, Herobrine world isolation).");
+            });
+        }
 
         if (plugin.getStateConfig().getInt("lobbyVersion", 0) < 4) {
             World lobby = Bukkit.getWorld("world");
@@ -554,18 +521,21 @@ public final class BootstrapRunner {
             }
         }
 
-        if (plugin.getStateConfig().getInt("horrorSmpVersion", 0) < 1) {
+        if (plugin.getStateConfig().getInt("horrorSmpVersion", 0) < 2) {
             World horror = Bukkit.getWorld("horror_smp");
             if (horror != null) {
                 arenaBuilder.buildHorrorSanctumSpawn(horror, 200);
                 setSpawn("horror_smp", 0, 200, -10, 0.0f, 0.0f);
+                horror.setDifficulty(org.bukkit.Difficulty.HARD);
+                horror.setTime(18000L);
+                horror.setGameRule(GameRules.ADVANCE_TIME, false);
                 if (Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core")) {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                             "mv setspawn horror_smp:0.5,200.0,-10.5,0,0 --unsafe");
                 }
-                plugin.getStateConfig().set("horrorSmpVersion", 1);
+                plugin.getStateConfig().set("horrorSmpVersion", 2);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Built Horror SMP Cursed Sanctum v1 at Y=200.");
+                plugin.getLogger().info("[Maintenance] Built Horror SMP Perpetual-Night Pale Oak Garden Sanctum v2 at Y=200.");
             }
         }
     }
@@ -639,6 +609,10 @@ public final class BootstrapRunner {
                         c.set("command", "cyberwarp " + world);
                         c.set("player", true);
                         changed = true;
+                    } else if ("dm open gameselector".equalsIgnoreCase(raw.trim())) {
+                        c.set("command", "cybermenu selector");
+                        c.set("player", true);
+                        changed = true;
                     }
                     String hand = c.getString("hand", "RIGHT");
                     if (!"BOTH".equalsIgnoreCase(hand)) {
@@ -650,10 +624,57 @@ public final class BootstrapRunner {
             if (changed) {
                 cfg.save(saves);
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "citizens reload");
-                plugin.getLogger().info("[Maintenance] Upgraded Citizens NPC clicks (hand=BOTH, /cyberwarp) & reloaded Citizens.");
+                plugin.getLogger().info("[Maintenance] Upgraded Citizens NPC clicks (hand=BOTH, /cyberwarp, /cybermenu selector) & reloaded Citizens.");
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("[Maintenance] Citizens saves.yml patch skipped: " + ex.getMessage());
+        }
+    }
+
+    private void ensureMissingCitizensNpcs() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Citizens")) {
+            return;
+        }
+        File saves = new File(plugin.getDataFolder().getParentFile(), "Citizens/saves.yml");
+        if (!saves.exists() || saves.length() == 0) {
+            return;
+        }
+        try {
+            org.bukkit.configuration.file.YamlConfiguration cfg =
+                    org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(saves);
+            org.bukkit.configuration.ConfigurationSection npcs = cfg.getConfigurationSection("npc");
+            java.util.Set<String> present = new java.util.HashSet<>();
+            if (npcs != null) {
+                for (String id : npcs.getKeys(false)) {
+                    String name = npcs.getString(id + ".name", "");
+                    String plain = name.replaceAll("[&§][0-9a-fk-orx]", "")
+                            .replaceAll("\\s+", " ")
+                            .trim()
+                            .toUpperCase(java.util.Locale.ROOT);
+                    if (!plain.isEmpty()) {
+                        present.add(plain);
+                    }
+                }
+            }
+            List<String> createCmds = new ArrayList<>();
+            int created = 0;
+            for (NpcSpec spec : REQUIRED_NPCS) {
+                if (Bukkit.getWorld(spec.world()) == null || present.contains(spec.plainKey())) {
+                    continue;
+                }
+                createCmds.add("npc create " + spec.rawName() + " --type PLAYER --at " + spec.coords());
+                createCmds.add("npc command add -l -r -p " + spec.command());
+                createCmds.add("npc lookclose --range 4");
+                created++;
+            }
+            if (created > 0) {
+                createCmds.add("citizens save");
+                int count = created;
+                dispatchBatch(createCmds, 8, 2L, () ->
+                        plugin.getLogger().info("[Maintenance] Reconciled " + count + " missing Citizens NPCs."));
+            }
+        } catch (Exception ex) {
+            plugin.getLogger().warning("[Maintenance] Citizens reconciliation skipped: " + ex.getMessage());
         }
     }
 
@@ -757,7 +778,10 @@ public final class BootstrapRunner {
             w.setGameRule(GameRules.FREEZE_DAMAGE, true);
             if ("horror_smp".equals(survName)) {
                 w.setDifficulty(org.bukkit.Difficulty.HARD);
-                w.setTime(15000L);
+                w.setTime(18000L);
+                w.setGameRule(GameRules.ADVANCE_TIME, false);
+            } else if ("horror_smp_nether".equals(survName) || "horror_smp_the_end".equals(survName)) {
+                w.setDifficulty(org.bukkit.Difficulty.HARD);
             }
         }
 

@@ -424,6 +424,8 @@ def main() -> int:
         "server/plugins/CyberGodSMP/config.yml",
         "server/plugins/CyberHorrorSMP/config.yml",
         "server/plugins/CyberUnstableSMP/config.yml",
+        "server/plugins/Herobrine/config.yml",
+        "server/plugins/Herobrine/state.yml",
         "server/plugins/Essentials/config.yml",
         "server/plugins/Essentials/kits.yml",
         "server/plugins/Essentials/motd.txt",
@@ -555,6 +557,35 @@ def main() -> int:
         m_sha = re.search(r"^resource-pack-sha1=([0-9a-fA-F]{40})$", sp_txt, re.MULTILINE)
         if not m_sha or m_sha.group(1).lower() != expected_sha:
             err(sp_file, f"resource-pack-sha1 does not match cybercraft-pack.zip.sha1 ({expected_sha})")
+
+    # 12. Herobrine strict isolation to horror_smp* worlds only
+    hb_cfg = root / "server" / "plugins" / "Herobrine" / "config.yml"
+    hb_state = root / "server" / "plugins" / "Herobrine" / "state.yml"
+    non_horror_worlds = {w for w in WORLDS if not w.startswith("horror_smp")}
+    if hb_cfg.exists() and HAVE_YAML:
+        try:
+            hb_data = yaml.safe_load(hb_cfg.read_text(encoding="utf-8")) or {}
+            if not ((hb_data.get("summon") or {}).get("required") is True):
+                err(hb_cfg, "summon.required must be true so Herobrine only spawns in horror_smp* worlds")
+            disabled = set(hb_data.get("disabled-worlds") or [])
+            missing_disabled = sorted(non_horror_worlds - disabled)
+            if missing_disabled:
+                err(hb_cfg, f"disabled-worlds must isolate non-Horror worlds: {missing_disabled}")
+        except Exception as exc:
+            err(hb_cfg, f"could not analyse: {exc}")
+    if hb_state.exists() and HAVE_YAML:
+        try:
+            st_data = yaml.safe_load(hb_state.read_text(encoding="utf-8")) or {}
+            summoned = set(st_data.get("summoned") or [])
+            purified = set(st_data.get("purified") or [])
+            for hw in ("horror_smp", "horror_smp_nether", "horror_smp_the_end"):
+                if hw not in summoned:
+                    err(hb_state, f"Horror world {hw!r} must be listed in 'summoned'")
+            missing_purified = sorted(non_horror_worlds - purified)
+            if missing_purified:
+                err(hb_state, f"non-Horror worlds must be listed in 'purified': {missing_purified}")
+        except Exception as exc:
+            err(hb_state, f"could not analyse: {exc}")
 
     # ---------------------------------------------------------------------
     print(f"Checked {checked} config file(s) under {root}")

@@ -15,9 +15,10 @@
 # ============================================================================
 
 # HOW TO PLACE THEM
-#   CyberBootstrap places all 9 Cyber-Lobby NPCs automatically on first boot
-#   in a semicircle facing spawn (0.5, 65, 2.5). Use these commands only if
-#   you want to re-create or relocate them manually:
+#   CyberBootstrap places all 16 CyberCraft NPCs automatically on first boot
+#   (12 in the Cyber-Lobby semicircle + 4 SMP Sanctuary/Oracle NPCs) and reconciles
+#   missing/legacy entries on boot. Left-click, right-click, and sneaking clicks all
+#   work for every player rank via CyberBootstrap + Citizens CommandTrait:
 #
 #   `lookclose --range 4` re-enables head tracking for THAT NPC only, at 4
 #   blocks. It is off globally in Citizens/config.yml because it is the
@@ -44,9 +45,9 @@
 /npc command add -l -r -p cybermenu mace
 /npc lookclose --range 4
 
-# --- 5. SERVER SELECTOR (opens the DeluxeMenus GUI) -------------------------
+# --- 5. SERVER SELECTOR (opens DeluxeMenus gameselector / built-in fallback) -
 /npc create &b&lSELECT &8&lGAME --type PLAYER --at 0.5:65:-12.5:world:0:0
-/npc command add -l -r -p dm open gameselector
+/npc command add -l -r -p cybermenu selector
 /npc lookclose --range 4
 
 # --- 6. CYBER-SPEAR (Mode GUI: Join FFA [Auto-Kit] or Queue 1v1) ------------
@@ -79,5 +80,27 @@
 /npc command add -l -r -p cyberwarp unstable_smp
 /npc lookclose --range 4
 
-# --- 12. Verify --------------------------------------------------------------
+# --- 12. HORROR SMP ---------------------------------------------------------
+/npc create &4&lHORROR SMP --type PLAYER --at -18.5:65:-8.5:world:0:0
+/npc command add -l -r -p cyberwarp horror_smp
+/npc lookclose --range 4
+
+# --- 13-16. SMP SANCTUARY / ORACLE NPCs (Mode Sky Spawns) -------------------
+/npc create &6&lELEMENTAL &d&lMASTER --type PLAYER --at 3.5:200.0:-9.5:elemental_smp:135:0
+/npc command add -l -r -p element
+/npc lookclose --range 4
+
+/npc create &6&lOLYMPUS &e&lORACLE --type PLAYER --at 3.5:200.0:-9.5:god_smp:135:0
+/npc command add -l -r -p god
+/npc lookclose --range 4
+
+/npc create &c&lORBITAL &e&lARMORY --type PLAYER --at 3.5:200.0:-7.5:unstable_smp:135:0
+/npc command add -l -r -p unstable
+/npc lookclose --range 4
+
+/npc create &4&lCURSED &c&lORACLE --type PLAYER --at 3.5:200.0:-9.5:horror_smp:135:0
+/npc command add -l -r -p horror
+/npc lookclose --range 4
+
+# --- 17. Verify --------------------------------------------------------------
 /npc list

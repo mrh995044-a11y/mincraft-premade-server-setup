@@ -284,24 +284,24 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             return;
         }
         if (Math.abs(bx) <= 2 && bz == -23) {
-            triggerPortalCooldown(player, () -> Bukkit.dispatchCommand(player, "menu"));
+            triggerPortalCooldown(player, () -> openDeluxeMenu(player, "gameselector", "cybermenu selector"));
         } else if (Math.abs(bx) <= 2 && bz == 23) {
-            triggerPortalCooldown(player, () -> Bukkit.dispatchCommand(player, "menu"));
+            triggerPortalCooldown(player, () -> openDeluxeMenu(player, "gameselector", "cybermenu selector"));
         } else if (bx == 23 && Math.abs(bz) <= 2) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(player, "cyberwarp elemental_smp"));
+                    player.performCommand("cyberwarp elemental_smp"));
         } else if (bx == -23 && Math.abs(bz) <= 2) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(player, "cyberwarp cyber_survival"));
+                    player.performCommand("cyberwarp cyber_survival"));
         } else if (Math.abs(bx + 28) <= 2 && bz == -42) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(player, "cyberwarp god_smp"));
+                    player.performCommand("cyberwarp god_smp"));
         } else if (Math.abs(bx - 28) <= 2 && bz == -42) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(player, "cyberwarp unstable_smp"));
+                    player.performCommand("cyberwarp unstable_smp"));
         } else if (Math.abs(bx + 28) <= 2 && bz == 42) {
             triggerPortalCooldown(player, () ->
-                    Bukkit.dispatchCommand(player, "cyberwarp horror_smp"));
+                    player.performCommand("cyberwarp horror_smp"));
         }
     }
 
@@ -375,18 +375,32 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         }
     }
 
+    private void openDeluxeMenu(Player player, String menuId, String fallbackCommand) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
+                if (Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "dm open " + menuId + " " + player.getName())) {
+                    return;
+                }
+            }
+            if (fallbackCommand != null && !fallbackCommand.isBlank()) {
+                player.performCommand(fallbackCommand);
+            }
+        });
+    }
+
     private void handleItemAction(Player player, String action, boolean sneaking) {
         switch (action) {
-            case "game_selector" -> Bukkit.dispatchCommand(player, "menu");
+            case "game_selector" -> openDeluxeMenu(player, "gameselector", "cybermenu selector");
             case "elemental_warp" ->
-                    Bukkit.dispatchCommand(player, "cyberwarp elemental_smp");
+                    player.performCommand("cyberwarp elemental_smp");
             case "horror_warp" ->
-                    Bukkit.dispatchCommand(player, "cyberwarp horror_smp");
+                    player.performCommand("cyberwarp horror_smp");
             case "cyber_wings" -> activateCyberWings(player);
             case "goto_lobby" -> teleportToLobby(player);
             case "rate_server" -> openRateGui(player);
             case "staff_hub" -> openStaffGui(player);
-            case "profile_ranks" -> Bukkit.dispatchCommand(player, sneaking ? "ranks" : "profile");
+            case "profile_ranks" -> openDeluxeMenu(player, sneaking ? "rankshop" : "profile", sneaking ? "ranks" : "profile");
             default -> { }
         }
     }
@@ -564,13 +578,13 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                 }
                 case 22 -> {
                     player.closeInventory();
-                    Bukkit.dispatchCommand(player, "info");
+                    openDeluxeMenu(player, "serverinfo", "info");
                 }
                 case 25 -> openRateGui(player);
                 case 28 -> {
                     if (player.hasPermission("cybercraft.staff")) {
                         player.closeInventory();
-                        Bukkit.dispatchCommand(player, "vanish");
+                        Bukkit.getScheduler().runTask(plugin, () -> player.performCommand("vanish"));
                     }
                 }
                 case 30 -> {
@@ -589,13 +603,13 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                 case 32 -> {
                     if (player.hasPermission("cybercraft.staff")) {
                         player.closeInventory();
-                        Bukkit.dispatchCommand(player, "element event start convergence");
+                        Bukkit.getScheduler().runTask(plugin, () -> player.performCommand("element event start convergence"));
                     }
                 }
                 case 34 -> {
                     if (player.hasPermission("cybercraft.staff")) {
                         player.closeInventory();
-                        Bukkit.dispatchCommand(player, "spark tps");
+                        Bukkit.getScheduler().runTask(plugin, () -> player.performCommand("spark tps"));
                     }
                 }
                 default -> { }

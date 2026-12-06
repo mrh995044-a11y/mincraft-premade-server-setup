@@ -29,9 +29,13 @@ public final class ElementGui {
     }
 
     public void openSelectGui(Player player, boolean rerollMode) {
+        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        boolean firstPick = !rerollMode && !data.hasElement();
         String titleRaw = rerollMode
                 ? "&b&lCYBER&d&lCRAFT &8» &bReroll Scroll"
-                : "&b&lCYBER&d&lCRAFT &8» &6Elemental Sanctuary";
+                : firstPick
+                    ? "&b&lCYBER&d&lCRAFT &8» &6Choose Your Element"
+                    : "&b&lCYBER&d&lCRAFT &8» &6Elemental Sanctuary";
         GuiHolder holder = new GuiHolder(GuiHolder.GuiType.SELECT, rerollMode);
         Inventory inv = Bukkit.createInventory(holder, 45, plugin.color(titleRaw));
         holder.setInventory(inv);
@@ -42,16 +46,18 @@ public final class ElementGui {
                         " &cFire &8· &bWater &8· &aEarth &8· &fAir &8· &eLightning &8· &3Frost",
                         "&aKeeps your current Core Tier!",
                         "",
-                        rerollMode ? "&b&lCLICK TO REROLL NOW!" : "&eAssigned randomly on entry!"), true), 2012));
+                        rerollMode ? "&b&lCLICK TO REROLL NOW!"
+                                : (firstPick ? "&a&lCLICK TO ROLL RANDOMLY!"
+                                    : "&eUse a Reroll Scroll to change Element!")), true), 2012));
 
-        inv.setItem(10, buildElementPreview(Element.FIRE));
-        inv.setItem(11, buildElementPreview(Element.WATER));
-        inv.setItem(12, buildElementPreview(Element.EARTH));
-        inv.setItem(14, buildElementPreview(Element.AIR));
-        inv.setItem(15, buildElementPreview(Element.LIGHTNING));
-        inv.setItem(16, buildElementPreview(Element.ICE));
+        inv.setItem(10, buildElementPreview(Element.FIRE, firstPick, rerollMode));
+        inv.setItem(11, buildElementPreview(Element.WATER, firstPick, rerollMode));
+        inv.setItem(12, buildElementPreview(Element.EARTH, firstPick, rerollMode));
+        inv.setItem(14, buildElementPreview(Element.AIR, firstPick, rerollMode));
+        inv.setItem(15, buildElementPreview(Element.LIGHTNING, firstPick, rerollMode));
+        inv.setItem(16, buildElementPreview(Element.ICE, firstPick, rerollMode));
 
-        inv.setItem(29, buildElementPreview(Element.NATURE));
+        inv.setItem(29, buildElementPreview(Element.NATURE, false, false));
 
         UUID shadowHolder = plugin.getDataManager().findShadowHolderExcept(null);
         String holderName = shadowHolder != null ? Bukkit.getOfflinePlayer(shadowHolder).getName() : null;
@@ -339,16 +345,26 @@ public final class ElementGui {
         return false;
     }
 
-    private ItemStack buildElementPreview(Element el) {
-        List<String> lore = List.of(
+    private ItemStack buildElementPreview(Element el, boolean firstPick, boolean rerollMode) {
+        List<String> lore = new ArrayList<>(List.of(
                 "&bPassive &8» &f" + el.getPassiveName(),
                 " &8• &7" + el.getPassiveDesc(),
                 "",
                 "&eTier 1 &8» &f" + el.getSkillName(1) + " &8- &7" + el.getSkillDesc(1),
                 "&aTier 2 &8» &f" + el.getSkillName(2) + " &8- &7" + el.getSkillDesc(2),
                 "&dTier 3 &8» &f" + el.getSkillName(3) + " &8- &7" + el.getSkillDesc(3)
-        );
-        ItemStack preview = makeItem(el.getIcon(), el.getColoredName(), lore, false);
+        ));
+        if (firstPick) {
+            lore.add("");
+            lore.add("&a&lCLICK TO CHOOSE THIS ELEMENT!");
+        } else if (el == Element.NATURE) {
+            lore.add("");
+            lore.add("&2Unlock via &aNature Awakening Core &7(/element forge)");
+        } else if (rerollMode) {
+            lore.add("");
+            lore.add("&7Click the &bRoll Paper &7above to Reroll!");
+        }
+        ItemStack preview = makeItem(el.getIcon(), el.getColoredName(), lore, firstPick);
         ItemMeta meta = preview.getItemMeta();
         if (meta != null) {
             meta.setCustomModelData(2001 + el.ordinal());

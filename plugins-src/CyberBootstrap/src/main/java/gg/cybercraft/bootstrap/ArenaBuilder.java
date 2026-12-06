@@ -4,18 +4,23 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
+import org.bukkit.Difficulty;
+import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.CaveVines;
 import org.bukkit.block.data.type.CaveVinesPlant;
+import org.bukkit.entity.Creaking;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
 import org.joml.Vector3f;
 
@@ -690,54 +695,139 @@ public final class ArenaBuilder {
     public void buildHorrorSanctumSpawn(World world, int templeY) {
         if (world == null) return;
         int floorY = templeY - 1;
+        Location origin = new Location(world, 0.5, templeY + 2.0, 0.5);
         for (Entity e : world.getEntities()) {
-            if ((e instanceof TextDisplay || e instanceof ItemDisplay)
-                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+            if ((e instanceof TextDisplay || e instanceof ItemDisplay || e instanceof Creaking)
+                    && e.getLocation().distanceSquared(origin) < 1300) {
                 e.remove();
             }
         }
-        fill(world, -19, floorY + 1, -19, 19, floorY + 16, 19, Material.AIR);
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -17; dz <= 17; dz++) {
-                if (dx * dx + dz * dz > 289) continue;
+        world.setDifficulty(Difficulty.HARD);
+        world.setTime(18000L);
+        world.setGameRule(GameRules.ADVANCE_TIME, false);
+
+        fill(world, -22, floorY + 1, -22, 22, floorY + 18, 22, Material.AIR);
+        for (int dx = -20; dx <= 20; dx++) {
+            for (int dz = -20; dz <= 20; dz++) {
+                int dist2 = dx * dx + dz * dz;
+                if (dist2 > 400) continue;
                 for (int y = floorY - 2; y <= floorY - 1; y++) {
-                    world.getBlockAt(dx, y, dz).setType(Material.OBSIDIAN, false);
+                    world.getBlockAt(dx, y, dz).setType(Material.DEEPSLATE_BRICKS, false);
                 }
-                Material floor = (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) ? Material.CRYING_OBSIDIAN
-                        : (Math.abs(dx) == 0 || Math.abs(dz) == 0) ? Material.RED_NETHER_BRICKS
-                        : ((dx + dz) % 2 == 0) ? Material.DEEPSLATE_TILES : Material.POLISHED_BLACKSTONE;
+                Material floor;
+                if (dist2 <= 6) {
+                    floor = Material.CRYING_OBSIDIAN;
+                } else if (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) {
+                    floor = Material.PALE_OAK_PLANKS;
+                } else if (dist2 >= 210) {
+                    floor = Material.PALE_MOSS_BLOCK;
+                } else {
+                    floor = ((dx + dz) % 2 == 0) ? Material.DEEPSLATE_TILES : Material.POLISHED_BLACKSTONE;
+                }
                 world.getBlockAt(dx, floorY, dz).setType(floor, false);
+
+                if (dist2 >= 210 && dist2 <= 360 && Math.abs(dx) > 3 && Math.abs(dz) > 3) {
+                    int hash = Math.abs(dx * 31 + dz * 17);
+                    if (hash % 11 == 0) {
+                        world.getBlockAt(dx, floorY + 1, dz).setType(Material.OPEN_EYEBLOSSOM, false);
+                    } else if (hash % 17 == 0) {
+                        world.getBlockAt(dx, floorY + 1, dz).setType(Material.PALE_MOSS_CARPET, false);
+                    } else if (hash % 23 == 0) {
+                        world.getBlockAt(dx, floorY + 1, dz).setType(Material.CLOSED_EYEBLOSSOM, false);
+                    }
+                }
             }
         }
-        for (int[] col : new int[][]{{-12, -12}, {12, -12}, {-12, 12}, {12, 12}, {-14, 0}, {14, 0}, {0, -14}}) {
-            for (int y = floorY + 1; y <= floorY + 8; y++) {
+
+        // 6 Ancient Pale Oak Trees with exposed Creaking Hearts & Hanging Moss canopies
+        int[][] treeRoots = {{-14, -11}, {14, -11}, {-15, 6}, {15, 6}, {-9, 12}, {9, 12}};
+        for (int[] t : treeRoots) {
+            int tx = t[0], tz = t[1];
+            for (int dy = 1; dy <= 7; dy++) {
+                world.getBlockAt(tx, floorY + dy, tz).setType(
+                        dy == 2 ? Material.CREAKING_HEART : Material.PALE_OAK_LOG, false);
+            }
+            for (int lx = -2; lx <= 2; lx++) {
+                for (int lz = -2; lz <= 2; lz++) {
+                    for (int ly = 6; ly <= 8; ly++) {
+                        if (Math.abs(lx) + Math.abs(lz) + (ly - 6) <= 4) {
+                            Block leaf = world.getBlockAt(tx + lx, floorY + ly, tz + lz);
+                            if (leaf.getType().isAir()) {
+                                leaf.setType(Material.PALE_OAK_LEAVES, false);
+                            }
+                        }
+                    }
+                    if (Math.abs(lx) <= 1 && Math.abs(lz) <= 1 && (lx != 0 || lz != 0) && ((lx + lz) & 1) == 0) {
+                        Block vine = world.getBlockAt(tx + lx, floorY + 5, tz + lz);
+                        if (vine.getType().isAir()) {
+                            vine.setType(Material.PALE_HANGING_MOSS, false);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Soul Lantern Pale Oak Pillars around inner ring
+        for (int[] col : new int[][]{{-8, -8}, {8, -8}, {-8, 8}, {8, 8}, {0, -15}}) {
+            for (int y = floorY + 1; y <= floorY + 5; y++) {
                 world.getBlockAt(col[0], y, col[1]).setType(
-                        (y % 3 == 0) ? Material.CRYING_OBSIDIAN : Material.RED_NETHER_BRICKS, false);
+                        (y == floorY + 3) ? Material.CREAKING_HEART : Material.PALE_OAK_LOG, false);
             }
-            world.getBlockAt(col[0], floorY + 9, col[1]).setType(Material.SOUL_LANTERN, false);
+            world.getBlockAt(col[0], floorY + 6, col[1]).setType(Material.SOUL_LANTERN, false);
         }
-        // Dark Crimson & Soul Ritual Shrine in Center
+
+        // Center Pale Garden Sanctuary Shrine
         world.getBlockAt(0, floorY - 1, 0).setType(Material.CRYING_OBSIDIAN, false);
         world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
-        world.getBlockAt(0, floorY + 1, 0).setType(Material.RED_STAINED_GLASS, false);
-        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.SOUL_LANTERN, 1.45f);
-        spawnHologram(world, 0.5, floorY + 4.9, 0.5,
-                "&4&l☠ HORROR SMP — THE CURSED SANCTUM ☠\n&cLive Sanity Meter · Blood Moons · 3D Shadow Stalkers\n&fCommands: &c/horror &8| &c/sanity &8| &c/horror shop &8| &7Rituals & Obelisks");
+        world.getBlockAt(0, floorY + 1, 0).setType(Material.PURPLE_STAINED_GLASS, false);
+        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.CREAKING_HEART, 1.35f);
+        spawnHologram(world, 0.5, floorY + 5.0, 0.5,
+                "&4&l☠ HORROR SMP — PALE OAK NIGHTMARE ☠\n&7Perpetual Midnight · Pale Garden Creakings · Herobrine · Sanity\n&fHub: &c/horror &8| &c/sanity &8| &c/horror shop &8| &7Rituals & Obelisks");
 
-        for (int[] brazier : new int[][]{{-8, -6}, {8, -6}, {-8, 6}, {8, 6}}) {
+        // West Herobrine Altar Showcase Alcove (x=-12, z=0)
+        for (int ax = -13; ax <= -11; ax++) {
+            for (int az = -1; az <= 1; az++) {
+                world.getBlockAt(ax, floorY, az).setType(Material.GOLD_BLOCK, false);
+            }
+        }
+        world.getBlockAt(-12, floorY + 1, 0).setType(Material.NETHERRACK, false);
+        world.getBlockAt(-12, floorY + 2, 0).setType(Material.SOUL_FIRE, false);
+        for (int[] rt : new int[][]{{-13, 0}, {-11, 0}, {-12, -1}, {-12, 1}}) {
+            world.getBlockAt(rt[0], floorY + 1, rt[1]).setType(Material.REDSTONE_TORCH, false);
+        }
+        spawnHologram(world, -12.0, floorY + 4.3, 0.5,
+                "&4&l⚡ HEROBRINE ALTAR ⚡\n&7Build 3x3 Gold + Netherrack + Redstone Torches\n&7& ignite in the Wilds — &cHe watches every shadow!");
+
+        // Soul Fire Braziers
+        for (int[] brazier : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
             world.getBlockAt(brazier[0], floorY + 1, brazier[1]).setType(Material.SOUL_SAND, false);
             world.getBlockAt(brazier[0], floorY + 2, brazier[1]).setType(Material.SOUL_FIRE, false);
         }
 
+        // 2 Non-Lethal Sanctuary Creaking Watchers (freeze when gazed upon!)
+        NamespacedKey watcherKey = new NamespacedKey("cyberbootstrap", "spawn_watcher");
+        for (double wx : new double[]{-10.5, 11.5}) {
+            Location wLoc = new Location(world, wx, floorY + 1.0, 6.5, wx < 0 ? -135f : 135f, 0f);
+            world.spawn(wLoc, Creaking.class, c -> {
+                c.customName(AMPERSAND.deserialize("&8&l☠ SANCTUARY WATCHER"));
+                c.setCustomNameVisible(true);
+                c.setInvulnerable(true);
+                c.setPersistent(true);
+                c.setRemoveWhenFarAway(false);
+                c.getPersistentDataContainer().set(watcherKey, PersistentDataType.BYTE, (byte) 1);
+            });
+        }
+
+        // South Wilderness Drop Portal
         for (int dx = -3; dx <= 3; dx++) {
             world.getBlockAt(dx, floorY, 14).setType(Material.CRYING_OBSIDIAN, false);
             for (int h = 1; h <= 5; h++) {
                 world.getBlockAt(dx, floorY + h, 14).setType(
-                        (Math.abs(dx) == 3 || h == 5) ? Material.OBSIDIAN : Material.RED_STAINED_GLASS_PANE, false);
+                        (Math.abs(dx) == 3 || h == 5) ? Material.PALE_OAK_LOG : Material.RED_STAINED_GLASS_PANE, false);
             }
         }
         spawnHologram(world, 0.5, floorY + 6.4, 14.5,
-                "&4&l▼ DROP INTO CURSED WILDERNESS ▼\n&7Walk through Portal or run &c/horror rtp &8(10,000 × 10,000)");
+                "&4&l▼ DROP INTO THE PALE NIGHTMARE WILDS ▼\n&7Walk through Portal or run &c/horror rtp &8(10,000 × 10,000)");
         world.getBlockAt(-5, floorY + 1, -12).setType(Material.ENDER_CHEST, false);
         spawnHologram(world, -4.5, floorY + 2.8, -11.5, "&c&lCURSED CRATE\n&eClick for Rewards & /horror");
         world.getBlockAt(5, floorY, -12).setType(Material.EMERALD_BLOCK, false);

@@ -66,19 +66,19 @@ public final class GuiListener implements Listener {
     private void handleSelectClick(Player player, GuiHolder holder, int slot) {
         if (slot == 36) {
             player.closeInventory();
-            Bukkit.dispatchCommand(player, "lobby");
+            player.performCommand("lobby");
             return;
         }
         if (slot == 40) {
             plugin.getElementGui().openRecipesGui(player);
             return;
         }
-        if (slot != 4) {
-            return;
-        }
 
         PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         if (holder.isRerollMode()) {
+            if (slot != 4) {
+                return;
+            }
             if (!plugin.getElementGui().consumeOneToken(player, data)) {
                 plugin.sendPrefixed(player, "&cYou need a &bReroll Scroll &cto reroll your element!");
                 player.closeInventory();
@@ -103,10 +103,58 @@ public final class GuiListener implements Listener {
             player.closeInventory();
             plugin.getItemManager().syncRelicInInventory(player, rolled, data.getLevel());
             plugin.getAbilityService().applyPassives(player, data);
+            plugin.getAbilityService().spawnScrollRitualVfx(player.getLocation());
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
             plugin.sendPrefixed(player, "&bReroll Scroll &8» &aYou bonded with " + rolled.getColoredName()
                     + " &8(&eTier " + data.getLevel() + " Core preserved&8)&a!");
-        } else {
+            return;
+        }
+
+        if (!data.hasElement()) {
+            Element chosen = switch (slot) {
+                case 4 -> STARTER_ELEMENTS[random.nextInt(STARTER_ELEMENTS.length)];
+                case 10 -> Element.FIRE;
+                case 11 -> Element.WATER;
+                case 12 -> Element.EARTH;
+                case 14 -> Element.AIR;
+                case 15 -> Element.LIGHTNING;
+                case 16 -> Element.ICE;
+                default -> null;
+            };
+            if (chosen == null) {
+                return;
+            }
+            data.setElement(chosen);
+            data.setLevel(1);
+            if (!data.isGraceInitialized()) {
+                data.setGraceInitialized(true);
+                long graceSecs = plugin.getConfig().getLong("grace-period-seconds", 172800L);
+                if (graceSecs > 0L) {
+                    data.setGraceUntilMillis(System.currentTimeMillis() + (graceSecs * 1000L));
+                }
+            }
+            data.setMana(plugin.getAbilityService().getMaxMana(player, data));
+            plugin.getDataManager().saveAsync();
+
+            player.closeInventory();
+            plugin.getItemManager().syncRelicInInventory(player, chosen, 1);
+            plugin.getAbilityService().applyPassives(player, data);
+            plugin.getAbilityService().spawnElementBondVfx(player.getLocation(), chosen);
+            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.15f);
+            player.showTitle(net.kyori.adventure.title.Title.title(
+                    plugin.color(chosen.getColoredName() + " &8[&eTier 1&8]"),
+                    plugin.color("&aStarter Element Chosen! &748h Grace Active &8• &fWalk South Portal"),
+                    net.kyori.adventure.title.Title.Times.times(
+                            java.time.Duration.ofMillis(150),
+                            java.time.Duration.ofSeconds(3),
+                            java.time.Duration.ofMillis(400))));
+            plugin.sendPrefixed(player, "&aBonded with " + chosen.getColoredName()
+                    + " &8(&eTier 1&8)! &7Passive: &e" + chosen.getPassiveName()
+                    + " &8| &7Hub: &b/element &8| &7Wilderness: &d/element rtp");
+            return;
+        }
+
+        if (slot == 4 || (slot >= 10 && slot <= 16)) {
             player.closeInventory();
             plugin.getElementGui().openMainGui(player);
         }

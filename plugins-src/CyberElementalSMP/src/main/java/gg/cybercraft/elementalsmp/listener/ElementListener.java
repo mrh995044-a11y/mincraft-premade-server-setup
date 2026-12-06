@@ -69,10 +69,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class ElementListener implements Listener {
 
-    private static final Element[] STARTER_ELEMENTS = {
-            Element.FIRE, Element.WATER, Element.EARTH, Element.AIR, Element.LIGHTNING, Element.ICE
-    };
-
     private static final Set<Material> STONE_AND_DIRT_BLOCKS = Set.of(
             Material.STONE, Material.COBBLESTONE, Material.MOSSY_COBBLESTONE,
             Material.DEEPSLATE, Material.COBBLED_DEEPSLATE, Material.POLISHED_DEEPSLATE,
@@ -156,13 +152,6 @@ public final class ElementListener implements Listener {
     }
 
     private void handleEnabledWorldEntry(Player player, PlayerData data) {
-        boolean firstAssigned = false;
-        if (!data.hasElement()) {
-            Element starter = STARTER_ELEMENTS[random.nextInt(STARTER_ELEMENTS.length)];
-            data.setElement(starter);
-            data.setLevel(1);
-            firstAssigned = true;
-        }
         if (!data.isGraceInitialized()) {
             data.setGraceInitialized(true);
             long graceSecs = plugin.getConfig().getLong("grace-period-seconds", 172800L);
@@ -170,26 +159,45 @@ public final class ElementListener implements Listener {
                 data.setGraceUntilMillis(System.currentTimeMillis() + (graceSecs * 1000L));
             }
         }
+        Element el = data.getElement();
+        if (el == null) {
+            plugin.getItemManager().stripRelics(player);
+            plugin.getDataManager().saveAsync();
+            player.showTitle(Title.title(
+                    plugin.color("&6&lELEMENTAL SANCTUARY"),
+                    plugin.color("&eChoose your Starter Element or Roll Random!"),
+                    Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(3), Duration.ofMillis(400))));
+            plugin.sendPrefixed(player, "&eChoose your Starter Element in the Sanctuary menu! &8(&b/element select&8)");
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && plugin.isEnabledWorld(player.getWorld())
+                        && !plugin.getDataManager().getOrCreate(player.getUniqueId()).hasElement()) {
+                    plugin.getElementGui().openSelectGui(player, false);
+                }
+            }, 10L);
+            return;
+        }
+
         data.setMana(plugin.getAbilityService().getMaxMana(player, data));
-        plugin.getItemManager().syncRelicInInventory(player, data.getElement(), data.getLevel());
+        plugin.getItemManager().syncRelicInInventory(player, el, data.getLevel());
         plugin.getAbilityService().applyPassives(player, data);
         plugin.getDataManager().saveAsync();
 
-        Element el = data.getElement();
-        if (el != null) {
-            player.showTitle(Title.title(
-                    plugin.color(el.getColoredName() + " &8[&eTier " + data.getLevel() + "&8]"),
-                    plugin.color(firstAssigned
-                            ? "&aElement Assigned! &748h Grace Active &8• &fWalk South Portal to Explore"
-                            : "&7Passive Active &8• &fRMB: T2 &8| &fShift+RMB: T3"),
-                    Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400))));
-            plugin.sendPrefixed(player, el.getColoredName() + " &7(&eTier " + data.getLevel()
-                    + " Core&7) &8| &fPassive: &e" + el.getPassiveName()
-                    + " &8| &7Hub: &b/element &8| &7Wilderness: &d/element rtp");
-        }
+        player.showTitle(Title.title(
+                plugin.color(el.getColoredName() + " &8[&eTier " + data.getLevel() + "&8]"),
+                plugin.color("&7Passive Active &8• &fRMB: T2 &8| &fShift+RMB: T3"),
+                Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(400))));
+        plugin.sendPrefixed(player, el.getColoredName() + " &7(&eTier " + data.getLevel()
+                + " Core&7) &8| &fPassive: &e" + el.getPassiveName()
+                + " &8| &7Hub: &b/element &8| &7Wilderness: &d/element rtp");
     }
 
     public void launchWildernessRtp(Player player) {
+        PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        if (!data.hasElement()) {
+            plugin.sendPrefixed(player, "&eChoose your Starter Element first before dropping into the Wilderness!");
+            plugin.getElementGui().openSelectGui(player, false);
+            return;
+        }
         World smp = Bukkit.getWorld("elemental_smp");
         if (smp == null) {
             plugin.sendPrefixed(player, "&cElemental SMP world is not loaded.");

@@ -17,6 +17,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Creaking;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
@@ -58,12 +59,17 @@ public final class HorrorEngine {
             "WHISPER", "DOOR_CREAK", "HEARTBEAT", "STATIC", "CHILD_LAUGH", "SCREAMER"
     };
 
+    private static final String[] HEROBRINE_APPARITIONS = {
+            "stare", "weeping", "flash", "chase", "sky", "stalk"
+    };
+
     private final HorrorSmpPlugin plugin;
     private final Random random = new Random();
     private final Map<UUID, BossBar> sanityBars = new ConcurrentHashMap<>();
     private final Map<UUID, Long> tomeCooldowns = new ConcurrentHashMap<>();
     private final Set<UUID> tempDisplays = ConcurrentHashMap.newKeySet();
     private final NamespacedKey stalkerMobKey;
+    private final NamespacedKey paleStalkerKey;
 
     private boolean bloodMoonActive = false;
     private boolean nightmareNightActive = false;
@@ -74,6 +80,7 @@ public final class HorrorEngine {
     public HorrorEngine(HorrorSmpPlugin plugin) {
         this.plugin = plugin;
         this.stalkerMobKey = new NamespacedKey(plugin, "shadow_stalker_mob");
+        this.paleStalkerKey = new NamespacedKey(plugin, "pale_stalker_mob");
     }
 
     public boolean isBloodMoonActive() {
@@ -86,6 +93,10 @@ public final class HorrorEngine {
 
     public boolean isShadowStalkerMob(Entity e) {
         return e != null && e.getPersistentDataContainer().has(stalkerMobKey, PersistentDataType.BYTE);
+    }
+
+    public boolean isPaleStalkerMob(Entity e) {
+        return e != null && e.getPersistentDataContainer().has(paleStalkerKey, PersistentDataType.BYTE);
     }
 
     public void hideHud(Player p) {
@@ -151,6 +162,9 @@ public final class HorrorEngine {
 
         if (inSpawn) {
             data.addSanity(+3.0);
+            if ("horror_smp".equals(loc.getWorld().getName()) && random.nextInt(4) == 0) {
+                loc.getWorld().spawnParticle(Particle.PALE_OAK_LEAVES, loc.clone().add(0, 3.2, 0), 3, 4.5, 1.4, 4.5, 0.01);
+            }
         } else if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
             double delta = 0.0;
             int light = loc.getBlock().getLightLevel();
@@ -166,6 +180,14 @@ public final class HorrorEngine {
 
             data.addSanity(delta);
 
+            // Pale Oak Garden ambient particles & Creaking whispers in the dark
+            if ("horror_smp".equals(loc.getWorld().getName()) && random.nextInt(3) == 0) {
+                loc.getWorld().spawnParticle(Particle.PALE_OAK_LEAVES, loc.clone().add(0, 2.8, 0), 4, 4.0, 1.5, 4.0, 0.01);
+                if (data.getSanity() < 60.0) {
+                    loc.getWorld().spawnParticle(Particle.SCULK_SOUL, loc.clone().add(0, 0.6, 0), 2, 2.5, 0.6, 2.5, 0.01);
+                }
+            }
+
             // Dynamic atmospheric horrors based on Sanity level
             double san = data.getSanity();
             if (isBloodMoonActive() || isNightmareNightActive()) {
@@ -177,12 +199,19 @@ public final class HorrorEngine {
                     player.playSound(loc, Sound.AMBIENT_CAVE, 0.9f, 0.5f);
                 }
                 if (random.nextInt(18) == 0) {
-                    spawnShadowStalkerMob(loc);
+                    if (random.nextBoolean()) {
+                        spawnWildCreaking(loc);
+                    } else {
+                        spawnShadowStalkerMob(loc);
+                    }
                 }
             }
 
             if (san < 70.0 && random.nextInt(26) == 0) {
                 triggerPsychologicalCue(player, san);
+            }
+            if (san < 50.0 && random.nextInt(34) == 0) {
+                spawnWildCreaking(loc);
             }
             if (san < 45.0 && random.nextInt(28) == 0) {
                 spawn3DWatcherApparition(player);
@@ -226,27 +255,59 @@ public final class HorrorEngine {
     }
 
     private void triggerPsychologicalCue(Player player, double sanity) {
-        int roll = random.nextInt(4);
+        int roll = random.nextInt(5);
         Location behind = player.getLocation().clone()
                 .subtract(player.getLocation().getDirection().setY(0).normalize().multiply(2.8));
         if (roll == 0) {
             String msg = WHISPERS[random.nextInt(WHISPERS.length)].replace("%player%", player.getName());
             player.sendMessage(plugin.color(msg));
-            player.playSound(behind, Sound.ENTITY_ENDERMAN_STARE, 0.55f, 0.5f);
+            player.playSound(behind, Sound.BLOCK_CREAKING_HEART_IDLE, 0.85f, 0.65f);
         } else if (roll == 1) {
-            player.playSound(behind, Sound.BLOCK_WOODEN_DOOR_OPEN, 0.8f, 0.6f);
-            player.playSound(behind, Sound.BLOCK_CHEST_OPEN, 0.6f, 0.55f);
+            player.playSound(behind, Sound.ENTITY_CREAKING_TWITCH, 0.9f, 0.7f);
+            player.playSound(behind, Sound.BLOCK_EYEBLOSSOM_OPEN_LONG, 0.75f, 0.75f);
         } else if (roll == 2) {
-            // MysticHorror bridge if loaded — safely targeted ONLY at this Horror SMP player
             if (Bukkit.getPluginManager().isPluginEnabled("MysticHorror")) {
                 String ev = MYSTIC_EVENTS[random.nextInt(MYSTIC_EVENTS.length)];
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "mh trigger local " + player.getName() + " " + ev);
             } else {
                 player.playSound(behind, Sound.ENTITY_PHANTOM_SWOOP, 0.7f, 0.6f);
             }
+        } else if (roll == 3 && Bukkit.getPluginManager().isPluginEnabled("Herobrine")
+                && !plugin.isProtectedSpawn(player.getLocation())) {
+            triggerHerobrineEncounter(player, null);
         } else if (sanity < 50.0) {
             player.playSound(behind, Sound.ENTITY_WARDEN_ROAR, 0.45f, 0.65f);
         }
+    }
+
+    public boolean triggerHerobrineEncounter(Player player, String preferredMode) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Herobrine")) {
+            spawn3DWatcherApparition(player);
+            return false;
+        }
+        String mode = (preferredMode != null && !preferredMode.isBlank())
+                ? preferredMode
+                : HEROBRINE_APPARITIONS[random.nextInt(HEROBRINE_APPARITIONS.length)];
+        return Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn " + mode + " " + player.getName());
+    }
+
+    public LivingEntity spawnWildCreaking(Location near) {
+        World w = near.getWorld();
+        if (w == null) return null;
+        double ang = random.nextDouble() * Math.PI * 2.0;
+        Location spot = near.clone().add(Math.cos(ang) * 14.0, 0, Math.sin(ang) * 14.0);
+        spot.setY(w.getHighestBlockYAt(spot) + 1.0);
+        if (plugin.isProtectedSpawn(spot)) return null;
+
+        Creaking creaking = w.spawn(spot, Creaking.class, c -> {
+            c.customName(plugin.color("&4&l☠ PALE STALKER"));
+            c.setCustomNameVisible(true);
+            c.getPersistentDataContainer().set(paleStalkerKey, PersistentDataType.BYTE, (byte) 1);
+            c.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 1200, 0, false, false));
+        });
+        w.playSound(spot, Sound.ENTITY_CREAKING_SPAWN, 0.9f, 0.7f);
+        w.spawnParticle(Particle.PALE_OAK_LEAVES, spot.clone().add(0, 1.5, 0), 20, 0.6, 0.8, 0.6, 0.04);
+        return creaking;
     }
 
     public void triggerJumpscare(Player player) {

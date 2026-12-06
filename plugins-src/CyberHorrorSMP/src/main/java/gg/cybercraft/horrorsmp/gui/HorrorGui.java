@@ -132,7 +132,7 @@ public final class HorrorGui {
                 plugin.getHorrorEngine().buildHauntedObelisk(player);
             } else if (slot == 22) {
                 player.closeInventory();
-                Bukkit.dispatchCommand(player, "horror rtp");
+                player.performCommand("horror rtp");
             }
             return;
         }

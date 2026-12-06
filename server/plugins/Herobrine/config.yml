@@ -1,0 +1,159 @@
+# Herobrine 2.0 (euandrelucas/herobrine) — Strictly isolated to Horror SMP worlds
+# Four-layer isolation:
+#   1. disabled-worlds blocks all non-Horror worlds from Director & Events
+#   2. summon.required=true + pre-seeded state.yml purifies all 20 non-Horror worlds
+#   3. LuckPerms grants herobrine.bypass=true everywhere EXCEPT world=horror_smp*
+#   4. Grief-safe settings (no TNT / no block-breaking hunters)
+
+debug: false
+disabled-worlds:
+  - world
+  - world_nether
+  - world_the_end
+  - cyber_survival
+  - cyber_survival_nether
+  - cyber_survival_the_end
+  - elemental_smp
+  - elemental_smp_nether
+  - elemental_smp_the_end
+  - god_smp
+  - god_smp_nether
+  - god_smp_the_end
+  - unstable_smp
+  - unstable_great_sea
+  - unstable_farlands
+  - unstable_underworld
+  - bedwars_arena1
+  - skywars_arena1
+  - duels_arena1
+  - pvp_mace
+  - pvp_spear
+  - pvp_elytra
+
+jumpscares: true
+
+summon:
+  required: true
+
+skin:
+  name: "Herobrine"
+  texture-value: "ewogICJ0aW1lc3RhbXAiIDogMTc0MzE0OTc0NDIzNywKICAicHJvZmlsZUlkIiA6ICJhNzdkNmQ2YmFjOWE0NzY3YTFhNzU1NjYxOTllYmY5MiIsCiAgInByb2ZpbGVOYW1lIiA6ICIwOEJFRDUiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGRjNjJkMDlmYTI2YTIyY2Q2NTQxZTk3ZTA2MTRmMDgxNDdjMGM1YWY0ZTQzMzc3NjdmMzExOGZhZDI4MTE5NiIKICAgIH0sCiAgICAiQ0FQRSIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWRlMjE0MTkwMDlkYjQ4MzkwMGRhNjI5OGExZTZjYmY5ZjFiYzE1MjNhMGRjZGMxNjI2M2ZhYjE1MDY5M2VkZCIKICAgIH0KICB9Cn0="
+  texture-signature: "B5dNupxsc2ZXXqE769qhHJMHXMJev4zzfbGP5BEy1+H3/irDcUvTG8+vBnwJfPONlApiWw3vBNk7S6Z/Kv94/aJ9KxEjuggemZkjSRHMVsI7UaWN9J/MrHjyHK+GLfOY55GxSoilFJl8F/VTbFAlXq3bdmyt18nAhZ0FE8KcEswfQHb60xJ7fArfl/PZm/IryEYkHmYEaEsyfLG5pCE4nvoXqXMlEaAk7dc6LGqnn802dFH49yQebC+HEH0wGJ78WbRcExipRHUarMOI4QC7xHbrXIocdtKNUoou+9pMoiYJOgXv0txM8k9b6PJGlbLgo84qS3P+oLbUMvIKrHG/XPvM4UzQff9ZFZDfr5vY2QObA2oFmAWo7yggLNVcdhP7M8JTbjmy4gRZdj7GbMH6+d1UamVvdFKO3+NKMjayNF4RLTEEVMvNJLGx9tuuO1rpFjw86jXkH6Cu2H6YH+NImtXp0DRMG6U84d6alrbqvV8TZPaCWH0sJ3kezsqM4c9gGQuWp14Qz5DgzHORop13gJZLcAKx12KXdaOLWHXXnt3kkAV6EDlfJcgiGIjoTXlllORK+gvZvHyYsahTAAsYHHk4e/tytCCMDFi7XgTb2Vv0sF8ULoXz9Tl+bmjPivVbAlT6zFl3sUzZobRAolE8MwC//U541wxxMfXXWSyBVR4="
+
+director:
+  tick-seconds: 22
+  base-chance: 0.32
+  event-cooldown-seconds: 95
+  grace-minutes: 5
+
+presence:
+  per-minute: 0.40
+  offline-decay-per-hour: 1.0
+  mining-underground-per-100-blocks: 1.5
+  night-indoors-per-minute: 0.6
+  sleep: 2.0
+  seen-bonus: 1.0
+
+events:
+  sounds:           { enabled: true, weight: 30 }
+  fake-chat:        { enabled: true, weight: 14 }
+  redstone-under:   { enabled: true, weight: 6 }
+  footsteps:        { enabled: true, weight: 14 }
+  mossy-pyramid:    { enabled: true, weight: 4 }
+  creeper-hiss:     { enabled: true, weight: 8 }
+  animals-stare:    { enabled: true, weight: 10 }
+  sighting:         { enabled: true, weight: 22 }
+  bedrock-cross:    { enabled: true, weight: 4 }
+  monument:         { enabled: true, weight: 4 }
+  survivor-base:    { enabled: true, weight: 2 }
+  extinguish:       { enabled: true, weight: 10 }
+  doors:            { enabled: true, weight: 8 }
+  title-who:        { enabled: true, weight: 5 }
+  fake-logs:        { enabled: true, weight: 6 }
+  chest-hi:         { enabled: true, weight: 3 }
+  window:           { enabled: true, weight: 12 }
+  strip-tree:       { enabled: true, weight: 8 }
+  greet:            { enabled: true, weight: 4 }
+  floating-bedrock: { enabled: true, weight: 3 }
+  tunnel:           { enabled: true, weight: 8 }
+  infect-animals:   { enabled: true, weight: 6 }
+  fake-diamond:     { enabled: true, weight: 4 }
+  flash:            { enabled: true, weight: 8 }
+  ruined-shrine:    { enabled: true, weight: 2 }
+  sign:             { enabled: true, weight: 6 }
+  fake-join:        { enabled: true, weight: 4 }
+  sky-stalker:      { enabled: true, weight: 5 }
+  action-music:     { enabled: true, weight: 3 }
+  trapped-house:    { enabled: false, weight: 0 }
+  storm:            { enabled: true, weight: 4 }
+  weeping:          { enabled: true, weight: 6 }
+  random-damage:    { enabled: true, weight: 3 }
+  statue:           { enabled: true, weight: 3 }
+  cross:            { enabled: true, weight: 4 }
+  netherrack-fire:  { enabled: true, weight: 4 }
+  cursed-forest:    { enabled: true, weight: 3 }
+  stalk:            { enabled: true, weight: 8 }
+  letters:          { enabled: true, weight: 2 }
+  sand-pyramid:     { enabled: true, weight: 3 }
+  title-hide:       { enabled: true, weight: 4 }
+  fake-shutdown:    { enabled: true, weight: 3 }
+  scream:           { enabled: true, weight: 4 }
+  gl-errors:        { enabled: true, weight: 3 }
+  circle:           { enabled: true, weight: 4 }
+  chase:            { enabled: true, weight: 6 }
+  knockback:        { enabled: true, weight: 4 }
+  mage:             { enabled: true, weight: 3 }
+  title-leave:      { enabled: true, weight: 3 }
+  hostile:          { enabled: false, weight: 2 }
+
+world-edit:
+  blocks-per-tick: 40
+
+builder:
+  enabled: true
+  min-presence: 45
+
+hostile:
+  health: 200
+  damage: 5.0
+  duration-seconds: 45
+  break-blocks: false
+
+mage:
+  health: 60
+
+boss:
+  health: 300
+  damage: 8.0
+  tnt: false
+
+possessed-monsters:
+  chance: 0.05
+  health-multiplier: 1.5
+  damage-multiplier: 1.3
+
+altar:
+  enabled: true
+  lightning: true
+  boss-min-presence: 0
+
+fake:
+  kick-on-ignore: false
+
+messages:
+  fake-join: "§e{name} joined the game"
+  fake-errors:
+    - "§cUnable to remove entity 'Herobrine' (uuid not found)"
+    - "§c[Server] Entity 303 is not a valid target"
+    - "§cCannot unload chunk: Herobrine is still watching"
+  fake-logs:
+    - "§7[Render thread/WARN]: Missing sound for event: entity.herobrine.ambient"
+    - "§7[Server thread/INFO]: Starting integrated server on port 25565 (local)"
+    - "§7[Render thread/WARN]: Ignoring unknown entity 'herobrine:watcher'"
+  sign-lines:
+    - ["I AM", "HERE", "", ""]
+    - ["BEHIND", "YOU", "", ""]
+    - ["YOU ARE", "NOT", "ALONE", ""]
+    - ["STOP", "DIGGING", "", ""]
+    - ["I SAW", "YOU", "SLEEP", ""]
+    - ["LEAVE", "", "", ""]

@@ -2,10 +2,10 @@
 """
 CyberCraft official plugin & server downloader.
 
-Downloads Purpur 1.21.11 plus ALL 26 external API-accessible official plugin
+Downloads Purpur 1.21.11 plus ALL 30 external API-accessible official plugin
 jars straight from PurpurMC, LuckPerms metadata, GitHub Releases, Modrinth,
 Hangar, and official Jenkins servers, pre-installs the 5 PlaceholderAPI
-expansions, and compiles CyberElementalSMP + CyberBootstrap when Maven + JDK 21
+expansions, and compiles all 5 custom Java 21 plugins when Maven + JDK 21
 are available.
 
 Usage:
@@ -288,6 +288,7 @@ def main() -> int:
         ("MagicSpells", lambda: pick_github_tag_asset("TheComputerGeek2/MagicSpells", "4.0-Beta-18", r"MagicSpells-.*\.jar")),
         ("Bending", lambda: pick_github_tag_asset("PrimordialMoros/Bending", "v3.15.0", r"bending-paper-.*\.jar")),
         ("MysticHorror", lambda: pick_modrinth_jar("mystichorror")),
+        ("Herobrine", lambda: pick_github_tag_asset("euandrelucas/herobrine", "v1.0.0-e62f4e9", r"Herobrine-.*\.jar")),
     ]
 
     if not args.no_temp:
@@ -329,7 +330,7 @@ def main() -> int:
         print("  - CyberHorrorSMP-1.0.0.jar")
         print("  - CyberBootstrap-1.0.0.jar")
         print("  Download the ready-to-upload zip from GitHub Actions ('Build CyberCraft Zampto Bundle')")
-        print("  or compile all four in plugins-src/ with JDK 21 + Maven.")
+        print("  or compile all five in plugins-src/ with JDK 21 + Maven.")
     print("=" * 70)
 
     if failures:

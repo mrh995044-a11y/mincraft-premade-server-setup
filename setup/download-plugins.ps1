@@ -92,7 +92,7 @@ if (-not $SkipPurpur) {
 }
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-foreach ($CustomName in @("CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP", "CyberBootstrap")) {
+foreach ($CustomName in @("CyberElementalSMP", "CyberGodSMP", "CyberUnstableSMP", "CyberHorrorSMP", "CyberBootstrap")) {
     $PluginSrc = Join-Path $RepoRoot "plugins-src\$CustomName"
     if ((Get-Command mvn -ErrorAction SilentlyContinue) -and (Test-Path $PluginSrc)) {
         Write-Host "[BUILD] $CustomName-1.0.0.jar..."
@@ -142,6 +142,7 @@ $Jobs = @(
     @{ Label = "MagicSpells"; Get = { @{ Name = "MagicSpells-4.0-Beta-18.jar"; Url = "https://github.com/TheComputerGeek2/MagicSpells/releases/download/4.0-Beta-18/MagicSpells-4.0-Beta-18.jar" } } },
     @{ Label = "Bending"; Get = { @{ Name = "bending-paper-3.15.0.jar"; Url = "https://github.com/PrimordialMoros/Bending/releases/download/v3.15.0/bending-paper-3.15.0.jar" } } },
     @{ Label = "MysticHorror"; Get = { Get-ModrinthJar "mystichorror" } },
+    @{ Label = "Herobrine"; Get = { @{ Name = "Herobrine-2.0.0.jar"; Url = "https://github.com/euandrelucas/herobrine/releases/download/v1.0.0-e62f4e9/Herobrine-2.0.0.jar" } } },
     @{ Label = "FastAsyncWorldEdit"; Get = { Get-GitHubAsset "IntellectualSites/FastAsyncWorldEdit" "FastAsyncWorldEdit-Paper-[\d.]+\.jar" } }
 )
 
@@ -189,6 +190,6 @@ Write-Host "All official plugins downloaded into: $PluginsDir"
 Write-Host "Zero manual SpigotMC browser downloads required!"
 if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) {
     Write-Host "NOTE: Install Maven + JDK 21 (or grab the GitHub Actions bundle)"
-    Write-Host "      to compile CyberElementalSMP, CyberGodSMP, CyberUnstableSMP & CyberBootstrap."
+    Write-Host "      to compile CyberElementalSMP, CyberGodSMP, CyberUnstableSMP, CyberHorrorSMP & CyberBootstrap."
 }
 Write-Host "=================================================================="

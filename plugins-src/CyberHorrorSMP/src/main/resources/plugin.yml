@@ -6,6 +6,7 @@ author: CyberCraft
 description: Psychological Horror SMP with live Sanity Meter, Blood Moons, 3D Shadow Stalkers, Quests, Haunted Obelisks & Custom 3D Cursed Relics.
 softdepend:
   - MysticHorror
+  - Herobrine
   - Vault
   - PlaceholderAPI
   - CyberBootstrap

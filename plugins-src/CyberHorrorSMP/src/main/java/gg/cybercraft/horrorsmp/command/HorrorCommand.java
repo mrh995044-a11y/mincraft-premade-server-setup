@@ -75,6 +75,17 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
                         plugin.getHorrorEngine().spawnShadowStalkerMob(player.getLocation());
                         plugin.sendPrefixed(player, "&cSummoned a Shadow Stalker nearby!");
                     }
+                    case "creaking", "pale" -> {
+                        plugin.getHorrorEngine().spawnWildCreaking(player.getLocation());
+                        plugin.sendPrefixed(player, "&4Summoned a Pale Stalker Creaking nearby!");
+                    }
+                    case "herobrine", "hb" -> {
+                        boolean ok = plugin.getHorrorEngine().triggerHerobrineEncounter(player,
+                                args.length >= 3 ? args[2] : null);
+                        plugin.sendPrefixed(player, ok
+                                ? "&4Herobrine stirs in the dark..."
+                                : "&5Summoned a 3D Shadow Watcher apparition!");
+                    }
                     case "jumpscare" -> plugin.getHorrorEngine().triggerJumpscare(player);
                     case "apparition" -> plugin.getHorrorEngine().spawn3DWatcherApparition(player);
                     case "suddennight", "sudden" -> {
@@ -146,7 +157,7 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
             return base;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("event") && sender.hasPermission("horrorsmp.admin")) {
-            return List.of("bloodmoon", "suddennight", "nightmare", "stalker", "apparition", "jumpscare");
+            return List.of("bloodmoon", "suddennight", "nightmare", "stalker", "creaking", "herobrine", "apparition", "jumpscare");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("give") && sender.hasPermission("horrorsmp.admin")) {
             List<String> ids = new ArrayList<>();

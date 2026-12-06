@@ -164,8 +164,9 @@ jobs:
                        + Fusion Ultimates `/element fusion` + Bending + MagicSpells `/cast`)
                      - God SMP (Hand of God: 9 Powers w/ JOML 3D Display VFX, `/hog`)
                      - Unstable SMP (Shattered, Coral Great Sea, Far Lands, Underworld + 3D Orbital Rods)
-                     - Horror SMP (Sanity BossBar, Blood Moons, Sudden/Nightmare Nights, 3D Shadow Stalkers,
-                       Cursed Relics, & MysticHorror strictly isolated to horror_smp*)
+                     - Horror SMP (Perpetual-Night Pale Oak Garden, Sanctuary Creakings,
+                       Herobrine + MysticHorror strictly isolated to horror_smp*,
+                       Sanity BossBar, Blood Moons, 3D Shadow Stalkers & Cursed Relics)
                      - BedWars, SkyWars, 1.8 Duels, 1.21 Mace / Spear / Elytra PvP
                  * Configures LuckPerms (8 ranks + per-world scoped skill perms), full
                    MV-Inventories isolation across all modes, WorldGuard regions,
@@ -211,7 +212,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 4
-            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable\nhorror status\nhorror summon\nmvinv list\ncyberpack status\nrate\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable\nhorror status\nhb info\nhb world status horror_smp\nhb world status world\nmvinv list\ncyberpack status\nrate\n" >&3
             sleep 10
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -282,9 +283,9 @@ jobs:
           no_auth_ok = (len(authme_jars) == 0 and not Path("/tmp/smoke-server/plugins/AuthMe").exists() and not Path("/tmp/smoke-server/plugins/FastLogin").exists())
           print("=== minigames & zero-auth ===", f"bw_arena={bw_arena.exists()} rsw_maps={rsw_maps.exists()} rsw_tpl_regions={rsw_tpl.exists()} no_auth={no_auth_ok}")
 
-          # Inspect generated MysticHorror/Bending/MagicSpells configs so we verify world-isolation & RP safety
+          # Inspect generated MysticHorror/Bending/MagicSpells/Herobrine configs so we verify world-isolation & RP safety
           ext_notices = []
-          for pname in ("MysticHorror", "Bending", "MagicSpells"):
+          for pname in ("MysticHorror", "Bending", "MagicSpells", "Herobrine"):
               pdir = Path(f"/tmp/smoke-server/plugins/{pname}")
               if pdir.exists():
                   files = sorted(str(p.relative_to(pdir)) for p in pdir.rglob("*") if p.is_file())
@@ -296,7 +297,7 @@ jobs:
               else:
                   ext_notices.append(f"{pname}:MISSING_DIR")
 
-          # Verify Duels 7 queues, MV-Inv groups, Citizens hand=BOTH + cyberwarp, WG interact/use, Horror+Elemental+23 worlds
+          # Verify Duels 7 queues, MV-Inv groups, Citizens hand=BOTH + cyberwarp + cybermenu selector, WG interact/use, Horror+Herobrine+Elemental+23 worlds
           import json
           duels_queues_path = Path("/tmp/smoke-server/plugins/Duels/queues.json")
           duels_queues_ok = False
@@ -312,19 +313,29 @@ jobs:
 
           cit_saves_path = Path("/tmp/smoke-server/plugins/Citizens/saves.yml")
           cit_txt = cit_saves_path.read_text(errors="replace") if cit_saves_path.exists() else ""
-          citizens_ok = ("hand: BOTH" in cit_txt and "cyberwarp elemental_smp" in cit_txt and "cyberwarp horror_smp" in cit_txt and "mv tp %player%" not in cit_txt)
+          citizens_ok = (
+              "hand: BOTH" in cit_txt
+              and "cybermenu selector" in cit_txt
+              and "dm open gameselector" not in cit_txt
+              and "cyberwarp elemental_smp" in cit_txt
+              and "cyberwarp horror_smp" in cit_txt
+              and "mv tp %player%" not in cit_txt
+          )
 
           wg_lobby_txt = Path("/tmp/smoke-server/plugins/WorldGuard/worlds/world/regions.yml").read_text(errors="replace")
           wg_ok = ("interact: allow" in wg_lobby_txt and "use: allow" in wg_lobby_txt)
 
-          horror_ok = "[CyberHorrorSMP]" in log_text
+          horror_ok = "[CyberHorrorSMP]" in log_text and "horrorSmpVersion: 2" in state_txt
+          herobrine_ok = ("Herobrine" in log_text
+                          and "Mundo horror_smp:" in log_text and "ativo=true" in log_text
+                          and "Mundo world:" in log_text and "ativo=false" in log_text)
           worlds_ok = "Verified all 23 CyberCraft worlds loaded." in log_text
           rp_zip_ok = Path("/tmp/smoke-server/resource-pack/cybercraft-pack.zip").is_file()
           rp_log_ok = "[ResourcePack] Active URL=" in log_text
           verify_summary = (
               f"worlds_ok={worlds_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
               f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} no_auth={no_auth_ok} "
-              f"horror={horror_ok} rp_zip={rp_zip_ok} rp_log={rp_log_ok}"
+              f"horror={horror_ok} herobrine={herobrine_ok} rp_zip={rp_zip_ok} rp_log={rp_log_ok}"
           )
           print("=== gameplay & npc checks ===", verify_summary)
 
@@ -341,7 +352,7 @@ jobs:
               "CyberCraft automatic setup COMPLETE",
               "Verified all 23 CyberCraft worlds",
               "CyberGodSMP", "CyberUnstableSMP", "CyberElementalSMP", "CyberHorrorSMP",
-              "Bending", "MagicSpells", "MysticHorror",
+              "Herobrine", "Bending", "MagicSpells", "MysticHorror",
               "Done ("
           ))][-20:]
           emit_batched("notice", [
@@ -354,6 +365,7 @@ jobs:
                   or not rsw_tpl.exists()
                   or not no_auth_ok
                   or not horror_ok
+                  or not herobrine_ok
                   or not duels_queues_ok
                   or not mvinv_ok
                   or not citizens_ok

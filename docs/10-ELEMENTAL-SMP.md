@@ -11,10 +11,12 @@ with full **1.8 – 1.21+ Java & Bedrock cross-play** support.
 
 ## 1. The Elemental System (Powers & Abilities)
 
-Players entering `elemental_smp` choose one of **6 Starter Elements** (`Fire`,
-`Water`, `Earth`, `Air`, `Lightning`, `Ice`) or unlock the **2 Rare Astral
-Elements** (`Light`, `Shadow`) by crafting/winning a **Light Core** or
-**Shadow Core**.
+Players entering `elemental_smp` are greeted by an interactive **Elemental Sanctuary**
+GUI where they click any of the **6 Starter Elements** (`Fire`, `Water`, `Earth`,
+`Air`, `Lightning`, `Frost/Ice`) — or click **Roll Random Element** — while
+multi-tick JOML 3D `BlockDisplay` halos, rings, pillars, and particles animate
+every Skill, Fusion Ultimate, and Mythic Weapon strike. Players can also unlock
+**Awakened Nature** or craft the **1-of-1 Mythic Shadow/Void Core**!
 
 ### Controls & Live ActionBar HUD
 While in `elemental_smp*`, a zero-lag ActionBar HUD continuously displays:
