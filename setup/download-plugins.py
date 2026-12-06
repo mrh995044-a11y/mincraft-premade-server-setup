@@ -288,7 +288,7 @@ def main() -> int:
         ("MagicSpells", lambda: pick_github_tag_asset("TheComputerGeek2/MagicSpells", "4.0-Beta-18", r"MagicSpells-.*\.jar")),
         ("Bending", lambda: pick_github_tag_asset("PrimordialMoros/Bending", "v3.15.0", r"bending-paper-.*\.jar")),
         ("MysticHorror", lambda: pick_modrinth_jar("mystichorror")),
-        ("Herobrine", lambda: pick_github_tag_asset("euandrelucas/herobrine", "v1.0.0-e62f4e9", r"Herobrine-.*\.jar")),
+        ("Herobrine", lambda: pick_github_tag_asset("euandrelucas/herobrine", "v1.0.0-b5dabea", r"Herobrine-.*\.jar")),
     ]
 
     if not args.no_temp:

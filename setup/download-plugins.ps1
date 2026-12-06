@@ -142,7 +142,7 @@ $Jobs = @(
     @{ Label = "MagicSpells"; Get = { @{ Name = "MagicSpells-4.0-Beta-18.jar"; Url = "https://github.com/TheComputerGeek2/MagicSpells/releases/download/4.0-Beta-18/MagicSpells-4.0-Beta-18.jar" } } },
     @{ Label = "Bending"; Get = { @{ Name = "bending-paper-3.15.0.jar"; Url = "https://github.com/PrimordialMoros/Bending/releases/download/v3.15.0/bending-paper-3.15.0.jar" } } },
     @{ Label = "MysticHorror"; Get = { Get-ModrinthJar "mystichorror" } },
-    @{ Label = "Herobrine"; Get = { @{ Name = "Herobrine-2.0.0.jar"; Url = "https://github.com/euandrelucas/herobrine/releases/download/v1.0.0-e62f4e9/Herobrine-2.0.0.jar" } } },
+    @{ Label = "Herobrine"; Get = { @{ Name = "Herobrine-2.0.0.jar"; Url = "https://github.com/euandrelucas/herobrine/releases/download/v1.0.0-b5dabea/Herobrine-2.0.0.jar" } } },
     @{ Label = "FastAsyncWorldEdit"; Get = { Get-GitHubAsset "IntellectualSites/FastAsyncWorldEdit" "FastAsyncWorldEdit-Paper-[\d.]+\.jar" } }
 )
 
