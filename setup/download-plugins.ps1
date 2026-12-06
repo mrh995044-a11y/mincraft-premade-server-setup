@@ -141,9 +141,7 @@ $Jobs = @(
     @{ Label = "OldCombatMechanics"; Get = { Get-GitHubAsset "kernitus/BukkitOldCombatMechanics" "OldCombatMechanics\.jar" } },
     @{ Label = "MagicSpells"; Get = { @{ Name = "MagicSpells-4.0-Beta-18.jar"; Url = "https://github.com/TheComputerGeek2/MagicSpells/releases/download/4.0-Beta-18/MagicSpells-4.0-Beta-18.jar" } } },
     @{ Label = "Bending"; Get = { @{ Name = "bending-paper-3.15.0.jar"; Url = "https://github.com/PrimordialMoros/Bending/releases/download/v3.15.0/bending-paper-3.15.0.jar" } } },
-    @{ Label = "ElementalStones"; Get = { Get-ModrinthJar "elementalstones" } },
     @{ Label = "MysticHorror"; Get = { Get-ModrinthJar "mystichorror" } },
-    @{ Label = "Noctyss"; Get = { Get-HangarJar "Noctyss" } },
     @{ Label = "FastAsyncWorldEdit"; Get = { Get-GitHubAsset "IntellectualSites/FastAsyncWorldEdit" "FastAsyncWorldEdit-Paper-[\d.]+\.jar" } }
 )
 

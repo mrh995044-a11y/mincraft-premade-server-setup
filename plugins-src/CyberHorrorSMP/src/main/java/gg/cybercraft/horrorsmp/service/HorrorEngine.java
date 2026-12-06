@@ -66,7 +66,9 @@ public final class HorrorEngine {
     private final NamespacedKey stalkerMobKey;
 
     private boolean bloodMoonActive = false;
+    private boolean nightmareNightActive = false;
     private long bloodMoonEndsAt = 0L;
+    private long nightmareNightEndsAt = 0L;
     private long nextAutoBloodMoonAt = System.currentTimeMillis() + 360_000L;
 
     public HorrorEngine(HorrorSmpPlugin plugin) {
@@ -76,6 +78,10 @@ public final class HorrorEngine {
 
     public boolean isBloodMoonActive() {
         return bloodMoonActive && System.currentTimeMillis() < bloodMoonEndsAt;
+    }
+
+    public boolean isNightmareNightActive() {
+        return nightmareNightActive && System.currentTimeMillis() < nightmareNightEndsAt;
     }
 
     public boolean isShadowStalkerMob(Entity e) {
@@ -100,11 +106,19 @@ public final class HorrorEngine {
         long now = System.currentTimeMillis();
         if (bloodMoonActive && now >= bloodMoonEndsAt) {
             endBloodMoon();
-        } else if (!bloodMoonActive && now >= nextAutoBloodMoonAt) {
+        }
+        if (nightmareNightActive && now >= nightmareNightEndsAt) {
+            endNightmareNight();
+        }
+        if (!bloodMoonActive && !nightmareNightActive && now >= nextAutoBloodMoonAt) {
             boolean anyInHorror = Bukkit.getOnlinePlayers().stream()
                     .anyMatch(p -> plugin.isEnabledWorld(p.getWorld()) && !plugin.isProtectedSpawn(p.getLocation()));
             if (anyInHorror) {
-                startBloodMoon(plugin.getConfig().getInt("blood-moon-duration-seconds", 120));
+                int dur = plugin.getConfig().getInt("blood-moon-duration-seconds", 120);
+                int pick = random.nextInt(3);
+                if (pick == 0) startBloodMoon(dur);
+                else if (pick == 1) startNightmareNight(dur);
+                else triggerSuddenNight();
             } else {
                 nextAutoBloodMoonAt = now + 180_000L;
             }
@@ -145,7 +159,8 @@ public final class HorrorEngine {
 
             if (loc.getY() < 42.0) delta -= 0.6;
             if (isBloodMoonActive()) delta -= 1.0;
-            if (data.getIdleMillis() > 14_000L) delta -= 1.1; // WhispersNightmare stillness dread!
+            if (isNightmareNightActive()) delta -= 1.4;
+            if (data.getIdleMillis() > 14_000L) delta -= 1.1; // stillness dread
             if (holdingLantern) delta += 2.1;
             if (wearingMask) delta += 0.7;
 
@@ -153,9 +168,14 @@ public final class HorrorEngine {
 
             // Dynamic atmospheric horrors based on Sanity level
             double san = data.getSanity();
-            if (isBloodMoonActive()) {
+            if (isBloodMoonActive() || isNightmareNightActive()) {
+                Color dustCol = isNightmareNightActive() ? Color.fromRGB(70, 0, 110) : Color.fromRGB(160, 10, 25);
                 player.getWorld().spawnParticle(Particle.DUST, loc.clone().add(0, 1.4, 0), 10, 4.0, 2.0, 4.0,
-                        new Particle.DustOptions(Color.fromRGB(160, 10, 25), 1.4f));
+                        new Particle.DustOptions(dustCol, 1.4f));
+                if (isNightmareNightActive() && random.nextInt(14) == 0) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 45, 0, true, false, false));
+                    player.playSound(loc, Sound.AMBIENT_CAVE, 0.9f, 0.5f);
+                }
                 if (random.nextInt(18) == 0) {
                     spawnShadowStalkerMob(loc);
                 }
@@ -185,12 +205,13 @@ public final class HorrorEngine {
         double san = data.getSanity();
         BossBar.Color color = san >= 65.0 ? BossBar.Color.GREEN
                 : (san >= 35.0 ? BossBar.Color.YELLOW : BossBar.Color.RED);
-        if (isBloodMoonActive()) color = BossBar.Color.PURPLE;
+        if (isBloodMoonActive() || isNightmareNightActive()) color = BossBar.Color.PURPLE;
 
         BossBar bar = sanityBars.computeIfAbsent(player.getUniqueId(),
                 id -> BossBar.bossBar(plugin.color("&4&l☠ HORROR SMP"), 1.0f, BossBar.Color.RED, BossBar.Overlay.PROGRESS));
-        String status = isBloodMoonActive() ? "&4&lBLOOD MOON"
-                : (san >= 65.0 ? "&aLUCID" : (san >= 35.0 ? "&eUNEASY" : "&c&lTERRIFIED"));
+        String status = isNightmareNightActive() ? "&5&lNIGHTMARE NIGHT"
+                : (isBloodMoonActive() ? "&4&lBLOOD MOON"
+                : (san >= 65.0 ? "&aLUCID" : (san >= 35.0 ? "&eUNEASY" : "&c&lTERRIFIED")));
         bar.name(plugin.color("&4&l☠ SANITY: &f" + String.format("%.0f%%", san)
                 + " &8[" + status + "&8] &8| &5Tokens: &d" + data.getCursedTokens()
                 + " &8| &7/horror"));
@@ -377,6 +398,66 @@ public final class HorrorEngine {
             }
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.0f);
             plugin.sendPrefixed(p, "&aThe Blood Moon fades... &d+20 Cursed Tokens &7awarded for surviving!");
+        }
+    }
+
+    public void triggerSuddenNight() {
+        nextAutoBloodMoonAt = System.currentTimeMillis() + (plugin.getConfig().getLong("blood-moon-interval-seconds", 480L) * 1000L);
+        World horror = Bukkit.getWorld("horror_smp");
+        if (horror != null) {
+            horror.setTime(18000L);
+            horror.setStorm(true);
+            horror.setThundering(true);
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!plugin.isEnabledWorld(p.getWorld())) continue;
+            p.playSound(p.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.9f, 0.55f);
+            p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 100, 0, true, false, false));
+            p.showTitle(Title.title(
+                    plugin.color("&5&l☾ SUDDEN NIGHT ☽"),
+                    plugin.color("&7Darkness swallowed the sun... stay near light!"),
+                    Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2400), Duration.ofMillis(600))
+            ));
+            if (!plugin.isProtectedSpawn(p.getLocation())) {
+                spawnShadowStalkerMob(p.getLocation());
+            }
+        }
+    }
+
+    public void startNightmareNight(int seconds) {
+        nightmareNightActive = true;
+        nightmareNightEndsAt = System.currentTimeMillis() + (seconds * 1000L);
+        nextAutoBloodMoonAt = nightmareNightEndsAt + (plugin.getConfig().getLong("blood-moon-interval-seconds", 480L) * 1000L);
+
+        World horror = Bukkit.getWorld("horror_smp");
+        if (horror != null) {
+            horror.setTime(18000L);
+            horror.setStorm(true);
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!plugin.isEnabledWorld(p.getWorld())) continue;
+            p.playSound(p.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.85f, 0.55f);
+            p.showTitle(Title.title(
+                    plugin.color("&5&l☠ NIGHTMARE NIGHT ☠"),
+                    plugin.color("&dPitch-black terror descends — survive for bonus Tokens!"),
+                    Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(650))
+            ));
+        }
+    }
+
+    private void endNightmareNight() {
+        nightmareNightActive = false;
+        World horror = Bukkit.getWorld("horror_smp");
+        if (horror != null) {
+            horror.setStorm(false);
+            horror.setThundering(false);
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!plugin.isEnabledWorld(p.getWorld())) continue;
+            HorrorPlayerData d = plugin.getDataManager().getOrCreate(p.getUniqueId());
+            d.addTokens(25);
+            p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.05f);
+            plugin.sendPrefixed(p, "&dThe Nightmare recedes... &f+25 Cursed Tokens &7awarded!");
         }
     }
 

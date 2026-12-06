@@ -13,8 +13,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Keeps gamemode-specific external plugins (ElementalStones, Bending, MagicSpells,
- * MysticHorror, Noctyss) strictly scoped to their dedicated SMP worlds so Lobby,
+ * Keeps gamemode-specific external plugins (Bending, MagicSpells,
+ * MysticHorror) strictly scoped to their dedicated SMP worlds so Lobby,
  * BedWars, SkyWars, Duels, Survival, God SMP, and Unstable SMP remain clean.
  */
 public final class WorldIsolationListener implements Listener {

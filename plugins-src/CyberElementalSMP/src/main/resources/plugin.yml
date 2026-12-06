@@ -4,7 +4,7 @@ main: gg.cybercraft.elementalsmp.ElementalSmpPlugin
 api-version: '1.21'
 authors: [CyberCraft]
 description: RedishSMP-inspired Elemental SMP plugin (Fire, Water, Earth, Air + 1-of-1 Mythic Shadow/Void, Elemental Cores, Reroll Scrolls, Combat Rules) for Purpur 1.21.11
-softdepend: [Vault, Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core, MagicSpells, Bending, ElementalStones]
+softdepend: [Vault, Essentials, LuckPerms, WorldGuard, GriefPrevention, Multiverse-Core, MagicSpells, Bending]
 
 commands:
   element:

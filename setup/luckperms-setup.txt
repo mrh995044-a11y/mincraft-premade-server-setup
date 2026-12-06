@@ -227,7 +227,7 @@ lp group default permission set griefprevention.claims true world=unstable_great
 lp group default permission set griefprevention.claims true world=unstable_farlands
 lp group default permission set griefprevention.claims true world=unstable_underworld
 
-# --- Elemental SMP (CyberElementalSMP + Bending + MagicSpells + ElementalStones) ---
+# --- Elemental SMP (CyberElementalSMP + Bending + MagicSpells) ---------------
 lp group default permission set elementalsmp.use true
 lp group default permission set elementalsmp.select true
 lp group default permission set elementalsmp.upgrade true
@@ -244,9 +244,6 @@ lp group default permission set magicspells.grant.inferno_nova true world=elemen
 lp group default permission set magicspells.grant.tempest_dash true world=elemental_smp
 lp group default permission set magicspells.grant.frost_prison true world=elemental_smp
 lp group default permission set magicspells.grant.shadow_step true world=elemental_smp
-lp group default permission set elementalstones.use true world=elemental_smp
-lp group default permission set elementalstones.use true world=elemental_smp_nether
-lp group default permission set elementalstones.use true world=elemental_smp_the_end
 
 # --- God SMP, Horror SMP & Unstable SMP -------------------------------------
 lp group default permission set godsmp.use true

@@ -287,9 +287,7 @@ def main() -> int:
         ("OldCombatMechanics", lambda: pick_github_asset("kernitus/BukkitOldCombatMechanics", r"OldCombatMechanics\.jar")),
         ("MagicSpells", lambda: pick_github_tag_asset("TheComputerGeek2/MagicSpells", "4.0-Beta-18", r"MagicSpells-.*\.jar")),
         ("Bending", lambda: pick_github_tag_asset("PrimordialMoros/Bending", "v3.15.0", r"bending-paper-.*\.jar")),
-        ("ElementalStones", lambda: pick_modrinth_jar("elementalstones")),
         ("MysticHorror", lambda: pick_modrinth_jar("mystichorror")),
-        ("Noctyss", lambda: pick_hangar_jar("Noctyss")),
     ]
 
     if not args.no_temp:
@@ -308,15 +306,6 @@ def main() -> int:
             download_file(url, dest)
             print(f"  OK   {filename}")
         except Exception as exc:
-            if label == "Noctyss":
-                try:
-                    fname = "Noctyss-1.1.0.jar"
-                    furl = "https://hangarcdn.papermc.io/plugins/epphy/Noctyss/versions/1.1.0/PAPER/Noctyss-1.1.0.jar"
-                    download_file(furl, plugins_dir / fname)
-                    print(f"  OK   {fname} (Hangar CDN fallback)")
-                    continue
-                except Exception:
-                    pass
             if label == "CrazyAuctions":
                 try:
                     fname, furl = pick_modrinth_jar("crazyauctions")

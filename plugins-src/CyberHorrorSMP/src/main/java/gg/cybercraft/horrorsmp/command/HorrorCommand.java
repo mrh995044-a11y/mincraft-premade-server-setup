@@ -77,6 +77,14 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
                     }
                     case "jumpscare" -> plugin.getHorrorEngine().triggerJumpscare(player);
                     case "apparition" -> plugin.getHorrorEngine().spawn3DWatcherApparition(player);
+                    case "suddennight", "sudden" -> {
+                        plugin.getHorrorEngine().triggerSuddenNight();
+                        plugin.sendPrefixed(player, "&5Sudden Night triggered!");
+                    }
+                    case "nightmare" -> {
+                        plugin.getHorrorEngine().startNightmareNight(120);
+                        plugin.sendPrefixed(player, "&5Nightmare Night triggered for 120s!");
+                    }
                     default -> {
                         plugin.getHorrorEngine().startBloodMoon(120);
                         plugin.sendPrefixed(player, "&4Blood Moon triggered for 120s!");
@@ -138,7 +146,7 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
             return base;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("event") && sender.hasPermission("horrorsmp.admin")) {
-            return List.of("bloodmoon", "stalker", "apparition", "jumpscare");
+            return List.of("bloodmoon", "suddennight", "nightmare", "stalker", "apparition", "jumpscare");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("give") && sender.hasPermission("horrorsmp.admin")) {
             List<String> ids = new ArrayList<>();

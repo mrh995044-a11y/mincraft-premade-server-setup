@@ -31,8 +31,9 @@ things** you must do differently from a raw Linux VPS:
 > Keeping compiled binaries out of Git keeps the repository fast and lightweight,
 > while GitHub Actions (`Build CyberCraft Zampto Bundle`) and `setup/download-plugins.*`
 > fetch every official open-source plugin directly from upstream (PurpurMC,
-> Modrinth, Hangar, GitHub Releases, official Jenkins) and compile both
-> **`CyberElementalSMP`** and **`CyberBootstrap`**.
+> Modrinth, Hangar, GitHub Releases, official Jenkins) and compile all five
+> custom Java 21 plugins (`CyberElementalSMP`, `CyberGodSMP`, `CyberUnstableSMP`,
+> `CyberHorrorSMP`, `CyberBootstrap`).
 >
 > **Zero manual SpigotMC browser downloads are required** — **CrazyAuctions**
 > (open-source MIT) and **RealSkywars** (open-source MIT) download automatically!
@@ -45,7 +46,7 @@ Pick **either Option A (Browser-Only)** or **Option B (Your PC)**:
 2. Wait ~1 minute and download the generated **`cybercraft-zampto-bundle`** artifact (`.zip`).
 3. Upload the `.zip` directly to Zampto and click **Unarchive** — it **already contains**:
    - **`purpur.jar`** (Purpur 1.21.11)
-   - **ALL external plugin jars** (including `ProtocolLib`, `CMILib`, `Jobs`, `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `MagicSpells`, `Bending`, `ElementalStones`, `MysticHorror`, `Noctyss`, etc.) + pre-installed PlaceholderAPI expansions (zero AuthMe/FastLogin required — players spawn straight into the lobby)
+   - **ALL external plugin jars** (including `ProtocolLib`, `CMILib`, `Jobs`, `CrazyAuctions`, `RealSkywars`, `ScreamingBedWars`, `Duels Optimised`, `LuckPerms`, `Citizens2`, `TAB`, `DeluxeMenus`, `WorldGuard`, `Via*`, `MagicSpells`, `Bending`, `MysticHorror`, etc.) + pre-installed PlaceholderAPI expansions (zero AuthMe/FastLogin required — players spawn straight into the lobby)
    - Compiled **`CyberElementalSMP-1.0.0.jar`**, **`CyberGodSMP-1.0.0.jar`**, **`CyberUnstableSMP-1.0.0.jar`**, **`CyberHorrorSMP-1.0.0.jar`**, and **`CyberBootstrap-1.0.0.jar`**
    - Pre-staged **`server/plugins/WorldGuard/worlds/*/regions.yml`** safezones
    - Pre-staged **`<world>/paper-world.yml`** overrides in all 23 world folders
@@ -125,12 +126,12 @@ Go to **Startup** in your Zampto panel and verify these settings:
 2. Watch the console! After `Done (X.XXXs)!`, **`CyberBootstrap`** runs automatically
    on first boot (`plugins/CyberBootstrap/state.yml` starts at `completed: false`) and:
    - Builds the **Cyber-Lobby Spawn Plaza** at `world (0, 65, 2)` with perimeter railings so players never fall into the void.
-   - Creates all **12 additional worlds** (`cyber_survival*`, `elemental_smp*`, `bedwars_arena1`, `skywars_arena1`, `duels_arena1`, `pvp_mace`, `pvp_spear`, `pvp_elytra`), applies borders, gamerules, and spawns.
+   - Creates all **22 additional worlds** (23 total: `cyber_survival*`, `elemental_smp*`, `god_smp*`, `horror_smp*`, `unstable_smp` + 3 custom realms, `bedwars_arena1`, `skywars_arena1`, `duels_arena1`, `pvp_mace`, `pvp_spear`, `pvp_elytra`), applies borders, gamerules, and spawns.
    - Builds **NEON COLOSSEUM** (`pvp_mace`), **ABYSSAL TRENCH** (`pvp_spear`), **SKYFORGE** (`pvp_elytra`) + isolated **1v1 Duel courts**, the **1.8 Duel Colosseum** (`duels_arena1`), and safe waiting platforms in `bedwars_arena1` / `skywars_arena1`.
-   - Applies all **8 LuckPerms ranks** & permissions (`setup/luckperms-setup.txt`).
-   - Configures **Multiverse-Inventories** isolation (`survival`, `elemental_smp`, `mace_ffa`, `spear_ffa`, `elytra_ffa`).
+   - Applies all **8 LuckPerms ranks** & permissions (`setup/luckperms-setup.txt`) — including per-world skill permissions and zero-auth direct lobby spawn.
+   - Configures **Multiverse-Inventories** isolation (`lobby`, `survival`, `elemental_smp`, `god_smp`, `horror_smp`, `unstable_smp`, `mace_ffa`, `spear_ffa`, `elytra_ffa`, `duels`, `bedwars`, `skywars`).
    - Reloads **WorldGuard** with the pre-staged `regions.yml` safezones and downloads **PlaceholderAPI** expansions.
-   - Spawns all **9 Lobby Citizens NPCs**, **6 PvP Mode NPCs**, and **Elemental Master NPC**.
+   - Spawns all **12 Lobby Citizens NPCs** (`Cyber-Survival`, `Elemental SMP`, `God SMP`, `Unstable SMP`, `Horror SMP`, `BedWars`, `SkyWars`, `Duels`, `Mace`, `Spear`, `Elytra`, + Hub NPCs) and **Elemental Master NPC**.
    - Pre-seeds **7 Duels kits** (`Nodebuff`, `Sumo`, `Boxing`, `BuildUHC`, `Mace`, `Spear`, `Elytra`), **4 Duels arenas**, and **7 queues**.
 3. Wait until you see `[CyberBootstrap] [6/6] CyberCraft automatic setup COMPLETE!` — then join right away and play! Subsequent boots skip setup immediately (`state.yml` `completed: true`).
 

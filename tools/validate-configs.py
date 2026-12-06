@@ -533,6 +533,29 @@ def main() -> int:
         except Exception as exc:
             err(kits_cfg, f"could not analyse: {exc}")
 
+    # 11. MagicSpells custom spells & plugin compatibility guards
+    ms_spells = root / "server" / "plugins" / "MagicSpells" / "spells-cybercraft.yml"
+    if ms_spells.exists():
+        ms_txt = ms_spells.read_text(encoding="utf-8")
+        if ".instant.ExplosionSpell" in ms_txt:
+            err(ms_spells, "invalid MagicSpells 4.0-Beta-18 class '.instant.ExplosionSpell' (use '.targeted.FireballSpell')")
+    for dl_rel in ("setup/download-plugins.py", "setup/download-plugins.ps1"):
+        dl_path = root / dl_rel
+        if dl_path.exists():
+            dl_txt = dl_path.read_text(encoding="utf-8")
+            for banned in ("Noctyss", "ElementalStones"):
+                if banned in dl_txt:
+                    err(dl_path, f"incompatible plugin {banned!r} must not be downloaded (breaks 1.21.11 / global scoreboards)")
+
+    rp_sha_file = root / "server" / "resource-pack" / "cybercraft-pack.zip.sha1"
+    sp_file = root / "server" / "server.properties"
+    if rp_sha_file.exists() and sp_file.exists():
+        expected_sha = rp_sha_file.read_text(encoding="utf-8").strip().lower()
+        sp_txt = sp_file.read_text(encoding="utf-8")
+        m_sha = re.search(r"^resource-pack-sha1=([0-9a-fA-F]{40})$", sp_txt, re.MULTILINE)
+        if not m_sha or m_sha.group(1).lower() != expected_sha:
+            err(sp_file, f"resource-pack-sha1 does not match cybercraft-pack.zip.sha1 ({expected_sha})")
+
     # ---------------------------------------------------------------------
     print(f"Checked {checked} config file(s) under {root}")
     if not HAVE_YAML:

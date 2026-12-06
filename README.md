@@ -19,8 +19,8 @@ networks: one server, many worlds, every config pre-tuned.
 | **4. Ready-to-use YAML** — DeluxeMenus, TAB, LuckPerms | [`server/plugins/DeluxeMenus/`](server/plugins/DeluxeMenus) · [`server/plugins/TAB/`](server/plugins/TAB) · [`server/plugins/LuckPerms/`](server/plugins/LuckPerms) · [`setup/luckperms-setup.txt`](setup/luckperms-setup.txt) · branding in [`docs/05-RANKS-AND-BRANDING.md`](docs/05-RANKS-AND-BRANDING.md) |
 | **5. World layout + install guide** | [`docs/03-WORLD-LAYOUT.md`](docs/03-WORLD-LAYOUT.md) · [`docs/06-INSTALL-GUIDE.md`](docs/06-INSTALL-GUIDE.md) |
 | **1.21 PvP Modes** — Mace, Spear & Elytra (FFA + 1v1 Duels, custom arenas & kits) | [`docs/09-PVP-MODES.md`](docs/09-PVP-MODES.md) · [`setup/arena-builds/`](setup/arena-builds) · [`setup/pvp-modes-setup.txt`](setup/pvp-modes-setup.txt) |
-| **Elemental SMP** — 8 Elements + 3D Display Skills, Ascension Power `0–5` & Fusion (`/element fusion`, `/ecast`), Elemental Titan & Abyssal Leviathan, Forge Mythic Weapons, plus isolated `Bending`, `MagicSpells` (`/cast`), & `ElementalStones` (`/es`) | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
-| **Hand of God, Unstable & Horror SMP** — 9 Divine Powers w/ JOML 3D Display VFX (`CyberGodSMP`), 4 Custom Realms & 3D Orbital Rods (`CyberUnstableSMP`), and Horror SMP (`CyberHorrorSMP` + isolated `MysticHorror`/`Noctyss`: Sanity BossBar, Blood Moons, 3D Shadow Stalkers, Cursed Relics) | [`plugins-src/CyberGodSMP/`](plugins-src/CyberGodSMP) · [`plugins-src/CyberUnstableSMP/`](plugins-src/CyberUnstableSMP) · [`plugins-src/CyberHorrorSMP/`](plugins-src/CyberHorrorSMP) |
+| **Elemental SMP** — 8 Elements + 3D Display Skills, Ascension Power `0–5` & Fusion (`/element fusion`, `/ecast`), Elemental Titan & Abyssal Leviathan, Forge Mythic Weapons, plus isolated `Bending` (`/b`) & `MagicSpells` (`/cast`) | [`docs/10-ELEMENTAL-SMP.md`](docs/10-ELEMENTAL-SMP.md) · [`plugins-src/CyberElementalSMP/`](plugins-src/CyberElementalSMP) · [`setup/elemental-smp-setup.txt`](setup/elemental-smp-setup.txt) |
+| **Hand of God, Unstable & Horror SMP** — 9 Divine Powers w/ JOML 3D Display VFX (`CyberGodSMP`), 4 Custom Realms & 3D Orbital Rods (`CyberUnstableSMP`), and Horror SMP (`CyberHorrorSMP` + isolated `MysticHorror`: Sanity BossBar, Blood Moons, Sudden/Nightmare Nights, 3D Shadow Stalkers, Cursed Relics) | [`plugins-src/CyberGodSMP/`](plugins-src/CyberGodSMP) · [`plugins-src/CyberUnstableSMP/`](plugins-src/CyberUnstableSMP) · [`plugins-src/CyberHorrorSMP/`](plugins-src/CyberHorrorSMP) |
 | **Custom HD Resource Pack (Zero Client Mods)** — 42 custom 8-frame animated 32x32 textures + sculpted 3D models incl. Horror Relics, dynamic Stormcaller Bow pull & Orbital Rod cast states (`1.21.4–1.21.11`) + `/cyberpack` HTTP/URL push | [`tools/build-resource-pack.py`](tools/build-resource-pack.py) · [`server/resource-pack/`](server/resource-pack) |
 | **Turnkey Zampto.net Hosting & Plugin Downloader** — 100% auto-downloader, CI ZIP bundle, `CyberBootstrap` first-boot automation, port & 10 GB disk tips | [`docs/11-ZAMPTO-HOSTING-GUIDE.md`](docs/11-ZAMPTO-HOSTING-GUIDE.md) · [`plugins-src/CyberBootstrap/`](plugins-src/CyberBootstrap) · [`setup/download-plugins.sh`](setup/download-plugins.sh) · [`setup/download-plugins.ps1`](setup/download-plugins.ps1) |
 | **Bonus** — troubleshooting, version matrix, validator, backup, systemd unit | [`docs/07`](docs/07-TROUBLESHOOTING.md) · [`docs/08`](docs/08-VERSIONS-AND-COMPATIBILITY.md) · [`setup/`](setup) · [`tools/validate-configs.py`](tools/validate-configs.py) |
@@ -178,12 +178,13 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │       ├── OldCombatMechanics/config.yml
 │       ├── Chunky/config.yml
 │       ├── ViaVersion/ ViaBackwards/ ViaRewind/ config.yml
-│       └── AuthMe/config.yml · FastLogin/config.yml
+│       ├── Bending/bending.conf · MagicSpells/*.yml
+│       └── Cyber*/config.yml · MysticHorror/config.yml
 │
 ├── setup/                        ← console command scripts & shell helpers
 │   ├── install.sh                        lay out a server directory
 │   ├── download-plugins.sh / .ps1        fetch Purpur + official plugin jars
-│   ├── worlds-setup.txt                  create the 20 worlds
+│   ├── worlds-setup.txt                  create the 23 worlds
 │   ├── elemental-smp-setup.txt           Elemental SMP setup & MV-Inv isolation
 │   ├── pvp-modes-setup.txt               Mace, Spear & Elytra (FFA + 1v1 Duels)
 │   ├── arena-builds/                     vanilla /fill builds for all 3 PvP worlds
@@ -197,7 +198,7 @@ Details: [`docs/05-RANKS-AND-BRANDING.md` §5](docs/05-RANKS-AND-BRANDING.md).
 │   ├── backup.sh                         ionice'd, hard-link incremental
 │   └── cybercraft.service                hardened systemd unit
 │
-├── plugins-src/                  ← Maven sources: CyberElementalSMP, CyberGodSMP, CyberUnstableSMP, CyberBootstrap
+├── plugins-src/                  ← Maven sources: CyberElementalSMP, CyberGodSMP, CyberUnstableSMP, CyberHorrorSMP, CyberBootstrap
 ├── docs/                         ← 01 … 11
 └── tools/validate-configs.py     ← lints every YAML in the repo
 ```

@@ -727,7 +727,7 @@ world-settings:
             ignore-spectators: true
 
     # =======================================================================
-    #  HORROR SMP WORLDS (SCARY / Noctyss / MysticHorror / CyberHorrorSMP)
+    #  HORROR SMP WORLDS (SCARY / MysticHorror / CyberHorrorSMP)
     # =======================================================================
     horror_smp:
         view-distance: 6
