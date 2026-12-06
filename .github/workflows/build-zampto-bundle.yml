@@ -94,6 +94,22 @@ jobs:
 
       - name: Stage per-world configs and start guide
         run: |
+          # Point CyberBootstrap's auto-push resource pack URL at this exact commit on GitHub Raw and verify it resolves
+          PACK_SHA=$(awk '{print $1}' zampto-bundle/resource-pack/cybercraft-pack.sha1)
+          PACK_URL="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/server/resource-pack/cybercraft-pack.zip"
+          python3 - "$PACK_URL" <<'PY'
+          import re, sys
+          from pathlib import Path
+          url = sys.argv[1]
+          cfg = Path("zampto-bundle/plugins/CyberBootstrap/config.yml")
+          txt = cfg.read_text(encoding="utf-8")
+          txt = re.sub(r'(?m)^(\s*url:\s*).*$', f'\\1"{url}"', txt, count=1)
+          cfg.write_text(txt, encoding="utf-8")
+          PY
+          DL_SHA=$(curl -fsSL "$PACK_URL" | sha1sum | awk '{print $1}')
+          echo "Verified live Resource Pack URL: $PACK_URL (expected=$PACK_SHA actual=$DL_SHA)"
+          [ "$DL_SHA" = "$PACK_SHA" ]
+
           # Pre-place per-world Paper configs into the 20 world folders (no SSH needed on Zampto)
           for wdir in zampto-bundle/per-world/*; do
             wname="$(basename "$wdir")"
@@ -153,11 +169,9 @@ jobs:
              - Elemental SMP: `/element` (Guide), `/element forge`, `/element boss [titan|leviathan]`.
 
           6. CUSTOM HD RESOURCE PACK (`/cyberpack`):
-             - Bundled at `resource-pack/cybercraft-pack.zip` (Minecraft 1.21.4 - 1.21.11).
-             - Clients WITHOUT the pack still join with zero mods & clean vanilla textures!
-             - Upload `cybercraft-pack.zip` to MC-Packs/GitHub Releases and run:
-                 `/cyberpack seturl <direct-zip-url>`
-               OR open TCP port 31605 and enable `built-in-http` in `plugins/CyberBootstrap/config.yml`!
+             - AUTO-LOADS AUTOMATICALLY ON JOIN! No client mods or extra steps needed.
+             - Players without the pack still join fine with clean vanilla textures.
+             - Commands: `/pack` (re-apply), `/cyberpack status`, `/cyberpack seturl <url>`.
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
@@ -302,7 +316,7 @@ jobs:
           auth_check_ok = "[AuthCheck] AuthMe is enabled and /register + /login are registered in CommandMap." in log_text
           worlds_ok = "Verified all 20 CyberCraft worlds loaded." in log_text
           rp_zip_ok = Path("/tmp/smoke-server/resource-pack/cybercraft-pack.zip").is_file()
-          rp_log_ok = "[ResourcePack]" in log_text
+          rp_log_ok = "[ResourcePack] Active URL=" in log_text
           verify_summary = (
               f"worlds_ok={worlds_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
               f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} auth_cmd={auth_check_ok} "

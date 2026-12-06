@@ -4,9 +4,9 @@
 # ============================================================================
 
 resource-pack:
-  # Direct HTTPS/HTTP download URL to cybercraft-pack.zip (e.g. from MCPacks, GitHub Releases, or self-hosted HTTP)
-  # Leave blank until hosted, or enable built-in-http below if your VPS/panel provides an open HTTP port.
-  url: ""
+  # Direct HTTPS/HTTP download URL to cybercraft-pack.zip (pre-configured for instant auto-load on join!)
+  # You can also override live in-game via `/cyberpack seturl <url>`
+  url: "https://raw.githubusercontent.com/mrh995044-a11y/mincraft-premade-server-setup/d27eecef01159b2fddc01b4fde8a4e583b6d4f7b/server/resource-pack/cybercraft-pack.zip"
 
   # "auto" reads resource-pack/cybercraft-pack.sha1 or hashes resource-pack/cybercraft-pack.zip on startup
   sha1: "auto"
