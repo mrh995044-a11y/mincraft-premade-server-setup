@@ -21,9 +21,16 @@ import java.util.List;
 
 public final class GodGui {
 
+    public enum Page { POWERS, SETTINGS }
+
     public static final class Holder implements InventoryHolder {
+        private final Page page;
         private Inventory inv;
+
+        public Holder(Page page) { this.page = page; }
+        public Page getPage() { return page; }
         public void setInventory(Inventory inv) { this.inv = inv; }
+
         @Override
         public @NotNull Inventory getInventory() { return inv; }
     }
@@ -38,12 +45,15 @@ public final class GodGui {
 
     public void openPowersMenu(Player player) {
         GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-        Holder holder = new Holder();
+        Holder holder = new Holder(Page.POWERS);
         Inventory inv = Bukkit.createInventory(holder, 36, plugin.color("&6&l✋ HAND OF GOD &8— &eDivine Powers"));
         holder.setInventory(inv);
 
-        ItemStack glass = icon(Material.YELLOW_STAINED_GLASS_PANE, " ", List.of());
-        for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, glass);
+        ItemStack border = icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
+        ItemStack goldFill = icon(Material.YELLOW_STAINED_GLASS_PANE, " ", List.of());
+        for (int i = 0; i < inv.getSize(); i++) {
+            inv.setItem(i, (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) ? border : goldFill);
+        }
 
         int unlockCost = plugin.getConfig().getInt("unlock-xp-levels", 30);
         boolean freeUnlock = player.getGameMode() == GameMode.CREATIVE || data.isOpAllUnlocked();
@@ -78,11 +88,18 @@ public final class GodGui {
             inv.setItem(POWER_SLOTS[i], item);
         }
 
-        inv.setItem(29, icon(Material.REDSTONE_TORCH, "&b&lVISUAL QUALITY: &f" + data.getQuality().name(), List.of(
-                "&7Adjust Hand of God particle intensity",
-                "&7to match your PC performance.",
+        inv.setItem(28, icon(Material.REDSTONE_TORCH, "&b&lFX QUALITY: &f" + data.getQuality().name(), List.of(
+                "&7Adjust 3D Display & particle intensity",
+                "&7between &aLOW&7, &eMEDIUM&7, and &dHIGH&7.",
                 "",
-                "&eClick to cycle LOW / MEDIUM / HIGH"
+                "&eClick to cycle"
+        )));
+
+        inv.setItem(30, icon(Material.COMPARATOR, "&d&lHAND OF GOD SETTINGS", List.of(
+                "&7Configure Reality Biome, Sky Darken,",
+                "&7FX Quality & BossBar HUD options!",
+                "",
+                "&dClick to Open Settings (/hog settings)"
         )));
 
         inv.setItem(31, icon(Material.ENDER_PEARL, "&d&lWILDERNESS RTP", List.of(
@@ -92,15 +109,60 @@ public final class GodGui {
                 "&aClick to Launch"
         )));
 
-        inv.setItem(33, icon(Material.BOOK, "&6&lDIVINE GUIDE", List.of(
+        inv.setItem(34, icon(Material.BOOK, "&6&lDIVINE GUIDE", List.of(
                 "&7Left-Click Hand of God / &e/god &7» Open Menu",
-                "&7Right-Click &7» Activate Selected Power",
-                "&7Shift+Right-Click &7» Secondary Mode (Moon / Anchor)",
-                "&7Unlock each locked power for &a" + unlockCost + " XP Levels!"
+                "&7Right-Click &7» Cast Active Power",
+                "&7Shift+Right-Click &7» Moonfall / Time Anchor / Slam",
+                "&7Unlock each power for &a" + unlockCost + " XP Levels!"
         )));
 
         player.openInventory(inv);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.8f, 1.3f);
+    }
+
+    public void openSettingsMenu(Player player) {
+        GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        Holder holder = new Holder(Page.SETTINGS);
+        Inventory inv = Bukkit.createInventory(holder, 27, plugin.color("&d&l⚙ HAND OF GOD SETTINGS"));
+        holder.setInventory(inv);
+
+        ItemStack glass = icon(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of());
+        for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, glass);
+
+        inv.setItem(10, icon(Material.REDSTONE_TORCH, "&b&lVISUAL FX QUALITY: &f" + data.getQuality().name(), List.of(
+                "&7Controls particle density & 3D effect counts.",
+                "&7Current: &e" + data.getQuality().name(),
+                "",
+                "&eClick to cycle LOW / MEDIUM / HIGH"
+        )));
+
+        inv.setItem(12, icon(Material.CHERRY_SAPLING, "&d&lREALITY TARGET BIOME: " + data.getRealityBiome().getColoredLabel(), List.of(
+                "&7Choose which Minecraft biome",
+                "&dReality Manipulation &7rewrites the world into!",
+                "",
+                "&eClick to cycle 5 Biomes"
+        )));
+
+        inv.setItem(14, icon(data.isCelestialSkyDarken() ? Material.CLOCK : Material.GLOWSTONE_DUST,
+                "&6&lCELESTIAL SKY DARKEN: " + (data.isCelestialSkyDarken() ? "&aON" : "&cOFF"), List.of(
+                        "&7Temporarily darkens your sky when pulling",
+                        "&7down the Sun or Moon for cinematic impact.",
+                        "",
+                        "&eClick to Toggle"
+                )));
+
+        inv.setItem(16, icon(data.isHudEnabled() ? Material.EXPERIENCE_BOTTLE : Material.GLASS_BOTTLE,
+                "&e&lDIVINE HUD BAR: " + (data.isHudEnabled() ? "&aVISIBLE" : "&cHIDDEN"), List.of(
+                        "&7Show/Hide the Hand of God ActionBar",
+                        "&7& BossBar cooldown indicator.",
+                        "",
+                        "&eClick to Toggle"
+                )));
+
+        inv.setItem(22, icon(Material.ARROW, "&e◀ Back to Powers Menu", List.of("&7Return to all 9 Divine Powers")));
+
+        player.openInventory(inv);
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
     }
 
     public GodPower getPowerAtSlot(int slot) {

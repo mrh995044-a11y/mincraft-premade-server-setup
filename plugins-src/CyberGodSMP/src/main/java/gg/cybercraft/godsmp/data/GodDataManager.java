@@ -45,6 +45,9 @@ public final class GodDataManager {
                 try {
                     data.setQuality(GodPlayerData.Quality.valueOf(p.getString("quality", "MEDIUM")));
                 } catch (IllegalArgumentException ignored) { }
+                data.setRealityBiome(GodPlayerData.RealityBiomeChoice.fromString(p.getString("reality-biome", "CHERRY_GROVE")));
+                data.setHudEnabled(p.getBoolean("hud-enabled", true));
+                data.setCelestialSkyDarken(p.getBoolean("sky-darken", true));
                 data.setOpAllUnlocked(p.getBoolean("op-unlocked", false));
                 cache.put(uuid, data);
             } catch (IllegalArgumentException ignored) { }
@@ -63,6 +66,9 @@ public final class GodDataManager {
             yaml.set(base + ".unlocked", unlocked);
             yaml.set(base + ".active", d.getActivePower() != null ? d.getActivePower().name() : null);
             yaml.set(base + ".quality", d.getQuality().name());
+            yaml.set(base + ".reality-biome", d.getRealityBiome().name());
+            yaml.set(base + ".hud-enabled", d.isHudEnabled());
+            yaml.set(base + ".sky-darken", d.isCelestialSkyDarken());
             yaml.set(base + ".op-unlocked", d.isOpAllUnlocked());
         }
         try {
@@ -80,8 +86,6 @@ public final class GodDataManager {
     public GodPlayerData getOrCreate(UUID uuid) {
         return cache.computeIfAbsent(uuid, id -> {
             GodPlayerData d = new GodPlayerData(id);
-            // Starter gift: unlock Celestial Manipulation for free so new gods can try 1 power immediately,
-            // while the other 8 powers require 30 XP levels each just like Hand of God!
             d.unlock(GodPower.CELESTIAL);
             d.setActivePower(GodPower.CELESTIAL);
             return d;

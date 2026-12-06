@@ -82,6 +82,7 @@ public final class UnstableSmpPlugin extends JavaPlugin {
     public void onDisable() {
         if (service != null) {
             for (Player p : Bukkit.getOnlinePlayers()) service.clearHud(p);
+            service.cleanupAllTempDisplays();
         }
     }
 

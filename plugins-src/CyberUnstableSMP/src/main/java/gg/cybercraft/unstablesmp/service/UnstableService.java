@@ -1,6 +1,7 @@
 package gg.cybercraft.unstablesmp.service;
 
 import gg.cybercraft.unstablesmp.UnstableSmpPlugin;
+import gg.cybercraft.unstablesmp.item.UnstableItemManager;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -10,16 +11,23 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.WitherSkull;
 import org.bukkit.entity.Wolf;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.time.Duration;
 import java.util.Map;
@@ -35,7 +43,7 @@ public final class UnstableService {
         BLOOD_MOON("Blood Moon", "&c&l☠ BLOOD MOON (Strength + Mob Surge)", BossBar.Color.RED),
         LOW_GRAVITY("Zero-G Rift", "&b&l☁ LOW GRAVITY (Jump Boost + Slow Fall)", BossBar.Color.BLUE),
         METEOR_SHOWER("Meteor Storm", "&6&l☄ METEOR SHOWER", BossBar.Color.YELLOW),
-        VOID_SURGE("Void Surge", "&5&l🌑 VOID SURGE (Speed + Blindness Pulses)", BossBar.Color.PURPLE);
+        VOID_SURGE("Void Surge", "&5&l🌑 VOID SURGE (Speed + Rift Energy)", BossBar.Color.PURPLE);
 
         private final String name;
         private final String banner;
@@ -59,6 +67,7 @@ public final class UnstableService {
     private final Set<UUID> protagonists = ConcurrentHashMap.newKeySet();
     private final Map<UUID, String> randomNicks = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> hudBars = new ConcurrentHashMap<>();
+    private final Set<UUID> tempDisplays = ConcurrentHashMap.newKeySet();
 
     private boolean hardcoreDeathban = false;
     private Anomaly currentAnomaly = Anomaly.NONE;
@@ -129,6 +138,34 @@ public final class UnstableService {
         if (bar != null) p.hideBossBar(bar);
     }
 
+    public void cleanupAllTempDisplays() {
+        for (UUID id : tempDisplays) {
+            Entity e = Bukkit.getEntity(id);
+            if (e != null && e.isValid()) e.remove();
+        }
+        tempDisplays.clear();
+    }
+
+    private void spawnOrbitalBeam(Location target, Material glassMat, float width, long lifeTicks) {
+        World w = target.getWorld();
+        if (w == null) return;
+        BlockDisplay beam = w.spawn(target.clone(), BlockDisplay.class, bd -> {
+            bd.setBlock(glassMat.createBlockData());
+            bd.setBrightness(new Display.Brightness(15, 15));
+            bd.setTransformation(new Transformation(
+                    new Vector3f(-width * 0.5f, 0f, -width * 0.5f),
+                    new AxisAngle4f(),
+                    new Vector3f(width, 64.0f, width),
+                    new AxisAngle4f()
+            ));
+        });
+        tempDisplays.add(beam.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            tempDisplays.remove(beam.getUniqueId());
+            if (beam.isValid()) beam.remove();
+        }, lifeTicks);
+    }
+
     public void tickSecond() {
         if (anomalySecondsLeft > 0) {
             anomalySecondsLeft--;
@@ -183,6 +220,35 @@ public final class UnstableService {
                         Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(2), Duration.ofMillis(400))));
             }
         }
+        spawnAnomalySupplyDrop();
+    }
+
+    private void spawnAnomalySupplyDrop() {
+        World w = Bukkit.getWorld("unstable_smp");
+        if (w == null || w.getPlayers().isEmpty()) return;
+        double ang = random.nextDouble() * Math.PI * 2.0;
+        double dist = 120 + random.nextDouble() * 480;
+        int x = (int) Math.round(Math.cos(ang) * dist);
+        int z = (int) Math.round(Math.sin(ang) * dist);
+        w.getChunkAt(x >> 4, z >> 4).load(true);
+        int y = Math.max(66, w.getHighestBlockYAt(x, z) + 1);
+        Location spot = new Location(w, x + 0.5, y, z + 0.5);
+        if (isProtectedLocation(spot)) return;
+
+        Block chestBlock = spot.getBlock();
+        chestBlock.setType(Material.CHEST, true);
+        if (chestBlock.getState() instanceof Chest chest) {
+            var inv = chest.getBlockInventory();
+            inv.addItem(new ItemStack(Material.DIAMOND, 4 + random.nextInt(5)));
+            inv.addItem(new ItemStack(Material.GOLDEN_APPLE, 3));
+            inv.addItem(new ItemStack(Material.NETHERITE_SCRAP, 1 + random.nextInt(2)));
+            String[] rods = {UnstableItemManager.ROD_NUKE, UnstableItemManager.ROD_STAB,
+                    UnstableItemManager.ROD_DOGS, UnstableItemManager.ROD_STASIS};
+            inv.addItem(plugin.getItemManager().createItem(rods[random.nextInt(rods.length)]));
+        }
+        spawnOrbitalBeam(spot, Material.MAGENTA_STAINED_GLASS, 0.65f, 20L * 75L);
+        broadcastUnstable("&d&l✦ RIFT SUPPLY CRATE DROPPED! &fCoordinates: &e" + x + ", " + y + ", " + z
+                + " &7in &cShattered Overworld&7!");
     }
 
     public boolean checkOrbitalCooldown(Player p, String type) {
@@ -223,7 +289,8 @@ public final class UnstableService {
                 plugin.sendPrefixed(p, "&5Fired an &fOrbital Wither Skull&5!");
             }
             default -> {
-                TNTPrimed tnt = p.getWorld().spawn(target.clone().add(0, 12, 0), TNTPrimed.class);
+                spawnOrbitalBeam(target, Material.RED_STAINED_GLASS, 0.45f, 45L);
+                TNTPrimed tnt = p.getWorld().spawn(target.clone().add(0, 14, 0), TNTPrimed.class);
                 tnt.setFuseTicks(40);
                 tnt.setYield(4.0f);
                 plugin.sendPrefixed(p, "&cOrbital TNT incoming!");
@@ -236,13 +303,16 @@ public final class UnstableService {
             plugin.sendPrefixed(p, "&cProtected spawn cannot be nuked!");
             return;
         }
-        plugin.sendPrefixed(p, "&c&l☢ ORBITAL NUKE LOCKED! &7Impact in 2 seconds...");
+        plugin.sendPrefixed(p, "&c&l☢ ORBITAL NUKE LOCKED! &7Laser lock established — impact imminent!");
+        spawnOrbitalBeam(target, Material.RED_STAINED_GLASS, 0.9f, 75L);
+        spawnOrbitalBeam(target, Material.ORANGE_STAINED_GLASS, 0.4f, 75L);
         target.getWorld().playSound(target, Sound.ENTITY_WITHER_SPAWN, 1.4f, 0.7f);
         new BukkitRunnable() {
             int wave = 0;
             @Override
             public void run() {
                 if (wave >= 5) { cancel(); return; }
+                target.getWorld().playSound(target, Sound.BLOCK_NOTE_BLOCK_PLING, 1.4f, 1.0f + wave * 0.2f);
                 int radius = 2 + wave * 2;
                 for (int i = 0; i < 6; i++) {
                     double angle = (Math.PI * 2.0 * i) / 6.0;
@@ -251,6 +321,7 @@ public final class UnstableService {
                         TNTPrimed tnt = target.getWorld().spawn(drop, TNTPrimed.class);
                         tnt.setFuseTicks(50);
                         tnt.setYield(3.5f);
+                        target.getWorld().spawnParticle(Particle.FLAME, drop, 8, 0.3, 0.3, 0.3, 0.04);
                     }
                 }
                 wave++;
@@ -263,7 +334,8 @@ public final class UnstableService {
             plugin.sendPrefixed(p, "&cProtected spawn cannot be drilled!");
             return;
         }
-        plugin.sendPrefixed(p, "&6&l⚡ STAB SHOT ACTIVATED! &7Drilling vertical shaft...");
+        plugin.sendPrefixed(p, "&6&l⚡ STAB SHOT ACTIVATED! &7Vertical orbital beam drilling toward Bedrock!");
+        spawnOrbitalBeam(target, Material.YELLOW_STAINED_GLASS, 0.7f, 65L);
         new BukkitRunnable() {
             int depth = 0;
             @Override
@@ -306,7 +378,8 @@ public final class UnstableService {
             plugin.sendPrefixed(p, "&cProtected spawn cannot be chunk-eaten!");
             return;
         }
-        plugin.sendPrefixed(p, "&4&l💥 CHUNK EATER ARMED! &7Detonating orbital barrage...");
+        plugin.sendPrefixed(p, "&4&l💥 CHUNK EATER ARMED! &7Detonating heavy orbital laser barrage...");
+        spawnOrbitalBeam(center, Material.PURPLE_STAINED_GLASS, 1.3f, 80L);
         center.getWorld().playSound(center, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.6f);
         for (int i = 0; i < 18; i++) {
             Location drop = center.clone().add((random.nextDouble() - 0.5) * 14, 18 + (i % 5) * 4, (random.nextDouble() - 0.5) * 14);

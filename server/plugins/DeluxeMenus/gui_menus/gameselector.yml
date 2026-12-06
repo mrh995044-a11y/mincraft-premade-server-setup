@@ -104,13 +104,14 @@ items:
     priority: 1
     display_name: '&6&l★ GOD SMP &8(&eHand of God&8)'
     lore:
-      - '&7Wield all &69 Divine Hand of God Powers&7!'
+      - '&7Mod-grade &69 Hand of God Powers &7with 3D visuals!'
       - '&7Unlock each power for &a30 XP Levels &7— kept forever on death!'
       - ''
-      - '&b&lDIVINE POWERS'
-      - ' &8• &eCelestial &8· &bTime Anchor &8· &dReality &8· &7Matter'
-      - ' &8• &cTelekinesis &8· &fSuper Speed &8· &6Heat Vision &8· &5Void &8· &eElectro'
-      - ' &8• &7Right-Click Relic to cast · &6/god &7for Skill Tree'
+      - '&b&lDIVINE POWERS & FEATURES'
+      - ' &8• &eCelestial Beam + Sky Darken &8· &bTime Anchor Auto-Rewind'
+      - ' &8• &dLive Reality Biome Wave &8· &7Matter Snap &8· &cTelekinesis Cage'
+      - ' &8• &fSpeed Afterimages &8· &6Dual Heat Vision &8· &5Void &8· &eElectro Dive'
+      - ' &8• &7Manage: &6/god &8| &e/hog settings &8| &7Right-Click Relic'
       - ''
       - '&6&lCLICK TO ENTER OLYMPUS'
     left_click_commands:
@@ -126,12 +127,12 @@ items:
     priority: 1
     display_name: '&c&l⚡ UNSTABLE SMP &8(&eCustom Realms&8)'
     lore:
-      - '&7Survive &f4 Custom-Generated Worlds &7& Call Orbital Strikes!'
+      - '&7Survive &f4 Custom-Generated Worlds &7& 3D Orbital Strikes!'
       - ''
       - '&b&lCUSTOM WORLDS & TECH'
-      - ' &8• &fShattered Amplified · &bGreat Sea · &eFarlands · &4Underworld'
-      - ' &8• &cOrbital Strike Rods &7(Nuke, Stab, Dogs, Chunk Eater, Stasis)'
-      - ' &8• &dProtagonist Overdrive &7· Random Nicks · Anomalies · &c/unstable'
+      - ' &8• &fShattered Amplified · &bCoral Great Sea · &eFarlands · &4Underworld'
+      - ' &8• &c3D Orbital Laser Rods &7(Nuke, Stab, Dogs, Chunk Eater, Stasis)'
+      - ' &8• &dProtagonist Overdrive &7· Rift Supply Crates · &c/unstable'
       - ''
       - '&c&lCLICK TO ENTER CITADEL'
     left_click_commands:

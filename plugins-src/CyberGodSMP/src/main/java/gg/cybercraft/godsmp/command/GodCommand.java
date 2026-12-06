@@ -29,7 +29,7 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
                              @NotNull String label, @NotNull String[] args) {
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("Usage: /hog <op|unlock|reload>");
+                sender.sendMessage("Usage: /hog <powers|settings|op|unlock|reload>");
                 return true;
             }
             if (!checkWorld(player)) return true;
@@ -39,8 +39,25 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
-            case "menu" -> {
+            case "menu", "powers" -> {
                 if (sender instanceof Player p && checkWorld(p)) plugin.getGodGui().openPowersMenu(p);
+                else if (!(sender instanceof Player)) sender.sendMessage("Hand of God powers: 9 active (Celestial, Time, Reality, Matter, Telekinesis, Super Speed, Heat Vision, Void, Electrokinesis).");
+                return true;
+            }
+            case "settings", "config" -> {
+                if (sender instanceof Player p && checkWorld(p)) plugin.getGodGui().openSettingsMenu(p);
+                return true;
+            }
+            case "biome" -> {
+                if (!(sender instanceof Player p) || !checkWorld(p)) return true;
+                GodPlayerData data = plugin.getDataManager().getOrCreate(p.getUniqueId());
+                if (args.length >= 2) {
+                    data.setRealityBiome(GodPlayerData.RealityBiomeChoice.fromString(args[1]));
+                } else {
+                    data.setRealityBiome(data.getRealityBiome().next());
+                }
+                plugin.getDataManager().saveAsync();
+                plugin.sendPrefixed(p, "&dReality Target Biome set to " + data.getRealityBiome().getColoredLabel() + "&d!");
                 return true;
             }
             case "cast" -> {
@@ -106,7 +123,8 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
                 plugin.sendPrefixed(sender, "&6&l=== HAND OF GOD SMP GUIDE ===");
                 plugin.sendPrefixed(sender, "&7Powers: &6Celestial, Time, Reality, Matter, Telekinesis, Super Speed, Heat Vision, Void, Electrokinesis");
                 plugin.sendPrefixed(sender, "&7Open Powers Menu: &e/god &7or Left-Click your &6Hand of God Relic&7.");
-                plugin.sendPrefixed(sender, "&7Cast Active Power: &eRight-Click &7(Shift+RMB for Moonfall / Time Anchor).");
+                plugin.sendPrefixed(sender, "&7Settings & Biomes: &d/hog settings &7or &d/hog biome <name>&7.");
+                plugin.sendPrefixed(sender, "&7Cast Power: &eRight-Click &7(Shift+RMB for Moonfall / Time Anchor / Telekinesis Slam).");
                 plugin.sendPrefixed(sender, "&7Unlock each power for &a30 XP Levels &7in Survival (persists through death!).");
                 return true;
             }
@@ -120,7 +138,7 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             default -> {
-                plugin.sendPrefixed(sender, "&cUsage: /god [menu|cast|rtp|guide|op|unlock]");
+                plugin.sendPrefixed(sender, "&cUsage: /god [menu|settings|biome|cast|rtp|guide|op|unlock]");
                 return true;
             }
         }
@@ -138,9 +156,12 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
-            List<String> out = new ArrayList<>(List.of("menu", "cast", "rtp", "guide"));
+            List<String> out = new ArrayList<>(List.of("menu", "settings", "biome", "cast", "rtp", "guide"));
             if (sender.hasPermission("godsmp.admin")) out.addAll(List.of("op", "unlock", "reload"));
             return out;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("biome")) {
+            return List.of("CHERRY_GROVE", "DEEP_DARK", "CRIMSON_FOREST", "ICE_SPIKES", "MUSHROOM_FIELDS");
         }
         return List.of();
     }

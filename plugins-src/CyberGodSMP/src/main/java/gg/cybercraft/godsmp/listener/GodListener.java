@@ -68,7 +68,8 @@ public final class GodListener implements Listener {
                 plugin.color(""),
                 plugin.color("&eLeft-Click &8» &fOpen Powers Menu (/god)"),
                 plugin.color("&aRight-Click &8» &fCast " + active.getColoredName()),
-                plugin.color("&dShift + RMB &8» &fSecondary Mode (Moon / Anchor)"),
+                plugin.color("&dShift + RMB &8» &fSecondary (Moonfall / Anchor / Slam)"),
+                plugin.color("&bSettings &8» &f/hog settings"),
                 plugin.color(""),
                 plugin.color("&8Soulbound to God SMP")
         ));
@@ -161,7 +162,7 @@ public final class GodListener implements Listener {
                     plugin.color("&6&l✋ HAND OF GOD SMP"),
                     plugin.color("&e/god &7Powers Menu &8• &fRight-Click Relic to Unleash"),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(3), Duration.ofMillis(400))));
-            plugin.sendPrefixed(p, "&7Entered &6God SMP&7! Use &e/god &7to unlock & equip all 9 divine powers (30 XP levels each), or &b/god rtp&7!");
+            plugin.sendPrefixed(p, "&7Entered &6God SMP&7! Use &e/god &7to unlock all 9 divine powers (30 XP levels each), &d/hog settings&7, or &b/god rtp&7!");
             if (data.getActivePower() == null) {
                 data.setActivePower(GodPower.CELESTIAL);
             }
@@ -201,18 +202,44 @@ public final class GodListener implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
-        if (event.getInventory().getHolder() instanceof GodGui.Holder) {
+        if (event.getInventory().getHolder() instanceof GodGui.Holder holder) {
             event.setCancelled(true);
             if (!event.getClickedInventory().equals(event.getView().getTopInventory())) return;
             int slot = event.getRawSlot();
             GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
 
-            if (slot == 29) {
+            if (holder.getPage() == GodGui.Page.SETTINGS) {
+                switch (slot) {
+                    case 10 -> {
+                        GodPlayerData.Quality[] qs = GodPlayerData.Quality.values();
+                        data.setQuality(qs[(data.getQuality().ordinal() + 1) % qs.length]);
+                    }
+                    case 12 -> data.setRealityBiome(data.getRealityBiome().next());
+                    case 14 -> data.setCelestialSkyDarken(!data.isCelestialSkyDarken());
+                    case 16 -> {
+                        data.setHudEnabled(!data.isHudEnabled());
+                        if (!data.isHudEnabled()) plugin.getAbilityService().hideHud(player);
+                    }
+                    case 22 -> {
+                        plugin.getGodGui().openPowersMenu(player);
+                        return;
+                    }
+                    default -> { return; }
+                }
+                plugin.getDataManager().saveAsync();
+                plugin.getGodGui().openSettingsMenu(player);
+                return;
+            }
+
+            if (slot == 28) {
                 GodPlayerData.Quality[] qs = GodPlayerData.Quality.values();
-                GodPlayerData.Quality next = qs[(data.getQuality().ordinal() + 1) % qs.length];
-                data.setQuality(next);
+                data.setQuality(qs[(data.getQuality().ordinal() + 1) % qs.length]);
                 plugin.getDataManager().saveAsync();
                 plugin.getGodGui().openPowersMenu(player);
+                return;
+            }
+            if (slot == 30) {
+                plugin.getGodGui().openSettingsMenu(player);
                 return;
             }
             if (slot == 31) {
@@ -220,7 +247,7 @@ public final class GodListener implements Listener {
                 launchWildernessRtp(player);
                 return;
             }
-            if (slot == 33) {
+            if (slot == 34) {
                 player.closeInventory();
                 player.performCommand("god guide");
                 return;
@@ -295,15 +322,7 @@ public final class GodListener implements Listener {
         Location anchor = data.getActiveTimeAnchor();
         if (anchor != null && data.isUnlocked(GodPower.TIME)) {
             event.setCancelled(true);
-            data.clearTimeAnchor();
-            player.teleport(anchor);
-            player.setHealth(20.0);
-            player.setFireTicks(0);
-            player.setFallDistance(0f);
-            player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 200, 1));
-            player.playSound(anchor, Sound.ITEM_TOTEM_USE, 1.0f, 1.3f);
-            anchor.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, anchor.clone().add(0, 1, 0), 40, 0.5, 1.0, 0.5, 0.25);
-            plugin.sendPrefixed(player, "&e&l⏳ TIME ANCHOR REWIND! &aDeath prevented — time rewound back to your marker!");
+            plugin.getAbilityService().triggerAnchorRewind(player, data, anchor, true);
         }
     }
 

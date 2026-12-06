@@ -320,6 +320,35 @@ public final class ArenaBuilder {
         ops.add(new BlockOp(w, -12, 63, 56, 12, 63, 68, Material.SEA_LANTERN));
         ops.add(new BlockOp(w, -18, 65, 74, 18, 66, 74, Material.CYAN_STAINED_GLASS_PANE));
 
+        // 4 EMERALD SKY LAUNCH PADS (boost players cleanly across districts & rooftops)
+        for (int[] pad : new int[][]{{0, 16}, {15, 0}, {-15, 0}, {0, -34}}) {
+            ops.add(new BlockOp(w, pad[0] - 1, 63, pad[1] - 1, pad[0] + 1, 63, pad[1] + 1, Material.SEA_LANTERN));
+            ops.add(new BlockOp(w, pad[0] - 1, 64, pad[1] - 1, pad[0] + 1, 64, pad[1] + 1, Material.CYAN_STAINED_GLASS));
+            ops.add(new BlockOp(w, pad[0], 64, pad[1], pad[0], 64, pad[1], Material.EMERALD_BLOCK));
+        }
+
+        // 4 CARDINAL NEON BOULEVARD ARCHES (at +/-34 blocks)
+        for (int zArch : new int[]{-34, 34}) {
+            ops.add(new BlockOp(w, -5, 65, zArch, -5, 73, zArch, Material.POLISHED_BLACKSTONE));
+            ops.add(new BlockOp(w, 5, 65, zArch, 5, 73, zArch, Material.POLISHED_BLACKSTONE));
+            ops.add(new BlockOp(w, -5, 73, zArch, 5, 73, zArch, Material.SEA_LANTERN));
+            ops.add(new BlockOp(w, -5, 74, zArch, 5, 74, zArch, Material.CYAN_STAINED_GLASS));
+        }
+        for (int xArch : new int[]{-34, 34}) {
+            ops.add(new BlockOp(w, xArch, 65, -5, xArch, 73, -5, Material.POLISHED_BLACKSTONE));
+            ops.add(new BlockOp(w, xArch, 65, 5, xArch, 73, 5, Material.POLISHED_BLACKSTONE));
+            ops.add(new BlockOp(w, xArch, 73, -5, xArch, 73, 5, Material.SEA_LANTERN));
+            ops.add(new BlockOp(w, xArch, 74, -5, xArch, 74, 5, Material.MAGENTA_STAINED_GLASS));
+        }
+
+        // 4 CORNER CYBER-CITY SPIRE OBELISKS (at +/-56, +/-56)
+        for (int[] ob : new int[][]{{-56, -56}, {56, -56}, {-56, 56}, {56, 56}}) {
+            ops.add(new BlockOp(w, ob[0] - 3, 64, ob[1] - 3, ob[0] + 3, 64, ob[1] + 3, Material.POLISHED_BLACKSTONE_BRICKS));
+            ops.add(new BlockOp(w, ob[0] - 1, 65, ob[1] - 1, ob[0] + 1, 82, ob[1] + 1, Material.DEEPSLATE_TILES));
+            ops.add(new BlockOp(w, ob[0], 83, ob[1], ob[0], 89, ob[1], Material.AMETHYST_BLOCK));
+            ops.add(new BlockOp(w, ob[0], 90, ob[1], ob[0], 92, ob[1], Material.SEA_LANTERN));
+        }
+
         return ops;
     }
 
@@ -526,12 +555,33 @@ public final class ArenaBuilder {
             world.getBlockAt(col[0], floorY + 10, col[1]).setType(Material.GOLD_BLOCK, false);
             world.getBlockAt(col[0], floorY + 11, col[1]).setType(Material.SEA_LANTERN, false);
         }
+        // Celestial Golden Halo Canopy overhead (y = floorY + 11)
+        for (int dx = -14; dx <= 14; dx++) {
+            for (int dz = -14; dz <= 14; dz++) {
+                int r2 = dx * dx + dz * dz;
+                if (r2 >= 144 && r2 <= 200) {
+                    world.getBlockAt(dx, floorY + 11, dz).setType(
+                            ((dx + dz) % 3 == 0) ? Material.GOLD_BLOCK : Material.YELLOW_STAINED_GLASS, false);
+                }
+            }
+        }
+        // 4 Divine Power Preview Brazier Shrines
+        Object[][] shrines = {
+                {-9, -6, Material.ORANGE_STAINED_GLASS}, {9, -6, Material.LIGHT_BLUE_STAINED_GLASS},
+                {-9, 6, Material.PURPLE_STAINED_GLASS}, {9, 6, Material.LIME_STAINED_GLASS}
+        };
+        for (Object[] s : shrines) {
+            int sx = (int) s[0], sz = (int) s[1];
+            world.getBlockAt(sx, floorY + 1, sz).setType(Material.GOLD_BLOCK, false);
+            world.getBlockAt(sx, floorY + 2, sz).setType((Material) s[2], false);
+            world.getBlockAt(sx, floorY + 3, sz).setType(Material.END_ROD, false);
+        }
         world.getBlockAt(0, floorY - 1, 0).setType(Material.GOLD_BLOCK, false);
         world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
         world.getBlockAt(0, floorY + 1, 0).setType(Material.YELLOW_STAINED_GLASS, false);
-        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.NETHER_STAR, 1.3f);
-        spawnHologram(world, 0.5, floorY + 4.8, 0.5,
-                "&6&l★ HAND OF GOD — OLYMPUS TEMPLE ★\n&e9 Divine Powers (30 XP Levels Each) · Kept on Death!\n&fCommands: &6/god &8| &6/hog op &8| &7Right-Click Relic");
+        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.NETHER_STAR, 1.45f);
+        spawnHologram(world, 0.5, floorY + 4.9, 0.5,
+                "&6&l★ HAND OF GOD — OLYMPUS TEMPLE ★\n&e9 Divine Powers (30 XP Levels Each) · Kept on Death!\n&fCommands: &6/god &8| &6/hog settings &8| &7Right-Click Relic");
 
         for (int dx = -3; dx <= 3; dx++) {
             world.getBlockAt(dx, floorY, 14).setType(Material.GOLD_BLOCK, false);
@@ -571,9 +621,20 @@ public final class ArenaBuilder {
                 world.getBlockAt(dx, floorY, dz).setType(floor, false);
             }
         }
-        spawnFloatingSymbol(world, 0.5, floorY + 3.0, 0.5, Material.TNT, 1.15f);
-        spawnHologram(world, 0.5, floorY + 4.8, 0.5,
-                "&c&l⚡ UNSTABLE SMP — SHATTERED CITADEL ⚡\n&f4 Custom Realms · &cOrbital Strike Rods &f· &dProtagonist Overdrive\n&7Shop & Info: &c/unstable &8| &7Strike: &e/orbital <wolf|wither|tnt>");
+        // Floating Shattered Void Crystal Shards & Orbital Beacon Core
+        world.getBlockAt(0, floorY - 1, 0).setType(Material.AMETHYST_BLOCK, false);
+        world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
+        world.getBlockAt(0, floorY + 1, 0).setType(Material.MAGENTA_STAINED_GLASS, false);
+        for (int[] shard : new int[][]{{-9, -9}, {9, -9}, {-9, 9}, {9, 9}}) {
+            for (int y = floorY + 7; y <= floorY + 11; y++) {
+                world.getBlockAt(shard[0], y, shard[1]).setType(
+                        (y == floorY + 9) ? Material.AMETHYST_BLOCK : Material.CRYING_OBSIDIAN, false);
+            }
+            world.getBlockAt(shard[0], floorY + 12, shard[1]).setType(Material.SOUL_LANTERN, false);
+        }
+        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.TNT, 1.3f);
+        spawnHologram(world, 0.5, floorY + 4.9, 0.5,
+                "&c&l⚡ UNSTABLE SMP — SHATTERED CITADEL ⚡\n&f4 Custom Realms · &c3D Orbital Strike Rods &f· &dProtagonist Overdrive\n&7Shop & Info: &c/unstable &8| &7Strike: &e/orbital <wolf|wither|tnt>");
 
         // West Realm Gate -> Great Sea
         for (int dz = -2; dz <= 2; dz++) {
@@ -804,6 +865,8 @@ public final class ArenaBuilder {
                 "&2&lENCHANTED ARBORETUM\n&7West District · Glowing Willow Gardens!");
         spawnHologram(world, 0.5, 70.5, -60.5,
                 "&d&lGRAND CYBER PANTHEON\n&7North Promenade · Explore All 10 Modes!");
+        spawnHologram(world, 0.5, 66.8, 16.5, "&a&l▲ LAUNCH PAD ▲\n&7Step to Rocket High!");
+        spawnHologram(world, 0.5, 66.8, -33.5, "&a&l▲ SMP PROMENADE BOOST ▲\n&7Step to Launch North!");
     }
 
     private void spawnHologram(World world, double x, double y, double z, String legacyText) {

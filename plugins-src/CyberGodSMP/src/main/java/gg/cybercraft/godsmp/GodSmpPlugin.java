@@ -60,7 +60,7 @@ public final class GodSmpPlugin extends JavaPlugin {
             }
         }, 10L, 10L);
 
-        getLogger().info("CyberGodSMP (Hand of God 9-Power Edition) enabled for: " + enabledWorlds);
+        getLogger().info("CyberGodSMP (Hand of God 9-Power 3D Display Edition) enabled for: " + enabledWorlds);
     }
 
     @Override
@@ -68,6 +68,7 @@ public final class GodSmpPlugin extends JavaPlugin {
         if (abilityService != null) {
             for (Player p : Bukkit.getOnlinePlayers()) abilityService.clearPlayer(p);
             abilityService.restoreAllTempBlocks();
+            abilityService.cleanupAllTempDisplays();
         }
         if (dataManager != null) dataManager.saveSync();
     }

@@ -11,7 +11,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.IronGolem;
+import org.bukkit.entity.Fireball;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.WitherSkeleton;
@@ -19,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.Random;
@@ -31,6 +32,7 @@ public final class ElementalBossManager {
     private final Random random = new Random();
     private UUID activeBossId;
     private BossBar bossBar;
+    private int lastPhase = 1;
 
     public ElementalBossManager(ElementalSmpPlugin plugin) {
         this.plugin = plugin;
@@ -75,10 +77,10 @@ public final class ElementalBossManager {
             mob.customName(plugin.color("&6&l★ ELEMENTAL TITAN ★"));
             mob.setCustomNameVisible(true);
             var hp = mob.getAttribute(Attribute.MAX_HEALTH);
-            if (hp != null) hp.setBaseValue(240.0);
-            mob.setHealth(240.0);
+            if (hp != null) hp.setBaseValue(280.0);
+            mob.setHealth(280.0);
             var dmg = mob.getAttribute(Attribute.ATTACK_DAMAGE);
-            if (dmg != null) dmg.setBaseValue(12.0);
+            if (dmg != null) dmg.setBaseValue(13.0);
             mob.getEquipment().setHelmet(new ItemStack(Material.NETHERITE_HELMET));
             mob.getEquipment().setChestplate(new ItemStack(Material.NETHERITE_CHESTPLATE));
             mob.getEquipment().setItemInMainHand(new ItemStack(Material.NETHERITE_AXE));
@@ -89,8 +91,9 @@ public final class ElementalBossManager {
         });
 
         this.activeBossId = boss.getUniqueId();
+        this.lastPhase = 1;
         this.bossBar = BossBar.bossBar(
-                plugin.color("&6&l★ ELEMENTAL TITAN &8(&e" + x + ", " + y + ", " + z + "&8)"),
+                plugin.color("&6&l★ ELEMENTAL TITAN &8[Phase 1] (&e" + x + ", " + y + ", " + z + "&8)"),
                 1.0f, BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_12);
 
         var msg = plugin.color("&6&l★ WORLD BOSS! &fThe &6Elemental Titan &fspawned at &e"
@@ -105,22 +108,56 @@ public final class ElementalBossManager {
         LivingEntity boss = getActiveBoss();
         if (boss == null || bossBar == null) return;
         var maxAttr = boss.getAttribute(Attribute.MAX_HEALTH);
-        double max = maxAttr != null ? maxAttr.getValue() : 240.0;
-        bossBar.progress((float) Math.max(0.0, Math.min(1.0, boss.getHealth() / max)));
-        boss.getWorld().spawnParticle(Particle.FLAME, boss.getLocation().add(0, 1.5, 0), 8, 0.6, 0.8, 0.6, 0.02);
+        double max = maxAttr != null ? maxAttr.getValue() : 280.0;
+        double frac = Math.max(0.0, Math.min(1.0, boss.getHealth() / max));
+        int phase = frac > 0.66 ? 1 : (frac > 0.33 ? 2 : 3);
+        if (phase != lastPhase) {
+            lastPhase = phase;
+            bossBar.color(phase == 3 ? BossBar.Color.RED : BossBar.Color.YELLOW);
+            boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.4f, 0.8f);
+            boss.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, boss.getLocation().add(0, 1, 0), 1);
+            if (phase == 3) {
+                boss.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 1200, 1));
+                boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 1200, 2));
+            }
+            for (Player near : boss.getWorld().getPlayers()) {
+                if (near.getLocation().distanceSquared(boss.getLocation()) <= 64 * 64) {
+                    near.sendMessage(plugin.color("&6&l★ ELEMENTAL TITAN &8» &cEntered Phase " + phase
+                            + (phase == 3 ? " — ENRAGED TEMPEST!" : " — TECTONIC AWAKENING!")));
+                }
+            }
+        }
 
-        for (Player p : boss.getWorld().getPlayers()) {
-            if (p.getLocation().distanceSquared(boss.getLocation()) <= 96 * 96) p.showBossBar(bossBar);
+        Location bl = boss.getLocation();
+        bossBar.name(plugin.color("&6&l★ ELEMENTAL TITAN &8[Phase " + phase + "] (&e"
+                + bl.getBlockX() + ", " + bl.getBlockY() + ", " + bl.getBlockZ() + "&8)"));
+        bossBar.progress((float) frac);
+        bl.getWorld().spawnParticle(phase == 3 ? Particle.SOUL_FIRE_FLAME : Particle.FLAME,
+                bl.clone().add(0, 1.6, 0), 12, 0.7, 0.9, 0.7, 0.03);
+
+        for (Player p : bl.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(bl) <= 96 * 96) p.showBossBar(bossBar);
             else p.hideBossBar(bossBar);
         }
 
-        if (random.nextInt(10) == 0) {
-            for (Entity near : boss.getNearbyEntities(12, 6, 12)) {
-                if (near instanceof Player target) {
-                    boss.getWorld().strikeLightningEffect(target.getLocation());
+        if (random.nextInt(phase == 3 ? 4 : 7) == 0) {
+            for (Entity near : boss.getNearbyEntities(14, 7, 14)) {
+                if (!(near instanceof Player target)) continue;
+                if (phase == 1) {
+                    bl.getWorld().strikeLightningEffect(target.getLocation());
                     target.damage(5.0, boss);
-                    break;
+                } else if (phase == 2) {
+                    bl.getWorld().spawnParticle(Particle.BLOCK, bl, 45, 3.0, 0.4, 3.0, Material.DEEPSLATE.createBlockData());
+                    bl.getWorld().playSound(bl, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.3f, 0.6f);
+                    target.setVelocity(target.getLocation().toVector().subtract(bl.toVector()).normalize().multiply(1.25).setY(0.75));
+                    target.damage(6.0, boss);
+                } else {
+                    Vector dir = target.getEyeLocation().toVector().subtract(boss.getEyeLocation().toVector()).normalize().multiply(1.1);
+                    Fireball fb = boss.launchProjectile(Fireball.class, dir);
+                    fb.setYield(1.0f);
+                    fb.setIsIncendiary(false);
                 }
+                break;
             }
         }
     }

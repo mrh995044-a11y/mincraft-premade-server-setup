@@ -19,6 +19,8 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LargeFireball;
 import org.bukkit.entity.LivingEntity;
@@ -26,7 +28,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -591,6 +596,7 @@ public final class AbilityService {
             center.getWorld().spawnParticle(Particle.EXPLOSION, center.clone().add(0, 0.5, 0), 4, 1.2, 0.3, 1.2);
             center.getWorld().spawnParticle(Particle.BLOCK, center, 45, 2.5, 0.3, 2.5, Material.STONE.createBlockData());
             center.getWorld().playSound(center, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.2f, 0.6f);
+            spawnTempPillar(center.clone().add(0, 0.1, 0), Material.DEEPSLATE_BRICKS, 1.8f, 2.8f, 24L);
 
             for (Entity near : center.getWorld().getNearbyEntities(center, 6.0, 3.5, 6.0)) {
                 if (near instanceof LivingEntity target && dealArmorPiercingDamage(target, player, dmg)) {
@@ -722,6 +728,7 @@ public final class AbilityService {
         Location c = player.getLocation();
         c.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(0, 1.2, 0), 80, 4.0, 1.5, 4.0, 0.08);
         c.getWorld().playSound(c, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.2f, 0.7f);
+        spawnTempPillar(c.clone().add(0, 0.2, 0), Material.BLUE_ICE, 2.2f, 3.6f, 26L);
         for (Entity near : c.getWorld().getNearbyEntities(c, 6.5, 4.0, 6.5)) {
             if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, dmg)) {
                 le.setFreezeTicks(180);
@@ -903,5 +910,23 @@ public final class AbilityService {
 
     private double getDoubleConfig(String path, double def) {
         return plugin.getConfig().getDouble(path, def);
+    }
+
+    private void spawnTempPillar(Location loc, Material mat, float width, float height, long lifeTicks) {
+        World w = loc.getWorld();
+        if (w == null) return;
+        BlockDisplay bd = w.spawn(loc, BlockDisplay.class, d -> {
+            d.setBlock(mat.createBlockData());
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setTransformation(new Transformation(
+                    new Vector3f(-width * 0.5f, 0f, -width * 0.5f),
+                    new AxisAngle4f(0.4f, 0f, 1f, 0f),
+                    new Vector3f(width, height, width),
+                    new AxisAngle4f()
+            ));
+        });
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (bd.isValid()) bd.remove();
+        }, lifeTicks);
     }
 }

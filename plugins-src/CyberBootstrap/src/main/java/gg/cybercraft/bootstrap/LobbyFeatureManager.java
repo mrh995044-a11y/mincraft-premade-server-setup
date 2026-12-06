@@ -309,6 +309,18 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         if (by < 65 || by > 71) {
             return;
         }
+        // Emerald Sky Launch Pads at (0,16), (15,0), (-15,0), (0,-34)
+        if (by == 65 && ((bx == 0 && (bz == 16 || bz == -34)) || (bz == 0 && (bx == 15 || bx == -15)))) {
+            triggerPortalCooldown(player, () -> {
+                Vector boost = player.getLocation().getDirection().setY(0);
+                if (boost.lengthSquared() < 0.01) boost = new Vector(0, 0, -1);
+                boost.normalize().multiply(1.45).setY(1.15);
+                player.setVelocity(boost);
+                player.playSound(player.getLocation(), Sound.ENTITY_BREEZE_JUMP, 1.1f, 1.2f);
+                player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 0.5, 0), 20, 0.35, 0.35, 0.35, 0.08);
+            });
+            return;
+        }
         if (Math.abs(bx) <= 2 && bz == -23) {
             triggerPortalCooldown(player, () -> Bukkit.dispatchCommand(player, "menu"));
         } else if (Math.abs(bx) <= 2 && bz == 23) {

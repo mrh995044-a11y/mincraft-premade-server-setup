@@ -458,15 +458,15 @@ public final class BootstrapRunner {
         duelsSeeder.seedAndReload();
         patchLegacyCitizensSaves();
 
-        if (plugin.getStateConfig().getInt("lobbyVersion", 0) < 2) {
+        if (plugin.getStateConfig().getInt("lobbyVersion", 0) < 3) {
             World lobby = Bukkit.getWorld("world");
             if (lobby != null) {
                 arenaBuilder.executeBlockOpsAsyncTicked(
                         arenaBuilder.buildGrandLobbyExpansionOps(lobby.getName()),
                         () -> arenaBuilder.spawnLobbyHolograms(lobby));
-                plugin.getStateConfig().set("lobbyVersion", 2);
+                plugin.getStateConfig().set("lobbyVersion", 3);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Expanded Cyber-Lobby to 150x150 Grand Cyber-City (v2).");
+                plugin.getLogger().info("[Maintenance] Expanded Cyber-Lobby to 150x150 Grand Cyber-City (v3 with Launch Pads & Obelisks).");
             }
         }
 
@@ -485,7 +485,7 @@ public final class BootstrapRunner {
             }
         }
 
-        if (plugin.getStateConfig().getInt("godSmpVersion", 0) < 1) {
+        if (plugin.getStateConfig().getInt("godSmpVersion", 0) < 2) {
             World godSmp = Bukkit.getWorld("god_smp");
             if (godSmp != null) {
                 arenaBuilder.buildGodSmpOlympusSpawn(godSmp, 200);
@@ -494,13 +494,13 @@ public final class BootstrapRunner {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                             "mv setspawn god_smp:0.5,200.0,-10.5,0,0 --unsafe");
                 }
-                plugin.getStateConfig().set("godSmpVersion", 1);
+                plugin.getStateConfig().set("godSmpVersion", 2);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Built God SMP Olympus Temple at Y=200.");
+                plugin.getLogger().info("[Maintenance] Built God SMP Olympus Temple v2 at Y=200.");
             }
         }
 
-        if (plugin.getStateConfig().getInt("unstableSmpVersion", 0) < 1) {
+        if (plugin.getStateConfig().getInt("unstableSmpVersion", 0) < 2) {
             World unstable = Bukkit.getWorld("unstable_smp");
             if (unstable != null) {
                 arenaBuilder.buildUnstableCitadelSpawn(unstable, 200);
@@ -509,9 +509,9 @@ public final class BootstrapRunner {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                             "mv setspawn unstable_smp:0.5,200.0,-7.5,0,0 --unsafe");
                 }
-                plugin.getStateConfig().set("unstableSmpVersion", 1);
+                plugin.getStateConfig().set("unstableSmpVersion", 2);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Built Unstable SMP Shattered Citadel at Y=200.");
+                plugin.getLogger().info("[Maintenance] Built Unstable SMP Shattered Citadel v2 at Y=200.");
             }
         }
     }
