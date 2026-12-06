@@ -83,10 +83,15 @@ jobs:
           cp -f plugins-src/CyberUnstableSMP/target/CyberUnstableSMP-1.0.0.jar zampto-bundle/plugins/
           cp -f plugins-src/CyberBootstrap/target/CyberBootstrap-1.0.0.jar zampto-bundle/plugins/
           python3 setup/download-plugins.py zampto-bundle --skip-build
+          # Pre-populate Paper/Spigot libraries cache for Citizens (prevents Maven Central 429/503 on boot)
+          mvn -B -q -Dmaven.repo.local=zampto-bundle/libraries org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get \
+            -Dartifact=net.kyori:adventure-text-minimessage:4.26.1 \
+            -DremoteRepositories=central::default::https://repo.maven.apache.org/maven2,papermc::default::https://repo.papermc.io/repository/maven-public/ || true
+          find zampto-bundle/libraries -name '_remote.repositories' -delete 2>/dev/null || true
 
       - name: Stage per-world configs and start guide
         run: |
-          # Pre-place per-world Paper configs into the 13 world folders (no SSH needed on Zampto)
+          # Pre-place per-world Paper configs into the 20 world folders (no SSH needed on Zampto)
           for wdir in zampto-bundle/per-world/*; do
             wname="$(basename "$wdir")"
             mkdir -p "zampto-bundle/$wname"
@@ -98,10 +103,10 @@ jobs:
           CyberCraft Turnkey Server Bundle (Purpur 1.21.11)
           ==================================================
 
-          EVERY plugin (29 permanent + Chunky) + Purpur 1.21.11 + CyberBootstrap
-          + CyberElementalSMP + pre-installed PlaceholderAPI expansions +
-          pre-configured WorldGuard regions + per-world Paper configs are
-          ALREADY included in this archive. Zero manual downloads!
+          EVERY plugin (31 permanent + Chunky) + Purpur 1.21.11 + CyberBootstrap
+          + CyberElementalSMP + CyberGodSMP + CyberUnstableSMP + pre-installed
+          PlaceholderAPI expansions + WorldGuard regions + 20 per-world Paper
+          configs are ALREADY included in this archive. Zero manual downloads!
 
           1. SERVER PORT & SETTINGS:
              - server.properties is already configured for port 31604
@@ -118,35 +123,35 @@ jobs:
 
           4. PRESS START (100% AUTOMATIC FIRST-BOOT SETUP):
              - CyberBootstrap runs ONCE on first boot and automatically:
-                 * Builds the Biophilic-Cyberpunk Cyber-Lobby at world (0, 65, 2)
-                   (Basalt/Deepslate Neon Plaza, 4 Skyscrapers, Glowing Willows,
-                   Waterfalls, Floating Islands, Obsidian Beacon Portals & Sunset Sky)
+                 * Builds the 150x150 Cyber-City Hub v3 at world (0, 65, 2)
+                   (Neon Plaza, 4 Skyscrapers, Glowing Willows, Floating Islands,
+                   Boulevard Arches, Obelisks, Emerald Sky Launch Pads & Portals)
                  * Equips Join Hotbar (Game Selector, Elemental SMP, Cyber Wings,
                    Go to Lobby, Rate Server 1-5★, Online Staff/Tools, Profile/Ranks)
-                 * Creates all 12 extra worlds + RedishSMP Obsidian Elemental Chamber
-                   with 4 Gold Pedestals & Mythic Shadow/Void Altar + 10,000x10,000 Border
-                 * Builds Neon Colosseum (pvp_mace), Abyssal Trench (pvp_spear),
-                   Skyforge (pvp_elytra) + 1v1 courts + 1.8 Duel Colosseum (duels_arena1)
-                 * Builds CyberBedWars (4-team BedWars arena) & CyberSky (8-island
-                   Solo SkyWars map) and auto-registers both arenas cleanly!
+                 * Creates all 19 extra worlds (20 total):
+                     - Cyber-Survival (Overworld, Nether, End)
+                     - Elemental SMP (8 Elements, 3-Phase Titans, Mythic Forge)
+                     - God SMP (Hand of God: 9 Powers w/ 3D Display visuals, /hog)
+                     - Unstable SMP (Shattered, Coral Great Sea, Far Lands, Underworld
+                       + 3D Orbital Strike Rods, Rift Supply Crates & Overdrive)
+                     - BedWars, SkyWars, 1.8 Duels, 1.21 Mace / Spear / Elytra PvP
                  * Configures LuckPerms (8 ranks + permissions), full MV-Inventories
-                   isolation across all modes & lobby, WorldGuard regions (interact/use),
-                   GriefPrevention rules, PlaceholderAPI expansions, Left+Right clickable
-                   Lobby Citizens NPCs (/cybermenu & /cyberwarp), Auto-Kits, and all 7
-                   Duels 1.8/1.21.11 kits, arenas, and queues!
+                   isolation across all modes & lobby, WorldGuard regions,
+                   PlaceholderAPI expansions, Left+Right clickable Lobby Citizens
+                   NPCs, Auto-Kits, and all 7 Duels 1.8/1.21.11 kits & queues!
                  * Guards `/register` and `/login` automatically via AuthMe Spigot 1.21
                    with CyberBootstrap FallbackAuthManager backup!
              - Once console prints "CyberCraft automatic setup COMPLETE!", join and play!
 
           5. AUTH & GAMEPLAY QUICK GUIDE:
              - Cracked join: single-argument `/register <password>` & `/login <password>`.
-             - Every PvP arena (`pvp_mace`, `pvp_spear`, `pvp_elytra`) auto-equips your
-               full kit on spawn/respawn on the Elevated Glass Balcony!
-             - World pre-generation: see docs/11-ZAMPTO-HOSTING-GUIDE.md for Chunky tips.
+             - God SMP: `/god` (Skill Tree), `/hog settings` (Biome/HUD/Quality/Sky).
+             - Unstable SMP: `/unstable` (Shop & Realms), `/orbital <wolf|wither|tnt>`.
+             - Elemental SMP: `/element` (Guide), `/element forge`, `/element boss`.
           TXT
           sed -i 's/^          //' zampto-bundle/ZAMPTO-START-HERE.txt
 
-      - name: Live-boot smoke test Purpur 1.21.11 + all 30 plugins
+      - name: Live-boot smoke test Purpur 1.21.11 + all 32 plugins
         run: |
           rm -rf /tmp/smoke-server /tmp/mc-in /tmp/mc-out.log
           cp -a zampto-bundle /tmp/smoke-server
