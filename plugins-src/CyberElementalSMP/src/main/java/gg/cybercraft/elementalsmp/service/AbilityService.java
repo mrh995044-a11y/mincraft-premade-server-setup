@@ -1022,14 +1022,16 @@ public final class AbilityService {
         float len = delta.length();
         if (len < 0.15f) return;
         Quaternionf rot = new Quaternionf().rotationTo(new Vector3f(0f, 1f, 0f), delta.normalize());
+        Vector3f trans = new Vector3f(-thickness * 0.5f, 0f, -thickness * 0.5f);
+        rot.transform(trans);
         BlockDisplay bd = w.spawn(from, BlockDisplay.class, d -> {
             d.setBlock(mat.createBlockData());
             d.setBrightness(new Display.Brightness(15, 15));
             d.setTransformation(new Transformation(
-                    new Vector3f(-thickness * 0.5f, 0f, -thickness * 0.5f),
+                    trans,
                     rot,
                     new Vector3f(thickness, len, thickness),
-                    new AxisAngle4f()
+                    new Quaternionf()
             ));
         });
         tempDisplays.add(bd.getUniqueId());
