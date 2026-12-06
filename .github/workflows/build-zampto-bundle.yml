@@ -73,6 +73,8 @@ jobs:
           fi
 
       - name: Download Purpur and external official plugins
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p zampto-bundle
           cp -a server/. zampto-bundle/
