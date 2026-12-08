@@ -10,7 +10,7 @@ softdepend: [Vault, LuckPerms, WorldGuard, Multiverse-Core]
 commands:
   unstable:
     description: Open Unstable SMP realm warp & orbital shop menu
-    usage: /unstable [rtp|orbital|anomaly|hardcore|revive|give|nick]
+    usage: /unstable [rtp|orbital|status|anomaly|hardcore|revive|resetseason|give|nick]
     aliases: [usmp]
     permission: unstablesmp.use
   orbital:

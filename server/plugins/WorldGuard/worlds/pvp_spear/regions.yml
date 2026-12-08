@@ -1,5 +1,5 @@
 # WorldGuard regions for pvp_spear (Cyber-Spear ABYSSAL TRENCH + 1v1 court)
-# Elevated drop-down balcony sits at y=83; full deck & pools below are 100% active PvP!
+# Huge 45x45 Sky Deck sits at y=98; full deck & pools below are 100% active PvP!
 regions:
   __global__:
     type: global
@@ -20,13 +20,13 @@ regions:
   spear_spawn:
     type: cuboid
     min:
-      x: -5
-      y: 82
-      z: -22
-    max:
-      x: 5
+      x: -24
       y: 94
-      z: -14
+      z: -24
+    max:
+      x: 24
+      y: 116
+      z: 24
     priority: 15
     flags:
       pvp: deny

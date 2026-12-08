@@ -212,7 +212,7 @@ jobs:
 
           if [ "$DONE" -eq 1 ]; then
             sleep 4
-            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable\nhorror status\nhb info\nhb world status horror_smp\nhb world status world\nmvinv list\ncyberpack status\nrate\n" >&3
+            printf "plugins\nmv list\nlp listgroups\nduels list\nbw list\ncitizens list\nelement guide\nelement boss leviathan\ngod powers\nunstable status\nhorror status\nhb info\nhb world status horror_smp\nhb world status world\nmvinv list\ncyberpack status\nrate\n" >&3
             sleep 10
           fi
           printf "stop\n" >&3 2>/dev/null || true
@@ -332,7 +332,12 @@ jobs:
           wg_lobby_txt = Path("/tmp/smoke-server/plugins/WorldGuard/worlds/world/regions.yml").read_text(errors="replace")
           wg_ok = ("interact: allow" in wg_lobby_txt and "use: allow" in wg_lobby_txt)
 
-          horror_ok = "[CyberHorrorSMP]" in log_text and "horrorSmpVersion: 2" in state_txt
+          horror_ok = "[CyberHorrorSMP]" in log_text and "horrorSmpVersion: 3" in state_txt
+          versions_ok = all(v in state_txt for v in (
+              "lobbyVersion: 5", "shrineVersion: 4", "godSmpVersion: 3",
+              "unstableSmpVersion: 3", "horrorSmpVersion: 3", "modeLobbyVersion: 2",
+              "permissionsVersion: 2"
+          ))
           herobrine_ok = ("Herobrine" in log_text
                           and "Mundo horror_smp:" in log_text and "ativo=true" in log_text
                           and "Mundo world:" in log_text and "ativo=false" in log_text)
@@ -340,7 +345,7 @@ jobs:
           rp_zip_ok = Path("/tmp/smoke-server/resource-pack/cybercraft-pack.zip").is_file()
           rp_log_ok = "[ResourcePack] Active URL=" in log_text
           verify_summary = (
-              f"worlds_ok={worlds_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
+              f"worlds_ok={worlds_ok} versions={versions_ok} duels={duels_queues_ok}({len(duels_queue_names)}) "
               f"mvinv={mvinv_ok} citizens={citizens_ok} wg={wg_ok} no_auth={no_auth_ok} "
               f"horror={horror_ok} herobrine={herobrine_ok} rp_zip={rp_zip_ok} rp_log={rp_log_ok}"
           )
@@ -367,6 +372,7 @@ jobs:
           ] + tail_cmds + lines[-15:], per_batch=5)
           if ("CyberCraft automatic setup COMPLETE!" not in log_text
                   or not worlds_ok
+                  or not versions_ok
                   or not bw_arena.exists()
                   or not rsw_maps.exists()
                   or not rsw_tpl.exists()

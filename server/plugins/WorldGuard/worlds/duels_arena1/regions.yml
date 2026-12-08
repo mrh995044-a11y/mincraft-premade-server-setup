@@ -1,4 +1,4 @@
-# WorldGuard regions for duels_arena1 (Sky Waiting Lobby Y=84 + Open 1.8 Colosseum)
+# WorldGuard regions for duels_arena1 (Huge 49x49 Sky Waiting Citadel Y=85 + Open 1.8 Colosseum)
 regions:
   __global__:
     type: global
@@ -16,13 +16,13 @@ regions:
   duels_skylobby:
     type: cuboid
     min:
-      x: -14
-      y: 80
-      z: -14
+      x: -26
+      y: 81
+      z: -26
     max:
-      x: 14
-      y: 96
-      z: 14
+      x: 26
+      y: 102
+      z: 26
     priority: 10
     flags:
       passthrough: deny

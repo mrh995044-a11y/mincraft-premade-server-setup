@@ -254,6 +254,11 @@ public final class GodListener implements Listener {
                 launchWildernessRtp(player);
                 return;
             }
+            if (slot == 32) {
+                player.closeInventory();
+                plugin.getAbilityService().activateDivineAwakening(player, data);
+                return;
+            }
             if (slot == 34) {
                 player.closeInventory();
                 player.performCommand("god guide");
@@ -305,7 +310,12 @@ public final class GodListener implements Listener {
         Action action = event.getAction();
         if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
             event.setCancelled(true);
-            plugin.getGodGui().openPowersMenu(player);
+            if (player.isSneaking()) {
+                GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+                plugin.getAbilityService().activateDivineAwakening(player, data);
+            } else {
+                plugin.getGodGui().openPowersMenu(player);
+            }
             return;
         }
         if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
@@ -359,6 +369,19 @@ public final class GodListener implements Listener {
         if (anchor != null && data.isUnlocked(GodPower.TIME)) {
             event.setCancelled(true);
             plugin.getAbilityService().triggerAnchorRewind(player, data, anchor, true);
+        }
+    }
+
+    @EventHandler
+    public void onEntityDeath(org.bukkit.event.entity.EntityDeathEvent event) {
+        if (!plugin.isEnabledWorld(event.getEntity().getWorld())) return;
+        if (plugin.getAbilityService().isOlympusTitan(event.getEntity())) {
+            plugin.getAbilityService().onOlympusTitanDefeated(event.getEntity().getKiller(), event.getEntity().getLocation());
+        } else if (event.getEntity() instanceof Player victim && victim.getKiller() != null
+                && !victim.getKiller().getUniqueId().equals(victim.getUniqueId())) {
+            Player killer = victim.getKiller();
+            killer.setLevel(killer.getLevel() + 8);
+            plugin.sendPrefixed(killer, "&6&l⚡ DIVINE KILL REWARD! &a+8 XP Levels &7toward unlocking Hand of God powers!");
         }
     }
 

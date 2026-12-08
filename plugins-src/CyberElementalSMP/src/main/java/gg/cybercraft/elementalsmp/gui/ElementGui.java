@@ -105,9 +105,14 @@ public final class ElementGui {
         infoLore.add("");
         infoLore.add("&b&lPASSIVE &8» &f" + el.getPassiveName());
         infoLore.add(" &8• &7" + el.getPassiveDesc());
+        infoLore.add("&e&lCOMBO &8» &fShift+LMB Relic: &eT1 Surge (6s CD)");
+        infoLore.add("&d&lRESONANCE &8» &fSkills arm Overcharge (+3.5 Burst)");
+        infoLore.add(data.getAscensionPower() >= 2
+                ? "&a&lAEGIS &8» &fLow-HP Absorption Shield ACTIVE!"
+                : "&7&lAEGIS &8» &8Unlocks at Ascension P2");
         inv.setItem(4, makeItem(el.getIcon(), el.getColoredName() + " &8(&fTier " + level + "&8)", infoLore, true));
 
-        inv.setItem(19, buildSkillCard(el, 1, level, "Passive / Left-Click Relic"));
+        inv.setItem(19, buildSkillCard(el, 1, level, "Passive / Shift+Left-Click Surge"));
         inv.setItem(20, buildSkillCard(el, 2, level, "Right-Click / /ecast 2"));
         inv.setItem(21, buildSkillCard(el, 3, level, "Sneak+Right-Click / F / /ecast 3"));
 

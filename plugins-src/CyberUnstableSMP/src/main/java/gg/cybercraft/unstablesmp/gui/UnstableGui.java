@@ -32,11 +32,21 @@ public final class UnstableGui {
 
     public void openMainMenu(Player player) {
         Holder holder = new Holder();
-        Inventory inv = Bukkit.createInventory(holder, 36, plugin.color("&c&l⚠ UNSTABLE SMP &8— &dRealms & Orbitals"));
+        Inventory inv = Bukkit.createInventory(holder, 36, plugin.color("&c&l⚠ UNSTABLE SMP &8— &4TRUE HARDCORE (1 LIFE)"));
         holder.setInventory(inv);
 
         ItemStack filler = icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, filler);
+
+        boolean elim = plugin.getService().isEliminated(player.getUniqueId());
+        inv.setItem(4, icon(elim ? Material.SKELETON_SKULL : Material.TOTEM_OF_UNDYING,
+                elim ? "&4&l☠ STATUS: PERMANENTLY ELIMINATED" : "&a&l✔ STATUS: ALIVE (1 HARDCORE LIFE)",
+                List.of(
+                        "&7Unstable SMP is &4TRUE HARDCORE&7:",
+                        "&cIf you die, you CANNOT play Unstable SMP anymore!",
+                        "",
+                        "&7Total Eliminated Players &8» &c" + plugin.getService().getEliminatedCount()
+                )));
 
         inv.setItem(10, icon(Material.AMETHYST_CLUSTER, "&c&lSHATTERED OVERWORLD", List.of(
                 "&7Towering jagged spires, floating sky-shards,",

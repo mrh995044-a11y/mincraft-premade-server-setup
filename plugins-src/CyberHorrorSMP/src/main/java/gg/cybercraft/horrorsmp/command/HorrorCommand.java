@@ -45,6 +45,18 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
 
         HorrorPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
         if (command.getName().equalsIgnoreCase("sanity")) {
+            if (args.length >= 1 && player.hasPermission("horrorsmp.admin")) {
+                try {
+                    double target = Double.parseDouble(args[0]);
+                    data.setSanity(target);
+                    plugin.sendPrefixed(player, "&cSanity set to &f" + String.format("%.0f%%", data.getSanity()));
+                    if (data.getSanity() <= 0.0) {
+                        data.setLastZeroSanitySummonAt(0L);
+                        plugin.getHorrorEngine().summonHerobrineAtZeroSanity(player);
+                    }
+                    return true;
+                } catch (NumberFormatException ignored) { }
+            }
             plugin.sendPrefixed(player, "&cSanity: &f" + String.format("%.0f%%", data.getSanity())
                     + " &8| &5Tokens: &d" + data.getCursedTokens()
                     + " &8| &7Quest: &e" + data.getQuestDescription()
@@ -65,6 +77,20 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
             case "ritual", "casino" -> plugin.getHorrorGui().performBloodRitual(player, data);
             case "obelisk" -> plugin.getHorrorEngine().buildHauntedObelisk(player);
             case "rtp" -> randomTeleport(player);
+            case "sanity" -> {
+                if (args.length >= 2 && player.hasPermission("horrorsmp.admin")) {
+                    try {
+                        data.setSanity(Double.parseDouble(args[1]));
+                        plugin.sendPrefixed(player, "&cSanity set to &f" + String.format("%.0f%%", data.getSanity()));
+                        if (data.getSanity() <= 0.0) {
+                            data.setLastZeroSanitySummonAt(0L);
+                            plugin.getHorrorEngine().summonHerobrineAtZeroSanity(player);
+                        }
+                        return true;
+                    } catch (NumberFormatException ignored) { }
+                }
+                plugin.sendPrefixed(player, "&cSanity: &f" + String.format("%.0f%%", data.getSanity()));
+            }
             case "event" -> {
                 if (!player.hasPermission("horrorsmp.admin")) {
                     plugin.sendPrefixed(player, "&cNo permission.");
@@ -78,7 +104,19 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
                     }
                     case "creaking", "pale" -> {
                         plugin.getHorrorEngine().spawnWildCreaking(player.getLocation());
-                        plugin.sendPrefixed(player, "&4Summoned a Pale Stalker Creaking nearby!");
+                        plugin.sendPrefixed(player, "&4Summoned a heart-bound Pale Stalker Creaking nearby!");
+                    }
+                    case "skinwalker" -> {
+                        plugin.getHorrorEngine().spawnSkinwalkerMob(player.getLocation());
+                        plugin.sendPrefixed(player, "&cSummoned The Skinwalker nearby!");
+                    }
+                    case "weeping", "shade" -> {
+                        plugin.getHorrorEngine().spawnWeepingShadeMob(player.getLocation());
+                        plugin.sendPrefixed(player, "&5Summoned a Weeping Shade nearby!");
+                    }
+                    case "harvester", "flesh" -> {
+                        plugin.getHorrorEngine().spawnFleshHarvesterMob(player.getLocation());
+                        plugin.sendPrefixed(player, "&4Summoned a Flesh Harvester nearby!");
                     }
                     case "herobrine", "hb" -> {
                         boolean ok = plugin.getHorrorEngine().triggerHerobrineEncounter(player,
@@ -87,7 +125,13 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
                                 ? "&4Herobrine stirs in the dark..."
                                 : "&5Summoned a 3D Shadow Watcher apparition!");
                     }
+                    case "zero", "zerosanity" -> {
+                        data.setSanity(0.0);
+                        data.setLastZeroSanitySummonAt(0L);
+                        plugin.getHorrorEngine().summonHerobrineAtZeroSanity(player);
+                    }
                     case "jumpscare" -> plugin.getHorrorEngine().triggerJumpscare(player);
+                    case "megajumpscare" -> plugin.getHorrorEngine().triggerMegaJumpscare(player, true);
                     case "apparition" -> plugin.getHorrorEngine().spawn3DWatcherApparition(player);
                     case "suddennight", "sudden" -> {
                         plugin.getHorrorEngine().triggerSuddenNight();
@@ -148,9 +192,10 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
     private void sendHorrorGuide(Player player) {
         plugin.sendPrefixed(player, "&4&l=== PALE OAK HORROR & HEROBRINE GUIDE ===");
         plugin.sendPrefixed(player, "&7World: &4Perpetual Midnight (Hard) &7— Torches & Sanity Elixirs restore Sanity.");
-        plugin.sendPrefixed(player, "&7Pale Stalkers: &cCreakings freeze when gazed upon; slay them for &d+8 Cursed Tokens&7.");
-        plugin.sendPrefixed(player, "&4Herobrine Altar: &7In the wilds, build a &e3x3 Gold Base &7with &cNetherrack &7center + &c4 Redstone Torches&7.");
-        plugin.sendPrefixed(player, "&7Ignite the Netherrack with &eFlint & Steel &7to summon the &4Herobrine Boss&7!");
+        plugin.sendPrefixed(player, "&4Sanity 0% Danger: &cLetting Sanity crash to 0% &4automatically summons Herobrine!");
+        plugin.sendPrefixed(player, "&6Immortal Creakings: &7Creakings cannot die directly — follow the amber resin trail and destroy their &eCreaking Heart!");
+        plugin.sendPrefixed(player, "&7Also watch out for &cSkinwalkers&7, &5Weeping Shades &7(freeze when watched!), &4Flesh Harvesters &7& &cShadow Stalkers!");
+        plugin.sendPrefixed(player, "&4Herobrine Altar: &7Build a &e3x3 Gold Base &7with &cNetherrack &7center + &c4 Redstone Torches &7& ignite it!");
         plugin.sendPrefixed(player, "&7Hub: &c/horror &8| &7Shop: &c/horror shop &8| &7Quests: &e/horror quests &8| &7Wild: &a/horror rtp");
     }
 
@@ -163,11 +208,12 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("horrorsmp.admin")) {
                 base.add("event");
                 base.add("give");
+                base.add("sanity");
             }
             return base;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("event") && sender.hasPermission("horrorsmp.admin")) {
-            return List.of("bloodmoon", "suddennight", "nightmare", "stalker", "creaking", "herobrine", "apparition", "jumpscare");
+            return List.of("bloodmoon", "suddennight", "nightmare", "stalker", "creaking", "skinwalker", "weeping", "harvester", "herobrine", "zero", "apparition", "jumpscare", "megajumpscare");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("give") && sender.hasPermission("horrorsmp.admin")) {
             List<String> ids = new ArrayList<>();

@@ -83,9 +83,201 @@ public final class GodAbilityService {
         World w = loc.getWorld();
         if (w == null) return true;
         return w.getName().equals("god_smp")
-                && Math.abs(loc.getX()) <= 26.0
-                && Math.abs(loc.getZ()) <= 26.0
-                && loc.getY() >= 180.0;
+                && Math.abs(loc.getX()) <= 42.0
+                && Math.abs(loc.getZ()) <= 42.0
+                && loc.getY() >= 175.0;
+    }
+
+    private final Map<UUID, Long> awakenedUntil = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> awakenCooldownUntil = new ConcurrentHashMap<>();
+    private UUID activeBossId;
+    private BossBar godBossBar;
+    private int godBossPhase = 1;
+
+    public boolean isAwakened(UUID id) {
+        Long until = awakenedUntil.get(id);
+        return until != null && System.currentTimeMillis() < until;
+    }
+
+    public boolean isOlympusTitan(Entity e) {
+        return activeBossId != null && activeBossId.equals(e.getUniqueId());
+    }
+
+    public boolean activateDivineAwakening(Player player, GodPlayerData data) {
+        int unlocked = data.isOpAllUnlocked() ? GodPower.values().length : data.getUnlockedPowers().size();
+        if (player.getGameMode() != GameMode.CREATIVE && unlocked < 3) {
+            plugin.sendPrefixed(player, "&6⚡ DIVINE AWAKENING &crequires &e3+ Unlocked God Powers &8(&f" + unlocked + "/3&8)!");
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        Long cdUntil = awakenCooldownUntil.get(player.getUniqueId());
+        if (cdUntil != null && now < cdUntil) {
+            plugin.sendPrefixed(player, "&6⚡ Divine Awakening recharging: &f" + ((cdUntil - now) / 1000L) + "s");
+            return false;
+        }
+        awakenedUntil.put(player.getUniqueId(), now + 12_000L);
+        awakenCooldownUntil.put(player.getUniqueId(), now + 45_000L);
+
+        player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 240, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 240, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 240, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 240, 0));
+        player.getWorld().strikeLightningEffect(player.getLocation());
+        player.getWorld().playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.2f, 1.15f);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.7f, 1.45f);
+
+        // 3D Orbiting Golden Pantheon Crown Halo
+        World w = player.getWorld();
+        List<BlockDisplay> crownNodes = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            Material mat = (i % 2 == 0) ? Material.GOLD_BLOCK : Material.SEA_LANTERN;
+            BlockDisplay bd = spawnTempBlockDisplay(player.getLocation().add(0, 1.8, 0), mat,
+                    new Vector3f(-0.22f, -0.22f, -0.22f), new Vector3f(0.44f, 0.44f, 0.44f), i, 250L);
+            if (bd != null) crownNodes.add(bd);
+        }
+        new BukkitRunnable() {
+            int ticks = 0;
+            @Override
+            public void run() {
+                if (!player.isOnline() || ticks >= 240 || !plugin.isEnabledWorld(player.getWorld())) {
+                    for (BlockDisplay bd : crownNodes) {
+                        tempDisplays.remove(bd.getUniqueId());
+                        if (bd.isValid()) bd.remove();
+                    }
+                    cancel();
+                    return;
+                }
+                Location base = player.getLocation().add(0, 1.9, 0);
+                for (int i = 0; i < crownNodes.size(); i++) {
+                    BlockDisplay bd = crownNodes.get(i);
+                    if (!bd.isValid()) continue;
+                    double ang = (ticks * 0.16) + (i * Math.PI * 2.0 / crownNodes.size());
+                    bd.teleport(base.clone().add(Math.cos(ang) * 1.9, Math.sin(ticks * 0.12 + i) * 0.25, Math.sin(ang) * 1.9));
+                }
+                w.spawnParticle(Particle.END_ROD, base, 5, 1.0, 0.5, 1.0, 0.02);
+                ticks += 2;
+            }
+        }.runTaskTimer(plugin, 0L, 2L);
+
+        plugin.sendPrefixed(player, "&6&l⚡ DIVINE AWAKENING UNLEASHED! &f(-40% Cooldowns + Titan Buffs for 12s!)");
+        return true;
+    }
+
+    public Location spawnOlympusTitan(boolean forceReplace) {
+        World w = Bukkit.getWorld("god_smp");
+        if (w == null) return null;
+        if (activeBossId != null) {
+            Entity existing = Bukkit.getEntity(activeBossId);
+            if (existing instanceof LivingEntity le && !le.isDead() && le.isValid()) {
+                if (!forceReplace) return null;
+                le.remove();
+            }
+            activeBossId = null;
+        }
+        double ang = random.nextDouble() * Math.PI * 2.0;
+        double dist = 240 + random.nextDouble() * 420;
+        int x = (int) Math.round(Math.cos(ang) * dist);
+        int z = (int) Math.round(Math.sin(ang) * dist);
+        w.getChunkAt(x >> 4, z >> 4).load(true);
+        int y = Math.max(66, w.getHighestBlockYAt(x, z) + 1);
+        Location loc = new Location(w, x + 0.5, y, z + 0.5);
+
+        org.bukkit.entity.WitherSkeleton boss = w.spawn(loc, org.bukkit.entity.WitherSkeleton.class, mob -> {
+            mob.customName(plugin.color("&6&l⚡ OLYMPUS TITAN ⚡"));
+            mob.setCustomNameVisible(true);
+            var hp = mob.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+            if (hp != null) hp.setBaseValue(320.0);
+            mob.setHealth(320.0);
+            var dmg = mob.getAttribute(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);
+            if (dmg != null) dmg.setBaseValue(14.0);
+            var scale = mob.getAttribute(org.bukkit.attribute.Attribute.SCALE);
+            if (scale != null) scale.setBaseValue(1.55);
+            mob.getEquipment().setHelmet(new ItemStack(Material.GOLDEN_HELMET));
+            mob.getEquipment().setChestplate(new ItemStack(Material.NETHERITE_CHESTPLATE));
+            mob.getEquipment().setItemInMainHand(new ItemStack(Material.GOLDEN_AXE));
+            mob.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * 1200, 1));
+            mob.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 20 * 1200, 0));
+            mob.setRemoveWhenFarAway(false);
+        });
+
+        this.activeBossId = boss.getUniqueId();
+        this.godBossPhase = 1;
+        this.godBossBar = BossBar.bossBar(
+                plugin.color("&6&l⚡ OLYMPUS TITAN &8[Phase 1] (&e" + x + ", " + y + ", " + z + "&8)"),
+                1.0f, BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_10);
+
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (plugin.isEnabledWorld(p.getWorld()) || p.hasPermission("cybercraft.staff")) {
+                plugin.sendPrefixed(p, "&6&l⚡ OLYMPUS TITAN &fdescended at &e" + x + ", " + y + ", " + z
+                        + " &fin God SMP! Drops &a35+ XP Levels + Golden Apples + Netherite!");
+            }
+        }
+        return loc;
+    }
+
+    public void tickGodBoss() {
+        if (activeBossId == null) return;
+        Entity e = Bukkit.getEntity(activeBossId);
+        if (!(e instanceof LivingEntity boss) || boss.isDead() || !boss.isValid()) {
+            if (godBossBar != null) {
+                for (Player p : Bukkit.getOnlinePlayers()) p.hideBossBar(godBossBar);
+                godBossBar = null;
+            }
+            activeBossId = null;
+            return;
+        }
+        var maxAttr = boss.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+        double max = maxAttr != null ? maxAttr.getValue() : 320.0;
+        double frac = Math.max(0.0, Math.min(1.0, boss.getHealth() / max));
+        int phase = frac > 0.6 ? 1 : (frac > 0.3 ? 2 : 3);
+        if (phase != godBossPhase) {
+            godBossPhase = phase;
+            godBossBar.color(phase == 3 ? BossBar.Color.RED : BossBar.Color.YELLOW);
+            boss.getWorld().strikeLightningEffect(boss.getLocation());
+            boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_WITHER_SPAWN, 1.2f, 1.0f);
+            if (phase == 3) {
+                boss.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 1200, 1));
+                boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 1200, 2));
+            }
+        }
+        Location bl = boss.getLocation();
+        godBossBar.name(plugin.color("&6&l⚡ OLYMPUS TITAN &8[Phase " + phase + "] (&e"
+                + bl.getBlockX() + ", " + bl.getBlockY() + ", " + bl.getBlockZ() + "&8)"));
+        godBossBar.progress((float) frac);
+        for (Player p : bl.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(bl) <= 96 * 96) p.showBossBar(godBossBar);
+            else p.hideBossBar(godBossBar);
+        }
+        bl.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, bl.clone().add(0, 2.0, 0), 10, 0.8, 0.8, 0.8, 0.04);
+        if (random.nextInt(5) == 0) {
+            for (Entity near : boss.getNearbyEntities(12, 6, 12)) {
+                if (near instanceof Player target && target.getGameMode() == GameMode.SURVIVAL) {
+                    bl.getWorld().strikeLightningEffect(target.getLocation());
+                    target.damage(5.5, boss);
+                    break;
+                }
+            }
+        }
+    }
+
+    public void onOlympusTitanDefeated(Player killer, Location loc) {
+        if (godBossBar != null) {
+            for (Player p : Bukkit.getOnlinePlayers()) p.hideBossBar(godBossBar);
+            godBossBar = null;
+        }
+        activeBossId = null;
+        loc.getWorld().spawn(loc, org.bukkit.entity.ExperienceOrb.class, orb -> orb.setExperience(2500));
+        loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 2));
+        loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.NETHERITE_INGOT, 2));
+        loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.DIAMOND, 12));
+        loc.getWorld().playSound(loc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.5f, 1.0f);
+        String who = killer != null ? killer.getName() : "Olympus Champions";
+        if (killer != null) {
+            killer.setLevel(killer.getLevel() + 30);
+            plugin.sendPrefixed(killer, "&6&l⚡ +30 XP LEVELS AWARDED! &7Unlock another Divine Power in &e/god&7!");
+        }
+        Bukkit.broadcast(plugin.color("&6&l⚡ OLYMPUS TITAN SLAIN! &e" + who
+                + " &fconquered the Titan and claimed &a+30 XP Levels + Enchanted Golden Apples + Netherite&f!"));
     }
 
     public long getCooldownRemainingMillis(UUID uuid, GodPower power) {
@@ -104,6 +296,7 @@ public final class GodAbilityService {
     public void hideHud(Player player) {
         BossBar bar = bossBars.remove(player.getUniqueId());
         if (bar != null) player.hideBossBar(bar);
+        if (godBossBar != null) player.hideBossBar(godBossBar);
     }
 
     public void clearPlayer(Player player) {
@@ -238,7 +431,7 @@ public final class GodAbilityService {
 
         player.sendActionBar(plugin.color(
                 "&6&l✋ HAND OF GOD &8| " + active.getColoredName() + " &8[" + cdStr + "&8] &8| &ePowers: &f"
-                        + unlocked + "/9 &8| &b/god"));
+                        + unlocked + "/9" + (isAwakened(player.getUniqueId()) ? " &6&l⚡AWAKENED!" : " &8| &b/god")));
 
         BossBar bar = bossBars.computeIfAbsent(player.getUniqueId(),
                 id -> BossBar.bossBar(plugin.color("&6&lHAND OF GOD"), 1.0f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS));
@@ -284,7 +477,8 @@ public final class GodAbilityService {
             case ELECTROKINESIS -> castElectrokinesis(player, q);
         }
 
-        setCooldown(player.getUniqueId(), power, power.getCooldownSeconds());
+        double cdScale = isAwakened(player.getUniqueId()) ? 0.60 : 1.0;
+        setCooldown(player.getUniqueId(), power, power.getCooldownSeconds() * cdScale);
         return true;
     }
 

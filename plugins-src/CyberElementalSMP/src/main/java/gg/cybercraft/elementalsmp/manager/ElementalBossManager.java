@@ -174,6 +174,22 @@ public final class ElementalBossManager {
             bossBar.color(phase == 3 ? BossBar.Color.RED : type.getBarColor());
             boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.4f, 0.8f);
             boss.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, boss.getLocation().add(0, 1, 0), 1);
+            if (phase == 2) {
+                for (int i = 0; i < 2; i++) {
+                    Location mLoc = boss.getLocation().clone().add(i == 0 ? 3.5 : -3.5, 0.5, 0);
+                    if (type == BossType.LEVIATHAN) {
+                        boss.getWorld().spawn(mLoc, org.bukkit.entity.Guardian.class, g -> {
+                            g.customName(plugin.color("&bAbyssal Herald"));
+                            g.setCustomNameVisible(true);
+                        });
+                    } else {
+                        boss.getWorld().spawn(mLoc, org.bukkit.entity.Blaze.class, b -> {
+                            b.customName(plugin.color("&6Titan Ember Herald"));
+                            b.setCustomNameVisible(true);
+                        });
+                    }
+                }
+            }
             if (phase == 3) {
                 boss.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 1200, 1));
                 boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 1200, 2));
@@ -182,8 +198,8 @@ public final class ElementalBossManager {
                 if (near.getLocation().distanceSquared(boss.getLocation()) <= 64 * 64) {
                     near.sendMessage(plugin.color(type.getBarPrefix() + " &8» &cEntered Phase " + phase
                             + (type == BossType.LEVIATHAN
-                            ? (phase == 3 ? " — ABYSSAL MAELSTROM!" : " — PERMAFROST SURGE!")
-                            : (phase == 3 ? " — ENRAGED TEMPEST!" : " — TECTONIC AWAKENING!"))));
+                            ? (phase == 3 ? " — ABYSSAL MAELSTROM!" : " — PERMAFROST SURGE (+2 Heralds)!")
+                            : (phase == 3 ? " — ENRAGED TEMPEST!" : " — TECTONIC AWAKENING (+2 Heralds)!"))));
                 }
             }
         }
@@ -195,7 +211,12 @@ public final class ElementalBossManager {
         Particle aura = type == BossType.LEVIATHAN
                 ? (phase == 3 ? Particle.ELECTRIC_SPARK : Particle.SNOWFLAKE)
                 : (phase == 3 ? Particle.SOUL_FIRE_FLAME : Particle.FLAME);
-        bl.getWorld().spawnParticle(aura, bl.clone().add(0, 1.6, 0), 12, 0.7, 0.9, 0.7, 0.03);
+        bl.getWorld().spawnParticle(aura, bl.clone().add(0, 1.6, 0), 14, 0.7, 0.9, 0.7, 0.03);
+        double ringAng = (System.currentTimeMillis() % 4000L) / 4000.0 * Math.PI * 2.0;
+        for (int i = 0; i < 6; i++) {
+            double a = ringAng + (Math.PI * 2.0 * i) / 6.0;
+            bl.getWorld().spawnParticle(Particle.END_ROD, bl.clone().add(Math.cos(a) * 1.9, 2.4, Math.sin(a) * 1.9), 1, 0, 0, 0, 0);
+        }
 
         for (Player p : bl.getWorld().getPlayers()) {
             if (p.getLocation().distanceSquared(bl) <= 96 * 96) p.showBossBar(bossBar);

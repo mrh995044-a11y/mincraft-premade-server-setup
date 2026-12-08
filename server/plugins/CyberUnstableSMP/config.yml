@@ -6,7 +6,8 @@ enabled-worlds:
 
 rules:
   world-border-size: 8000.0
-  deathban-minutes: 5
+  hardcore-permanent: true
+  deathban-minutes: 0
   anomaly-interval-seconds: 210
   enable-random-nicks: true
   allow-protagonist-overdrive-default: true

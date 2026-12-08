@@ -441,7 +441,9 @@ public final class ElementListener implements Listener {
             if (ItemManager.ID_RELIC.equals(customId) && player.hasPermission("elementalsmp.use")) {
                 event.setCancelled(true);
                 PlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
-                if (data.getElement() == Element.WATER && (player.isInWater() || player.isInRain())) {
+                if (player.isSneaking()) {
+                    plugin.getAbilityService().activateTier1QuickBurst(player, data);
+                } else if (data.getElement() == Element.WATER && (player.isInWater() || player.isInRain())) {
                     plugin.getAbilityService().activateRiptideDash(player, data);
                 } else if (data.getElement() == Element.SHADOW) {
                     plugin.getAbilityService().activateSkill(player, data, 1);
@@ -687,6 +689,9 @@ public final class ElementListener implements Listener {
 
         PlayerData atkData = plugin.getDataManager().getOrCreate(attacker.getUniqueId());
         Element atkEl = atkData.getElement();
+        if (plugin.getAbilityService().consumeOverchargeStrike(attacker, target, atkEl)) {
+            event.setDamage(event.getDamage() + 3.5);
+        }
         if (atkEl == Element.FIRE) {
             target.setFireTicks(Math.max(target.getFireTicks(), 80));
             target.getWorld().spawnParticle(Particle.FLAME, target.getLocation().add(0, 1.0, 0), 8, 0.25, 0.3, 0.25, 0.03);

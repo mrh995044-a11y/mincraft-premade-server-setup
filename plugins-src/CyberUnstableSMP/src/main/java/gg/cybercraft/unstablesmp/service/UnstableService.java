@@ -64,19 +64,27 @@ public final class UnstableService {
     private final Map<UUID, Long> overdriveCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> orbitalCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> deathBans = new ConcurrentHashMap<>();
+    private final Map<UUID, String> eliminatedPlayers = new ConcurrentHashMap<>();
+    private final java.io.File eliminatedFile;
     private final Set<UUID> protagonists = ConcurrentHashMap.newKeySet();
     private final Map<UUID, String> randomNicks = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> hudBars = new ConcurrentHashMap<>();
     private final Set<UUID> tempDisplays = ConcurrentHashMap.newKeySet();
 
+    private boolean hardcorePermanent;
     private boolean hardcoreDeathban = false;
     private Anomaly currentAnomaly = Anomaly.NONE;
     private int anomalySecondsLeft = 0;
 
     public UnstableService(UnstableSmpPlugin plugin) {
         this.plugin = plugin;
+        this.eliminatedFile = new java.io.File(plugin.getDataFolder(), "eliminated.yml");
+        this.hardcorePermanent = plugin.getConfig().getBoolean("rules.hardcore-permanent", true);
+        loadEliminated();
     }
 
+    public boolean isHardcorePermanent() { return hardcorePermanent; }
+    public void setHardcorePermanent(boolean val) { this.hardcorePermanent = val; }
     public boolean isHardcoreDeathban() { return hardcoreDeathban; }
     public void setHardcoreDeathban(boolean val) { this.hardcoreDeathban = val; }
     public Anomaly getCurrentAnomaly() { return currentAnomaly; }
@@ -95,6 +103,27 @@ public final class UnstableService {
         overdriveCooldowns.put(uuid, System.currentTimeMillis() + 300_000L);
     }
 
+    public void eliminatePlayer(Player victim, String reason) {
+        String info = victim.getName() + " | " + reason + " | " + java.time.Instant.now();
+        eliminatedPlayers.put(victim.getUniqueId(), info);
+        saveEliminated();
+    }
+
+    public boolean isEliminated(UUID uuid) {
+        if (hardcorePermanent && eliminatedPlayers.containsKey(uuid)) {
+            return true;
+        }
+        return getRemainingBanSeconds(uuid) > 0L;
+    }
+
+    public String getEliminationDetails(UUID uuid) {
+        return eliminatedPlayers.get(uuid);
+    }
+
+    public int getEliminatedCount() {
+        return eliminatedPlayers.size();
+    }
+
     public void banPlayer(UUID uuid, int minutes) {
         deathBans.put(uuid, System.currentTimeMillis() + (minutes * 60_000L));
     }
@@ -110,8 +139,47 @@ public final class UnstableService {
         return rem / 1000L;
     }
 
-    public void pardon(UUID uuid) { deathBans.remove(uuid); }
-    public void pardonAll() { deathBans.clear(); }
+    public void pardon(UUID uuid) {
+        deathBans.remove(uuid);
+        if (eliminatedPlayers.remove(uuid) != null) {
+            saveEliminated();
+        }
+    }
+
+    public void pardonAll() {
+        deathBans.clear();
+        eliminatedPlayers.clear();
+        saveEliminated();
+    }
+
+    public void loadEliminated() {
+        eliminatedPlayers.clear();
+        if (!eliminatedFile.exists()) return;
+        org.bukkit.configuration.file.YamlConfiguration cfg =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(eliminatedFile);
+        var sec = cfg.getConfigurationSection("eliminated");
+        if (sec == null) return;
+        for (String key : sec.getKeys(false)) {
+            try {
+                eliminatedPlayers.put(UUID.fromString(key), sec.getString(key, "Eliminated"));
+            } catch (IllegalArgumentException ignored) { }
+        }
+    }
+
+    public void saveEliminated() {
+        if (!plugin.getDataFolder().exists()) {
+            plugin.getDataFolder().mkdirs();
+        }
+        org.bukkit.configuration.file.YamlConfiguration cfg = new org.bukkit.configuration.file.YamlConfiguration();
+        for (Map.Entry<UUID, String> entry : eliminatedPlayers.entrySet()) {
+            cfg.set("eliminated." + entry.getKey(), entry.getValue());
+        }
+        try {
+            cfg.save(eliminatedFile);
+        } catch (java.io.IOException ex) {
+            plugin.getLogger().warning("Failed to save eliminated.yml: " + ex.getMessage());
+        }
+    }
 
     public void assignRandomNick(Player player) {
         String code = "Subject-" + (1000 + random.nextInt(8999));
@@ -130,7 +198,7 @@ public final class UnstableService {
         World w = loc.getWorld();
         if (w == null) return true;
         if (!plugin.isEnabledWorld(w)) return true;
-        return Math.abs(loc.getX()) <= 34.0 && Math.abs(loc.getZ()) <= 34.0 && loc.getY() >= 170.0;
+        return Math.abs(loc.getX()) <= 42.0 && Math.abs(loc.getZ()) <= 42.0 && loc.getY() >= 175.0;
     }
 
     public void clearHud(Player p) {
@@ -255,7 +323,7 @@ public final class UnstableService {
                 case "unstable_underworld" -> "&4Underworld";
                 default -> "&cShattered Overworld";
             };
-            bar.name(plugin.color("&c&lUNSTABLE SMP &8[" + realmName + "&8] &8| " + currentAnomaly.getBanner()
+            bar.name(plugin.color("&c&lUNSTABLE HARDCORE &8[" + realmName + "&8] &8| " + currentAnomaly.getBanner()
                     + (anomalySecondsLeft > 0 ? " &7(" + anomalySecondsLeft + "s)" : "")));
             bar.color(currentAnomaly.getColor());
             bar.progress(anomalySecondsLeft > 0 ? Math.max(0.0f, Math.min(1.0f, anomalySecondsLeft / 120.0f)) : 1.0f);

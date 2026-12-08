@@ -364,55 +364,55 @@ public final class ArenaBuilder {
     }
 
     /**
-     * Builds the RedishSMP-inspired Dark Obsidian Chamber at Y=200 around (0, 200, 0)
-     * with 4 glowing Gold Pedestals displaying floating Fire/Water/Earth/Air ItemDisplay symbols,
-     * a central 1-of-1 Mythic Shadow/Void Pedestal, and the South Obsidian Wilderness Portal.
+     * Builds the colossal RedishSMP-inspired Dark Obsidian Gothic Cathedral (R=36, 72x72) at Y=200
+     * with 4 grand Elemental Shrines, Mythic Forge & Titans showcases, central 1-of-1 Mythic
+     * Shadow/Void Beacon Pedestal, and the South Obsidian Wilderness Portal at z=28.
      */
     public void buildElementalSanctuarySpawn(World world, int templeY) {
         if (world == null) {
             return;
         }
         int floorY = templeY - 1;
-        // Idempotent cleanup of old holograms & ItemDisplays inside the chamber
         for (Entity e : world.getEntities()) {
             if ((e instanceof TextDisplay || e instanceof ItemDisplay)
-                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 2500) {
                 e.remove();
             }
         }
 
-        // Clear chamber interior
-        for (int dx = -20; dx <= 20; dx++) {
-            for (int dz = -20; dz <= 20; dz++) {
-                if (dx * dx + dz * dz <= 400) {
-                    for (int y = floorY + 1; y <= floorY + 17; y++) {
+        // Clear chamber interior & legacy compact roof
+        for (int dx = -38; dx <= 38; dx++) {
+            for (int dz = -38; dz <= 38; dz++) {
+                if (dx * dx + dz * dz <= 1444) {
+                    for (int y = floorY + 1; y <= floorY + 24; y++) {
                         world.getBlockAt(dx, y, dz).setType(Material.AIR, false);
                     }
                 }
             }
         }
 
-        // Circular Dark Obsidian Chamber floor, walls, and ribbed dome skylight
-        for (int dx = -18; dx <= 18; dx++) {
-            for (int dz = -18; dz <= 18; dz++) {
+        // Circular Dark Obsidian Cathedral floor (R=36), gothic walls (R>=33), and vaulted dome sky oculus
+        for (int dx = -36; dx <= 36; dx++) {
+            for (int dz = -36; dz <= 36; dz++) {
                 int r2 = dx * dx + dz * dz;
-                if (r2 > 324) {
+                if (r2 > 1296) {
                     continue;
                 }
                 for (int y = floorY - 3; y <= floorY - 1; y++) {
                     world.getBlockAt(dx, y, dz).setType(Material.OBSIDIAN, false);
                 }
 
-                // Glowing recessed gold/obsidian conduits + deepslate floor
                 Material floorMat;
-                if (r2 <= 12) {
+                if (r2 <= 25) {
                     floorMat = ((dx + dz) % 2 == 0) ? Material.CRYING_OBSIDIAN : Material.POLISHED_BLACKSTONE;
-                } else if (r2 >= 270) {
+                } else if (r2 >= 1089) {
                     floorMat = Material.OBSIDIAN;
                 } else if (Math.abs(dx) == 0 || Math.abs(dz) == 0) {
                     world.getBlockAt(dx, floorY - 1, dz).setType(Material.SHROOMLIGHT, false);
                     floorMat = Material.PURPLE_STAINED_GLASS;
                 } else if (Math.abs(dx) == Math.abs(dz)) {
+                    floorMat = Material.GILDED_BLACKSTONE;
+                } else if (r2 >= 480 && r2 <= 540) {
                     floorMat = Material.GILDED_BLACKSTONE;
                 } else {
                     floorMat = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0)
@@ -421,18 +421,18 @@ public final class ArenaBuilder {
                 }
                 world.getBlockAt(dx, floorY, dz).setType(floorMat, false);
 
-                // Dark Obsidian Perimeter Walls (r2 >= 260) with Purple Stained Glass slits & Gilded trim
-                if (r2 >= 256) {
-                    boolean southPortalGap = (dz > 12 && Math.abs(dx) <= 2);
+                if (r2 >= 1089) {
+                    boolean southPortalGap = (dz >= 26 && Math.abs(dx) <= 4);
                     if (!southPortalGap) {
-                        for (int h = 1; h <= 10; h++) {
+                        for (int h = 1; h <= 15; h++) {
                             int y = floorY + h;
                             Material wallMat;
-                            if (h == 1 || h == 10) {
+                            if (h == 1 || h == 15) {
                                 wallMat = Material.OBSIDIAN;
-                            } else if (h == 5) {
+                            } else if (h == 8) {
                                 wallMat = Material.GILDED_BLACKSTONE;
-                            } else if ((Math.abs(dx) <= 1 || Math.abs(dz) <= 1) && h >= 3 && h <= 8) {
+                            } else if ((Math.abs(dx) <= 2 || Math.abs(dz) <= 2 || Math.abs(Math.abs(dx) - Math.abs(dz)) <= 1)
+                                    && h >= 4 && h <= 12) {
                                 wallMat = Material.PURPLE_STAINED_GLASS_PANE;
                             } else {
                                 wallMat = ((dx + dz + h) % 4 == 0) ? Material.CRYING_OBSIDIAN : Material.OBSIDIAN;
@@ -444,13 +444,13 @@ public final class ArenaBuilder {
             }
         }
 
-        // Ribbed Obsidian Dome Ceiling with central starlight oculus (r > 5)
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -17; dz <= 17; dz++) {
+        // Ribbed Obsidian Dome Ceiling arching overhead with wide starlight oculus (r > 9)
+        for (int dx = -34; dx <= 34; dx++) {
+            for (int dz = -34; dz <= 34; dz++) {
                 int r2 = dx * dx + dz * dz;
-                if (r2 <= 289 && r2 >= 28) {
-                    int domeOffset = Math.max(0, (int) Math.round((17.0 - Math.sqrt(r2)) * 0.45));
-                    int roofY = floorY + 11 + domeOffset;
+                if (r2 <= 1156 && r2 >= 81) {
+                    int domeOffset = Math.max(0, (int) Math.round((34.0 - Math.sqrt(r2)) * 0.30));
+                    int roofY = floorY + 15 + domeOffset;
                     Material roofMat = (Math.abs(dx) <= 1 || Math.abs(dz) <= 1 || Math.abs(dx) == Math.abs(dz))
                             ? Material.CRYING_OBSIDIAN
                             : Material.OBSIDIAN;
@@ -459,9 +459,18 @@ public final class ArenaBuilder {
             }
         }
 
+        // 8 Interior Gilded Cathedral Pillars
+        for (int[] col : new int[][]{{-24, -14}, {24, -14}, {-24, 14}, {24, 14}, {-14, -24}, {14, -24}, {-14, 24}, {14, 24}}) {
+            for (int y = floorY + 1; y <= floorY + 14; y++) {
+                world.getBlockAt(col[0], y, col[1]).setType(
+                        (y % 4 == 0) ? Material.GILDED_BLACKSTONE : Material.CRYING_OBSIDIAN, false);
+            }
+            world.getBlockAt(col[0], floorY + 15, col[1]).setType(Material.SOUL_LANTERN, false);
+        }
+
         // CENTRAL 1-OF-1 MYTHIC SHADOW / VOID PEDESTAL at (0, 200, 0)
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
                 if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
                     world.getBlockAt(dx, floorY + 1, dz).setType(Material.POLISHED_BLACKSTONE, false);
                 } else {
@@ -469,23 +478,25 @@ public final class ArenaBuilder {
                 }
             }
         }
-        world.getBlockAt(0, floorY + 1, 0).setType(Material.CRYING_OBSIDIAN, false);
+        world.getBlockAt(0, floorY - 1, 0).setType(Material.OBSIDIAN, false);
+        world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
+        world.getBlockAt(0, floorY + 1, 0).setType(Material.PURPLE_STAINED_GLASS, false);
         world.getBlockAt(0, floorY + 2, 0).setType(Material.REINFORCED_DEEPSLATE, false);
         world.getBlockAt(0, floorY + 3, 0).setType(Material.END_PORTAL_FRAME, false);
-        for (int[] corner : new int[][]{{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
+        for (int[] corner : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
             world.getBlockAt(corner[0], floorY + 1, corner[1]).setType(Material.GILDED_BLACKSTONE, false);
             world.getBlockAt(corner[0], floorY + 2, corner[1]).setType(Material.SOUL_LANTERN, false);
         }
-        spawnFloatingSymbol(world, 0.5, floorY + 4.45, 0.5, Material.DRAGON_EGG, 1.15f);
-        spawnHologram(world, 0.5, floorY + 5.75, 0.5,
-                "&5&l★ SHADOW / VOID &8(&d1-OF-1 MYTHIC&8)\n&7Craft: &dDragon Egg + Nether Star + 4 Elemental Cores\n&7Right-Click: &5Shadow Step &8| &7Steals 1 Core Tier on Kill!");
+        spawnFloatingSymbol(world, 0.5, floorY + 4.55, 0.5, Material.DRAGON_EGG, 1.35f);
+        spawnHologram(world, 0.5, floorY + 6.1, 0.5,
+                "&5&l★ SHADOW / VOID &8(&d1-OF-1 MYTHIC&8)\n&7Craft: &dDragon Egg + Nether Star + 4 Elemental Cores\n&7Shift+LMB: &eQuick Burst &8| &7Casts arm &6Overcharge Strike!");
 
-        // FOUR GLOWING GOLD PEDESTALS (Fire, Water, Earth, Air)
+        // FOUR GRAND ELEMENTAL SHRINES at (±16, ±16)
         Object[][] pedestals = {
-                {-8, -8, Material.BLAZE_POWDER, Material.RED_STAINED_GLASS, "&c&l🔥 FIRE &8(&7Offense&8)\n&7Passive: &fFire Res · Auto-Smelt · Fire Aspect\n&7T2: &eFireball Blast &8| &7T3: &cInferno Dash"},
-                {8, -8, Material.HEART_OF_THE_SEA, Material.CYAN_STAINED_GLASS, "&b&l🌊 WATER &8(&7Support & Mobility&8)\n&7Passive: &fDolphin's Grace · Water Breathing\n&7T2: &bTidal Wave &8| &7T3: &3Prison of Ice"},
-                {8, 8, Material.EMERALD_BLOCK, Material.LIME_STAINED_GLASS, "&a&l⛰ EARTH &8(&7Defense & Tank&8)\n&7Passive: &f+2 Max Hearts · Haste I Underground\n&7T2: &2Seismic Slam &8| &7T3: &7Bedrock Skin"},
-                {-8, 8, Material.WIND_CHARGE, Material.WHITE_STAINED_GLASS, "&f&l🌪 AIR &8(&7Speed & Evasion&8)\n&7Passive: &fSpeed I · No Fall · Double Jump\n&7T2: &fWind Gust &8| &7T3: &bSuffocate"}
+                {-16, -16, Material.BLAZE_POWDER, Material.RED_STAINED_GLASS, "&c&l🔥 FIRE &8(&7Offense&8)\n&7Passive: &fFire Res · Auto-Smelt · Fire Aspect\n&7Shift+LMB: &eEmber Surge &8| &7T2/T3: &eFireball / Inferno Dash"},
+                {16, -16, Material.HEART_OF_THE_SEA, Material.CYAN_STAINED_GLASS, "&b&l🌊 WATER &8(&7Support & Mobility&8)\n&7Passive: &fDolphin's Grace · Water Breathing\n&7Shift+LMB: &bWave Dash &8| &7T2/T3: &bTidal Wave / Prison of Ice"},
+                {16, 16, Material.EMERALD_BLOCK, Material.LIME_STAINED_GLASS, "&a&l⛰ EARTH &8(&7Defense & Tank&8)\n&7Passive: &f+2 Max Hearts · Haste I Underground\n&7Shift+LMB: &aStone Guard &8| &7T2/T3: &2Seismic Slam / Bedrock Skin"},
+                {-16, 16, Material.WIND_CHARGE, Material.WHITE_STAINED_GLASS, "&f&l🌪 AIR &8(&7Speed & Evasion&8)\n&7Passive: &fSpeed I · No Fall · Double Jump\n&7Shift+LMB: &fGale Hop &8| &7T2/T3: &fWind Gust / Suffocate"}
         };
         for (Object[] p : pedestals) {
             int px = (int) p[0];
@@ -494,11 +505,12 @@ public final class ArenaBuilder {
             Material glassGlow = (Material) p[3];
             String label = (String) p[4];
 
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
                     world.getBlockAt(px + dx, floorY, pz + dz).setType(Material.POLISHED_BLACKSTONE, false);
-                    if (Math.abs(dx) == 1 && Math.abs(dz) == 1) {
-                        world.getBlockAt(px + dx, floorY + 1, pz + dz).setType(Material.END_ROD, false);
+                    if (Math.abs(dx) == 2 && Math.abs(dz) == 2) {
+                        world.getBlockAt(px + dx, floorY + 1, pz + dz).setType(Material.GILDED_BLACKSTONE, false);
+                        world.getBlockAt(px + dx, floorY + 2, pz + dz).setType(Material.END_ROD, false);
                     }
                 }
             }
@@ -507,33 +519,47 @@ public final class ArenaBuilder {
             world.getBlockAt(px, floorY + 2, pz).setType(glassGlow, false);
             world.getBlockAt(px, floorY + 3, pz).setType(Material.GILDED_BLACKSTONE, false);
 
-            spawnFloatingSymbol(world, px + 0.5, floorY + 4.35, pz + 0.5, icon, 1.15f);
-            spawnHologram(world, px + 0.5, floorY + 5.75, pz + 0.5, label);
+            spawnFloatingSymbol(world, px + 0.5, floorY + 4.45, pz + 0.5, icon, 1.3f);
+            spawnHologram(world, px + 0.5, floorY + 6.0, pz + 0.5, label);
         }
 
-        // SOUTH OBSIDIAN WILDERNESS PORTAL ARCHWAY (z=14)
+        // West Showcase Alcove (-26, 0): Mythic Forge & Lightning/Frost
+        world.getBlockAt(-26, floorY + 1, 0).setType(Material.ANVIL, false);
+        world.getBlockAt(-26, floorY, -1).setType(Material.SHROOMLIGHT, false);
+        world.getBlockAt(-26, floorY, 1).setType(Material.SHROOMLIGHT, false);
+        spawnFloatingSymbol(world, -26.0, floorY + 3.0, 0.5, Material.NETHERITE_SWORD, 1.25f);
+        spawnHologram(world, -26.0, floorY + 4.5, 0.5, "&e&l⚒ ELEMENTAL FORGE ⚒\n&7Craft Mythic Elemental Weapons!\n&fRun: &6/element forge");
+
+        // East Showcase Alcove (+26, 0): Titans & Ascension
+        world.getBlockAt(26, floorY + 1, 0).setType(Material.DRAGON_HEAD, false);
+        world.getBlockAt(26, floorY, -1).setType(Material.SHROOMLIGHT, false);
+        world.getBlockAt(26, floorY, 1).setType(Material.SHROOMLIGHT, false);
+        spawnFloatingSymbol(world, 26.5, floorY + 3.0, 0.5, Material.NETHER_STAR, 1.25f);
+        spawnHologram(world, 26.5, floorY + 4.5, 0.5, "&c&l☠ ELEMENTAL TITANS ☠\n&7Fight Phase 2 Herald Bosses!\n&fRun: &6/element boss &8| &e/element prestige");
+
+        // SOUTH OBSIDIAN WILDERNESS PORTAL ARCHWAY (z=28)
         for (int dx = -3; dx <= 3; dx++) {
-            world.getBlockAt(dx, floorY, 14).setType(Material.GILDED_BLACKSTONE, false);
-            for (int h = 1; h <= 5; h++) {
-                if (Math.abs(dx) == 3 || h == 5) {
-                    world.getBlockAt(dx, floorY + h, 14).setType(Material.CRYING_OBSIDIAN, false);
+            world.getBlockAt(dx, floorY, 28).setType(Material.GILDED_BLACKSTONE, false);
+            for (int h = 1; h <= 6; h++) {
+                if (Math.abs(dx) == 3 || h == 6) {
+                    world.getBlockAt(dx, floorY + h, 28).setType(Material.CRYING_OBSIDIAN, false);
                 } else {
-                    world.getBlockAt(dx, floorY + h, 14).setType(Material.PURPLE_STAINED_GLASS_PANE, false);
+                    world.getBlockAt(dx, floorY + h, 28).setType(Material.PURPLE_STAINED_GLASS_PANE, false);
                 }
             }
         }
-        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
+        spawnHologram(world, 0.5, floorY + 7.4, 28.5,
                 "&d&l▼ ENTER ELEMENTAL WILDERNESS ▼\n&fWalk through Portal or run &b/element rtp\n&a48h PvP Grace Period · 10,000 × 10,000 Border!");
 
-        // NORTH SPAWN UTILITIES (Crate, Return Pad, Chamber Welcome)
-        world.getBlockAt(-5, floorY + 1, -12).setType(Material.ENDER_CHEST, false);
-        spawnHologram(world, -4.5, floorY + 2.8, -11.5, "&6&lELEMENTAL CRATE\n&eClick for Rewards & /element");
-        world.getBlockAt(5, floorY, -12).setType(Material.EMERALD_BLOCK, false);
-        world.getBlockAt(5, floorY - 1, -12).setType(Material.SEA_LANTERN, false);
-        spawnHologram(world, 5.5, floorY + 2.2, -11.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+        // NORTH SPAWN UTILITIES (Crate, Return Pad, Cathedral Welcome)
+        world.getBlockAt(-8, floorY + 1, -20).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -7.5, floorY + 2.8, -19.5, "&6&lELEMENTAL CRATE\n&eClick for Roulette Rewards & /element");
+        world.getBlockAt(8, floorY, -20).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(8, floorY - 1, -20).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 8.5, floorY + 2.2, -19.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
 
-        spawnHologram(world, 0.5, floorY + 4.6, -13.5,
-                "&6&l⚡ ELEMENTAL SANCTUARY ⚡\n&f6 Starter Elements + &2Nature &f+ &51-of-1 Shadow/Void\n&7Forge Mythic Weapons (&e/element forge&7) & Hunt Titans (&6/element boss&7)!");
+        spawnHologram(world, 0.5, floorY + 5.2, -27.5,
+                "&6&l⚡ GRAND ELEMENTAL CATHEDRAL ⚡\n&f6 Starter Elements + &2Nature &f+ &51-of-1 Shadow/Void\n&7Shift+LMB Quick Surge &8| &6Overcharge Resonance &8| &e/element");
     }
 
     public void buildGodSmpOlympusSpawn(World world, int templeY) {
@@ -541,73 +567,97 @@ public final class ArenaBuilder {
         int floorY = templeY - 1;
         for (Entity e : world.getEntities()) {
             if ((e instanceof TextDisplay || e instanceof ItemDisplay)
-                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 2500) {
                 e.remove();
             }
         }
-        fill(world, -19, floorY + 1, -19, 19, floorY + 16, 19, Material.AIR);
-        for (int dx = -18; dx <= 18; dx++) {
-            for (int dz = -18; dz <= 18; dz++) {
+        fill(world, -38, floorY + 1, -38, 38, floorY + 24, 38, Material.AIR);
+        for (int dx = -36; dx <= 36; dx++) {
+            for (int dz = -36; dz <= 36; dz++) {
                 int r2 = dx * dx + dz * dz;
-                if (r2 > 324) continue;
+                if (r2 > 1296) continue;
                 for (int y = floorY - 2; y <= floorY - 1; y++) {
                     world.getBlockAt(dx, y, dz).setType(Material.QUARTZ_BRICKS, false);
                 }
-                Material floor = (r2 <= 16) ? Material.GOLD_BLOCK
+                Material floor = (r2 <= 25) ? Material.GOLD_BLOCK
+                        : (r2 >= 1150) ? Material.GOLD_BLOCK
                         : (Math.abs(dx) == 0 || Math.abs(dz) == 0) ? Material.GILDED_BLACKSTONE
                         : ((dx + dz) % 2 == 0) ? Material.SMOOTH_QUARTZ : Material.QUARTZ_BLOCK;
                 world.getBlockAt(dx, floorY, dz).setType(floor, false);
+                if (r2 >= 1156 && !(dz >= 26 && Math.abs(dx) <= 4)) {
+                    world.getBlockAt(dx, floorY + 1, dz).setType(Material.QUARTZ_SLAB, false);
+                }
             }
         }
-        for (int[] col : new int[][]{{-12, -12}, {12, -12}, {-12, 12}, {12, 12}, {-14, 0}, {14, 0}, {0, -14}}) {
-            for (int y = floorY + 1; y <= floorY + 9; y++) {
+        // 12 Towering 15-Block Olympus Colonnade Pillars
+        int[][] cols = {
+                {-26, -12}, {26, -12}, {-26, 12}, {26, 12},
+                {-12, -26}, {12, -26}, {-12, 26}, {12, 26},
+                {-20, -20}, {20, -20}, {-20, 20}, {20, 20}
+        };
+        for (int[] col : cols) {
+            for (int y = floorY + 1; y <= floorY + 14; y++) {
                 world.getBlockAt(col[0], y, col[1]).setType(Material.QUARTZ_PILLAR, false);
             }
-            world.getBlockAt(col[0], floorY + 10, col[1]).setType(Material.GOLD_BLOCK, false);
-            world.getBlockAt(col[0], floorY + 11, col[1]).setType(Material.SEA_LANTERN, false);
+            world.getBlockAt(col[0], floorY + 15, col[1]).setType(Material.GOLD_BLOCK, false);
+            world.getBlockAt(col[0], floorY + 16, col[1]).setType(Material.SEA_LANTERN, false);
         }
-        // Celestial Golden Halo Canopy overhead (y = floorY + 11)
-        for (int dx = -14; dx <= 14; dx++) {
-            for (int dz = -14; dz <= 14; dz++) {
+        // Celestial Golden Pantheon Halo Canopy overhead (y = floorY + 16)
+        for (int dx = -28; dx <= 28; dx++) {
+            for (int dz = -28; dz <= 28; dz++) {
                 int r2 = dx * dx + dz * dz;
-                if (r2 >= 144 && r2 <= 200) {
-                    world.getBlockAt(dx, floorY + 11, dz).setType(
+                if (r2 >= 576 && r2 <= 841) {
+                    world.getBlockAt(dx, floorY + 16, dz).setType(
                             ((dx + dz) % 3 == 0) ? Material.GOLD_BLOCK : Material.YELLOW_STAINED_GLASS, false);
                 }
             }
         }
-        // 4 Divine Power Preview Brazier Shrines
+        // 4 Divine Power Preview Brazier Shrines at (±16, ±16)
         Object[][] shrines = {
-                {-9, -6, Material.ORANGE_STAINED_GLASS}, {9, -6, Material.LIGHT_BLUE_STAINED_GLASS},
-                {-9, 6, Material.PURPLE_STAINED_GLASS}, {9, 6, Material.LIME_STAINED_GLASS}
+                {-16, -16, Material.ORANGE_STAINED_GLASS, "&6&l☀ ZEUS THUNDERBOLT"},
+                {16, -16, Material.LIGHT_BLUE_STAINED_GLASS, "&b&l🔱 POSEIDON TIDAL WRATH"},
+                {-16, 16, Material.PURPLE_STAINED_GLASS, "&d&l⏳ CHRONOS REALITY"},
+                {16, 16, Material.LIME_STAINED_GLASS, "&e&l⚡ DIVINE AWAKENING"}
         };
         for (Object[] s : shrines) {
             int sx = (int) s[0], sz = (int) s[1];
             world.getBlockAt(sx, floorY + 1, sz).setType(Material.GOLD_BLOCK, false);
             world.getBlockAt(sx, floorY + 2, sz).setType((Material) s[2], false);
             world.getBlockAt(sx, floorY + 3, sz).setType(Material.END_ROD, false);
+            spawnHologram(world, sx + 0.5, floorY + 4.4, sz + 0.5, (String) s[3]);
         }
+
+        // West Olympus Titan Trophy & East Divine Awakening Pedestals
+        world.getBlockAt(-25, floorY + 1, 0).setType(Material.GOLD_BLOCK, false);
+        spawnFloatingSymbol(world, -24.5, floorY + 3.2, 0.5, Material.WITHER_SKELETON_SKULL, 1.35f);
+        spawnHologram(world, -24.5, floorY + 4.8, 0.5,
+                "&c&l⚔ OLYMPUS TITAN BOSS ⚔\n&7320 HP Scaled Titan · +30 XP Levels!\n&eRun: &6/god boss");
+        world.getBlockAt(25, floorY + 1, 0).setType(Material.GOLD_BLOCK, false);
+        spawnFloatingSymbol(world, 25.5, floorY + 3.2, 0.5, Material.TOTEM_OF_UNDYING, 1.35f);
+        spawnHologram(world, 25.5, floorY + 4.8, 0.5,
+                "&e&l✦ DIVINE AWAKENING ✦\n&7Shift+LMB or &6/god awaken\n&f-40% Cooldowns · 3D Golden Crown!");
+
         world.getBlockAt(0, floorY - 1, 0).setType(Material.GOLD_BLOCK, false);
         world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
         world.getBlockAt(0, floorY + 1, 0).setType(Material.YELLOW_STAINED_GLASS, false);
-        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.NETHER_STAR, 1.45f);
-        spawnHologram(world, 0.5, floorY + 4.9, 0.5,
-                "&6&l★ HAND OF GOD — OLYMPUS TEMPLE ★\n&e9 Divine Powers (30 XP Levels Each) · Kept on Death!\n&fCommands: &6/god &8| &6/hog settings &8| &7Right-Click Relic");
+        spawnFloatingSymbol(world, 0.5, floorY + 3.5, 0.5, Material.NETHER_STAR, 1.6f);
+        spawnHologram(world, 0.5, floorY + 5.3, 0.5,
+                "&6&l★ HAND OF GOD — GRAND OLYMPUS PANTHEON ★\n&e9 Divine Powers (30 XP Levels Each) · Kept on Death!\n&fCommands: &6/god &8| &6/god awaken &8| &6/god boss &8| &7Right-Click Relic");
 
         for (int dx = -3; dx <= 3; dx++) {
-            world.getBlockAt(dx, floorY, 14).setType(Material.GOLD_BLOCK, false);
-            for (int h = 1; h <= 5; h++) {
-                world.getBlockAt(dx, floorY + h, 14).setType(
-                        (Math.abs(dx) == 3 || h == 5) ? Material.QUARTZ_PILLAR : Material.YELLOW_STAINED_GLASS_PANE, false);
+            world.getBlockAt(dx, floorY, 28).setType(Material.GOLD_BLOCK, false);
+            for (int h = 1; h <= 6; h++) {
+                world.getBlockAt(dx, floorY + h, 28).setType(
+                        (Math.abs(dx) == 3 || h == 6) ? Material.QUARTZ_PILLAR : Material.YELLOW_STAINED_GLASS_PANE, false);
             }
         }
-        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
+        spawnHologram(world, 0.5, floorY + 7.4, 28.5,
                 "&e&l▼ ENTER GOD SMP WILDERNESS ▼\n&7Walk through Portal or run &6/god rtp &8(10,000 × 10,000)");
-        world.getBlockAt(-5, floorY + 1, -12).setType(Material.ENDER_CHEST, false);
-        spawnHologram(world, -4.5, floorY + 2.8, -11.5, "&6&lOLYMPUS CRATE\n&eClick for Rewards & /god");
-        world.getBlockAt(5, floorY, -12).setType(Material.EMERALD_BLOCK, false);
-        world.getBlockAt(5, floorY - 1, -12).setType(Material.SEA_LANTERN, false);
-        spawnHologram(world, 5.5, floorY + 2.2, -11.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+        world.getBlockAt(-8, floorY + 1, -20).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -7.5, floorY + 2.8, -19.5, "&6&lOLYMPUS CRATE\n&eClick for Roulette Rewards & /god");
+        world.getBlockAt(8, floorY, -20).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(8, floorY - 1, -20).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 8.5, floorY + 2.2, -19.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
     }
 
     public void buildUnstableCitadelSpawn(World world, int templeY) {
@@ -615,81 +665,96 @@ public final class ArenaBuilder {
         int floorY = templeY - 1;
         for (Entity e : world.getEntities()) {
             if ((e instanceof TextDisplay || e instanceof ItemDisplay)
-                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 900) {
+                    && e.getLocation().distanceSquared(new Location(world, 0.5, templeY + 2.0, 0.5)) < 2500) {
                 e.remove();
             }
         }
-        fill(world, -19, floorY + 1, -19, 19, floorY + 16, 19, Material.AIR);
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -17; dz <= 17; dz++) {
-                if (dx * dx + dz * dz > 289) continue;
+        fill(world, -38, floorY + 1, -38, 38, floorY + 24, 38, Material.AIR);
+        for (int dx = -36; dx <= 36; dx++) {
+            for (int dz = -36; dz <= 36; dz++) {
+                int r2 = dx * dx + dz * dz;
+                if (r2 > 1296) continue;
                 for (int y = floorY - 2; y <= floorY - 1; y++) {
                     world.getBlockAt(dx, y, dz).setType(Material.DEEPSLATE_BRICKS, false);
                 }
-                Material floor = (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) ? Material.AMETHYST_BLOCK
-                        : (Math.abs(dx) == 0 || Math.abs(dz) == 0) ? Material.CRYING_OBSIDIAN
+                Material floor = (r2 <= 25) ? Material.AMETHYST_BLOCK
+                        : (r2 >= 1156) ? Material.OBSIDIAN
+                        : (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) ? Material.CRYING_OBSIDIAN
+                        : (Math.abs(dx) == Math.abs(dz)) ? Material.AMETHYST_BLOCK
                         : ((dx + dz) % 2 == 0) ? Material.POLISHED_BLACKSTONE : Material.DEEPSLATE_TILES;
                 world.getBlockAt(dx, floorY, dz).setType(floor, false);
+                if (r2 >= 1156 && !(dz >= 26 && Math.abs(dx) <= 4) && !(dx <= -26 && Math.abs(dz) <= 3)
+                        && !(dx >= 26 && Math.abs(dz) <= 3) && !(dz <= -29 && Math.abs(dx) <= 3)) {
+                    world.getBlockAt(dx, floorY + 1, dz).setType(Material.RED_STAINED_GLASS_PANE, false);
+                }
             }
         }
-        // Floating Shattered Void Crystal Shards & Orbital Beacon Core
+        // Central Hardcore Orbital Beacon Core
         world.getBlockAt(0, floorY - 1, 0).setType(Material.AMETHYST_BLOCK, false);
         world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
         world.getBlockAt(0, floorY + 1, 0).setType(Material.MAGENTA_STAINED_GLASS, false);
-        for (int[] shard : new int[][]{{-9, -9}, {9, -9}, {-9, 9}, {9, 9}}) {
-            for (int y = floorY + 7; y <= floorY + 11; y++) {
+        // 8 Levitating Shattered Void Crystal Spires
+        for (int[] shard : new int[][]{
+                {-18, -18}, {18, -18}, {-18, 18}, {18, 18},
+                {-25, -14}, {25, -14}, {-25, 14}, {25, 14}
+        }) {
+            for (int y = floorY + 8; y <= floorY + 16; y++) {
                 world.getBlockAt(shard[0], y, shard[1]).setType(
-                        (y == floorY + 9) ? Material.AMETHYST_BLOCK : Material.CRYING_OBSIDIAN, false);
+                        (y % 3 == 0) ? Material.AMETHYST_BLOCK : Material.CRYING_OBSIDIAN, false);
             }
-            world.getBlockAt(shard[0], floorY + 12, shard[1]).setType(Material.SOUL_LANTERN, false);
+            world.getBlockAt(shard[0], floorY + 17, shard[1]).setType(Material.SOUL_LANTERN, false);
+            world.getBlockAt(shard[0], floorY + 7, shard[1]).setType(Material.END_ROD, false);
         }
-        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.TNT, 1.3f);
-        spawnHologram(world, 0.5, floorY + 4.9, 0.5,
-                "&c&l⚡ UNSTABLE SMP — SHATTERED CITADEL ⚡\n&f4 Custom Realms · &c3D Orbital Strike Rods &f· &dProtagonist Overdrive\n&7Shop & Info: &c/unstable &8| &7Strike: &e/orbital <wolf|wither|tnt>");
+        spawnFloatingSymbol(world, 0.5, floorY + 3.5, 0.5, Material.TNT, 1.5f);
+        spawnHologram(world, 0.5, floorY + 5.3, 0.5,
+                "&4&l☠ UNSTABLE SMP — TRUE HARDCORE CITADEL ☠\n&c&l1 LIFE ONLY! &fDying Eliminates You Permanently From This Realm!\n&f4 Custom Realms · &c3D Orbital Strike Rods &f· &d/unstable status &8| &e/orbital");
 
-        // West Realm Gate -> Great Sea
+        // West Realm Gate -> Great Sea (x=-27)
         for (int dz = -2; dz <= 2; dz++) {
-            for (int h = 1; h <= 4; h++) {
-                world.getBlockAt(-13, floorY + h, dz).setType(
-                        (Math.abs(dz) == 2 || h == 4) ? Material.PRISMARINE_BRICKS : Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            }
-        }
-        spawnHologram(world, -12.5, floorY + 5.2, 0.5, "&b&l🌊 GREAT SEA REALM\n&7Flooded Archipelagos & Monuments");
-
-        // East Realm Gate -> Farlands
-        for (int dz = -2; dz <= 2; dz++) {
-            for (int h = 1; h <= 4; h++) {
-                world.getBlockAt(13, floorY + h, dz).setType(
-                        (Math.abs(dz) == 2 || h == 4) ? Material.END_STONE_BRICKS : Material.YELLOW_STAINED_GLASS_PANE, false);
-            }
-        }
-        spawnHologram(world, 13.5, floorY + 5.2, 0.5, "&e&l⚡ SHATTERED FARLANDS\n&7Glitched Monoliths & Sky Spires");
-
-        // North Realm Gate -> Underworld
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int h = 1; h <= 4; h++) {
-                world.getBlockAt(dx, floorY + h, -13).setType(
-                        (Math.abs(dx) == 2 || h == 4) ? Material.RED_NETHER_BRICKS : Material.RED_STAINED_GLASS_PANE, false);
-            }
-        }
-        spawnHologram(world, 0.5, floorY + 5.2, -12.5, "&4&l🔥 THE UNDERWORLD\n&7Scorched Basalt Caverns & Magma Seas");
-
-        // South Portal -> Wilderness Drop
-        for (int dx = -3; dx <= 3; dx++) {
-            world.getBlockAt(dx, floorY, 14).setType(Material.AMETHYST_BLOCK, false);
+            world.getBlockAt(-27, floorY, dz).setType(Material.PRISMARINE_BRICKS, false);
             for (int h = 1; h <= 5; h++) {
-                world.getBlockAt(dx, floorY + h, 14).setType(
-                        (Math.abs(dx) == 3 || h == 5) ? Material.OBSIDIAN : Material.RED_STAINED_GLASS_PANE, false);
+                world.getBlockAt(-27, floorY + h, dz).setType(
+                        (Math.abs(dz) == 2 || h == 5) ? Material.PRISMARINE_BRICKS : Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
             }
         }
-        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
-                "&c&l▼ DROP INTO SHATTERED LANDS ▼\n&7Walk through Portal or run &c/unstable rtp");
+        spawnHologram(world, -26.5, floorY + 6.3, 0.5, "&b&l🌊 GREAT SEA REALM\n&7Flooded Archipelagos & Monuments");
 
-        world.getBlockAt(-5, floorY + 1, -9).setType(Material.ENDER_CHEST, false);
-        spawnHologram(world, -4.5, floorY + 2.8, -8.5, "&c&lORBITAL CRATE\n&eClick for Rods & /unstable");
-        world.getBlockAt(5, floorY, -9).setType(Material.EMERALD_BLOCK, false);
-        world.getBlockAt(5, floorY - 1, -9).setType(Material.SEA_LANTERN, false);
-        spawnHologram(world, 5.5, floorY + 2.2, -8.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+        // East Realm Gate -> Farlands (x=27)
+        for (int dz = -2; dz <= 2; dz++) {
+            world.getBlockAt(27, floorY, dz).setType(Material.END_STONE_BRICKS, false);
+            for (int h = 1; h <= 5; h++) {
+                world.getBlockAt(27, floorY + h, dz).setType(
+                        (Math.abs(dz) == 2 || h == 5) ? Material.END_STONE_BRICKS : Material.YELLOW_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 27.5, floorY + 6.3, 0.5, "&e&l⚡ SHATTERED FARLANDS\n&7Glitched Monoliths & Sky Spires");
+
+        // North Realm Gate -> Underworld (z=-31)
+        for (int dx = -2; dx <= 2; dx++) {
+            world.getBlockAt(dx, floorY, -31).setType(Material.RED_NETHER_BRICKS, false);
+            for (int h = 1; h <= 5; h++) {
+                world.getBlockAt(dx, floorY + h, -31).setType(
+                        (Math.abs(dx) == 2 || h == 5) ? Material.RED_NETHER_BRICKS : Material.RED_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 0.5, floorY + 6.3, -30.5, "&4&l🔥 THE UNDERWORLD\n&7Scorched Basalt Caverns & Magma Seas");
+
+        // South Portal -> Wilderness Drop (z=28)
+        for (int dx = -3; dx <= 3; dx++) {
+            world.getBlockAt(dx, floorY, 28).setType(Material.AMETHYST_BLOCK, false);
+            for (int h = 1; h <= 6; h++) {
+                world.getBlockAt(dx, floorY + h, 28).setType(
+                        (Math.abs(dx) == 3 || h == 6) ? Material.OBSIDIAN : Material.RED_STAINED_GLASS_PANE, false);
+            }
+        }
+        spawnHologram(world, 0.5, floorY + 7.4, 28.5,
+                "&c&l▼ DROP INTO SHATTERED LANDS ▼\n&4Warning: Hardcore Elimination Active! &7(/unstable rtp)");
+
+        world.getBlockAt(-8, floorY + 1, -19).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -7.5, floorY + 2.8, -18.5, "&c&lORBITAL CRATE\n&eClick for Roulette Rewards & /unstable");
+        world.getBlockAt(8, floorY, -19).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(8, floorY - 1, -19).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 8.5, floorY + 2.2, -18.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
     }
 
     public void buildHorrorSanctumSpawn(World world, int templeY) {
@@ -698,7 +763,7 @@ public final class ArenaBuilder {
         Location origin = new Location(world, 0.5, templeY + 2.0, 0.5);
         for (Entity e : world.getEntities()) {
             if ((e instanceof TextDisplay || e instanceof ItemDisplay || e instanceof Creaking)
-                    && e.getLocation().distanceSquared(origin) < 1300) {
+                    && e.getLocation().distanceSquared(origin) < 2800) {
                 e.remove();
             }
         }
@@ -706,59 +771,106 @@ public final class ArenaBuilder {
         world.setTime(18000L);
         world.setGameRule(GameRules.ADVANCE_TIME, false);
 
-        fill(world, -22, floorY + 1, -22, 22, floorY + 18, 22, Material.AIR);
-        for (int dx = -20; dx <= 20; dx++) {
-            for (int dz = -20; dz <= 20; dz++) {
+        fill(world, -38, floorY + 1, -38, 38, floorY + 26, 38, Material.AIR);
+        for (int dx = -36; dx <= 36; dx++) {
+            for (int dz = -36; dz <= 36; dz++) {
                 int dist2 = dx * dx + dz * dz;
-                if (dist2 > 400) continue;
+                if (dist2 > 1296) continue;
                 for (int y = floorY - 2; y <= floorY - 1; y++) {
                     world.getBlockAt(dx, y, dz).setType(Material.DEEPSLATE_BRICKS, false);
                 }
                 Material floor;
-                if (dist2 <= 6) {
+                if (dist2 <= 12) {
                     floor = Material.CRYING_OBSIDIAN;
                 } else if (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) {
                     floor = Material.PALE_OAK_PLANKS;
-                } else if (dist2 >= 210) {
+                } else if (Math.abs(dx) == Math.abs(dz) && dist2 < 650) {
+                    floor = Material.CRIMSON_NYLIUM;
+                } else if (dist2 >= 440) {
                     floor = Material.PALE_MOSS_BLOCK;
                 } else {
                     floor = ((dx + dz) % 2 == 0) ? Material.DEEPSLATE_TILES : Material.POLISHED_BLACKSTONE;
                 }
                 world.getBlockAt(dx, floorY, dz).setType(floor, false);
 
-                if (dist2 >= 210 && dist2 <= 360 && Math.abs(dx) > 3 && Math.abs(dz) > 3) {
+                // Haunted pale-forest undergrowth, eyeblossoms & withered roses
+                if (dist2 >= 400 && dist2 <= 1150 && Math.abs(dx) > 4 && Math.abs(dz) > 4) {
                     int hash = Math.abs(dx * 31 + dz * 17);
-                    if (hash % 11 == 0) {
+                    if (hash % 13 == 0) {
                         world.getBlockAt(dx, floorY + 1, dz).setType(Material.OPEN_EYEBLOSSOM, false);
-                    } else if (hash % 17 == 0) {
+                    } else if (hash % 19 == 0) {
                         world.getBlockAt(dx, floorY + 1, dz).setType(Material.PALE_MOSS_CARPET, false);
                     } else if (hash % 23 == 0) {
                         world.getBlockAt(dx, floorY + 1, dz).setType(Material.CLOSED_EYEBLOSSOM, false);
+                    } else if (hash % 31 == 0) {
+                        world.getBlockAt(dx, floorY + 1, dz).setType(Material.WITHER_ROSE, false);
+                    }
+                }
+                // Perimeter Ruined Gothic Cathedral Walls & Iron Bars
+                if (dist2 >= 1156 && !(dz >= 26 && Math.abs(dx) <= 4)) {
+                    for (int h = 1; h <= 7; h++) {
+                        Material wall = (h <= 2 || h == 7) ? Material.DEEPSLATE_BRICKS
+                                : ((dx + dz) % 4 == 0) ? Material.CRYING_OBSIDIAN : Material.IRON_BARS;
+                        if (h <= 3 || (dx + dz) % 3 == 0) {
+                            world.getBlockAt(dx, floorY + h, dz).setType(wall, false);
+                        }
                     }
                 }
             }
         }
 
-        // 6 Ancient Pale Oak Trees with exposed Creaking Hearts & Hanging Moss canopies
-        int[][] treeRoots = {{-14, -11}, {14, -11}, {-15, 6}, {15, 6}, {-9, 12}, {9, 12}};
+        // 8 Towering Haunted Gothic Ribcage Arches spanning overhead with hanging chains & soul lanterns
+        for (int zArch : new int[]{-18, -6, 6, 18}) {
+            for (int y = floorY + 1; y <= floorY + 16; y++) {
+                world.getBlockAt(-28, y, zArch).setType(Material.DEEPSLATE_BRICKS, false);
+                world.getBlockAt(28, y, zArch).setType(Material.DEEPSLATE_BRICKS, false);
+            }
+            for (int x = -28; x <= 28; x++) {
+                int archY = floorY + 21 - Math.abs(x) / 5;
+                world.getBlockAt(x, archY, zArch).setType(
+                        (Math.abs(x) % 5 == 0) ? Material.BONE_BLOCK : Material.DEEPSLATE_BRICKS, false);
+                if (Math.abs(x) == 10 || Math.abs(x) == 20) {
+                    world.getBlockAt(x, archY - 1, zArch).setType(Material.IRON_CHAIN, false);
+                    world.getBlockAt(x, archY - 2, zArch).setType(Material.IRON_CHAIN, false);
+                    world.getBlockAt(x, archY - 3, zArch).setType(Material.SOUL_LANTERN, false);
+                } else if (Math.abs(x) % 4 == 0) {
+                    world.getBlockAt(x, archY - 1, zArch).setType(Material.PALE_HANGING_MOSS, false);
+                }
+            }
+        }
+
+        // 10 Ancient Twisted Pale Oak Trees with AWAKE Creaking Hearts & Hanging Moss Canopies
+        int[][] treeRoots = {
+                {-22, -20}, {22, -20}, {-28, -10}, {28, -10},
+                {-28, 10}, {28, 10}, {-22, 20}, {22, 20}, {-14, 14}, {14, 14}
+        };
         for (int[] t : treeRoots) {
             int tx = t[0], tz = t[1];
-            for (int dy = 1; dy <= 7; dy++) {
-                world.getBlockAt(tx, floorY + dy, tz).setType(
-                        dy == 2 ? Material.CREAKING_HEART : Material.PALE_OAK_LOG, false);
+            for (int dy = 1; dy <= 9; dy++) {
+                Block trunk = world.getBlockAt(tx, floorY + dy, tz);
+                if (dy == 2) {
+                    trunk.setType(Material.CREAKING_HEART, false);
+                    if (trunk.getBlockData() instanceof org.bukkit.block.data.type.CreakingHeart chData) {
+                        chData.setCreakingHeartState(org.bukkit.block.data.type.CreakingHeart.State.AWAKE);
+                        chData.setNatural(true);
+                        trunk.setBlockData(chData, false);
+                    }
+                } else {
+                    trunk.setType(Material.PALE_OAK_LOG, false);
+                }
             }
-            for (int lx = -2; lx <= 2; lx++) {
-                for (int lz = -2; lz <= 2; lz++) {
-                    for (int ly = 6; ly <= 8; ly++) {
-                        if (Math.abs(lx) + Math.abs(lz) + (ly - 6) <= 4) {
+            for (int lx = -3; lx <= 3; lx++) {
+                for (int lz = -3; lz <= 3; lz++) {
+                    for (int ly = 8; ly <= 11; ly++) {
+                        if (Math.abs(lx) + Math.abs(lz) + (ly - 8) <= 5) {
                             Block leaf = world.getBlockAt(tx + lx, floorY + ly, tz + lz);
                             if (leaf.getType().isAir()) {
                                 leaf.setType(Material.PALE_OAK_LEAVES, false);
                             }
                         }
                     }
-                    if (Math.abs(lx) <= 1 && Math.abs(lz) <= 1 && (lx != 0 || lz != 0) && ((lx + lz) & 1) == 0) {
-                        Block vine = world.getBlockAt(tx + lx, floorY + 5, tz + lz);
+                    if (Math.abs(lx) <= 2 && Math.abs(lz) <= 2 && (lx != 0 || lz != 0) && ((lx + lz) & 1) == 0) {
+                        Block vine = world.getBlockAt(tx + lx, floorY + 7, tz + lz);
                         if (vine.getType().isAir()) {
                             vine.setType(Material.PALE_HANGING_MOSS, false);
                         }
@@ -768,46 +880,69 @@ public final class ArenaBuilder {
         }
 
         // Soul Lantern Pale Oak Pillars around inner ring
-        for (int[] col : new int[][]{{-8, -8}, {8, -8}, {-8, 8}, {8, 8}, {0, -15}}) {
-            for (int y = floorY + 1; y <= floorY + 5; y++) {
+        for (int[] col : new int[][]{{-10, -10}, {10, -10}, {-10, 10}, {10, 10}, {0, -16}}) {
+            for (int y = floorY + 1; y <= floorY + 6; y++) {
                 world.getBlockAt(col[0], y, col[1]).setType(
                         (y == floorY + 3) ? Material.CREAKING_HEART : Material.PALE_OAK_LOG, false);
             }
-            world.getBlockAt(col[0], floorY + 6, col[1]).setType(Material.SOUL_LANTERN, false);
+            world.getBlockAt(col[0], floorY + 7, col[1]).setType(Material.SOUL_LANTERN, false);
         }
 
         // Center Pale Garden Sanctuary Shrine
         world.getBlockAt(0, floorY - 1, 0).setType(Material.CRYING_OBSIDIAN, false);
         world.getBlockAt(0, floorY, 0).setType(Material.BEACON, false);
-        world.getBlockAt(0, floorY + 1, 0).setType(Material.PURPLE_STAINED_GLASS, false);
-        spawnFloatingSymbol(world, 0.5, floorY + 3.2, 0.5, Material.CREAKING_HEART, 1.35f);
-        spawnHologram(world, 0.5, floorY + 5.0, 0.5,
-                "&4&l☠ HORROR SMP — PALE OAK NIGHTMARE ☠\n&7Perpetual Midnight · Pale Garden Creakings · Herobrine · Sanity\n&fHub: &c/horror &8| &c/sanity &8| &c/horror shop &8| &7Rituals & Obelisks");
+        world.getBlockAt(0, floorY + 1, 0).setType(Material.RED_STAINED_GLASS, false);
+        spawnFloatingSymbol(world, 0.5, floorY + 3.5, 0.5, Material.CREAKING_HEART, 1.55f);
+        spawnHologram(world, 0.5, floorY + 5.4, 0.5,
+                "&4&l☠ HORROR SMP — HAUNTED CATHEDRAL OF HEROBRINE ☠\n&cPerpetual Midnight · Immortal Heart-Linked Creakings · Skinwalkers · 3D Jumpscares\n&7Drop to Sanity 0% & He Summons Himself! &fCommands: &c/horror &8| &c/sanity");
 
-        // West Herobrine Altar Showcase Alcove (x=-12, z=0)
-        for (int ax = -13; ax <= -11; ax++) {
-            for (int az = -1; az <= 1; az++) {
-                world.getBlockAt(ax, floorY, az).setType(Material.GOLD_BLOCK, false);
+        // West (-24, 0): Giant Blood-Chained Herobrine Summoning Pentagram
+        for (int ax = -27; ax <= -21; ax++) {
+            for (int az = -3; az <= 3; az++) {
+                Material tile = (Math.abs(ax + 24) <= 1 && Math.abs(az) <= 1) ? Material.GOLD_BLOCK : Material.NETHER_WART_BLOCK;
+                world.getBlockAt(ax, floorY, az).setType(tile, false);
             }
         }
-        world.getBlockAt(-12, floorY + 1, 0).setType(Material.NETHERRACK, false);
-        world.getBlockAt(-12, floorY + 2, 0).setType(Material.SOUL_FIRE, false);
-        for (int[] rt : new int[][]{{-13, 0}, {-11, 0}, {-12, -1}, {-12, 1}}) {
+        world.getBlockAt(-24, floorY + 1, 0).setType(Material.NETHERRACK, false);
+        world.getBlockAt(-24, floorY + 2, 0).setType(Material.SOUL_FIRE, false);
+        for (int[] rt : new int[][]{{-25, 0}, {-23, 0}, {-24, -1}, {-24, 1}, {-26, -2}, {-22, -2}, {-26, 2}, {-22, 2}}) {
             world.getBlockAt(rt[0], floorY + 1, rt[1]).setType(Material.REDSTONE_TORCH, false);
         }
-        spawnHologram(world, -12.0, floorY + 4.3, 0.5,
-                "&4&l⚡ HEROBRINE ALTAR ⚡\n&7Build 3x3 Gold + Netherrack + Redstone Torches\n&7& ignite in the Wilds — &cHe watches every shadow!");
+        for (int[] spike : new int[][]{{-27, -3}, {-21, -3}, {-27, 3}, {-21, 3}}) {
+            world.getBlockAt(spike[0], floorY + 1, spike[1]).setType(Material.BONE_BLOCK, false);
+            world.getBlockAt(spike[0], floorY + 2, spike[1]).setType(Material.BONE_BLOCK, false);
+            world.getBlockAt(spike[0], floorY + 3, spike[1]).setType(Material.WITHER_SKELETON_SKULL, false);
+        }
+        spawnHologram(world, -24.0, floorY + 4.8, 0.5,
+                "&4&l⚡ HEROBRINE BLOOD ALTAR ⚡\n&7Ignite 3x3 Gold + Netherrack + Redstone Torches in the Wilds\n&c— Or let Sanity fall to 0% & Watch Him Hunt You!");
+
+        // East (24, 0): Bone Crypt & Creaking Heart Altar
+        for (int ax = 21; ax <= 27; ax++) {
+            for (int az = -3; az <= 3; az++) {
+                world.getBlockAt(ax, floorY, az).setType(Material.DEEPSLATE_BRICKS, false);
+            }
+        }
+        for (int[] cage : new int[][]{{22, -2}, {26, -2}, {22, 2}, {26, 2}}) {
+            for (int y = floorY + 1; y <= floorY + 3; y++) {
+                world.getBlockAt(cage[0], y, cage[1]).setType(Material.BONE_BLOCK, false);
+            }
+            world.getBlockAt(cage[0], floorY + 4, cage[1]).setType(Material.SOUL_LANTERN, false);
+        }
+        world.getBlockAt(24, floorY + 1, 0).setType(Material.SOUL_CAMPFIRE, false);
+        spawnFloatingSymbol(world, 24.5, floorY + 3.2, 0.5, Material.WITHER_SKELETON_SKULL, 1.35f);
+        spawnHologram(world, 24.5, floorY + 4.8, 0.5,
+                "&c&l☠ CREAKING CRYPT & SKINWALKERS ☠\n&7Creakings are IMMORTAL until their Pale Oak Heart is broken!\n&7Hunt Weeping Shades & Flesh Harvesters in the dark!");
 
         // Soul Fire Braziers
-        for (int[] brazier : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
+        for (int[] brazier : new int[][]{{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
             world.getBlockAt(brazier[0], floorY + 1, brazier[1]).setType(Material.SOUL_SAND, false);
             world.getBlockAt(brazier[0], floorY + 2, brazier[1]).setType(Material.SOUL_FIRE, false);
         }
 
-        // 2 Non-Lethal Sanctuary Creaking Watchers (freeze when gazed upon!)
+        // 4 Non-Lethal Sanctuary Creaking Watchers (freeze when gazed upon!)
         NamespacedKey watcherKey = new NamespacedKey("cyberbootstrap", "spawn_watcher");
-        for (double wx : new double[]{-10.5, 11.5}) {
-            Location wLoc = new Location(world, wx, floorY + 1.0, 6.5, wx < 0 ? -135f : 135f, 0f);
+        for (double[] wPos : new double[][]{{-19.5, -14.5, -135}, {20.5, -14.5, 135}, {-19.5, 14.5, -45}, {20.5, 14.5, 45}}) {
+            Location wLoc = new Location(world, wPos[0], floorY + 1.0, wPos[1], (float) wPos[2], 0f);
             world.spawn(wLoc, Creaking.class, c -> {
                 c.customName(AMPERSAND.deserialize("&8&l☠ SANCTUARY WATCHER"));
                 c.setCustomNameVisible(true);
@@ -818,21 +953,21 @@ public final class ArenaBuilder {
             });
         }
 
-        // South Wilderness Drop Portal
+        // South Wilderness Drop Portal (z=28)
         for (int dx = -3; dx <= 3; dx++) {
-            world.getBlockAt(dx, floorY, 14).setType(Material.CRYING_OBSIDIAN, false);
-            for (int h = 1; h <= 5; h++) {
-                world.getBlockAt(dx, floorY + h, 14).setType(
-                        (Math.abs(dx) == 3 || h == 5) ? Material.PALE_OAK_LOG : Material.RED_STAINED_GLASS_PANE, false);
+            world.getBlockAt(dx, floorY, 28).setType(Material.CRYING_OBSIDIAN, false);
+            for (int h = 1; h <= 6; h++) {
+                world.getBlockAt(dx, floorY + h, 28).setType(
+                        (Math.abs(dx) == 3 || h == 6) ? Material.PALE_OAK_LOG : Material.RED_STAINED_GLASS_PANE, false);
             }
         }
-        spawnHologram(world, 0.5, floorY + 6.4, 14.5,
+        spawnHologram(world, 0.5, floorY + 7.4, 28.5,
                 "&4&l▼ DROP INTO THE PALE NIGHTMARE WILDS ▼\n&7Walk through Portal or run &c/horror rtp &8(10,000 × 10,000)");
-        world.getBlockAt(-5, floorY + 1, -12).setType(Material.ENDER_CHEST, false);
-        spawnHologram(world, -4.5, floorY + 2.8, -11.5, "&c&lCURSED CRATE\n&eClick for Rewards & /horror");
-        world.getBlockAt(5, floorY, -12).setType(Material.EMERALD_BLOCK, false);
-        world.getBlockAt(5, floorY - 1, -12).setType(Material.SEA_LANTERN, false);
-        spawnHologram(world, 5.5, floorY + 2.2, -11.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+        world.getBlockAt(-8, floorY + 1, -20).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -7.5, floorY + 2.8, -19.5, "&c&lCURSED CRATE\n&eClick for Roulette Rewards & /horror");
+        world.getBlockAt(8, floorY, -20).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(8, floorY - 1, -20).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 8.5, floorY + 2.2, -19.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
     }
 
     private void spawnFloatingSymbol(World world, double x, double y, double z, Material mat, float scale) {
@@ -852,47 +987,66 @@ public final class ArenaBuilder {
     }
 
     /**
-     * Builds Cyber-Survival Spawn Town around (0, spawnY, 0) PLUS the floating Sky Crate Lobby at Y=148.
+     * Builds Grand Cyber-Survival Spawn Town (R=28, 56x56) around (0, spawnY, 0)
+     * PLUS the huge 49x49 Floating Sky Crate Citadel at Y=148.
      */
     public void buildSurvivalSpawnPlaza(World world, int spawnY) {
         if (world == null) {
             return;
         }
+        for (Entity e : world.getEntities()) {
+            if (e instanceof TextDisplay && e.getLocation().distanceSquared(new Location(world, 0.5, spawnY, 0.5)) < 1600) {
+                e.remove();
+            }
+        }
         int floorY = spawnY - 1;
-        for (int dx = -10; dx <= 10; dx++) {
-            for (int dz = -10; dz <= 10; dz++) {
-                if (dx * dx + dz * dz > 100) {
+        for (int dx = -28; dx <= 28; dx++) {
+            for (int dz = -28; dz <= 28; dz++) {
+                int r2 = dx * dx + dz * dz;
+                if (r2 > 784) {
                     continue;
                 }
-                for (int y = floorY + 1; y <= floorY + 8; y++) {
+                for (int y = floorY + 1; y <= floorY + 10; y++) {
                     world.getBlockAt(dx, y, dz).setType(Material.AIR, false);
                 }
                 for (int y = floorY - 3; y <= floorY - 1; y++) {
                     world.getBlockAt(dx, y, dz).setType(Material.STONE_BRICKS, false);
                 }
-                int r2 = dx * dx + dz * dz;
-                Material mat = (r2 <= 9) ? Material.POLISHED_ANDESITE
-                        : (r2 >= 80) ? Material.OAK_LOG
-                        : ((dx == 0 || dz == 0) ? Material.SMOOTH_STONE : Material.STONE_BRICKS);
+                Material mat = (r2 <= 25) ? Material.POLISHED_ANDESITE
+                        : (r2 >= 676) ? Material.OAK_LOG
+                        : (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) ? Material.SMOOTH_STONE
+                        : ((dx + dz) % 4 == 0) ? Material.DEEPSLATE_TILES : Material.STONE_BRICKS;
                 world.getBlockAt(dx, floorY, dz).setType(mat, false);
             }
         }
         world.getBlockAt(0, floorY, 0).setType(Material.SEA_LANTERN, false);
-        for (int[] c : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
-            for (int y = floorY + 1; y <= floorY + 4; y++) {
+        for (int[] c : new int[][]{{-18, -18}, {18, -18}, {-18, 18}, {18, 18}, {-10, 0}, {10, 0}, {0, -10}, {0, 10}}) {
+            for (int y = floorY + 1; y <= floorY + 5; y++) {
                 world.getBlockAt(c[0], y, c[1]).setType(Material.OAK_LOG, false);
             }
-            world.getBlockAt(c[0], floorY + 5, c[1]).setType(Material.LANTERN, false);
+            world.getBlockAt(c[0], floorY + 6, c[1]).setType(Material.LANTERN, false);
         }
-        world.getBlockAt(4, floorY + 1, 0).setType(Material.CRAFTING_TABLE, false);
-        world.getBlockAt(4, floorY + 1, 1).setType(Material.ENDER_CHEST, false);
-        world.getBlockAt(4, floorY + 1, -1).setType(Material.ANVIL, false);
-        world.getBlockAt(-4, floorY + 1, 0).setType(Material.ENCHANTING_TABLE, false);
-        spawnHologram(world, 0.5, floorY + 3.8, -3.5,
-                "&a&lCYBER-SURVIVAL SPAWN TOWN\n&7Golden Shovel: &eClaim Land &8| &7/jobs: &aEarn Money &8| &7/ah &7& &7QuickShop\n&cSafezone ±20 blocks — Open PvP & Wilderness Beyond!");
+        // North Smithy & Crafting Pavilion
+        world.getBlockAt(0, floorY + 1, -16).setType(Material.CRAFTING_TABLE, false);
+        world.getBlockAt(-1, floorY + 1, -16).setType(Material.ANVIL, false);
+        world.getBlockAt(1, floorY + 1, -16).setType(Material.BLAST_FURNACE, false);
+        world.getBlockAt(2, floorY + 1, -16).setType(Material.GRINDSTONE, false);
+        // East Enchanting Pavilion
+        world.getBlockAt(16, floorY + 1, 0).setType(Material.ENCHANTING_TABLE, false);
+        for (int dz = -2; dz <= 2; dz++) {
+            world.getBlockAt(18, floorY + 1, dz).setType(Material.BOOKSHELF, false);
+            world.getBlockAt(18, floorY + 2, dz).setType(Material.BOOKSHELF, false);
+        }
+        // West Banker & Auction Vault
+        world.getBlockAt(-16, floorY + 1, 0).setType(Material.ENDER_CHEST, false);
+        world.getBlockAt(-16, floorY + 1, -1).setType(Material.BARREL, false);
+        world.getBlockAt(-16, floorY + 1, 1).setType(Material.BARREL, false);
 
-        buildSkyModeLobby(world, 148, 0, 0, Material.LIME_STAINED_GLASS, Material.OAK_PLANKS,
-                "&a&lCYBER-SURVIVAL CRATE LOBBY", "&a&l▼ JUMP IN TO START SURVIVAL ▼");
+        spawnHologram(world, 0.5, floorY + 4.2, -5.5,
+                "&a&lCYBER-SURVIVAL GRAND SPAWN TOWN\n&7Golden Shovel: &eClaim Land &8| &7/jobs: &aEarn Money &8| &7/ah & &7QuickShop\n&cSafezone ±34 blocks — Open PvP & Wilderness Beyond!");
+
+        buildSkyModeLobby(world, 148, 0, 0, 24, Material.LIME_STAINED_GLASS, Material.OAK_PLANKS,
+                "&a&lCYBER-SURVIVAL GRAND SKY CITADEL", "&a&l▼ JUMP DOWN TO ENTER SURVIVAL TOWN ▼");
     }
 
     public void buildAllModeSkyLobbies() {
@@ -900,48 +1054,99 @@ public final class ArenaBuilder {
         if (home != null) {
             home.getBlockAt(-6, 65, -2).setType(Material.ENDER_CHEST, false);
             home.getBlockAt(6, 65, -2).setType(Material.ENDER_CHEST, false);
-            spawnHologram(home, -5.5, 66.8, -1.5, "&6&lMYSTERY CRATE\n&eClick for Daily Reward!");
+            spawnHologram(home, -5.5, 66.8, -1.5, "&6&lMYSTERY CRATE\n&eClick for Daily Roulette Reward!");
             spawnHologram(home, 6.5, 66.8, -1.5, "&b&lSERVER CRATE\n&eClick for Kits & Selector!");
         }
 
-        buildSkyModeLobby(Bukkit.getWorld("bedwars_arena1"), 121, 0, 0,
-                Material.MAGENTA_STAINED_GLASS, Material.CYAN_STAINED_GLASS,
-                "&d&lBEDWARS CRATE LOBBY", "&d&l▼ JUMP TO START BEDWARS ▼");
-        buildSkyModeLobby(Bukkit.getWorld("skywars_arena1"), 95, 0, 0,
-                Material.YELLOW_STAINED_GLASS, Material.SMOOTH_QUARTZ,
-                "&e&lSKYWARS CRATE LOBBY", "&e&l▼ JUMP TO START SKYWARS ▼");
-        buildSkyModeLobby(Bukkit.getWorld("duels_arena1"), 85, 0, 0,
-                Material.BLUE_STAINED_GLASS, Material.SMOOTH_QUARTZ,
-                "&9&l1.8 DUELS CRATE LOBBY", "&9&l▼ JUMP INTO DUELS ARENA ▼");
+        // Clear legacy tiny sky balconies before building colossal citadels
+        clearLegacyRegion(Bukkit.getWorld("skywars_arena1"), -11, 93, -11, 11, 100, 11);
+        clearLegacyRegion(Bukkit.getWorld("pvp_mace"), -6, 82, -6, 6, 87, 6);
+        clearLegacyRegion(Bukkit.getWorld("pvp_spear"), -6, 82, -23, 6, 87, -13);
+        clearLegacyRegion(Bukkit.getWorld("pvp_elytra"), -6, 85, -6, 6, 90, 6);
 
-        addBalconyCrateAndHole(Bukkit.getWorld("pvp_mace"), 84, 0, 2, 0, -3, "&5&lMACE CRATE LOBBY");
-        addBalconyCrateAndHole(Bukkit.getWorld("pvp_spear"), 84, 0, -16, 0, -21, "&3&lSPEAR CRATE LOBBY");
-        addBalconyCrateAndHole(Bukkit.getWorld("pvp_elytra"), 87, 0, 2, 0, -3, "&b&lELYTRA CRATE LOBBY");
+        buildSkyModeLobby(Bukkit.getWorld("bedwars_arena1"), 121, 0, 0, 24,
+                Material.MAGENTA_STAINED_GLASS, Material.CYAN_STAINED_GLASS,
+                "&d&lBEDWARS GRAND SKY CITADEL", "&d&l▼ JUMP TO START BEDWARS ▼");
+        buildSkyModeLobby(Bukkit.getWorld("skywars_arena1"), 102, 0, 0, 24,
+                Material.YELLOW_STAINED_GLASS, Material.SMOOTH_QUARTZ,
+                "&e&lSKYWARS GRAND SKY CITADEL", "&e&l▼ JUMP TO START SKYWARS ▼");
+        buildSkyModeLobby(Bukkit.getWorld("duels_arena1"), 85, 0, 0, 24,
+                Material.BLUE_STAINED_GLASS, Material.SMOOTH_QUARTZ,
+                "&9&l1.8 DUELS GRAND CITADEL", "&9&l▼ JUMP INTO DUELS COLOSSEUM ▼");
+        buildSkyModeLobby(Bukkit.getWorld("pvp_mace"), 96, 0, 0, 22,
+                Material.PURPLE_STAINED_GLASS, Material.POLISHED_BLACKSTONE,
+                "&5&lCYBER-MACE GRAND SKY DECK", "&5&l▼ DIVE INTO NEON COLOSSEUM ▼");
+        buildSkyModeLobby(Bukkit.getWorld("pvp_spear"), 98, 0, 0, 22,
+                Material.CYAN_STAINED_GLASS, Material.DARK_PRISMARINE,
+                "&3&lCYBER-SPEAR GRAND SKY DECK", "&3&l▼ DIVE INTO ABYSSAL TRENCH ▼");
+        buildSkyModeLobby(Bukkit.getWorld("pvp_elytra"), 106, 0, 0, 22,
+                Material.MAGENTA_STAINED_GLASS, Material.POLISHED_BLACKSTONE_BRICKS,
+                "&b&lCYBER-ELYTRA GRAND SKYFORGE", "&b&l▼ GLIDE INTO AERIAL PVP ▼");
     }
 
-    private void buildSkyModeLobby(World world, int standY, int holeX, int holeZ,
+    private void clearLegacyRegion(World world, int x1, int y1, int z1, int x2, int y2, int z2) {
+        if (world == null) return;
+        for (Entity e : world.getEntities()) {
+            if (e instanceof TextDisplay && e.getLocation().getY() >= y1 - 2 && e.getLocation().getY() <= y2 + 10) {
+                e.remove();
+            }
+        }
+        fill(world, x1, y1, z1, x2, y2, z2, Material.AIR);
+    }
+
+    private void buildSkyModeLobby(World world, int standY, int holeX, int holeZ, int radius,
                                    Material trimMat, Material deckMat,
                                    String lobbyTitle, String holeTitle) {
         if (world == null) {
             return;
         }
         int floorY = standY - 1;
-        fill(world, -9, floorY + 1, -9, 9, floorY + 7, 9, Material.AIR);
-        fill(world, -9, floorY, -9, 9, floorY, 9, deckMat);
-        for (int i = -9; i <= 9; i++) {
-            world.getBlockAt(i, floorY, -9).setType(trimMat, false);
-            world.getBlockAt(i, floorY, 9).setType(trimMat, false);
-            world.getBlockAt(-9, floorY, i).setType(trimMat, false);
-            world.getBlockAt(9, floorY, i).setType(trimMat, false);
-            world.getBlockAt(i, floorY + 1, -9).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            world.getBlockAt(i, floorY + 1, 9).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            world.getBlockAt(-9, floorY + 1, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
-            world.getBlockAt(9, floorY + 1, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+        for (Entity e : world.getEntities()) {
+            if (e instanceof TextDisplay && e.getLocation().getY() >= floorY - 3 && e.getLocation().getY() <= floorY + 18) {
+                e.remove();
+            }
         }
-        for (int[] c : new int[][]{{-9, -9}, {9, -9}, {-9, 9}, {9, 9}}) {
-            world.getBlockAt(c[0], floorY + 2, c[1]).setType(Material.SEA_LANTERN, false);
+        fill(world, -radius - 1, floorY + 1, -radius - 1, radius + 1, floorY + 14, radius + 1, Material.AIR);
+        fill(world, -radius, floorY - 1, -radius, radius, floorY - 1, radius, Material.POLISHED_DEEPSLATE);
+        fill(world, -radius, floorY, -radius, radius, floorY, radius, deckMat);
+
+        // Glowing axial inlays & diamond center ring
+        for (int i = -radius; i <= radius; i++) {
+            world.getBlockAt(i, floorY, 0).setType(trimMat, false);
+            world.getBlockAt(0, floorY, i).setType(trimMat, false);
+            world.getBlockAt(i, floorY, -radius).setType(trimMat, false);
+            world.getBlockAt(i, floorY, radius).setType(trimMat, false);
+            world.getBlockAt(-radius, floorY, i).setType(trimMat, false);
+            world.getBlockAt(radius, floorY, i).setType(trimMat, false);
+
+            world.getBlockAt(i, floorY + 1, -radius).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            world.getBlockAt(i, floorY + 1, radius).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            world.getBlockAt(-radius, floorY + 1, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+            world.getBlockAt(radius, floorY + 1, i).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
         }
 
+        // 4 Towering Corner Beacon Pavilions & Overhead Sky Arches
+        for (int[] c : new int[][]{{-radius, -radius}, {radius, -radius}, {-radius, radius}, {radius, radius}}) {
+            for (int y = floorY + 1; y <= floorY + 7; y++) {
+                world.getBlockAt(c[0], y, c[1]).setType((y % 2 == 0) ? trimMat : Material.POLISHED_BLACKSTONE, false);
+            }
+            world.getBlockAt(c[0], floorY + 8, c[1]).setType(Material.SEA_LANTERN, false);
+        }
+        for (int x = -radius; x <= radius; x++) {
+            int archY = floorY + 11 - Math.abs(x) / 6;
+            world.getBlockAt(x, archY, 0).setType(
+                    (Math.abs(x) % 4 == 0) ? Material.SEA_LANTERN : trimMat, false);
+        }
+
+        // Fun Mini-Parkour Side Trail on the East & West Wings while waiting
+        int wingX = radius - 5;
+        world.getBlockAt(wingX, floorY + 1, -6).setType(Material.CYAN_CONCRETE, false);
+        world.getBlockAt(wingX, floorY + 2, -2).setType(Material.SEA_LANTERN, false);
+        world.getBlockAt(wingX, floorY + 3, 2).setType(Material.MAGENTA_CONCRETE, false);
+        world.getBlockAt(wingX, floorY + 4, 6).setType(Material.GOLD_BLOCK, false);
+        spawnHologram(world, wingX + 0.5, floorY + 5.6, 6.5, "&e&l★ SKY PARKOUR TOP ★\n&7Practice Jumps Before Drop!");
+
+        // Grand 5x5 Central Drop Hole at (holeX, holeZ)
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
@@ -954,34 +1159,35 @@ public final class ArenaBuilder {
             }
         }
 
-        world.getBlockAt(-5, floorY + 1, -6).setType(Material.ENDER_CHEST, false);
-        spawnHologram(world, -4.5, floorY + 2.8, -5.5, "&6&lMODE CRATE\n&eClick for Daily Reward & Menu!");
-        world.getBlockAt(5, floorY, -6).setType(Material.EMERALD_BLOCK, false);
-        world.getBlockAt(5, floorY - 1, -6).setType(Material.SEA_LANTERN, false);
-        spawnHologram(world, 5.5, floorY + 2.2, -5.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
+        int padZ = -(radius - 8);
+        world.getBlockAt(-10, floorY + 1, padZ).setType(Material.ENDER_CHEST, false);
+        spawnHologram(world, -9.5, floorY + 2.8, padZ + 0.5, "&6&lMODE CRATE\n&eClick for Roulette Reward & Menu!");
+        world.getBlockAt(10, floorY, padZ).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(10, floorY - 1, padZ).setType(Material.SEA_LANTERN, false);
+        spawnHologram(world, 10.5, floorY + 2.2, padZ + 0.5, "&a&l◀ HOME LOBBY PAD\n&7Step here or /lobby");
 
-        spawnHologram(world, holeX + 0.5, floorY + 3.2, holeZ + 0.5, holeTitle);
-        spawnHologram(world, 0.5, floorY + 3.5, -7.2, lobbyTitle);
+        spawnHologram(world, holeX + 0.5, floorY + 3.4, holeZ + 0.5, holeTitle);
+        spawnHologram(world, 0.5, floorY + 4.4, -(radius - 3.5), lobbyTitle);
     }
 
-    private void addBalconyCrateAndHole(World world, int standY, int holeX, int holeZ,
-                                        int backCenterX, int backCenterZ, String title) {
-        if (world == null) {
-            return;
-        }
-        int floorY = standY - 1;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                world.getBlockAt(holeX + dx, floorY, holeZ + dz).setType(Material.AIR, false);
-                world.getBlockAt(holeX + dx, floorY + 1, holeZ + dz).setType(Material.AIR, false);
-            }
-        }
-        world.getBlockAt(backCenterX - 3, floorY + 1, backCenterZ).setType(Material.ENDER_CHEST, false);
-        world.getBlockAt(backCenterX + 3, floorY, backCenterZ).setType(Material.EMERALD_BLOCK, false);
-        spawnHologram(world, backCenterX - 2.5, floorY + 2.7, backCenterZ + 0.5, "&6&lMODE CRATE");
-        spawnHologram(world, backCenterX + 3.5, floorY + 2.2, backCenterZ + 0.5, "&a&l◀ HOME LOBBY");
-        spawnHologram(world, holeX + 0.5, floorY + 2.9, holeZ + 0.5, "&b&l▼ JUMP TO FIGHT ▼");
-        spawnHologram(world, backCenterX + 0.5, floorY + 3.6, backCenterZ + 0.5, title);
+    public void buildParkourMarkers(World world) {
+        if (world == null) return;
+        // Inner Plaza Parkour Start (11, 66, 8) -> Finish (19, 70, 16)
+        world.getBlockAt(11, 65, 8).setType(Material.GOLD_BLOCK, false);
+        world.getBlockAt(11, 66, 8).setType(Material.LIGHT_WEIGHTED_PRESSURE_PLATE, false);
+        world.getBlockAt(19, 69, 16).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(19, 70, 16).setType(Material.HEAVY_WEIGHTED_PRESSURE_PLATE, false);
+
+        // East Coliseum Parkour Start (55, 67, 8) -> Finish (66, 73, 7)
+        world.getBlockAt(55, 66, 8).setType(Material.GOLD_BLOCK, false);
+        world.getBlockAt(55, 67, 8).setType(Material.LIGHT_WEIGHTED_PRESSURE_PLATE, false);
+        world.getBlockAt(66, 72, 7).setType(Material.EMERALD_BLOCK, false);
+        world.getBlockAt(66, 73, 7).setType(Material.HEAVY_WEIGHTED_PRESSURE_PLATE, false);
+
+        spawnHologram(world, 11.5, 67.8, 8.5, "&e&l⚡ PARKOUR START\n&7Step on Gold Plate to Race Timer!");
+        spawnHologram(world, 19.5, 71.8, 16.5, "&a&l★ PARKOUR FINISH ★\n&7+$500 Coins & +75 XP!");
+        spawnHologram(world, 55.5, 68.8, 8.5, "&e&l⚡ COLISEUM PARKOUR START\n&7Step on Gold Plate to Begin!");
+        spawnHologram(world, 66.5, 74.8, 7.5, "&a&l★ COLISEUM FINISH ★\n&7+$500 Coins & +75 XP!");
     }
 
     public void spawnLobbyHolograms(World world) {

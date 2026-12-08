@@ -12,13 +12,13 @@ regions:
   elemental_spawn:
     type: cuboid
     min:
-      x: -24
-      y: 185
-      z: -24
+      x: -42
+      y: 175
+      z: -42
     max:
-      x: 24
-      y: 240
-      z: 24
+      x: 42
+      y: 245
+      z: 42
     priority: 10
     flags:
       passthrough: deny

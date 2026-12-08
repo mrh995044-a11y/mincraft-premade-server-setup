@@ -1,4 +1,4 @@
-# WorldGuard regions for cyber_survival (Sky Lobby Y=148 + Spawn Town Safezone ±20 blocks)
+# WorldGuard regions for cyber_survival (Sky Citadel Y=148 + Grand Spawn Town Safezone ±34 blocks)
 regions:
   __global__:
     type: global
@@ -12,13 +12,13 @@ regions:
   survival_spawn:
     type: cuboid
     min:
-      x: -20
+      x: -34
       y: -64
-      z: -20
+      z: -34
     max:
-      x: 20
+      x: 34
       y: 319
-      z: 20
+      z: 34
     priority: 10
     flags:
       passthrough: deny

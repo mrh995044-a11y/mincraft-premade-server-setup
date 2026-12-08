@@ -12,6 +12,7 @@ public final class HorrorPlayerData {
     private int questStage = 0;
     private int questProgress = 0;
     private long lastMoveMillis = System.currentTimeMillis();
+    private long lastZeroSanitySummonAt = 0L;
     private double lastX;
     private double lastY;
     private double lastZ;
@@ -24,6 +25,9 @@ public final class HorrorPlayerData {
     public double getSanity() { return sanity; }
     public void setSanity(double sanity) { this.sanity = Math.max(0.0, Math.min(100.0, sanity)); }
     public void addSanity(double delta) { setSanity(this.sanity + delta); }
+
+    public long getLastZeroSanitySummonAt() { return lastZeroSanitySummonAt; }
+    public void setLastZeroSanitySummonAt(long lastZeroSanitySummonAt) { this.lastZeroSanitySummonAt = lastZeroSanitySummonAt; }
 
     public int getCursedTokens() { return cursedTokens; }
     public void setCursedTokens(int cursedTokens) { this.cursedTokens = Math.max(0, cursedTokens); }

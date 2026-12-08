@@ -1,4 +1,4 @@
-# WorldGuard regions for bedwars_arena1 (Sky Waiting Lobby Y=121 + Open BedWars Arena)
+# WorldGuard regions for bedwars_arena1 (Huge 49x49 Sky Waiting Citadel Y=121 + Open BedWars Arena)
 regions:
   __global__:
     type: global
@@ -16,13 +16,13 @@ regions:
   bw_skylobby:
     type: cuboid
     min:
-      x: -14
+      x: -26
       y: 117
-      z: -14
+      z: -26
     max:
-      x: 14
-      y: 132
-      z: 14
+      x: 26
+      y: 138
+      z: 26
     priority: 10
     flags:
       passthrough: deny

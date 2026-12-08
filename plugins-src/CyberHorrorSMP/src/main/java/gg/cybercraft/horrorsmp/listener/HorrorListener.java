@@ -5,10 +5,16 @@ import gg.cybercraft.horrorsmp.data.HorrorPlayerData;
 import gg.cybercraft.horrorsmp.gui.HorrorGui;
 import gg.cybercraft.horrorsmp.item.HorrorItemManager;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Creaking;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -16,9 +22,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -28,6 +37,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
 
 public final class HorrorListener implements Listener {
 
@@ -85,31 +95,43 @@ public final class HorrorListener implements Listener {
         if (killer == null) return;
 
         HorrorPlayerData data = plugin.getDataManager().getOrCreate(killer.getUniqueId());
-        boolean isStalker = plugin.getHorrorEngine().isShadowStalkerMob(victim);
-        boolean isPaleStalker = plugin.getHorrorEngine().isPaleStalkerMob(victim);
+        var engine = plugin.getHorrorEngine();
 
-        if (isStalker) {
+        if (engine.isHerobrineManifestMob(victim)) {
+            data.setStalkersSlain(data.getStalkersSlain() + 1);
+            data.addTokens(25);
+            plugin.sendPrefixed(killer, "&4&lHEROBRINE'S VESSEL SHATTERED! &d+25 Cursed Tokens!");
+            engine.advanceQuest(killer, data, 1);
+        } else if (engine.isFleshHarvesterMob(victim)) {
+            data.setStalkersSlain(data.getStalkersSlain() + 1);
+            data.addTokens(18);
+            plugin.sendPrefixed(killer, "&4Flesh Harvester slain! &d+18 Cursed Tokens!");
+            if (data.getQuestStage() % 3 == 1) engine.advanceQuest(killer, data, 1);
+        } else if (engine.isWeepingShadeMob(victim)) {
+            data.setStalkersSlain(data.getStalkersSlain() + 1);
+            data.addTokens(12);
+            plugin.sendPrefixed(killer, "&5Weeping Shade banished! &d+12 Cursed Tokens!");
+            if (data.getQuestStage() % 3 == 1) engine.advanceQuest(killer, data, 1);
+        } else if (engine.isSkinwalkerMob(victim)) {
+            data.setStalkersSlain(data.getStalkersSlain() + 1);
+            data.addTokens(10);
+            plugin.sendPrefixed(killer, "&cSkinwalker slain! &d+10 Cursed Tokens!");
+            if (data.getQuestStage() % 3 == 1) engine.advanceQuest(killer, data, 1);
+        } else if (engine.isShadowStalkerMob(victim)) {
             data.setStalkersSlain(data.getStalkersSlain() + 1);
             data.addTokens(10);
             plugin.sendPrefixed(killer, "&5Shadow Stalker banished! &d+10 Cursed Tokens!");
-            if (data.getQuestStage() % 3 == 1) {
-                plugin.getHorrorEngine().advanceQuest(killer, data, 1);
-            }
-        } else if (isPaleStalker || victim instanceof Creaking) {
+            if (data.getQuestStage() % 3 == 1) engine.advanceQuest(killer, data, 1);
+        } else if (engine.isPaleStalkerMob(victim) || victim instanceof Creaking) {
             data.setStalkersSlain(data.getStalkersSlain() + 1);
-            data.addTokens(8);
-            plugin.sendPrefixed(killer, "&4Pale Stalker banished! &d+8 Cursed Tokens!");
-            if (data.getQuestStage() % 3 == 1) {
-                plugin.getHorrorEngine().advanceQuest(killer, data, 1);
-            }
+            data.addTokens(12);
+            plugin.sendPrefixed(killer, "&4Pale Stalker Creaking shattered! &d+12 Cursed Tokens!");
+            if (data.getQuestStage() % 3 == 1) engine.advanceQuest(killer, data, 1);
         } else if (victim instanceof Monster || victim instanceof Player) {
             data.addTokens(victim instanceof Player ? 8 : 2);
-            if (data.getQuestStage() % 3 == 0) {
-                plugin.getHorrorEngine().advanceQuest(killer, data, 1);
-            }
+            if (data.getQuestStage() % 3 == 0) engine.advanceQuest(killer, data, 1);
         }
 
-        // Bloodletter Greatsword lifesteal + sanity siphon
         HorrorItemManager.RelicType weapon = plugin.getItemManager().getRelicType(killer.getInventory().getItemInMainHand());
         if (weapon == HorrorItemManager.RelicType.BLOODLETTER_BLADE) {
             data.addSanity(8.0);
@@ -127,6 +149,139 @@ public final class HorrorListener implements Listener {
         }
         if (event.getEntity().getPersistentDataContainer().has(spawnWatcherKey, PersistentDataType.BYTE)) {
             event.setCancelled(true);
+            return;
+        }
+        // Skinwalker ambush vanish on hit
+        if (plugin.getHorrorEngine().isSkinwalkerMob(event.getDamager()) && event.getEntity() instanceof Player vic) {
+            vic.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 60, 0, true, false, false));
+            vic.playSound(vic.getLocation(), Sound.ENTITY_WARDEN_SNIFF, 0.9f, 1.4f);
+        }
+    }
+
+    /**
+     * Vanilla-faithful Creaking immortality:
+     * A Creaking linked to a live CREAKING_HEART cannot die to melee/arrows —
+     * hitting it reveals an orange resin particle trail pointing directly to its Creaking Heart!
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    public void onCreakingDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Creaking creaking)) return;
+        if (creaking.getPersistentDataContainer().has(spawnWatcherKey, PersistentDataType.BYTE)) {
+            event.setCancelled(true);
+            return;
+        }
+        if (event.getCause() == EntityDamageEvent.DamageCause.VOID || event.getCause() == EntityDamageEvent.DamageCause.KILL) {
+            return;
+        }
+        if (creaking.getPersistentDataContainer().has(plugin.getHorrorEngine().getCreakingHeartBrokenKey(), PersistentDataType.BYTE)) {
+            return;
+        }
+
+        Location heartLoc = resolveCreakingHeartLocation(creaking);
+        if (heartLoc == null || heartLoc.getWorld() == null) return;
+        if (heartLoc.getBlock().getType() != Material.CREAKING_HEART) return;
+
+        event.setCancelled(true);
+        drawResinTrail(creaking.getLocation().add(0, 1.35, 0), heartLoc.clone().add(0.5, 0.5, 0.5));
+        heartLoc.getWorld().playSound(heartLoc, Sound.BLOCK_CREAKING_HEART_HURT, 1.0f, 0.9f);
+        creaking.getWorld().playSound(creaking.getLocation(), Sound.ENTITY_CREAKING_SWAY, 1.0f, 0.8f);
+
+        if (event instanceof EntityDamageByEntityEvent byEntity && byEntity.getDamager() instanceof Player attacker) {
+            attacker.sendActionBar(plugin.color("&6&lIMMORTAL CREAKING! &7Break its &eCreaking Heart &7at &f("
+                    + heartLoc.getBlockX() + ", " + heartLoc.getBlockY() + ", " + heartLoc.getBlockZ() + ")!"));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCreakingHeartBreak(BlockBreakEvent event) {
+        if (event.getBlock().getType() != Material.CREAKING_HEART) return;
+        if (!plugin.isEnabledWorld(event.getBlock().getWorld())) return;
+        shatterLinkedCreakings(event.getBlock(), event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCreakingHeartExplode(EntityExplodeEvent event) {
+        if (!plugin.isEnabledWorld(event.getEntity().getWorld())) return;
+        for (Block b : event.blockList()) {
+            if (b.getType() == Material.CREAKING_HEART) shatterLinkedCreakings(b, null);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCreakingHeartBlockExplode(BlockExplodeEvent event) {
+        if (!plugin.isEnabledWorld(event.getBlock().getWorld())) return;
+        for (Block b : event.blockList()) {
+            if (b.getType() == Material.CREAKING_HEART) shatterLinkedCreakings(b, null);
+        }
+    }
+
+    private void shatterLinkedCreakings(Block heartBlock, Player breaker) {
+        World w = heartBlock.getWorld();
+        Location target = heartBlock.getLocation();
+        int killed = 0;
+        for (Creaking c : w.getEntitiesByClass(Creaking.class)) {
+            if (c.getPersistentDataContainer().has(spawnWatcherKey, PersistentDataType.BYTE)) continue;
+            Location linked = resolveCreakingHeartLocation(c);
+            if (linked != null && linked.getWorld().equals(w)
+                    && linked.getBlockX() == target.getBlockX()
+                    && linked.getBlockY() == target.getBlockY()
+                    && linked.getBlockZ() == target.getBlockZ()) {
+                c.getPersistentDataContainer().set(plugin.getHorrorEngine().getCreakingHeartBrokenKey(),
+                        PersistentDataType.BYTE, (byte) 1);
+                w.spawnParticle(Particle.SOUL_FIRE_FLAME, c.getLocation().add(0, 1.3, 0), 28, 0.4, 0.8, 0.4, 0.05);
+                w.spawnParticle(Particle.DUST, c.getLocation().add(0, 1.3, 0), 24, 0.5, 0.7, 0.5,
+                        new Particle.DustOptions(Color.fromRGB(255, 115, 25), 1.5f));
+                w.playSound(c.getLocation(), Sound.ENTITY_CREAKING_DEATH, 1.0f, 0.85f);
+                c.setHealth(0.0);
+                killed++;
+            }
+        }
+        w.playSound(target, Sound.BLOCK_CREAKING_HEART_BREAK, 1.1f, 0.8f);
+        w.dropItemNaturally(target.clone().add(0.5, 0.5, 0.5), new ItemStack(Material.RESIN_CLUMP, 2));
+        if (breaker != null && killed > 0) {
+            HorrorPlayerData data = plugin.getDataManager().getOrCreate(breaker.getUniqueId());
+            data.setStalkersSlain(data.getStalkersSlain() + killed);
+            data.addTokens(12 * killed);
+            data.addSanity(10.0);
+            plugin.sendPrefixed(breaker, "&6&lCREAKING HEART DESTROYED! &a+" + (12 * killed) + " Cursed Tokens &7& &b+10% Sanity!");
+            if (data.getQuestStage() % 3 == 1) {
+                plugin.getHorrorEngine().advanceQuest(breaker, data, killed);
+            }
+        }
+    }
+
+    private Location resolveCreakingHeartLocation(Creaking c) {
+        Location home = c.getHome();
+        if (home != null) return home;
+        String raw = c.getPersistentDataContainer().get(plugin.getHorrorEngine().getCreakingHeartLocKey(), PersistentDataType.STRING);
+        if (raw == null) return null;
+        String[] parts = raw.split(",");
+        if (parts.length != 4) return null;
+        World w = Bukkit.getWorld(parts[0]);
+        if (w == null) return null;
+        try {
+            return new Location(w, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private void drawResinTrail(Location from, Location to) {
+        World w = from.getWorld();
+        if (w == null || !w.equals(to.getWorld())) return;
+        Vector delta = to.toVector().subtract(from.toVector());
+        double len = delta.length();
+        if (len < 0.2 || len > 48.0) return;
+        Vector step = delta.normalize().multiply(0.55);
+        Location cursor = from.clone();
+        Particle.DustOptions resin = new Particle.DustOptions(Color.fromRGB(255, 115, 25), 1.3f);
+        int points = (int) Math.ceil(len / 0.55);
+        for (int i = 0; i <= points; i++) {
+            w.spawnParticle(Particle.DUST, cursor, 2, 0.08, 0.08, 0.08, resin);
+            if (i % 3 == 0) {
+                w.spawnParticle(Particle.FLAME, cursor, 1, 0.02, 0.02, 0.02, 0.005);
+            }
+            cursor.add(step);
         }
     }
 

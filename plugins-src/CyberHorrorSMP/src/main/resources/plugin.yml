@@ -14,7 +14,7 @@ softdepend:
 commands:
   horror:
     description: Open Horror SMP Cursed Menu, Shop, Quests, Rituals & Events
-    usage: /horror [shop|quest|ritual|obelisk|rtp|event|give]
+    usage: /horror [shop|quest|ritual|obelisk|rtp|event|skinwalker|shade|jumpscare|herobrine|give]
     aliases: [horrorsmp, scary]
     permission: horrorsmp.use
   sanity:

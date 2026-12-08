@@ -5,6 +5,7 @@ import gg.cybercraft.unstablesmp.gui.UnstableGui;
 import gg.cybercraft.unstablesmp.item.UnstableItemManager;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -22,6 +23,7 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -45,9 +47,9 @@ public final class UnstableListener implements Listener {
             plugin.sendPrefixed(player, "&cWorld " + worldName + " is still loading!");
             return;
         }
-        long banRem = plugin.getService().getRemainingBanSeconds(player.getUniqueId());
-        if (banRem > 0L && !player.hasPermission("unstablesmp.deathban.bypass")) {
-            plugin.sendPrefixed(player, "&cYou are temporarily eliminated from Unstable SMP (&f" + banRem + "s left&c)!");
+        if (plugin.getService().isEliminated(player.getUniqueId())) {
+            plugin.sendPrefixed(player, "&4&lHARDCORE ELIMINATED! &7You died in Unstable SMP and cannot play it anymore.");
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 0.7f);
             return;
         }
         Location target = findSafeRealmSpot(w);
@@ -91,14 +93,32 @@ public final class UnstableListener implements Listener {
         enforceBanOnEntry(event.getPlayer());
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        Location to = event.getTo();
+        if (to == null || to.getWorld() == null) return;
+        if (!plugin.isEnabledWorld(to.getWorld())) return;
+        Player p = event.getPlayer();
+        if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR) return;
+        if (plugin.getService().isEliminated(p.getUniqueId())) {
+            event.setCancelled(true);
+            p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 0.7f);
+            p.showTitle(Title.title(
+                    plugin.color("&4&l☠ ELIMINATED ☠"),
+                    plugin.color("&cYou died in Hardcore Unstable SMP and cannot re-enter!"),
+                    Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(3), Duration.ofMillis(400))));
+            plugin.sendPrefixed(p, "&4&lPERMANENT ELIMINATION &8» &cYou already died in Unstable SMP! Only an admin season reset (&f/unstable resetseason&c) or &f/unstable revive &ccan restore access.");
+        }
+    }
+
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player p = event.getPlayer();
         if (plugin.isEnabledWorld(p.getWorld())) {
             if (!enforceBanOnEntry(p)) {
                 p.showTitle(Title.title(
-                        plugin.color("&c&l⚠ UNSTABLE SMP"),
-                        plugin.color("&e/unstable &7for Custom Worlds & Orbital Strike Rods!"),
+                        plugin.color("&c&l⚠ UNSTABLE HARDCORE"),
+                        plugin.color("&41 LIFE ONLY &8• &e/unstable &7for Realms & Orbital Rods!"),
                         Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(3), Duration.ofMillis(400))));
             }
         } else {
@@ -109,13 +129,15 @@ public final class UnstableListener implements Listener {
 
     private boolean enforceBanOnEntry(Player p) {
         if (!plugin.isEnabledWorld(p.getWorld())) return false;
-        long rem = plugin.getService().getRemainingBanSeconds(p.getUniqueId());
-        if (rem > 0L && !p.hasPermission("unstablesmp.deathban.bypass")) {
+        if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR) return false;
+        if (plugin.getService().isEliminated(p.getUniqueId())) {
             World lobby = Bukkit.getWorld("world");
             if (lobby != null) {
-                Bukkit.getScheduler().runTaskLater(plugin, () -> p.teleport(new Location(lobby, 0.5, 66.0, 2.5)), 2L);
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (p.isOnline()) p.teleport(new Location(lobby, 0.5, 65.0, 2.5));
+                }, 2L);
             }
-            plugin.sendPrefixed(p, "&cYou were eliminated in Unstable SMP! Respawn timer: &f" + rem + "s &8(or /unstable revive)");
+            plugin.sendPrefixed(p, "&4&lELIMINATED! &cYou died in Hardcore Unstable SMP and cannot play it anymore.");
             return true;
         }
         return false;
@@ -275,19 +297,45 @@ public final class UnstableListener implements Listener {
                 nearby.playSound(loc, Sound.ENTITY_WITHER_SPAWN, 1.2f, 0.7f);
             }
         }
-        event.deathMessage(plugin.color("&c☠ " + victim.getName() + " has been eliminated in Unstable SMP! ☠"));
+        event.deathMessage(plugin.color("&4☠ HARDCORE ELIMINATION &8» &c" + victim.getName() + " &7has permanently fallen in Unstable SMP! ☠"));
+
+        if (victim.getGameMode() == GameMode.CREATIVE || victim.getGameMode() == GameMode.SPECTATOR) {
+            return;
+        }
+
+        if (plugin.getService().isHardcorePermanent()) {
+            String killerName = victim.getKiller() != null ? ("Slain by " + victim.getKiller().getName()) : "Died in Unstable SMP";
+            plugin.getService().eliminatePlayer(victim, killerName);
+            Bukkit.broadcast(plugin.color("&4&l☠ UNSTABLE HARDCORE &8» &c" + victim.getName()
+                    + " &7died and is &4PERMANENTLY ELIMINATED &7from Unstable SMP!"));
+            World lobby = Bukkit.getWorld("world");
+            if (lobby != null) {
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (victim.isOnline()) {
+                        victim.spigot().respawn();
+                        victim.teleport(new Location(lobby, 0.5, 65.0, 2.5));
+                        victim.showTitle(Title.title(
+                                plugin.color("&4&l☠ ELIMINATED ☠"),
+                                plugin.color("&cYour Unstable SMP hardcore life has ended forever."),
+                                Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(4), Duration.ofMillis(500))));
+                        plugin.sendPrefixed(victim, "&4&lELIMINATED! &7Unstable SMP is true hardcore — once you die, you cannot play it anymore.");
+                    }
+                }, 40L);
+            }
+            return;
+        }
 
         int mins = plugin.getService().isHardcoreDeathban()
                 ? plugin.getConfig().getInt("hardcore-deathban-minutes", 30)
                 : plugin.getConfig().getInt("casual-elim-timeout-minutes", 3);
-        if (mins > 0 && !victim.hasPermission("unstablesmp.deathban.bypass")) {
+        if (mins > 0) {
             plugin.getService().banPlayer(victim.getUniqueId(), mins);
             World lobby = Bukkit.getWorld("world");
             if (lobby != null) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (victim.isOnline()) {
                         victim.spigot().respawn();
-                        victim.teleport(new Location(lobby, 0.5, 66.0, 2.5));
+                        victim.teleport(new Location(lobby, 0.5, 65.0, 2.5));
                         plugin.sendPrefixed(victim, "&cEliminated! Cooldown to re-enter Unstable SMP: &f" + mins + "m&c.");
                     }
                 }, 40L);

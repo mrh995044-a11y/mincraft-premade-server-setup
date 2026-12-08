@@ -57,6 +57,158 @@ public final class AbilityService {
     private final Map<UUID, Boolean> damageCheckResults = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> hudBars = new ConcurrentHashMap<>();
     private final Set<UUID> tempDisplays = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Long> overchargeUntil = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> tier1BurstCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> aegisCooldowns = new ConcurrentHashMap<>();
+
+    public boolean hasOvercharge(UUID id) {
+        Long until = overchargeUntil.get(id);
+        return until != null && System.currentTimeMillis() < until;
+    }
+
+    public void armOvercharge(Player player) {
+        overchargeUntil.put(player.getUniqueId(), System.currentTimeMillis() + 5000L);
+    }
+
+    public boolean consumeOverchargeStrike(Player caster, LivingEntity victim, Element el) {
+        Long until = overchargeUntil.remove(caster.getUniqueId());
+        if (until == null || System.currentTimeMillis() >= until || el == null) {
+            return false;
+        }
+        Location vLoc = victim.getLocation().add(0, 1.0, 0);
+        Material burstMat = switch (el) {
+            case FIRE -> Material.MAGMA_BLOCK;
+            case WATER -> Material.PRISMARINE_BRICKS;
+            case EARTH -> Material.EMERALD_BLOCK;
+            case AIR -> Material.QUARTZ_BLOCK;
+            case LIGHTNING -> Material.GOLD_BLOCK;
+            case ICE -> Material.BLUE_ICE;
+            case NATURE -> Material.FLOWERING_AZALEA_LEAVES;
+            case SHADOW -> Material.CRYING_OBSIDIAN;
+        };
+        spawnExpandingRing3D(vLoc, burstMat, 0.7, 3.0, 6, 14L);
+        vLoc.getWorld().spawnParticle(Particle.END_ROD, vLoc, 18, 0.45, 0.45, 0.45, 0.08);
+        vLoc.getWorld().playSound(vLoc, Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.1f, 1.3f);
+        switch (el) {
+            case FIRE -> victim.setFireTicks(Math.max(victim.getFireTicks(), 100));
+            case WATER, ICE -> {
+                victim.setFreezeTicks(Math.max(victim.getFreezeTicks(), 120));
+                victim.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
+            }
+            case LIGHTNING -> vLoc.getWorld().strikeLightningEffect(victim.getLocation());
+            case NATURE -> victim.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 80, 1));
+            case SHADOW -> {
+                victim.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 60, 1));
+                heal(caster, 2.5);
+            }
+            case EARTH, AIR -> {
+                Vector push = victim.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
+                if (push.lengthSquared() < 0.01) push = caster.getLocation().getDirection();
+                victim.setVelocity(push.normalize().multiply(0.9).setY(0.45));
+            }
+        }
+        plugin.sendPrefixed(caster, el.getColoredName() + " &e&l⚡ RESONANCE OVERCHARGE STRIKE! &7(+3.5 Elemental Burst)");
+        return true;
+    }
+
+    public boolean activateTier1QuickBurst(Player player, PlayerData data) {
+        if (!plugin.isEnabledWorld(player.getWorld())) return false;
+        Element el = data.getElement();
+        if (el == null) return false;
+        if (el == Element.WATER) {
+            activateRiptideDash(player, data);
+            return true;
+        }
+        if (el == Element.SHADOW) {
+            activateSkill(player, data, 1);
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        Long readyAt = tier1BurstCooldowns.get(player.getUniqueId());
+        if (readyAt != null && now < readyAt) {
+            long rem = Math.max(1L, (readyAt - now) / 1000L);
+            plugin.sendPrefixed(player, el.getColoredName() + " &eTier 1 Surge recharging: &f" + rem + "s");
+            return false;
+        }
+        tier1BurstCooldowns.put(player.getUniqueId(), now + 6000L);
+        Location c = player.getLocation();
+        Vector dir = player.getEyeLocation().getDirection().normalize();
+        switch (el) {
+            case FIRE -> {
+                player.setVelocity(dir.clone().multiply(0.95).setY(0.32));
+                spawnExpandingRing3D(c.clone().add(0, 0.8, 0), Material.ORANGE_STAINED_GLASS, 0.7, 2.8, 6, 14L);
+                for (Entity near : c.getWorld().getNearbyEntities(c.clone().add(dir.clone().multiply(2.0)), 3.0, 2.5, 3.0)) {
+                    if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, 3.5)) {
+                        le.setFireTicks(80);
+                    }
+                }
+                c.getWorld().playSound(c, Sound.ITEM_FIRECHARGE_USE, 1.0f, 1.1f);
+                plugin.sendPrefixed(player, "&c&l🔥 Ember Dash!");
+            }
+            case EARTH -> {
+                spawnTempPillar(c.clone().add(dir.clone().multiply(2.4)), Material.DEEPSLATE, 0.9f, 1.9f, 16L);
+                for (Entity near : c.getWorld().getNearbyEntities(c.clone().add(dir.clone().multiply(2.2)), 3.2, 2.5, 3.2)) {
+                    if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, 3.5)) {
+                        le.setVelocity(new Vector(0, 0.55, 0));
+                    }
+                }
+                c.getWorld().playSound(c, Sound.BLOCK_STONE_BREAK, 1.2f, 0.7f);
+                plugin.sendPrefixed(player, "&a&l🪨 Tectonic Spike!");
+            }
+            case AIR -> {
+                Vector leap = dir.clone().multiply(1.1);
+                leap.setY(0.75);
+                player.setVelocity(leap);
+                spawnExpandingRing3D(c.clone().add(0, 0.3, 0), Material.WHITE_STAINED_GLASS, 0.8, 2.6, 6, 14L);
+                c.getWorld().playSound(c, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.0f, 1.3f);
+                plugin.sendPrefixed(player, "&f&l☁ Gale Vault!");
+            }
+            case LIGHTNING -> {
+                Location hit = c.clone().add(dir.clone().multiply(10.0));
+                spawnBeamDisplay(player.getEyeLocation(), hit, Material.YELLOW_STAINED_GLASS, 0.16f, 12L);
+                for (double d = 1.5; d <= 11.0; d += 1.0) {
+                    Location pt = player.getEyeLocation().add(dir.clone().multiply(d));
+                    for (Entity near : pt.getWorld().getNearbyEntities(pt, 1.4, 1.4, 1.4)) {
+                        if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, 4.0)) {
+                            le.getWorld().strikeLightningEffect(le.getLocation());
+                        }
+                    }
+                }
+                c.getWorld().playSound(c, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.9f, 1.6f);
+                plugin.sendPrefixed(player, "&e&l⚡ Static Snap!");
+            }
+            case ICE -> {
+                spawnBeamDisplay(player.getEyeLocation(), player.getEyeLocation().add(dir.clone().multiply(10.0)),
+                        Material.BLUE_ICE, 0.18f, 12L);
+                for (double d = 1.5; d <= 10.5; d += 1.0) {
+                    Location pt = player.getEyeLocation().add(dir.clone().multiply(d));
+                    for (Entity near : pt.getWorld().getNearbyEntities(pt, 1.4, 1.4, 1.4)) {
+                        if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, 3.5)) {
+                            le.setFreezeTicks(100);
+                            le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 50, 1));
+                        }
+                    }
+                }
+                c.getWorld().playSound(c, Sound.BLOCK_GLASS_BREAK, 1.0f, 1.5f);
+                plugin.sendPrefixed(player, "&3&l❄ Frost Lance!");
+            }
+            case NATURE -> {
+                spawnExpandingRing3D(c.clone().add(0, 0.9, 0), Material.FLOWERING_AZALEA_LEAVES, 0.8, 3.2, 6, 16L);
+                heal(player, 3.0);
+                for (Entity near : c.getWorld().getNearbyEntities(c, 3.8, 2.5, 3.8)) {
+                    if (near instanceof LivingEntity le && damageWithProtectionCheck(le, player, 3.0)) {
+                        le.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 60, 0));
+                    }
+                }
+                c.getWorld().playSound(c, Sound.BLOCK_AZALEA_LEAVES_BREAK, 1.1f, 1.2f);
+                plugin.sendPrefixed(player, "&2&l🌿 Thorn Lash!");
+            }
+            default -> {}
+        }
+        armOvercharge(player);
+        data.incrementQuestSkillCasts();
+        return true;
+    }
 
     public void cleanupAllTempDisplays() {
         for (UUID id : tempDisplays) {
@@ -247,6 +399,24 @@ public final class AbilityService {
         if (data.isPhaseTwoAwakened()) {
             long fusMs = cooldowns.getRemainingMillis(player.getUniqueId(), 4);
             sb.append(" &8| ").append(fusMs <= 0L ? "&d[Fusion:Ready]" : "&e[Fus:" + String.format("%.0fs", fusMs / 1000.0) + "]");
+        }
+        if (hasOvercharge(player.getUniqueId())) {
+            sb.append(" &e&l⚡OVERCHARGE!");
+        }
+
+        // Ascension P2+ Emergency Elemental Aegis below 4 hearts (45s internal CD)
+        if (data.getAscensionPower() >= 2
+                && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE)
+                && player.getHealth() > 0.0 && player.getHealth() <= 8.0) {
+            long now = System.currentTimeMillis();
+            Long ready = aegisCooldowns.get(player.getUniqueId());
+            if (ready == null || now >= ready) {
+                aegisCooldowns.put(player.getUniqueId(), now + 45_000L);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 160, 1));
+                spawnRotatingHalo3D(player, Material.AMETHYST_BLOCK, Material.SEA_LANTERN, 1.7, 1.1, 6, 36L);
+                player.getWorld().playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 0.7f, 1.5f);
+                plugin.sendPrefixed(player, "&d&l🛡 ASCENSION AEGIS! &fLow-HP barrier activated (+4 Absorption Hearts)!");
+            }
         }
 
         long silenceMs = cooldowns.getSilenceRemainingMillis(player.getUniqueId());
@@ -499,6 +669,7 @@ public final class AbilityService {
         if (triggered) {
             data.setMana(data.getMana() - manaCost);
             data.incrementQuestSkillCasts();
+            armOvercharge(player);
             double cd = getSkillCooldown(element, slot);
             if (hasTalisman(player)) {
                 cd *= 0.85;

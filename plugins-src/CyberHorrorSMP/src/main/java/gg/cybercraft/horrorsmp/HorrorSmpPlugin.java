@@ -85,9 +85,9 @@ public final class HorrorSmpPlugin extends JavaPlugin {
     public boolean isProtectedSpawn(Location loc) {
         if (loc == null || loc.getWorld() == null) return true;
         return loc.getWorld().getName().equals("horror_smp")
-                && Math.abs(loc.getX()) <= 26.0
-                && Math.abs(loc.getZ()) <= 26.0
-                && loc.getY() >= 180.0;
+                && Math.abs(loc.getX()) <= 42.0
+                && Math.abs(loc.getZ()) <= 42.0
+                && loc.getY() >= 175.0;
     }
 
     public Component color(String raw) {

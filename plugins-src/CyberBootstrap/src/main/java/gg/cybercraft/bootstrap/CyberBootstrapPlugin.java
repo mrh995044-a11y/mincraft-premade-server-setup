@@ -56,6 +56,7 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         }
 
         this.modeMenuManager = new ModeMenuManager(this, lobbyFeatureManager);
+        this.lobbyFeatureManager.setModeMenuManager(this.modeMenuManager);
         Bukkit.getPluginManager().registerEvents(modeMenuManager, this);
         if (getCommand("cybermenu") != null) {
             Objects.requireNonNull(getCommand("cybermenu")).setExecutor(modeMenuManager);
@@ -63,7 +64,8 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         if (getCommand("cyberwarp") != null) {
             Objects.requireNonNull(getCommand("cyberwarp")).setExecutor(modeMenuManager);
         }
-        Bukkit.getScheduler().runTaskTimer(this, modeMenuManager::tickModeSkyLobbies, 40L, 6L);
+        Bukkit.getScheduler().runTaskTimer(this, modeMenuManager::tickModeSkyLobbies, 40L, 4L);
+        Bukkit.getScheduler().runTaskTimer(this, lobbyFeatureManager::tickParkourAndActionBars, 40L, 5L);
 
         if (getCommand("cyberbootstrap") != null) {
             Objects.requireNonNull(getCommand("cyberbootstrap")).setExecutor(this);
@@ -125,11 +127,12 @@ public final class CyberBootstrapPlugin extends JavaPlugin implements Listener, 
         stateConfig.set("completed", true);
         stateConfig.set("completedAt", Instant.now().toString());
         stateConfig.set("version", getPluginMeta().getVersion());
-        stateConfig.set("lobbyVersion", 4);
-        stateConfig.set("shrineVersion", 3);
-        stateConfig.set("godSmpVersion", 2);
-        stateConfig.set("unstableSmpVersion", 2);
-        stateConfig.set("horrorSmpVersion", 2);
+        stateConfig.set("lobbyVersion", 5);
+        stateConfig.set("shrineVersion", 4);
+        stateConfig.set("godSmpVersion", 3);
+        stateConfig.set("unstableSmpVersion", 3);
+        stateConfig.set("horrorSmpVersion", 3);
+        stateConfig.set("modeLobbyVersion", 2);
         stateConfig.set("permissionsVersion", 2);
         saveState();
         bootstrapRunning = false;

@@ -54,10 +54,10 @@ public final class MinigameSeeder {
             cfg.set("world", "bedwars_arena1");
             cfg.set("pos1", "-72;40;-72;0;0");
             cfg.set("pos2", "72;138;72;0;0");
-            cfg.set("lobbyPos1", "-10;119;-10;0;0");
-            cfg.set("lobbyPos2", "10;126;10;0;0");
+            cfg.set("lobbyPos1", "-26;118;-26;0;0");
+            cfg.set("lobbyPos2", "26;136;26;0;0");
             cfg.set("lobbySpawnWorld", "bedwars_arena1");
-            cfg.set("lobbySpawn", "0.5;121.0;-5.5;0.0;0.0");
+            cfg.set("lobbySpawn", "0.5;121.0;-18.5;0.0;0.0");
             cfg.set("specSpawn", "0.5;94.0;0.5;0.0;40.0");
             cfg.set("minPlayers", 2);
             cfg.set("arenaTime", "DAY");
@@ -109,11 +109,24 @@ public final class MinigameSeeder {
             } catch (IOException ex) {
                 plugin.getLogger().warning("Failed saving CyberBedWars.yml: " + ex.getMessage());
             }
+        } else {
+            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(arenaFile);
+            if (!"-26;118;-26;0;0".equals(cfg.getString("lobbyPos1", ""))) {
+                cfg.set("lobbyPos1", "-26;118;-26;0;0");
+                cfg.set("lobbyPos2", "26;136;26;0;0");
+                cfg.set("lobbySpawn", "0.5;121.0;-18.5;0.0;0.0");
+                try {
+                    cfg.save(arenaFile);
+                    changed = true;
+                } catch (IOException ex) {
+                    plugin.getLogger().warning("Failed upgrading CyberBedWars.yml lobby bounds: " + ex.getMessage());
+                }
+            }
         }
 
         if (changed && Bukkit.getPluginManager().isPluginEnabled("BedWars")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "bw reload");
-            plugin.getLogger().info("Seeded CyberBedWars (4-team BedWars arena) and reloaded BedWars.");
+            plugin.getLogger().info("Seeded CyberBedWars (4-team BedWars arena, huge 49x49 Sky Citadel) and reloaded BedWars.");
         }
     }
 
@@ -126,8 +139,12 @@ public final class MinigameSeeder {
         swWorld.save();
 
         File rswDir = new File(plugin.getDataFolder().getParentFile(), "RealSkywars");
+        File mapsFile = new File(rswDir, "maps.yml");
+        boolean needsHugeSpecUpgrade = mapsFile.exists()
+                && YamlConfiguration.loadConfiguration(mapsFile).getDouble("skywars_arena1.Locations.Spectator.Y", 0.0) < 100.0;
+
         File mapsTemplateDir = new File(rswDir, "maps/skywars_arena1");
-        if (!mapsTemplateDir.exists()) {
+        if (!mapsTemplateDir.exists() || needsHugeSpecUpgrade) {
             File worldFolder = swWorld.getWorldFolder();
             try {
                 copyWorldFolder(worldFolder, mapsTemplateDir);
@@ -137,9 +154,8 @@ public final class MinigameSeeder {
             }
         }
 
-        File mapsFile = new File(rswDir, "maps.yml");
         boolean changed = false;
-        if (!mapsFile.exists() || !containsKey(mapsFile, "skywars_arena1")) {
+        if (!mapsFile.exists() || !containsKey(mapsFile, "skywars_arena1") || needsHugeSpecUpgrade) {
             YamlConfiguration cfg = mapsFile.exists()
                     ? YamlConfiguration.loadConfiguration(mapsFile)
                     : new YamlConfiguration();
@@ -157,8 +173,8 @@ public final class MinigameSeeder {
             cfg.set(key + ".Settings.Unregistered", false);
 
             cfg.set(key + ".Locations.Spectator.X", 0.5);
-            cfg.set(key + ".Locations.Spectator.Y", 95.0);
-            cfg.set(key + ".Locations.Spectator.Z", -4.5);
+            cfg.set(key + ".Locations.Spectator.Y", 102.0);
+            cfg.set(key + ".Locations.Spectator.Z", -18.5);
             cfg.set(key + ".Locations.Spectator.Yaw", 0.0);
             cfg.set(key + ".Locations.Spectator.Pitch", 0.0);
 

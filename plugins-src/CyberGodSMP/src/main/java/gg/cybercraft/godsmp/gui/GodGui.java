@@ -113,6 +113,16 @@ public final class GodGui {
                 "&aClick to Launch"
         )));
 
+        int unlockedCount = freeUnlock ? 9 : data.getUnlockedPowers().size();
+        inv.setItem(32, icon(Material.BEACON, "&6&l⚡ DIVINE AWAKENING", List.of(
+                "&7Requires &e3+ Powers &8(&f" + unlockedCount + "/3&8)",
+                "&7Unleashes 12s &6Golden Pantheon Crown&7,",
+                "&a-40% Cooldowns &7+ Strength II + Resistance II!",
+                "&7Hotkey: &eShift + Left-Click &7Hand of God",
+                "",
+                unlockedCount >= 3 ? "&a&lCLICK TO AWAKEN!" : "&cUnlock 3 powers first!"
+        )));
+
         inv.setItem(34, icon(Material.BOOK, "&6&lDIVINE GUIDE", List.of(
                 "&7Left-Click Hand of God / &e/god &7» Open Menu",
                 "&7Sneak + [F] &7» Cycle Powers & Swap Texture Live",

@@ -81,9 +81,14 @@ public final class UnstableSmpPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (service != null) {
+            service.saveEliminated();
             for (Player p : Bukkit.getOnlinePlayers()) service.clearHud(p);
             service.cleanupAllTempDisplays();
         }
+    }
+
+    public boolean isPlayerEliminated(java.util.UUID uuid) {
+        return service != null && service.isEliminated(uuid);
     }
 
     @Override

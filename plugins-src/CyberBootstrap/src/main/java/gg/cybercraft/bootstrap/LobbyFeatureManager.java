@@ -86,16 +86,31 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
 
     private final CyberBootstrapPlugin plugin;
     private final NamespacedKey actionKey;
+    private final NamespacedKey modeLobbyItemKey;
     private final File ratingsFile;
+    private final File parkourFile;
     private final Map<UUID, Integer> ratings = new ConcurrentHashMap<>();
     private final Map<UUID, Long> boostCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> portalCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, ParkourRun> activeParkour = new ConcurrentHashMap<>();
+    private final Map<String, Long> parkourBestMs = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> parkourRewardCooldowns = new ConcurrentHashMap<>();
+    private ModeMenuManager modeMenuManager;
+
+    private record ParkourRun(String course, long startedMs) {}
 
     public LobbyFeatureManager(CyberBootstrapPlugin plugin) {
         this.plugin = plugin;
         this.actionKey = new NamespacedKey(plugin, "lobby_action");
+        this.modeLobbyItemKey = new NamespacedKey(plugin, "mode_lobby_item");
         this.ratingsFile = new File(plugin.getDataFolder(), "ratings.yml");
+        this.parkourFile = new File(plugin.getDataFolder(), "parkour.yml");
         loadRatings();
+        loadParkourBests();
+    }
+
+    public void setModeMenuManager(ModeMenuManager modeMenuManager) {
+        this.modeMenuManager = modeMenuManager;
     }
 
     public Location getLobbySpawn() {
@@ -179,35 +194,194 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             ));
         } else {
             stripLobbyItemsIfOutsideLobby(player);
+            if (isInsideModeSkyLobby(player.getLocation())) {
+                equipModeLobbyHotbar(player);
+            }
         }
         sendQuickActionChatBar(player);
     }
 
     public void stripLobbyItemsIfOutsideLobby(Player player) {
-        if (!player.isOnline() || isLobbyWorld(player.getWorld()) || player.getGameMode() == GameMode.CREATIVE) {
+        if (!player.isOnline() || player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        boolean inHome = isLobbyWorld(player.getWorld());
+        boolean inModeSky = !inHome && isInsideModeSkyLobby(player.getLocation());
+        if (inHome) {
             return;
         }
         var inv = player.getInventory();
         for (int i = 0; i < inv.getSize(); i++) {
             ItemStack item = inv.getItem(i);
-            if (getLobbyAction(item) != null) {
+            if (item == null) continue;
+            boolean isModeTemp = isModeLobbyItem(item);
+            if (getLobbyAction(item) != null && (!inModeSky || !isModeTemp)) {
                 inv.setItem(i, null);
             }
         }
         ItemStack offhand = inv.getItemInOffHand();
-        if (getLobbyAction(offhand) != null) {
+        if (offhand != null && getLobbyAction(offhand) != null && (!inModeSky || !isModeLobbyItem(offhand))) {
             inv.setItemInOffHand(null);
+        }
+    }
+
+    public void stripModeLobbyItems(Player player) {
+        if (!player.isOnline() || player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            if (isModeLobbyItem(inv.getItem(i))) {
+                inv.setItem(i, null);
+            }
+        }
+        if (isModeLobbyItem(inv.getItemInOffHand())) {
+            inv.setItemInOffHand(null);
+        }
+    }
+
+    public boolean hasModeLobbyItem(Player player) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            if (isModeLobbyItem(inv.getItem(i))) {
+                return true;
+            }
+        }
+        return isModeLobbyItem(inv.getItemInOffHand());
+    }
+
+    public boolean isModeLobbyItem(ItemStack stack) {
+        return stack != null && !stack.getType().isAir() && stack.hasItemMeta()
+                && stack.getItemMeta().getPersistentDataContainer().has(modeLobbyItemKey, PersistentDataType.BYTE);
+    }
+
+    public boolean isInsideModeSkyLobby(Location loc) {
+        if (loc == null || loc.getWorld() == null) {
+            return false;
+        }
+        String w = loc.getWorld().getName();
+        double x = Math.abs(loc.getX());
+        double z = Math.abs(loc.getZ());
+        double y = loc.getY();
+        return switch (w) {
+            case "bedwars_arena1" -> y >= 117.0 && x <= 28.0 && z <= 28.0;
+            case "skywars_arena1" -> y >= 98.0 && x <= 28.0 && z <= 28.0;
+            case "duels_arena1" -> y >= 81.0 && x <= 28.0 && z <= 28.0;
+            case "pvp_mace" -> y >= 92.0 && x <= 26.0 && z <= 26.0;
+            case "pvp_spear" -> y >= 94.0 && x <= 26.0 && z <= 26.0;
+            case "pvp_elytra" -> y >= 102.0 && x <= 26.0 && z <= 26.0;
+            case "cyber_survival" -> y >= 145.0 && x <= 28.0 && z <= 28.0;
+            case "elemental_smp", "god_smp", "horror_smp", "unstable_smp" -> y >= 188.0 && x <= 40.0 && z <= 40.0;
+            default -> false;
+        };
+    }
+
+    public void equipModeLobbyHotbar(Player player) {
+        if (!player.isOnline() || isLobbyWorld(player.getWorld())
+                || player.getGameMode() == GameMode.CREATIVE
+                || !isInsideModeSkyLobby(player.getLocation())) {
+            return;
+        }
+        String w = player.getWorld().getName();
+        var inv = player.getInventory();
+        boolean ffaSkyDeck = "pvp_mace".equals(w) || "pvp_spear".equals(w) || "pvp_elytra".equals(w);
+
+        if (ffaSkyDeck) {
+            if (isModeLobbyItem(inv.getItem(0)) && isModeLobbyItem(inv.getItem(4)) && isModeLobbyItem(inv.getItem(8))) {
+                return;
+            }
+            inv.clear();
+            inv.setArmorContents(new ItemStack[4]);
+            inv.setItemInOffHand(null);
+            inv.setItem(0, makeModeLobbyItem(Material.COMPASS, "mode_selector",
+                    "&b&lGAME SELECTOR &8(&7Switch Mode&8)",
+                    List.of("&7Browse all 11 CyberCraft gamemodes", "&a&lRIGHT-CLICK TO OPEN"), true));
+            inv.setItem(2, makeModeLobbyItem(Material.ENDER_EYE, "mode_quick_menu",
+                    "&a&lPLAY / 1v1 QUEUE &8(&7Mode Menu&8)",
+                    List.of("&7Open instant 1v1 duel queue & kit info for &f" + w, "&e&lRIGHT-CLICK TO OPEN"), true));
+            inv.setItem(4, makeModeLobbyItem(Material.AMETHYST_SHARD, "mode_crate",
+                    "&6&lMODE CRATE ★ &8(&7Roulette&8)",
+                    List.of("&7Spin the Mode Crate Roulette", "&7for bonus Coins & XP!"), true));
+            inv.setItem(6, makeModeLobbyItem(Material.FEATHER, "cyber_wings",
+                    "&d&lCYBER WINGS &8(&7Sky Deck Boost&8)",
+                    List.of("&7Right-click to soar across this Sky Citadel!"), false));
+            inv.setItem(8, makeModeLobbyItem(Material.RED_BED, "goto_lobby",
+                    "&c&l◀ HOME LOBBY &8(&7Right-Click&8)",
+                    List.of("&7Teleport safely back to Main Cyber-Lobby (/lobby)"), false));
+            return;
+        }
+
+        boolean minigameDeck = "bedwars_arena1".equals(w) || "skywars_arena1".equals(w) || "duels_arena1".equals(w);
+        // Minigames, Survival & SMP Sky Citadels: ONLY fill empty slots so plugin Team/Kit Selectors & Player Gear/Relics are NEVER wiped!
+        if (!hasModeAction(player, "mode_selector")) {
+            placeInFirstEmpty(inv, makeModeLobbyItem(Material.COMPASS, "mode_selector",
+                    "&b&lGAME SELECTOR &8(&7Temporary Lobby Item&8)",
+                    List.of("&7Switch gamemode (/menu)", "&8Auto-removes when match/wilderness starts!"), true),
+                    minigameDeck ? new int[]{0, 4, 6, 7, 5, 3, 2, 1} : new int[]{4, 6, 7, 5, 3, 2, 1, 0});
+        }
+        if (minigameDeck && !hasModeAction(player, "mode_quick_menu")) {
+            placeInFirstEmpty(inv, makeModeLobbyItem(Material.ENDER_EYE, "mode_quick_menu",
+                    "&a&lPLAY / QUEUE &8(&7Mode Menu&8)",
+                    List.of("&7Open instant queue, stats & kits for &f" + w), true),
+                    new int[]{2, 1, 3, 5, 4, 6, 7, 0});
+        }
+        if (minigameDeck && !hasModeAction(player, "mode_crate")) {
+            placeInFirstEmpty(inv, makeModeLobbyItem(Material.AMETHYST_SHARD, "mode_crate",
+                    "&6&lMODE CRATE ★ &8(&7Roulette&8)",
+                    List.of("&7Spin the Mode Crate Roulette for Coins & XP!"), true),
+                    new int[]{4, 5, 3, 6, 2, 7, 1, 0});
+        }
+        if (!hasModeAction(player, "cyber_wings")) {
+            placeInFirstEmpty(inv, makeModeLobbyItem(Material.FEATHER, "cyber_wings",
+                    "&d&lCYBER WINGS &8(&7Sky Citadel Boost&8)",
+                    List.of("&7Fly around this spawn sanctuary!", "&8Auto-removes on exit!"), false),
+                    new int[]{6, 5, 7, 3, 4, 2, 1, 0});
+        }
+        if (!hasModeAction(player, "goto_lobby")) {
+            placeInFirstEmpty(inv, makeModeLobbyItem(Material.RED_BED, "goto_lobby",
+                    "&c&l◀ HOME LOBBY &8(&7Right-Click&8)",
+                    List.of("&7Return safely to Main Cyber-Lobby (/lobby)", "&8Auto-removes on exit!"), false),
+                    minigameDeck ? new int[]{8, 7, 6, 5, 4, 3, 2, 1} : new int[]{7, 6, 5, 4, 3, 2, 1, 0});
+        }
+    }
+
+    private boolean hasModeAction(Player player, String action) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack item = inv.getItem(i);
+            if (isModeLobbyItem(item) && action.equals(getLobbyAction(item))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void placeInFirstEmpty(org.bukkit.inventory.PlayerInventory inv, ItemStack item, int[] preferredSlots) {
+        for (int s : preferredSlots) {
+            ItemStack cur = inv.getItem(s);
+            if (cur == null || cur.getType().isAir()) {
+                inv.setItem(s, item);
+                return;
+            }
         }
     }
 
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
+        activeParkour.remove(player.getUniqueId());
         if (isLobbyWorld(player.getWorld())) {
+            stripModeLobbyItems(player);
             Bukkit.getScheduler().runTaskLater(plugin, () -> equipLobbyHotbar(player), 4L);
         } else {
+            stripModeLobbyItems(player);
             stripLobbyItemsIfOutsideLobby(player);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> stripLobbyItemsIfOutsideLobby(player), 2L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                stripLobbyItemsIfOutsideLobby(player);
+                if (isInsideModeSkyLobby(player.getLocation())) {
+                    equipModeLobbyHotbar(player);
+                }
+            }, 4L);
         }
     }
 
@@ -218,8 +392,19 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         }
         Player player = event.getPlayer();
         if (!isLobbyWorld(event.getTo().getWorld())) {
+            activeParkour.remove(player.getUniqueId());
+            if (!isInsideModeSkyLobby(event.getTo())) {
+                stripModeLobbyItems(player);
+            }
             stripLobbyItemsIfOutsideLobby(player);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> stripLobbyItemsIfOutsideLobby(player), 2L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!isInsideModeSkyLobby(player.getLocation())) {
+                    stripModeLobbyItems(player);
+                } else {
+                    equipModeLobbyHotbar(player);
+                }
+                stripLobbyItemsIfOutsideLobby(player);
+            }, 3L);
         }
     }
 
@@ -229,8 +414,22 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         if (isLobbyWorld(player.getWorld())) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> equipLobbyHotbar(player), 4L);
         } else {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> stripLobbyItemsIfOutsideLobby(player), 2L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                stripLobbyItemsIfOutsideLobby(player);
+                if (isInsideModeSkyLobby(player.getLocation())) {
+                    equipModeLobbyHotbar(player);
+                } else {
+                    stripModeLobbyItems(player);
+                }
+            }, 4L);
         }
+    }
+
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        Player p = event.getPlayer();
+        activeParkour.remove(p.getUniqueId());
+        stripModeLobbyItems(p);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -253,6 +452,7 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             return;
         }
         if (to.getY() < 42.0) {
+            activeParkour.remove(player.getUniqueId());
             Location spawn = getLobbySpawn();
             if (spawn != null) {
                 player.teleport(spawn);
@@ -262,12 +462,31 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             return;
         }
         Location from = event.getFrom();
-        if (from.getBlockX() == to.getBlockX() && from.getBlockZ() == to.getBlockZ()) {
+        if (from.getBlockX() == to.getBlockX() && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ()) {
             return;
         }
         int bx = to.getBlockX();
         int by = to.getBlockY();
         int bz = to.getBlockZ();
+
+        // Parkour Starts & Finishes (Plaza & East Coliseum)
+        if (bx == 11 && bz == 8 && (by == 66 || by == 65)) {
+            startParkour(player, "Plaza");
+            return;
+        }
+        if (bx == 55 && bz == 8 && (by == 67 || by == 66)) {
+            startParkour(player, "Coliseum");
+            return;
+        }
+        if (bx == 19 && bz == 16 && (by == 70 || by == 69)) {
+            finishParkour(player, "Plaza");
+            return;
+        }
+        if (bx == 66 && bz == 7 && (by == 73 || by == 72)) {
+            finishParkour(player, "Coliseum");
+            return;
+        }
+
         if (by < 65 || by > 71) {
             return;
         }
@@ -352,15 +571,18 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             if (getLobbyAction(event.getCurrentItem()) != null || getLobbyAction(event.getCursor()) != null) {
                 event.setCancelled(true);
             }
+        } else if (player.getGameMode() != GameMode.CREATIVE
+                && (isModeLobbyItem(event.getCurrentItem()) || isModeLobbyItem(event.getCursor()))) {
+            event.setCancelled(true);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (isLobbyWorld(player.getWorld())
-                && player.getGameMode() != GameMode.CREATIVE
-                && getLobbyAction(event.getItemDrop().getItemStack()) != null) {
+        ItemStack dropped = event.getItemDrop().getItemStack();
+        if (player.getGameMode() != GameMode.CREATIVE
+                && (isModeLobbyItem(dropped) || (isLobbyWorld(player.getWorld()) && getLobbyAction(dropped) != null))) {
             event.setCancelled(true);
         }
     }
@@ -368,10 +590,11 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
     @EventHandler(ignoreCancelled = true)
     public void onSwapHand(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
-        if (isLobbyWorld(player.getWorld()) && player.getGameMode() != GameMode.CREATIVE) {
-            if (getLobbyAction(event.getMainHandItem()) != null || getLobbyAction(event.getOffHandItem()) != null) {
-                event.setCancelled(true);
-            }
+        if (player.getGameMode() != GameMode.CREATIVE
+                && (isModeLobbyItem(event.getMainHandItem()) || isModeLobbyItem(event.getOffHandItem())
+                || (isLobbyWorld(player.getWorld()) && (getLobbyAction(event.getMainHandItem()) != null
+                || getLobbyAction(event.getOffHandItem()) != null)))) {
+            event.setCancelled(true);
         }
     }
 
@@ -391,12 +614,37 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
 
     private void handleItemAction(Player player, String action, boolean sneaking) {
         switch (action) {
-            case "game_selector" -> openDeluxeMenu(player, "gameselector", "cybermenu selector");
+            case "game_selector", "mode_selector" -> openDeluxeMenu(player, "gameselector", "cybermenu selector");
+            case "mode_quick_menu" -> {
+                String w = player.getWorld().getName();
+                String sub = switch (w) {
+                    case "bedwars_arena1" -> "bedwars";
+                    case "skywars_arena1" -> "skywars";
+                    case "duels_arena1" -> "duels";
+                    case "pvp_mace" -> "mace";
+                    case "pvp_spear" -> "spear";
+                    case "pvp_elytra" -> "elytra";
+                    default -> "selector";
+                };
+                player.performCommand("cybermenu " + sub);
+            }
+            case "mode_crate" -> {
+                if (modeMenuManager != null) {
+                    modeMenuManager.openCrateMenu(player, player.getWorld().getName());
+                } else {
+                    player.performCommand("cybermenu crate");
+                }
+            }
             case "elemental_warp" ->
                     player.performCommand("cyberwarp elemental_smp");
             case "horror_warp" ->
                     player.performCommand("cyberwarp horror_smp");
-            case "cyber_wings" -> activateCyberWings(player);
+            case "cyber_wings" -> {
+                if (activeParkour.remove(player.getUniqueId()) != null) {
+                    player.sendMessage(AMPERSAND.deserialize("&c&lPARKOUR &8» &7Cyber Wings cancelled your timed parkour run!"));
+                }
+                activateCyberWings(player);
+            }
             case "goto_lobby" -> teleportToLobby(player);
             case "rate_server" -> openRateGui(player);
             case "staff_hub" -> openStaffGui(player);
@@ -650,6 +898,9 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
                 if (isLobbyWorld(player.getWorld())) {
                     equipLobbyHotbar(player);
                     player.sendMessage(AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT &8» &aLobby hotbar refreshed!"));
+                } else if (isInsideModeSkyLobby(player.getLocation())) {
+                    equipModeLobbyHotbar(player);
+                    player.sendMessage(AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT &8» &aMode Sky Lobby items refreshed!"));
                 } else {
                     player.sendMessage(AMPERSAND.deserialize("&b&lCYBER&d&lCRAFT &8» &7Use &b/lobby &7to return to Cyber-Lobby!"));
                 }
@@ -657,6 +908,82 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             default -> { }
         }
         return true;
+    }
+
+    private void startParkour(Player player, String course) {
+        long now = System.currentTimeMillis();
+        ParkourRun existing = activeParkour.get(player.getUniqueId());
+        if (existing != null && course.equals(existing.course()) && now - existing.startedMs() < 1500L) {
+            return;
+        }
+        activeParkour.put(player.getUniqueId(), new ParkourRun(course, now));
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.4f);
+        player.sendMessage(AMPERSAND.deserialize("&e&l🏃 PARKOUR &8» &aStarted &f" + course + " Course&a! Reach the Emerald Plate without Cyber Wings!"));
+    }
+
+    private void finishParkour(Player player, String course) {
+        ParkourRun run = activeParkour.get(player.getUniqueId());
+        if (run == null || !course.equals(run.course())) {
+            return;
+        }
+        activeParkour.remove(player.getUniqueId());
+        long now = System.currentTimeMillis();
+        long elapsedMs = Math.max(100L, now - run.startedMs());
+        String pbKey = course + ":" + player.getUniqueId();
+        Long prevBest = parkourBestMs.get(pbKey);
+        boolean isNewBest = prevBest == null || elapsedMs < prevBest;
+        if (isNewBest) {
+            parkourBestMs.put(pbKey, elapsedMs);
+            saveParkourBests();
+        }
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.35f);
+        player.getWorld().spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.2, 0), 28, 0.5, 0.5, 0.5, 0.08);
+        String formatted = formatParkourTime(elapsedMs);
+        String pbNote = isNewBest ? " &d&l(NEW PERSONAL BEST!)" : " &8(&7PB: " + formatParkourTime(prevBest) + "&8)";
+        player.sendMessage(AMPERSAND.deserialize("&a&l★ PARKOUR COMPLETE &8» &f" + course + " &7in &e" + formatted + pbNote));
+        long lastReward = parkourRewardCooldowns.getOrDefault(player.getUniqueId(), 0L);
+        if (now - lastReward >= 600_000L) {
+            parkourRewardCooldowns.put(player.getUniqueId(), now);
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "eco give " + player.getName() + " 500");
+            player.giveExp(75);
+            player.sendMessage(AMPERSAND.deserialize("&e&lREWARD &8» &a+$500 Coins &f+ &b+75 XP!"));
+        }
+    }
+
+    public void tickParkourAndActionBars() {
+        long now = System.currentTimeMillis();
+        long hintPhase = (now / 4500L) % 3;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            ParkourRun run = activeParkour.get(player.getUniqueId());
+            if (run != null) {
+                if (!isLobbyWorld(player.getWorld())) {
+                    activeParkour.remove(player.getUniqueId());
+                    continue;
+                }
+                long elapsed = now - run.startedMs();
+                Long pb = parkourBestMs.get(run.course() + ":" + player.getUniqueId());
+                String bar = "&e&l🏃 " + run.course().toUpperCase() + " PARKOUR &8» &b" + formatParkourTime(elapsed)
+                        + (pb != null ? " &8(&7PB: " + formatParkourTime(pb) + "&8)" : "");
+                player.sendActionBar(AMPERSAND.deserialize(bar));
+                continue;
+            }
+            if (isLobbyWorld(player.getWorld())) {
+                String hint = switch ((int) hintPhase) {
+                    case 0 -> "&b&lCYBER&d&lCRAFT &8• &f11 Gamemodes &8• &eClick NPCs or &b/menu &fto Play!";
+                    case 1 -> "&a&l★ NEW ★ &fTimed Parkour in &eEast Plaza & Coliseum &8• &a+$500 Coins!";
+                    default -> "&6&lDAILY MODE CRATES &8• &fHuge Sky Citadels &7in Every Game &8• &e/rate ★";
+                };
+                player.sendActionBar(AMPERSAND.deserialize(hint));
+            }
+        }
+    }
+
+    private String formatParkourTime(long ms) {
+        long tenths = (ms / 100L) % 10L;
+        long totalSec = ms / 1000L;
+        long mins = totalSec / 60L;
+        long secs = totalSec % 60L;
+        return String.format("%02d:%02d.%d", mins, secs, tenths);
     }
 
     private String formatAverageRating() {
@@ -682,6 +1009,14 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
         ItemStack stack = makeMenuItem(mat, name, loreLines, glow);
         ItemMeta meta = stack.getItemMeta();
         meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, action);
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    private ItemStack makeModeLobbyItem(Material mat, String action, String name, List<String> loreLines, boolean glow) {
+        ItemStack stack = makeLobbyItem(mat, action, name, loreLines, glow);
+        ItemMeta meta = stack.getItemMeta();
+        meta.getPersistentDataContainer().set(modeLobbyItemKey, PersistentDataType.BYTE, (byte) 1);
         stack.setItemMeta(meta);
         return stack;
     }
@@ -755,6 +1090,43 @@ public final class LobbyFeatureManager implements Listener, CommandExecutor {
             yaml.save(ratingsFile);
         } catch (IOException ex) {
             plugin.getLogger().warning("Failed to save ratings.yml: " + ex.getMessage());
+        }
+    }
+
+    private void loadParkourBests() {
+        parkourBestMs.clear();
+        if (!parkourFile.exists()) {
+            return;
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(parkourFile);
+        ConfigurationSection sec = yaml.getConfigurationSection("best");
+        if (sec == null) {
+            return;
+        }
+        for (String course : sec.getKeys(false)) {
+            ConfigurationSection cSec = sec.getConfigurationSection(course);
+            if (cSec == null) continue;
+            for (String uuid : cSec.getKeys(false)) {
+                long ms = cSec.getLong(uuid, -1L);
+                if (ms > 0) {
+                    parkourBestMs.put(course + ":" + uuid, ms);
+                }
+            }
+        }
+    }
+
+    private void saveParkourBests() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        for (Map.Entry<String, Long> entry : parkourBestMs.entrySet()) {
+            String[] parts = entry.getKey().split(":", 2);
+            if (parts.length == 2) {
+                yaml.set("best." + parts[0] + "." + parts[1], entry.getValue());
+            }
+        }
+        try {
+            yaml.save(parkourFile);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Failed to save parkour.yml: " + ex.getMessage());
         }
     }
 }

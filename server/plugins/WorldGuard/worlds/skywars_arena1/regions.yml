@@ -1,4 +1,4 @@
-# WorldGuard regions for skywars_arena1 (Sky Waiting Lobby Y=94 + Open SkyWars Arena)
+# WorldGuard regions for skywars_arena1 (Huge 49x49 Sky Waiting Citadel Y=102 + Open SkyWars Arena)
 regions:
   __global__:
     type: global
@@ -16,13 +16,13 @@ regions:
   sw_skylobby:
     type: cuboid
     min:
-      x: -12
-      y: 90
-      z: -12
+      x: -26
+      y: 98
+      z: -26
     max:
-      x: 12
-      y: 106
-      z: 12
+      x: 26
+      y: 120
+      z: 26
     priority: 10
     flags:
       passthrough: deny

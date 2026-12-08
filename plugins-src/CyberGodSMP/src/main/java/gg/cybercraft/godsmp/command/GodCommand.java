@@ -60,6 +60,23 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
                 plugin.sendPrefixed(p, "&dReality Target Biome set to " + data.getRealityBiome().getColoredLabel() + "&d!");
                 return true;
             }
+            case "awaken" -> {
+                if (sender instanceof Player p && checkWorld(p)) {
+                    plugin.getAbilityService().activateDivineAwakening(p, plugin.getDataManager().getOrCreate(p.getUniqueId()));
+                }
+                return true;
+            }
+            case "boss" -> {
+                if (!sender.hasPermission("godsmp.admin")) {
+                    plugin.sendPrefixed(sender, "&cNo permission.");
+                    return true;
+                }
+                var loc = plugin.getAbilityService().spawnOlympusTitan(true);
+                plugin.sendPrefixed(sender, loc != null
+                        ? "&6Spawned &lOLYMPUS TITAN &6at &e" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ()
+                        : "&cFailed to spawn Olympus Titan (god_smp unloaded?).");
+                return true;
+            }
             case "cast" -> {
                 if (sender instanceof Player p && checkWorld(p)) {
                     plugin.getAbilityService().activate(p, plugin.getDataManager().getOrCreate(p.getUniqueId()), p.isSneaking());
@@ -156,8 +173,8 @@ public final class GodCommand implements CommandExecutor, TabCompleter {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
-            List<String> out = new ArrayList<>(List.of("menu", "settings", "biome", "cast", "rtp", "guide"));
-            if (sender.hasPermission("godsmp.admin")) out.addAll(List.of("op", "unlock", "reload"));
+            List<String> out = new ArrayList<>(List.of("menu", "settings", "biome", "cast", "awaken", "rtp", "guide"));
+            if (sender.hasPermission("godsmp.admin")) out.addAll(List.of("op", "unlock", "boss", "reload"));
             return out;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("biome")) {

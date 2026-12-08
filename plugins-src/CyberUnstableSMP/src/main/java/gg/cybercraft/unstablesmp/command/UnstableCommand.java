@@ -85,21 +85,44 @@ public final class UnstableCommand implements CommandExecutor, TabCompleter {
             case "hardcore" -> {
                 if (!sender.hasPermission("unstablesmp.admin")) { plugin.sendPrefixed(sender, "&cNo permission."); return true; }
                 boolean on = args.length < 2 || args[1].equalsIgnoreCase("on") || Boolean.parseBoolean(args[1]);
-                plugin.getService().setHardcoreDeathban(on);
-                plugin.getService().broadcastUnstable(on ? "&c&l☠ HARDCORE MODE ENABLED (30m Deathban)!" : "&aHardcore Deathban disabled (3m elimination timer).");
+                plugin.getService().setHardcorePermanent(on);
+                plugin.getService().broadcastUnstable(on
+                        ? "&4&l☠ TRUE HARDCORE ENABLED (Death = Permanent Elimination)!"
+                        : "&aPermanent Hardcore elimination toggled off.");
+                return true;
+            }
+            case "status" -> {
+                Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player p ? p : null);
+                if (target != null) {
+                    boolean elim = plugin.getService().isEliminated(target.getUniqueId());
+                    plugin.sendPrefixed(sender, "&7Player &f" + target.getName() + " &8» "
+                            + (elim ? "&4ELIMINATED (" + plugin.getService().getEliminationDetails(target.getUniqueId()) + ")" : "&aALIVE (1 Life Remaining)")
+                            + " &8| &7Total Eliminated: &c" + plugin.getService().getEliminatedCount());
+                } else {
+                    plugin.sendPrefixed(sender, "&7Total Permanently Eliminated Players: &c" + plugin.getService().getEliminatedCount());
+                }
                 return true;
             }
             case "revive" -> {
                 if (!sender.hasPermission("unstablesmp.admin")) { plugin.sendPrefixed(sender, "&cNo permission."); return true; }
-                if (args.length < 2) return true;
+                if (args.length < 2) {
+                    plugin.sendPrefixed(sender, "&eUsage: /unstable revive <player|all>");
+                    return true;
+                }
                 if (args[1].equalsIgnoreCase("all")) {
                     plugin.getService().pardonAll();
-                    plugin.sendPrefixed(sender, "&aRevived all eliminated Unstable SMP players!");
+                    plugin.sendPrefixed(sender, "&aRevived ALL eliminated Unstable SMP players!");
                 } else {
                     var target = Bukkit.getOfflinePlayer(args[1]);
                     plugin.getService().pardon(target.getUniqueId());
-                    plugin.sendPrefixed(sender, "&aRevived &f" + args[1] + "&a!");
+                    plugin.sendPrefixed(sender, "&aRevived &f" + args[1] + " &afor Unstable SMP!");
                 }
+                return true;
+            }
+            case "resetseason" -> {
+                if (!sender.hasPermission("unstablesmp.admin")) { plugin.sendPrefixed(sender, "&cNo permission."); return true; }
+                plugin.getService().pardonAll();
+                Bukkit.broadcast(plugin.color("&c&l⚠ UNSTABLE SMP &8» &aNew Hardcore Season Started! All eliminated players have been revived!"));
                 return true;
             }
             case "nick" -> {
@@ -146,9 +169,9 @@ public final class UnstableCommand implements CommandExecutor, TabCompleter {
             return args.length == 1 ? List.of("tnt", "wolf", "wither") : List.of();
         }
         if (args.length == 1) {
-            List<String> out = new ArrayList<>(List.of("rtp", "orbital"));
+            List<String> out = new ArrayList<>(List.of("rtp", "orbital", "status"));
             if (sender.hasPermission("unstablesmp.admin")) {
-                out.addAll(List.of("anomaly", "hardcore", "revive", "give", "nick"));
+                out.addAll(List.of("anomaly", "hardcore", "revive", "resetseason", "give", "nick"));
             }
             return out;
         }

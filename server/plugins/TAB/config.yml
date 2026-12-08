@@ -81,13 +81,13 @@ header-footer:
         - "&8&m                                                "
         - ""
         - "&b&l  C Y B E R &d&l C R A F T &8— &6&lELEMENTAL SMP"
-        - "&7&l6 Starters · Awakened Nature · 1-of-1 Shadow · 3D Halos & Fusion"
+        - "&7&lOvercharge Resonance · Quick Surge · 1-of-1 Shadow · Titans"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Hub: &b/element   &8|   &7Pick: &e/element select   &8|   &7Forge: &6/element forge"
+        - "&7Hub: &b/element   &8|   &7Surge: &eShift+LMB   &8|   &7Forge: &6/element forge"
         - "&8&m                                                "
     god-smp:
       display-condition: "%world%=god_smp|%world%=god_smp_nether|%world%=god_smp_the_end"
@@ -95,27 +95,27 @@ header-footer:
         - "&8&m                                                "
         - ""
         - "&b&l  C Y B E R &d&l C R A F T &8— &6&lGOD SMP (HAND OF GOD)"
-        - "&e&l9 Divine Powers · 30 XP Levels Each · Kept on Death"
+        - "&e&l9 Divine Powers · Divine Awakening · Olympus Titan Boss"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Powers: &6/god   &8|   &7Settings: &e/hog settings   &8|   &7Wilderness: &a/god rtp"
+        - "&7Powers: &6/god   &8|   &7Awaken: &eShift+LMB   &8|   &7Titan: &c/god boss"
         - "&8&m                                                "
     unstable-smp:
       display-condition: "%world%=unstable_smp|%world%=unstable_great_sea|%world%=unstable_farlands|%world%=unstable_underworld"
       header:
         - "&8&m                                                "
         - ""
-        - "&b&l  C Y B E R &d&l C R A F T &8— &c&lUNSTABLE SMP"
-        - "&f&l4 Custom Realms · 3D Orbital Strikes · Protagonist Overdrive"
+        - "&b&l  C Y B E R &d&l C R A F T &8— &4&lUNSTABLE HARDCORE"
+        - "&c&l1-LIFE PERMANENT ELIMINATION &8· &f4 Realms &8· &c3D Orbital Rods"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Shop & Info: &c/unstable   &8|   &7Strike: &e/orbital <wolf|wither|tnt>   &8|   &7Wild: &a/unstable rtp"
+        - "&7Status: &c/unstable status   &8|   &7Strike: &e/orbital   &8|   &7Wild: &a/unstable rtp"
         - "&8&m                                                "
     horror-smp:
       display-condition: "%world%=horror_smp|%world%=horror_smp_nether|%world%=horror_smp_the_end"
@@ -123,13 +123,13 @@ header-footer:
         - "&8&m                                                "
         - ""
         - "&4&l  C Y B E R &c&l C R A F T &8— &4&lHORROR SMP"
-        - "&7&lPerpetual Midnight · Pale Creakings · Herobrine · Sanity"
+        - "&c&lHerobrine Hunts · Heart-Linked Creakings · Skinwalkers · 3D Jumpscares"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Hub: &c/horror   &8|   &7Guide: &4/horror guide   &8|   &7Wild: &a/horror rtp"
+        - "&7Hub: &c/horror   &8|   &7Sanity: &b/sanity   &8|   &7Wild: &a/horror rtp"
         - "&8&m                                                "
 
     default:
@@ -336,20 +336,22 @@ scoreboard:
         - "&8&m                         "
         - "&e&lHAND OF GOD"
         - "&7Powers &8\u00BB &6/god"
-        - "&7Settings &8\u00BB &e/hog settings"
+        - "&7Awaken &8\u00BB &eShift+LMB"
+        - "&7Titan Boss &8\u00BB &c/god boss"
         - ""
         - "&b&lRANK &8\u00BB %vault_prefix%"
         - "&7XP Level &8\u00BB &a%player_level%"
         - "&7Online &8\u00BB &f%online%"
         - "&8&m                         "
     unstable-smp:
-      title: "&c&l⚡ UNSTABLE SMP"
+      title: "&4&l☠ UNSTABLE SMP"
       display-condition: "%world%=unstable_smp|%world%=unstable_great_sea|%world%=unstable_farlands|%world%=unstable_underworld"
       lines:
         - "&8&m                         "
-        - "&c&lORBITAL & REALMS"
+        - "&c&lTRUE HARDCORE (1 LIFE)"
         - "&7Armory &8\u00BB &c/unstable"
-        - "&7Strike &8\u00BB &e/orbital"
+        - "&7Status &8\u00BB &e/unstable status"
+        - "&7Strike &8\u00BB &6/orbital"
         - ""
         - "&b&lRANK &8\u00BB %vault_prefix%"
         - "&7Balance &8\u00BB &a$%vault_eco_balance_formatted%"
@@ -362,7 +364,7 @@ scoreboard:
         - "&8&m                         "
         - "&4&lPALE NIGHTMARE"
         - "&7Hub & Shop &8\u00BB &c/horror"
-        - "&7Quests &8\u00BB &e/horror quests"
+        - "&7Sanity &8\u00BB &b/sanity"
         - "&7Altar &8\u00BB &4/horror guide"
         - ""
         - "&b&lRANK &8\u00BB %vault_prefix%"
@@ -456,6 +458,19 @@ per-world-playerlist:
       - elemental_smp
       - elemental_smp_nether
       - elemental_smp_the_end
+    god_smp:
+      - god_smp
+      - god_smp_nether
+      - god_smp_the_end
+    unstable_smp:
+      - unstable_smp
+      - unstable_great_sea
+      - unstable_farlands
+      - unstable_underworld
+    horror_smp:
+      - horror_smp
+      - horror_smp_nether
+      - horror_smp_the_end
     bedwars:
       - bedwars_arena1
     skywars:

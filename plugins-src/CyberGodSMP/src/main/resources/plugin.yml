@@ -9,12 +9,12 @@ softdepend: [Vault, LuckPerms, WorldGuard, Multiverse-Core]
 commands:
   god:
     description: Open Hand of God powers menu or cast powers in God SMP
-    usage: /god [menu|cast|rtp|guide|op|unlock|reload]
+    usage: /god [menu|cast|awaken|boss|rtp|guide|op|unlock|reload]
     aliases: [godsmp, handofgod]
     permission: godsmp.use
   hog:
     description: Hand of God admin and quick command alias
-    usage: /hog [op|unlock|menu|cast|rtp|guide|reload]
+    usage: /hog [op|unlock|menu|cast|awaken|boss|rtp|guide|reload]
     permission: godsmp.use
 
 permissions:

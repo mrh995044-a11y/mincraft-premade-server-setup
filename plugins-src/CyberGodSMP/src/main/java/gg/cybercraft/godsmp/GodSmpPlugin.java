@@ -58,7 +58,15 @@ public final class GodSmpPlugin extends JavaPlugin {
                     abilityService.tickHud(p, data);
                 }
             }
+            abilityService.tickGodBoss();
         }, 10L, 10L);
+
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            World godWorld = Bukkit.getWorld("god_smp");
+            if (godWorld != null && !godWorld.getPlayers().isEmpty()) {
+                abilityService.spawnOlympusTitan(false);
+            }
+        }, 20L * 600L, 20L * 1200L);
 
         getLogger().info("CyberGodSMP (Hand of God 9-Power 3D Display Edition) enabled for: " + enabledWorlds);
     }
