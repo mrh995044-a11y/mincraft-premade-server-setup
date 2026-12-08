@@ -84,10 +84,23 @@ public final class HorrorGui {
                 "&c&lCLICK TO SUMMON"
         ), false));
 
+        inv.setItem(18, makeItem(Material.NETHERRACK, "&4&l⚡ HEROBRINE ALTAR & GUIDE", List.of(
+                "&7Build & ignite in the wilds:",
+                " &8• &e3x3 Gold Base &7+ &cNetherrack &7center",
+                " &8• &c4 Redstone Torches &7+ &eFlint & Steel",
+                "&7Use &5Cursed&7/&fPurified Diamond &7on altar!",
+                "",
+                "&c&lCLICK TO PRINT GUIDE"
+        ), true));
+
         inv.setItem(22, makeItem(Material.ENDER_PEARL, "&a&lRANDOM TELEPORT &8(/horror rtp)", List.of(
                 "&7Drop safely into the cursed wilderness.",
                 "",
                 "&a&lCLICK TO TELEPORT"
+        ), false));
+
+        inv.setItem(26, makeItem(Material.RED_BED, "&c&l◀ RETURN TO HOME LOBBY", List.of(
+                "&7Teleport back to Main Cyber-Lobby (/lobby)"
         ), false));
 
         player.openInventory(inv);
@@ -130,9 +143,15 @@ public final class HorrorGui {
             } else if (slot == 16) {
                 player.closeInventory();
                 plugin.getHorrorEngine().buildHauntedObelisk(player);
+            } else if (slot == 18) {
+                player.closeInventory();
+                player.performCommand("horror guide");
             } else if (slot == 22) {
                 player.closeInventory();
                 player.performCommand("horror rtp");
+            } else if (slot == 26) {
+                player.closeInventory();
+                player.performCommand("lobby");
             }
             return;
         }

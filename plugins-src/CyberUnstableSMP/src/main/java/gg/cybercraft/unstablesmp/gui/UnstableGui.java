@@ -59,6 +59,10 @@ public final class UnstableGui {
                 "", "&aClick to RTP into The Underworld!"
         )));
 
+        inv.setItem(22, icon(Material.RED_BED, "&c&l◀ RETURN TO HOME LOBBY", List.of(
+                "&7Teleport back to Main Cyber-Lobby (/lobby)"
+        )));
+
         inv.setItem(28, priceIcon(UnstableItemManager.ROD_NUKE, 15000));
         inv.setItem(29, priceIcon(UnstableItemManager.ROD_STAB, 10000));
         inv.setItem(30, priceIcon(UnstableItemManager.ROD_DOGS, 12000));

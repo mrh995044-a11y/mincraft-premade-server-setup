@@ -233,6 +233,11 @@ public final class GodListener implements Listener {
                 return;
             }
 
+            if (slot == 27) {
+                player.closeInventory();
+                player.performCommand("lobby");
+                return;
+            }
             if (slot == 28) {
                 GodPlayerData.Quality[] qs = GodPlayerData.Quality.values();
                 data.setQuality(qs[(data.getQuality().ordinal() + 1) % qs.length]);

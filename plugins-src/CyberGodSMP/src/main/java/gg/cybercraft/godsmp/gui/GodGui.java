@@ -88,6 +88,10 @@ public final class GodGui {
             inv.setItem(POWER_SLOTS[i], item);
         }
 
+        inv.setItem(27, icon(Material.RED_BED, "&c&l◀ RETURN TO HOME LOBBY", List.of(
+                "&7Teleport back to Main Cyber-Lobby (/lobby)"
+        )));
+
         inv.setItem(28, icon(Material.REDSTONE_TORCH, "&b&lFX QUALITY: &f" + data.getQuality().name(), List.of(
                 "&7Adjust 3D Display & particle intensity",
                 "&7between &aLOW&7, &eMEDIUM&7, and &dHIGH&7.",

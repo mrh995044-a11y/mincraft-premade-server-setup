@@ -139,6 +139,7 @@ public final class UnstableListener implements Listener {
             case 12 -> { p.closeInventory(); rtpToRealm(p, "unstable_great_sea"); }
             case 14 -> { p.closeInventory(); rtpToRealm(p, "unstable_farlands"); }
             case 16 -> { p.closeInventory(); rtpToRealm(p, "unstable_underworld"); }
+            case 22 -> { p.closeInventory(); p.performCommand("lobby"); }
             case 28 -> buyItem(p, UnstableItemManager.ROD_NUKE, 15000);
             case 29 -> buyItem(p, UnstableItemManager.ROD_STAB, 10000);
             case 30 -> buyItem(p, UnstableItemManager.ROD_DOGS, 12000);

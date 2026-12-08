@@ -81,13 +81,13 @@ header-footer:
         - "&8&m                                                "
         - ""
         - "&b&l  C Y B E R &d&l C R A F T &8— &6&lELEMENTAL SMP"
-        - "&7&l8 Elements · 3 Skills · Passives · Clans & Events"
+        - "&7&l6 Starters · Awakened Nature · 1-of-1 Shadow · 3D Halos & Fusion"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Hub: &b/element   &8|   &7Recipes: &e/element recipes   &8|   &7Clans: &d/element clan"
+        - "&7Hub: &b/element   &8|   &7Pick: &e/element select   &8|   &7Forge: &6/element forge"
         - "&8&m                                                "
     god-smp:
       display-condition: "%world%=god_smp|%world%=god_smp_nether|%world%=god_smp_the_end"
@@ -123,13 +123,13 @@ header-footer:
         - "&8&m                                                "
         - ""
         - "&4&l  C Y B E R &c&l C R A F T &8— &4&lHORROR SMP"
-        - "&7&lSanity · Blood Moons · 3D Shadow Stalkers · Cursed Relics"
+        - "&7&lPerpetual Midnight · Pale Creakings · Herobrine · Sanity"
         - ""
         - "&8&m                                                "
       footer:
         - "&8&m                                                "
         - "&7Online: &f%online%&8/&f%maxplayers%   &7Ping: &f%ping%&8ms"
-        - "&7Sanity Hub: &c/horror   &8|   &7Quests: &e/horror quests   &8|   &7Wild: &a/horror rtp"
+        - "&7Hub: &c/horror   &8|   &7Guide: &4/horror guide   &8|   &7Wild: &a/horror rtp"
         - "&8&m                                                "
 
     default:
@@ -252,7 +252,7 @@ scoreboard:
   scoreboards:
     scoreboard-1.20.3+:
       title: "<bold><gradient:#00FFFF:#FF00FF>CYBERCRAFT</gradient></bold>"
-      display-condition: "%player-version-id%>=765;%bedrock%=false;%world%=world|%world%=cyber_survival|%world%=cyber_survival_nether|%world%=cyber_survival_the_end|%world%=elemental_smp|%world%=elemental_smp_nether|%world%=elemental_smp_the_end"
+      display-condition: "%player-version-id%>=765;%bedrock%=false;%world%=world|%world%=cyber_survival|%world%=cyber_survival_nether|%world%=cyber_survival_the_end"
       lines:
         - "&8&m                         "
         - "&b&lRANK &8\u00BB %vault_prefix%"
@@ -268,7 +268,7 @@ scoreboard:
         - "&8&m                         "
     scoreboard:
       title: "&b&lCYBER&d&lCRAFT"
-      display-condition: "%world%=world|%world%=cyber_survival|%world%=cyber_survival_nether|%world%=cyber_survival_the_end|%world%=elemental_smp|%world%=elemental_smp_nether|%world%=elemental_smp_the_end"
+      display-condition: "%world%=world|%world%=cyber_survival|%world%=cyber_survival_nether|%world%=cyber_survival_the_end"
       lines:
         - "&8&m                         "
         - "&b&lRANK &8\u00BB %vault_prefix%"
@@ -278,6 +278,20 @@ scoreboard:
         - "&7TPS &8\u00BB %server_tps_1_colored%"
         - ""
         - "&d&lSTORE &8\u00BB &7store.cybercraft.gg"
+        - "&8&m                         "
+    elemental-smp:
+      title: "&6&l⚡ ELEMENTAL SMP"
+      display-condition: "%world%=elemental_smp|%world%=elemental_smp_nether|%world%=elemental_smp_the_end"
+      lines:
+        - "&8&m                         "
+        - "&e&lSANCTUARY & FORGE"
+        - "&7Hub &8\u00BB &b/element"
+        - "&7Pick &8\u00BB &e/element select"
+        - "&7Forge &8\u00BB &6/element forge"
+        - ""
+        - "&b&lRANK &8\u00BB %vault_prefix%"
+        - "&7Balance &8\u00BB &a$%vault_eco_balance_formatted%"
+        - "&7Online &8\u00BB &f%online%"
         - "&8&m                         "
     pvp-mace:
       title: "&5&lCYBER-MACE"
@@ -346,10 +360,10 @@ scoreboard:
       display-condition: "%world%=horror_smp|%world%=horror_smp_nether|%world%=horror_smp_the_end"
       lines:
         - "&8&m                         "
-        - "&c&lNIGHTMARE REALM"
+        - "&4&lPALE NIGHTMARE"
         - "&7Hub & Shop &8\u00BB &c/horror"
         - "&7Quests &8\u00BB &e/horror quests"
-        - "&7Ritual &8\u00BB &5/horror ritual"
+        - "&7Altar &8\u00BB &4/horror guide"
         - ""
         - "&b&lRANK &8\u00BB %vault_prefix%"
         - "&7Online &8\u00BB &f%online%"

@@ -182,15 +182,15 @@ public final class GuiListener implements Listener {
             }
             case 36 -> {
                 player.closeInventory();
-                Bukkit.dispatchCommand(player, "lobby");
+                player.performCommand("lobby");
             }
             case 39 -> {
                 player.closeInventory();
-                Bukkit.dispatchCommand(player, "element quests");
+                player.performCommand("element quests");
             }
             case 41 -> {
                 player.closeInventory();
-                Bukkit.dispatchCommand(player, "element guide");
+                player.performCommand("element guide");
             }
             default -> { }
         }

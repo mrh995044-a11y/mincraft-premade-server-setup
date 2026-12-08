@@ -59,8 +59,9 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "shop", "market" -> plugin.getHorrorGui().openShop(player);
-            case "quest" -> plugin.sendPrefixed(player, "&eActive Quest: &f" + data.getQuestDescription()
+            case "quest", "quests" -> plugin.sendPrefixed(player, "&eActive Quest: &f" + data.getQuestDescription()
                     + " &8(&a" + data.getQuestProgress() + "/" + data.getQuestTarget() + "&8) &7Reward: &d" + data.getQuestReward() + " Tokens");
+            case "guide", "altar" -> sendHorrorGuide(player);
             case "ritual", "casino" -> plugin.getHorrorGui().performBloodRitual(player, data);
             case "obelisk" -> plugin.getHorrorEngine().buildHauntedObelisk(player);
             case "rtp" -> randomTeleport(player);
@@ -144,12 +145,21 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
         plugin.sendPrefixed(player, "&cCould not find safe ground, please try /horror rtp again.");
     }
 
+    private void sendHorrorGuide(Player player) {
+        plugin.sendPrefixed(player, "&4&l=== PALE OAK HORROR & HEROBRINE GUIDE ===");
+        plugin.sendPrefixed(player, "&7World: &4Perpetual Midnight (Hard) &7— Torches & Sanity Elixirs restore Sanity.");
+        plugin.sendPrefixed(player, "&7Pale Stalkers: &cCreakings freeze when gazed upon; slay them for &d+8 Cursed Tokens&7.");
+        plugin.sendPrefixed(player, "&4Herobrine Altar: &7In the wilds, build a &e3x3 Gold Base &7with &cNetherrack &7center + &c4 Redstone Torches&7.");
+        plugin.sendPrefixed(player, "&7Ignite the Netherrack with &eFlint & Steel &7to summon the &4Herobrine Boss&7!");
+        plugin.sendPrefixed(player, "&7Hub: &c/horror &8| &7Shop: &c/horror shop &8| &7Quests: &e/horror quests &8| &7Wild: &a/horror rtp");
+    }
+
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         if (!command.getName().equalsIgnoreCase("horror")) return List.of();
         if (args.length == 1) {
-            List<String> base = new ArrayList<>(List.of("shop", "quest", "ritual", "obelisk", "rtp"));
+            List<String> base = new ArrayList<>(List.of("shop", "quests", "guide", "altar", "ritual", "obelisk", "rtp"));
             if (sender.hasPermission("horrorsmp.admin")) {
                 base.add("event");
                 base.add("give");

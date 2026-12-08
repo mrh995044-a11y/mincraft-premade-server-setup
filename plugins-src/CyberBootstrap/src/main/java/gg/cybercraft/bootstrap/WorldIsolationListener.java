@@ -28,7 +28,7 @@ public final class WorldIsolationListener implements Listener {
     );
 
     private static final Set<String> HORROR_COMMANDS = Set.of(
-            "mh", "mystichorror", "noctyss"
+            "mh", "mystichorror", "noctyss", "hb", "herobrine"
     );
 
     private static boolean isElementalWorld(String worldName) {
@@ -76,6 +76,7 @@ public final class WorldIsolationListener implements Listener {
         String to = player.getWorld().getName();
         if (isHorrorWorld(from) && !isHorrorWorld(to)) {
             player.removePotionEffect(PotionEffectType.DARKNESS);
+            player.removePotionEffect(PotionEffectType.BLINDNESS);
         }
     }
 }
