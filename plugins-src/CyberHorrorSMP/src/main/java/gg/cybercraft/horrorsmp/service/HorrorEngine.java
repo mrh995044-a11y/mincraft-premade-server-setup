@@ -506,20 +506,11 @@ public final class HorrorEngine {
             }
         }
 
-        Creaking creaking = null;
-        if (heartBlock.getState() instanceof org.bukkit.block.CreakingHeart heartState) {
-            creaking = heartState.spawnCreaking();
-            if (creaking == null) {
-                Location mobLoc = new Location(w, hx + 1.8, hy + 0.1, hz + 1.8);
-                if (!mobLoc.getBlock().isPassable()) mobLoc = spot.clone().add(2.0, 0.1, 0.0);
-                creaking = w.spawn(mobLoc, Creaking.class);
-                heartState.setCreaking(creaking);
-                heartState.update(true, false);
-            }
-        } else {
-            creaking = w.spawn(spot.clone().add(1.8, 0.1, 0), Creaking.class);
+        Location mobLoc = new Location(w, hx + 1.8, hy + 0.1, hz + 1.8);
+        if (!mobLoc.getBlock().isPassable()) {
+            mobLoc = spot.clone().add(2.0, 0.1, 0.0);
         }
-
+        Creaking creaking = w.spawn(mobLoc, Creaking.class);
         if (creaking != null) {
             creaking.customName(plugin.color("&4&l☠ PALE STALKER"));
             creaking.setCustomNameVisible(true);
