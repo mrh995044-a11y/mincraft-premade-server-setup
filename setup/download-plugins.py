@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -36,23 +37,54 @@ def http_get_json(url: str) -> dict | list:
         if token:
             headers["Authorization"] = f"Bearer {token.strip()}"
             headers["X-GitHub-Api-Version"] = "2022-11-28"
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_exc: Exception | None = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise
+        except urllib.error.URLError as exc:
+            last_exc = exc
+            if attempt == 3:
+                raise
+        time.sleep(2 ** attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def download_file(url: str, dest: Path) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
     tmp = dest.with_suffix(dest.suffix + ".part")
-    with urllib.request.urlopen(req, timeout=90) as resp, open(tmp, "wb") as out:
-        shutil.copyfileobj(resp, out)
-    size = tmp.stat().st_size
-    with open(tmp, "rb") as chk:
-        magic = chk.read(2)
-    if size < MIN_JAR_BYTES or magic != b"PK":
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"Downloaded file from {url} is not a valid JAR/ZIP (size={size}, magic={magic!r})")
-    tmp.replace(dest)
+    last_exc: Exception | None = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=90) as resp, open(tmp, "wb") as out:
+                shutil.copyfileobj(resp, out)
+            size = tmp.stat().st_size
+            with open(tmp, "rb") as chk:
+                magic = chk.read(2)
+            if size < MIN_JAR_BYTES or magic != b"PK":
+                tmp.unlink(missing_ok=True)
+                raise RuntimeError(f"Downloaded file from {url} is not a valid JAR/ZIP (size={size}, magic={magic!r})")
+            tmp.replace(dest)
+            return
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            tmp.unlink(missing_ok=True)
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise
+        except (urllib.error.URLError, TimeoutError, RuntimeError) as exc:
+            last_exc = exc
+            tmp.unlink(missing_ok=True)
+            if attempt == 3:
+                raise
+        time.sleep(2 ** attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def github_release_assets(repo: str) -> list[tuple[str, str]]:
@@ -307,6 +339,14 @@ def main() -> int:
             download_file(url, dest)
             print(f"  OK   {filename}")
         except Exception as exc:
+            if label == "DeluxeMenus":
+                try:
+                    fname, furl = pick_modrinth_jar("deluxemenus")
+                    download_file(furl, plugins_dir / fname)
+                    print(f"  OK   {fname} (Modrinth fallback)")
+                    continue
+                except Exception:
+                    pass
             if label == "CrazyAuctions":
                 try:
                     fname, furl = pick_modrinth_jar("crazyauctions")
