@@ -20,6 +20,7 @@ public final class UnstableItemManager {
     public static final String ROD_CHUNK = "chunk_rod";
     public static final String ROD_STASIS = "stasis_rod";
     public static final String TOKEN_PROTAGONIST = "protagonist_token";
+    public static final String ORBITAL_CANNON = "orbital_stick_cannon";
 
     private final UnstableSmpPlugin plugin;
     private final NamespacedKey itemKey;
@@ -89,6 +90,12 @@ public final class UnstableItemManager {
                     "&7Saves you ONCE from lethal death (0.5❤)",
                     "&7with Strength II + Speed II + Resistance III!"
             ));
+            case ORBITAL_CANNON -> build(Material.STICK, id, "&c&l⚡ ORBITAL STICK CANNON", List.of(
+                    "&7Reusable Unstable Plasma Rail-Staff",
+                    "&eRight-Click: &cOrbital Plasma Lance &7(55m beam + 12 DMG, 5s CD)",
+                    "&dShift+Right-Click: &4Orbital TNT Barrage &7(3 sky drops, 12s CD)",
+                    "&8Respects Safezones • Built for Unstable SMP PvP"
+            ));
             default -> new ItemStack(Material.STICK);
         };
     }
@@ -107,6 +114,7 @@ public final class UnstableItemManager {
             case ROD_CHUNK -> 3004;
             case ROD_STASIS -> 3005;
             case TOKEN_PROTAGONIST -> 3006;
+            case ORBITAL_CANNON -> 3007;
             default -> null;
         };
         if (cmd != null) {

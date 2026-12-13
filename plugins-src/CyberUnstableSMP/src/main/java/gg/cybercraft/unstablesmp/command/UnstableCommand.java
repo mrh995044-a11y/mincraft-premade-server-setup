@@ -147,6 +147,7 @@ public final class UnstableCommand implements CommandExecutor, TabCompleter {
                     case "dogs" -> UnstableItemManager.ROD_DOGS;
                     case "chunk", "chunkeater" -> UnstableItemManager.ROD_CHUNK;
                     case "stasis" -> UnstableItemManager.ROD_STASIS;
+                    case "cannon", "stick", "orbitalcannon" -> UnstableItemManager.ORBITAL_CANNON;
                     default -> UnstableItemManager.TOKEN_PROTAGONIST;
                 };
                 ItemStack stack = plugin.getItemManager().createItem(id);
@@ -166,7 +167,7 @@ public final class UnstableCommand implements CommandExecutor, TabCompleter {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         if (command.getName().equalsIgnoreCase("orbital")) {
-            return args.length == 1 ? List.of("tnt", "wolf", "wither") : List.of();
+            return args.length == 1 ? List.of("tnt", "wolf", "wither", "cannon") : List.of();
         }
         if (args.length == 1) {
             List<String> out = new ArrayList<>(List.of("rtp", "orbital", "status"));
@@ -177,6 +178,9 @@ public final class UnstableCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("rtp")) {
             return List.of("overworld", "sea", "farlands", "underworld");
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("give") && sender.hasPermission("unstablesmp.admin")) {
+            return List.of("nuke", "stab", "dogs", "chunk", "stasis", "cannon", "protagonist");
         }
         return List.of();
     }

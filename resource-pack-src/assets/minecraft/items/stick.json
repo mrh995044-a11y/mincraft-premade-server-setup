@@ -1,0 +1,42 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/stick"
+    },
+    "entries": [
+      {
+        "threshold": 3007,
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "cybercraft:item/orbital_stick_cannon"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cybercraft:item/orbital_stick_cannon_3d"
+          }
+        }
+      },
+      {
+        "threshold": 3008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/stick"
+        }
+      }
+    ]
+  }
+}

@@ -175,11 +175,12 @@ public final class UnstableWorldGenerator extends ChunkGenerator {
             default -> Material.MYCELIUM;
         };
         chunk.setBlock(x, topY, z, cap);
-        if (cap == Material.GRASS_BLOCK && rng.nextInt(36) == 0) {
+        boolean outsideSpawn = Math.abs(wx) > 42 || Math.abs(wz) > 42;
+        if (cap == Material.GRASS_BLOCK && rng.nextInt(36) == 0 && outsideSpawn) {
             placeMiniTree(chunk, x, topY + 1, z, Material.CHERRY_LOG, Material.CHERRY_LEAVES);
         }
         // High glitched sky ribbons
-        if (stripe > 0.78 && topY < 130) {
+        if (stripe > 0.78 && topY < 130 && outsideSpawn) {
             chunk.setBlock(x, 144, z, Material.MAGENTA_STAINED_GLASS);
             chunk.setBlock(x, 145, z, Material.AMETHYST_BLOCK);
         }

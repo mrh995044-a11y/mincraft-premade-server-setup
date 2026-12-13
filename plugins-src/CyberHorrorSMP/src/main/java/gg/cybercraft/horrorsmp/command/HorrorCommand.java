@@ -77,6 +77,19 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
             case "ritual", "casino" -> plugin.getHorrorGui().performBloodRitual(player, data);
             case "obelisk" -> plugin.getHorrorEngine().buildHauntedObelisk(player);
             case "rtp" -> randomTeleport(player);
+            case "hunt" -> {
+                if (!player.hasPermission("horrorsmp.admin")) {
+                    plugin.sendPrefixed(player, "&cNo permission.");
+                    return true;
+                }
+                Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : player;
+                if (target == null || !plugin.isEnabledWorld(target.getWorld())) {
+                    plugin.sendPrefixed(player, "&cTarget player must be online inside Horror SMP!");
+                    return true;
+                }
+                plugin.getHorrorEngine().triggerHerobrineHunt(target, false);
+                plugin.sendPrefixed(player, "&4&l☠ Unleashed lethal Herobrine Hunt on &f" + target.getName() + "&4!");
+            }
             case "sanity" -> {
                 if (args.length >= 2 && player.hasPermission("horrorsmp.admin")) {
                     try {
@@ -207,6 +220,7 @@ public final class HorrorCommand implements CommandExecutor, TabCompleter {
             List<String> base = new ArrayList<>(List.of("shop", "quests", "guide", "altar", "ritual", "obelisk", "rtp"));
             if (sender.hasPermission("horrorsmp.admin")) {
                 base.add("event");
+                base.add("hunt");
                 base.add("give");
                 base.add("sanity");
             }

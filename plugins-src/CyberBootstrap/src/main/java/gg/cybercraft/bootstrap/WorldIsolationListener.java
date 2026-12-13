@@ -77,6 +77,8 @@ public final class WorldIsolationListener implements Listener {
         if (isHorrorWorld(from) && !isHorrorWorld(to)) {
             player.removePotionEffect(PotionEffectType.DARKNESS);
             player.removePotionEffect(PotionEffectType.BLINDNESS);
+            player.removePotionEffect(PotionEffectType.WITHER);
+            player.removePotionEffect(PotionEffectType.MINING_FATIGUE);
         }
     }
 }

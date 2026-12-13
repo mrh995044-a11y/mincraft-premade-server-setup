@@ -1,13 +1,13 @@
 CyberCraft Custom Resource Pack (Minecraft 1.21.4 - 1.21.11)
 =============================================================
 File: cybercraft-pack.zip
-SHA1: 68a618e1b498c89ff467f1983a205dbe700d7ab7
-Custom models: 42 32x32 animated GUI icons + 36 full 3D models (278 zip entries)
+SHA1: 0d865746fce0ed0b255a44ebc916db315f4e68c7
+Custom models: 43 32x32 animated GUI icons + 43 full 3D models (284 zip entries)
 
 Option 1 (Automatic Server Push via Host / MC-Packs / GitHub Release):
   Upload cybercraft-pack.zip to any direct HTTPS host (e.g. https://mc-packs.net or GitHub Releases)
   and run in-game/console:
-    /cyberpack seturl <direct-zip-url> 68a618e1b498c89ff467f1983a205dbe700d7ab7
+    /cyberpack seturl <direct-zip-url> 0d865746fce0ed0b255a44ebc916db315f4e68c7
   Or edit plugins/CyberBootstrap/config.yml (`resource-pack.url`) or server.properties.
 
 Option 2 (VPS / Dedicated Multi-Port Host - Built-in HTTP Server):

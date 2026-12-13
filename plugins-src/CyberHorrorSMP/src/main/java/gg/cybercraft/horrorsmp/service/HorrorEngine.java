@@ -273,21 +273,31 @@ public final class HorrorEngine {
                 }
             }
 
-            if (san < 75.0 && random.nextInt(22) == 0) {
+            if (san < 75.0 && random.nextInt(20) == 0) {
                 triggerPsychologicalCue(player, san);
             }
-            if (san < 55.0 && random.nextInt(28) == 0) {
+            if (san < 55.0 && random.nextInt(26) == 0) {
                 spawnRandomHorrorMob(loc);
             }
-            if (san < 45.0 && random.nextInt(24) == 0) {
-                spawn3DWatcherApparition(player);
+            if (san < 45.0 && random.nextInt(22) == 0) {
+                if (random.nextBoolean()) {
+                    spawn3DWatcherApparition(player);
+                } else {
+                    spawnWatchingEyesRing(player);
+                }
+            }
+            if (san < 35.0 && random.nextInt(28) == 0 && Bukkit.getPluginManager().isPluginEnabled("Herobrine")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb presence " + player.getName() + " add 15");
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb phase " + player.getName() + " 4");
+                String ambush = san < 18.0 ? "hostile" : (random.nextBoolean() ? "chase" : "weeping");
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn " + ambush + " " + player.getName());
             }
             if (san < 25.0) {
                 if (random.nextInt(10) == 0) {
                     player.playSound(loc, Sound.ENTITY_WARDEN_HEARTBEAT, 1.0f, 0.85f);
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 65, 0, true, false, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 75, 0, true, false, false));
                 }
-                if (random.nextInt(24) == 0) {
+                if (random.nextInt(22) == 0) {
                     triggerJumpscare(player);
                 }
             }
@@ -296,55 +306,100 @@ public final class HorrorEngine {
         updateSanityHud(player, data);
     }
 
+    public Location findHorrorFloorNear(Location near, double minRadius, double maxRadius) {
+        World w = near.getWorld();
+        if (w == null) return null;
+        boolean nether = w.getEnvironment() == World.Environment.NETHER;
+        for (int attempt = 0; attempt < 18; attempt++) {
+            double ang = random.nextDouble() * Math.PI * 2.0;
+            double dist = minRadius + random.nextDouble() * Math.max(0.5, maxRadius - minRadius);
+            int bx = (int) Math.floor(near.getX() + Math.cos(ang) * dist);
+            int bz = (int) Math.floor(near.getZ() + Math.sin(ang) * dist);
+            if (nether) {
+                int startY = Math.min(118, Math.max(near.getBlockY() + 18, 86));
+                for (int y = startY; y >= 24; y--) {
+                    Block floor = w.getBlockAt(bx, y, bz);
+                    Block b1 = w.getBlockAt(bx, y + 1, bz);
+                    Block b2 = w.getBlockAt(bx, y + 2, bz);
+                    if (floor.getType().isSolid() && !floor.isLiquid()
+                            && floor.getType() != Material.MAGMA_BLOCK
+                            && floor.getType() != Material.BEDROCK
+                            && b1.isPassable() && !b1.isLiquid() && b1.getType() != Material.FIRE
+                            && b2.isPassable() && !b2.isLiquid()) {
+                        Location cand = new Location(w, bx + 0.5, y + 1.0, bz + 0.5);
+                        if (!plugin.isProtectedSpawn(cand)) return cand;
+                    }
+                }
+            } else {
+                int y = w.getHighestBlockYAt(bx, bz);
+                if (y <= w.getMinHeight() + 2) continue;
+                Block floor = w.getBlockAt(bx, y, bz);
+                Block b1 = w.getBlockAt(bx, y + 1, bz);
+                Block b2 = w.getBlockAt(bx, y + 2, bz);
+                if (floor.getType().isSolid() && !floor.isLiquid() && b1.isPassable() && b2.isPassable()) {
+                    Location cand = new Location(w, bx + 0.5, y + 1.0, bz + 0.5);
+                    if (!plugin.isProtectedSpawn(cand)) return cand;
+                }
+            }
+        }
+        return null;
+    }
+
     public void summonHerobrineAtZeroSanity(Player player) {
+        triggerHerobrineHunt(player, true);
+    }
+
+    public void triggerHerobrineHunt(Player player, boolean zeroSanity) {
         World w = player.getWorld();
         Location loc = player.getLocation();
         if (plugin.isProtectedSpawn(loc)) return;
 
-        // 1. Ensure Herobrine plugin is awake in this world, force Phase 4, and spawn Herobrine Boss/Hostile + Circle
+        // 1. Force Herobrine plugin presence=95, phase=4, summon world, and unleash Hostile + Boss + Circle
         if (Bukkit.getPluginManager().isPluginEnabled("Herobrine")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb world summon " + w.getName());
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb presence " + player.getName() + " set 95");
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb phase " + player.getName() + " 4");
-            boolean spawned = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn boss " + player.getName());
-            if (!spawned) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn hostile " + player.getName());
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn " + (zeroSanity ? "boss" : "hostile") + " " + player.getName());
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn hostile " + player.getName());
+            if (zeroSanity) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn circle " + player.getName());
             }
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "hb spawn circle " + player.getName());
         }
 
-        // 2. Also manifest a persistent 3D White-Eyed Herobrine Stalker + Screaming Ambush so it ALWAYS arrives!
-        spawnHerobrineManifestation(loc);
+        // 2. Always manifest our lethal Shadow-Blinking White-Eyed Herobrine Assassin + Screaming Ambush!
+        spawnHerobrineManifestation(loc, player);
         w.strikeLightningEffect(loc.clone().add(3.5, 0, 3.5));
         w.playSound(loc, Sound.ENTITY_WITHER_SPAWN, 1.15f, 0.55f);
         w.playSound(loc, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 0.65f);
         triggerMegaJumpscare(player, true);
 
+        String announcement = zeroSanity
+                ? "&4&l☠ " + player.getName() + "'s SANITY REACHED 0% — HEROBRINE HAS BEEN SUMMONED!"
+                : "&4&l☠ HEROBRINE HAS LOCKED ONTO " + player.getName() + "!";
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (plugin.isEnabledWorld(p.getWorld())) {
-                plugin.sendPrefixed(p, "&4&l☠ " + player.getName() + "'s SANITY REACHED 0% — HEROBRINE HAS BEEN SUMMONED!");
+                plugin.sendPrefixed(p, announcement);
             }
         }
     }
 
-    private void spawnHerobrineManifestation(Location near) {
+    private void spawnHerobrineManifestation(Location near, Player initialTarget) {
         World w = near.getWorld();
         if (w == null) return;
-        double ang = random.nextDouble() * Math.PI * 2.0;
-        Location spot = near.clone().add(Math.cos(ang) * 9.0, 0, Math.sin(ang) * 9.0);
-        spot.setY(w.getHighestBlockYAt(spot) + 1.0);
-        if (plugin.isProtectedSpawn(spot)) return;
+        Location spot = findHorrorFloorNear(near, 6.0, 11.0);
+        if (spot == null) return;
 
-        w.spawn(spot, WitherSkeleton.class, ws -> {
+        WitherSkeleton vessel = w.spawn(spot, WitherSkeleton.class, ws -> {
             ws.customName(plugin.color("&4&l☠ HEROBRINE'S VESSEL"));
             ws.setCustomNameVisible(true);
             ws.getPersistentDataContainer().set(herobrineManifestKey, PersistentDataType.BYTE, (byte) 1);
             var hp = ws.getAttribute(Attribute.MAX_HEALTH);
-            if (hp != null) hp.setBaseValue(90.0);
-            ws.setHealth(90.0);
+            if (hp != null) hp.setBaseValue(160.0);
+            ws.setHealth(160.0);
             var atk = ws.getAttribute(Attribute.ATTACK_DAMAGE);
-            if (atk != null) atk.setBaseValue(10.0);
+            if (atk != null) atk.setBaseValue(14.0);
             var spd = ws.getAttribute(Attribute.MOVEMENT_SPEED);
-            if (spd != null) spd.setBaseValue(0.32);
+            if (spd != null) spd.setBaseValue(0.36);
             EntityEquipment eq = ws.getEquipment();
             if (eq != null) {
                 eq.setHelmet(new ItemStack(Material.SEA_LANTERN));
@@ -359,7 +414,74 @@ public final class HorrorEngine {
                 eq.setItemInMainHandDropChance(0f);
             }
             ws.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 2400, 1, false, false));
+            ws.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 2400, 1, false, false));
+            ws.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 2400, 0, false, false));
+            if (initialTarget != null && initialTarget.isOnline()) {
+                ws.setTarget(initialTarget);
+            }
         });
+
+        // Lethal Assassin Hunter AI: tracks target across terrain, Shadow-Blinks behind runners, inflicts Dread Aura!
+        new BukkitRunnable() {
+            int cycle = 0;
+            @Override
+            public void run() {
+                if (!vessel.isValid() || vessel.isDead() || cycle >= 110) {
+                    if (vessel.isValid() && !vessel.isDead()) {
+                        w.spawnParticle(Particle.LARGE_SMOKE, vessel.getLocation().add(0, 1, 0), 30, 0.5, 0.9, 0.5, 0.05);
+                        vessel.remove();
+                    }
+                    cancel();
+                    return;
+                }
+
+                Player target = null;
+                double bestDist2 = 2500.0;
+                for (Player p : w.getPlayers()) {
+                    if (!p.isOnline() || p.isDead()) continue;
+                    if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR) continue;
+                    if (plugin.isProtectedSpawn(p.getLocation())) continue;
+                    double d2 = p.getLocation().distanceSquared(vessel.getLocation());
+                    if (d2 < bestDist2) {
+                        bestDist2 = d2;
+                        target = p;
+                    }
+                }
+
+                if (target != null) {
+                    vessel.setTarget(target);
+                    double dist = Math.sqrt(bestDist2);
+                    if (dist <= 12.0) {
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 45, 0, true, false, false));
+                        w.spawnParticle(Particle.SOUL_FIRE_FLAME, vessel.getLocation().add(0, 1.3, 0), 8, 0.4, 0.6, 0.4, 0.02);
+                    }
+                    if (dist <= 4.8) {
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 45, 0, true, false, false));
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 35, 0, true, false, false));
+                        if (cycle % 4 == 0) {
+                            target.playSound(target.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 1.0f, 0.8f);
+                            target.sendMessage(plugin.color("&4&o...you cannot outrun Herobrine."));
+                        }
+                    }
+                    // Shadow Blink ambush behind fleeing or pillaring targets
+                    if (cycle > 0 && cycle % 6 == 0 && (dist > 9.0 || target.getLocation().getY() > vessel.getLocation().getY() + 2.8)) {
+                        Vector back = target.getLocation().getDirection().setY(0);
+                        if (back.lengthSquared() < 0.01) back = new Vector(0, 0, 1);
+                        Location behind = target.getLocation().clone().subtract(back.normalize().multiply(2.4));
+                        if (!plugin.isProtectedSpawn(behind) && behind.getBlock().isPassable()
+                                && behind.clone().add(0, 1, 0).getBlock().isPassable()) {
+                            w.spawnParticle(Particle.LARGE_SMOKE, vessel.getLocation().add(0, 1, 0), 22, 0.4, 0.8, 0.4, 0.04);
+                            vessel.teleport(behind);
+                            w.playSound(behind, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.55f);
+                            w.playSound(behind, Sound.ENTITY_WARDEN_ROAR, 0.9f, 0.7f);
+                            w.spawnParticle(Particle.CRIMSON_SPORE, behind.clone().add(0, 1.2, 0), 28, 0.6, 0.8, 0.6, 0.06);
+                            target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 25, 0, true, false, false));
+                        }
+                    }
+                }
+                cycle++;
+            }
+        }.runTaskTimer(plugin, 15L, 15L);
     }
 
     public void spawnRandomHorrorMob(Location near) {
@@ -400,7 +522,7 @@ public final class HorrorEngine {
     }
 
     private void triggerPsychologicalCue(Player player, double sanity) {
-        int roll = random.nextInt(6);
+        int roll = random.nextInt(8);
         Location behind = player.getLocation().clone()
                 .subtract(player.getLocation().getDirection().setY(0).normalize().multiply(2.8));
         if (roll == 0) {
@@ -421,13 +543,73 @@ public final class HorrorEngine {
                 && !plugin.isProtectedSpawn(player.getLocation())) {
             triggerHerobrineEncounter(player, null);
         } else if (roll == 4) {
-            triggerFakeFootstepAmbush(player);
+            triggerFakeFootstepAmbush(player, sanity < 40.0);
+        } else if (roll == 5) {
+            triggerFakeCreeperAmbush(player);
+        } else if (roll == 6) {
+            spawnWatchingEyesRing(player);
         } else if (sanity < 50.0) {
-            player.playSound(behind, Sound.ENTITY_WARDEN_ROAR, 0.55f, 0.65f);
+            player.playSound(behind, Sound.ENTITY_WARDEN_ROAR, 0.7f, 0.6f);
+            player.sendMessage(plugin.color(random.nextBoolean()
+                    ? "&eHerobrine joined the game"
+                    : "&4<Herobrine> &7&oI can hear your heartbeat, " + player.getName() + "."));
         }
     }
 
-    private void triggerFakeFootstepAmbush(Player player) {
+    private void triggerFakeCreeperAmbush(Player player) {
+        Location behind = player.getLocation().clone()
+                .subtract(player.getLocation().getDirection().setY(0).normalize().multiply(1.4));
+        player.playSound(behind, Sound.ENTITY_CREEPER_PRIMED, 1.0f, 0.95f);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline() || !plugin.isEnabledWorld(player.getWorld())) return;
+            Location ear = player.getLocation().clone()
+                    .subtract(player.getLocation().getDirection().setY(0).normalize().multiply(1.1));
+            player.playSound(ear, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.85f);
+            player.playSound(ear, Sound.ENTITY_ENDERMAN_SCREAM, 0.7f, 0.6f);
+            player.getWorld().spawnParticle(Particle.EXPLOSION, ear, 2, 0.2, 0.2, 0.2, 0.0);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 35, 0, true, false, false));
+        }, 22L);
+    }
+
+    public void spawnWatchingEyesRing(Player player) {
+        World w = player.getWorld();
+        Location center = player.getLocation();
+        if (plugin.isProtectedSpawn(center)) return;
+
+        List<BlockDisplay> eyes = new java.util.ArrayList<>();
+        int pairs = 4 + random.nextInt(3);
+        double baseAng = random.nextDouble() * Math.PI * 2.0;
+        for (int i = 0; i < pairs; i++) {
+            double ang = baseAng + (i * (Math.PI * 2.0 / pairs));
+            double r = 9.0 + random.nextDouble() * 4.0;
+            Location eyeSpot = center.clone().add(Math.cos(ang) * r, 1.65 + (random.nextDouble() * 0.6), Math.sin(ang) * r);
+            float yawRad = (float) Math.atan2(center.getZ() - eyeSpot.getZ(), center.getX() - eyeSpot.getX());
+            eyes.add(spawnPart(eyeSpot, Material.REDSTONE_BLOCK,
+                    new Vector3f(-0.22f, -0.06f, -0.06f), new Vector3f(0.14f, 0.10f, 0.08f), yawRad));
+            eyes.add(spawnPart(eyeSpot, Material.REDSTONE_BLOCK,
+                    new Vector3f(0.08f, -0.06f, -0.06f), new Vector3f(0.14f, 0.10f, 0.08f), yawRad));
+        }
+        player.playSound(center, Sound.ENTITY_ENDERMAN_STARE, 0.7f, 0.55f);
+        player.sendMessage(plugin.color("&4&o...dozens of eyes opened in the dark around you."));
+
+        new BukkitRunnable() {
+            int ticks = 0;
+            @Override
+            public void run() {
+                if (!player.isOnline() || !plugin.isEnabledWorld(player.getWorld()) || ticks >= 80) {
+                    for (BlockDisplay d : eyes) {
+                        tempDisplays.remove(d.getUniqueId());
+                        if (d.isValid()) d.remove();
+                    }
+                    cancel();
+                    return;
+                }
+                ticks += 10;
+            }
+        }.runTaskTimer(plugin, 10L, 10L);
+    }
+
+    private void triggerFakeFootstepAmbush(Player player, boolean heartAttack) {
         new BukkitRunnable() {
             int step = 0;
             @Override
@@ -435,8 +617,15 @@ public final class HorrorEngine {
                 if (!player.isOnline() || !plugin.isEnabledWorld(player.getWorld()) || step >= 7) {
                     if (player.isOnline() && plugin.isEnabledWorld(player.getWorld())) {
                         Location ear = player.getLocation().clone().subtract(player.getLocation().getDirection().setY(0).normalize().multiply(0.9));
-                        player.playSound(ear, Sound.ENTITY_WARDEN_SNIFF, 0.9f, 0.75f);
-                        player.sendMessage(plugin.color("&4&o...something just breathed down your neck."));
+                        player.playSound(ear, Sound.ENTITY_WARDEN_SNIFF, 0.95f, 0.75f);
+                        if (heartAttack && player.getHealth() > 5.0 && !plugin.isProtectedSpawn(player.getLocation())) {
+                            player.playSound(ear, Sound.ENTITY_WARDEN_ATTACK_IMPACT, 0.9f, 0.75f);
+                            player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 45, 0, true, false, false));
+                            player.damage(2.0);
+                            player.sendMessage(plugin.color("&4&l☠ SOMETHING GRABBED YOU FROM BEHIND!"));
+                        } else {
+                            player.sendMessage(plugin.color("&4&o...something just breathed down your neck."));
+                        }
                     }
                     cancel();
                     return;
@@ -468,19 +657,16 @@ public final class HorrorEngine {
     public LivingEntity spawnWildCreaking(Location near) {
         World w = near.getWorld();
         if (w == null) return null;
-        double ang = random.nextDouble() * Math.PI * 2.0;
-        Location spot = near.clone().add(Math.cos(ang) * 12.0, 0, Math.sin(ang) * 12.0);
-        int baseY = w.getHighestBlockYAt(spot);
-        spot.setY(baseY + 1.0);
-        if (plugin.isProtectedSpawn(spot)) return null;
+        Location spot = findHorrorFloorNear(near, 9.0, 14.0);
+        if (spot == null) return null;
 
         int hx = spot.getBlockX();
-        int hy = baseY + 1;
+        int hy = spot.getBlockY();
         int hz = spot.getBlockZ();
 
-        // Build an authentic Pale Oak Trunk enclosing an AWAKE Creaking Heart block (only for overworld/non-water)
-        Block baseBlock = w.getBlockAt(hx, baseY, hz);
-        if (baseBlock.isLiquid()) return null;
+        // Build an authentic Pale Oak Trunk enclosing an AWAKE Creaking Heart block (only when headroom exists)
+        Block baseBlock = w.getBlockAt(hx, hy - 1, hz);
+        if (baseBlock.isLiquid() || !w.getBlockAt(hx, hy + 2, hz).isPassable()) return null;
 
         Block logLow = w.getBlockAt(hx, hy, hz);
         Block heartBlock = w.getBlockAt(hx, hy + 1, hz);
@@ -536,10 +722,8 @@ public final class HorrorEngine {
     public LivingEntity spawnSkinwalkerMob(Location near) {
         World w = near.getWorld();
         if (w == null) return null;
-        double ang = random.nextDouble() * Math.PI * 2.0;
-        Location spot = near.clone().add(Math.cos(ang) * 13.0, 0, Math.sin(ang) * 13.0);
-        spot.setY(w.getHighestBlockYAt(spot) + 1.0);
-        if (plugin.isProtectedSpawn(spot)) return null;
+        Location spot = findHorrorFloorNear(near, 9.0, 15.0);
+        if (spot == null) return null;
 
         Husk mob = w.spawn(spot, Husk.class, h -> {
             h.customName(plugin.color("&c&l☠ THE SKINWALKER"));
@@ -569,10 +753,8 @@ public final class HorrorEngine {
     public LivingEntity spawnWeepingShadeMob(Location near) {
         World w = near.getWorld();
         if (w == null) return null;
-        double ang = random.nextDouble() * Math.PI * 2.0;
-        Location spot = near.clone().add(Math.cos(ang) * 14.0, 0, Math.sin(ang) * 14.0);
-        spot.setY(w.getHighestBlockYAt(spot) + 1.0);
-        if (plugin.isProtectedSpawn(spot)) return null;
+        Location spot = findHorrorFloorNear(near, 10.0, 16.0);
+        if (spot == null) return null;
 
         Skeleton shade = w.spawn(spot, Skeleton.class, sk -> {
             sk.customName(plugin.color("&5&l☠ WEEPING SHADE"));
@@ -635,10 +817,8 @@ public final class HorrorEngine {
     public LivingEntity spawnFleshHarvesterMob(Location near) {
         World w = near.getWorld();
         if (w == null) return null;
-        double ang = random.nextDouble() * Math.PI * 2.0;
-        Location spot = near.clone().add(Math.cos(ang) * 15.0, 0, Math.sin(ang) * 15.0);
-        spot.setY(w.getHighestBlockYAt(spot) + 1.0);
-        if (plugin.isProtectedSpawn(spot)) return null;
+        Location spot = findHorrorFloorNear(near, 10.0, 16.0);
+        if (spot == null) return null;
 
         WitherSkeleton harvester = w.spawn(spot, WitherSkeleton.class, ws -> {
             ws.customName(plugin.color("&4&l☠ FLESH HARVESTER"));
@@ -774,11 +954,15 @@ public final class HorrorEngine {
         flatDir.normalize();
         Location spawnLoc = victim.getLocation().clone().subtract(flatDir.multiply(7.5));
         World w = victim.getWorld();
-        int groundY = w.getHighestBlockYAt(spawnLoc);
-        if (Math.abs(groundY - victim.getLocation().getBlockY()) <= 5) {
-            spawnLoc.setY(groundY + 1.0);
-        } else {
+        if (w.getEnvironment() == World.Environment.NETHER) {
             spawnLoc.setY(victim.getLocation().getY());
+        } else {
+            int groundY = w.getHighestBlockYAt(spawnLoc);
+            if (Math.abs(groundY - victim.getLocation().getBlockY()) <= 5) {
+                spawnLoc.setY(groundY + 1.0);
+            } else {
+                spawnLoc.setY(victim.getLocation().getY());
+            }
         }
         if (plugin.isProtectedSpawn(spawnLoc)) return;
 
@@ -842,10 +1026,8 @@ public final class HorrorEngine {
     public LivingEntity spawnShadowStalkerMob(Location near) {
         World w = near.getWorld();
         if (w == null) return null;
-        double ang = random.nextDouble() * Math.PI * 2.0;
-        Location spot = near.clone().add(Math.cos(ang) * 14.0, 0, Math.sin(ang) * 14.0);
-        spot.setY(w.getHighestBlockYAt(spot) + 1.0);
-        if (plugin.isProtectedSpawn(spot)) return null;
+        Location spot = findHorrorFloorNear(near, 10.0, 16.0);
+        if (spot == null) return null;
 
         Enderman stalker = w.spawn(spot, Enderman.class, em -> {
             em.customName(plugin.color("&4&l☠ SHADOW STALKER"));
@@ -1040,9 +1222,10 @@ public final class HorrorEngine {
             return false;
         }
         d.addTokens(-25);
-        Location anchor = base.clone().add(3, 0, 0);
+        Location anchor = findHorrorFloorNear(base, 2.5, 4.5);
+        if (anchor == null) anchor = base.clone().add(3, 0, 0);
         World w = anchor.getWorld();
-        int y = w.getHighestBlockYAt(anchor) + 1;
+        int y = anchor.getBlockY();
         int ax = anchor.getBlockX(), az = anchor.getBlockZ();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {

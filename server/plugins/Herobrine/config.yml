@@ -41,96 +41,96 @@ skin:
   texture-signature: "B5dNupxsc2ZXXqE769qhHJMHXMJev4zzfbGP5BEy1+H3/irDcUvTG8+vBnwJfPONlApiWw3vBNk7S6Z/Kv94/aJ9KxEjuggemZkjSRHMVsI7UaWN9J/MrHjyHK+GLfOY55GxSoilFJl8F/VTbFAlXq3bdmyt18nAhZ0FE8KcEswfQHb60xJ7fArfl/PZm/IryEYkHmYEaEsyfLG5pCE4nvoXqXMlEaAk7dc6LGqnn802dFH49yQebC+HEH0wGJ78WbRcExipRHUarMOI4QC7xHbrXIocdtKNUoou+9pMoiYJOgXv0txM8k9b6PJGlbLgo84qS3P+oLbUMvIKrHG/XPvM4UzQff9ZFZDfr5vY2QObA2oFmAWo7yggLNVcdhP7M8JTbjmy4gRZdj7GbMH6+d1UamVvdFKO3+NKMjayNF4RLTEEVMvNJLGx9tuuO1rpFjw86jXkH6Cu2H6YH+NImtXp0DRMG6U84d6alrbqvV8TZPaCWH0sJ3kezsqM4c9gGQuWp14Qz5DgzHORop13gJZLcAKx12KXdaOLWHXXnt3kkAV6EDlfJcgiGIjoTXlllORK+gvZvHyYsahTAAsYHHk4e/tytCCMDFi7XgTb2Vv0sF8ULoXz9Tl+bmjPivVbAlT6zFl3sUzZobRAolE8MwC//U541wxxMfXXWSyBVR4="
 
 director:
-  tick-seconds: 12
-  base-chance: 0.55
-  event-cooldown-seconds: 30
+  tick-seconds: 8
+  base-chance: 0.72
+  event-cooldown-seconds: 18
   grace-minutes: 0
 
 presence:
-  per-minute: 1.2
-  offline-decay-per-hour: 0.5
-  mining-underground-per-100-blocks: 2.0
-  night-indoors-per-minute: 1.2
-  sleep: 3.0
-  seen-bonus: 2.0
+  per-minute: 4.5
+  offline-decay-per-hour: 0.25
+  mining-underground-per-100-blocks: 4.0
+  night-indoors-per-minute: 3.5
+  sleep: 6.0
+  seen-bonus: 5.0
 
 events:
   sounds:           { enabled: true, weight: 28 }
-  fake-chat:        { enabled: true, weight: 16 }
+  fake-chat:        { enabled: true, weight: 18 }
   redstone-under:   { enabled: true, weight: 8 }
-  footsteps:        { enabled: true, weight: 18 }
+  footsteps:        { enabled: true, weight: 22 }
   mossy-pyramid:    { enabled: true, weight: 5 }
-  creeper-hiss:     { enabled: true, weight: 12 }
-  animals-stare:    { enabled: true, weight: 12 }
-  sighting:         { enabled: true, weight: 26 }
+  creeper-hiss:     { enabled: true, weight: 16 }
+  animals-stare:    { enabled: true, weight: 14 }
+  sighting:         { enabled: true, weight: 28 }
   bedrock-cross:    { enabled: true, weight: 5 }
   monument:         { enabled: true, weight: 5 }
   survivor-base:    { enabled: true, weight: 3 }
-  extinguish:       { enabled: true, weight: 14 }
-  doors:            { enabled: true, weight: 10 }
-  title-who:        { enabled: true, weight: 8 }
-  fake-logs:        { enabled: true, weight: 8 }
-  chest-hi:         { enabled: true, weight: 5 }
-  window:           { enabled: true, weight: 14 }
+  extinguish:       { enabled: true, weight: 16 }
+  doors:            { enabled: true, weight: 12 }
+  title-who:        { enabled: true, weight: 10 }
+  fake-logs:        { enabled: true, weight: 10 }
+  chest-hi:         { enabled: true, weight: 6 }
+  window:           { enabled: true, weight: 16 }
   strip-tree:       { enabled: true, weight: 10 }
-  greet:            { enabled: true, weight: 6 }
+  greet:            { enabled: true, weight: 8 }
   floating-bedrock: { enabled: true, weight: 4 }
-  tunnel:           { enabled: true, weight: 10 }
-  infect-animals:   { enabled: true, weight: 8 }
+  tunnel:           { enabled: true, weight: 12 }
+  infect-animals:   { enabled: true, weight: 10 }
   fake-diamond:     { enabled: true, weight: 6 }
-  flash:            { enabled: true, weight: 14 }
-  ruined-shrine:    { enabled: true, weight: 3 }
-  sign:             { enabled: true, weight: 8 }
-  fake-join:        { enabled: true, weight: 6 }
-  sky-stalker:      { enabled: true, weight: 7 }
-  action-music:     { enabled: true, weight: 5 }
+  flash:            { enabled: true, weight: 18 }
+  ruined-shrine:    { enabled: true, weight: 4 }
+  sign:             { enabled: true, weight: 10 }
+  fake-join:        { enabled: true, weight: 8 }
+  sky-stalker:      { enabled: true, weight: 10 }
+  action-music:     { enabled: true, weight: 6 }
   trapped-house:    { enabled: false, weight: 0 }
-  storm:            { enabled: true, weight: 6 }
-  weeping:          { enabled: true, weight: 10 }
-  random-damage:    { enabled: true, weight: 5 }
-  statue:           { enabled: true, weight: 4 }
-  cross:            { enabled: true, weight: 5 }
-  netherrack-fire:  { enabled: true, weight: 6 }
-  cursed-forest:    { enabled: true, weight: 5 }
-  stalk:            { enabled: true, weight: 14 }
-  letters:          { enabled: true, weight: 3 }
+  storm:            { enabled: true, weight: 8 }
+  weeping:          { enabled: true, weight: 14 }
+  random-damage:    { enabled: true, weight: 8 }
+  statue:           { enabled: true, weight: 5 }
+  cross:            { enabled: true, weight: 6 }
+  netherrack-fire:  { enabled: true, weight: 7 }
+  cursed-forest:    { enabled: true, weight: 6 }
+  stalk:            { enabled: true, weight: 18 }
+  letters:          { enabled: true, weight: 4 }
   sand-pyramid:     { enabled: true, weight: 4 }
-  title-hide:       { enabled: true, weight: 8 }
-  fake-shutdown:    { enabled: true, weight: 5 }
-  scream:           { enabled: true, weight: 10 }
-  gl-errors:        { enabled: true, weight: 5 }
-  circle:           { enabled: true, weight: 8 }
-  chase:            { enabled: true, weight: 12 }
-  knockback:        { enabled: true, weight: 6 }
-  mage:             { enabled: true, weight: 5 }
-  title-leave:      { enabled: true, weight: 6 }
-  hostile:          { enabled: true, weight: 8 }
+  title-hide:       { enabled: true, weight: 10 }
+  fake-shutdown:    { enabled: true, weight: 6 }
+  scream:           { enabled: true, weight: 14 }
+  gl-errors:        { enabled: true, weight: 6 }
+  circle:           { enabled: true, weight: 12 }
+  chase:            { enabled: true, weight: 16 }
+  knockback:        { enabled: true, weight: 9 }
+  mage:             { enabled: true, weight: 12 }
+  title-leave:      { enabled: true, weight: 8 }
+  hostile:          { enabled: true, weight: 18 }
 
 world-edit:
   blocks-per-tick: 40
 
 builder:
   enabled: true
-  min-presence: 30
+  min-presence: 20
 
 hostile:
-  health: 200
-  damage: 5.0
-  duration-seconds: 55
+  health: 220
+  damage: 11.0
+  duration-seconds: 75
   break-blocks: false
 
 mage:
-  health: 60
+  health: 80
 
 boss:
-  health: 300
-  damage: 8.0
+  health: 360
+  damage: 14.0
   tnt: false
 
 possessed-monsters:
-  chance: 0.14
-  health-multiplier: 1.6
-  damage-multiplier: 1.35
+  chance: 0.25
+  health-multiplier: 1.8
+  damage-multiplier: 1.6
 
 altar:
   enabled: true

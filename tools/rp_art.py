@@ -888,6 +888,24 @@ def draw_void_whispers_tome(c: Canvas, f: int) -> None:
     c.outline(hex_rgba("#10021c"))
 
 
+def draw_orbital_stick_cannon(c: Canvas, f: int) -> None:
+    # Sleek Titanium-Gold Orbital Plasma Rail-Cannon Staff with Pulsing Crimson Tip
+    c.line(4, 28, 22, 10, hex_rgba("#2b2e3b"), 2.4)
+    c.line(4, 28, 22, 10, hex_rgba("#7a829e"), 1.0)
+    # Golden emitter rings along shaft
+    c.line(9, 21, 11, 23, hex_rgba("#ffd23b"), 1.4)
+    c.line(15, 15, 17, 17, hex_rgba("#ffd23b"), 1.4)
+    # Twin stabilizing rail fins & glowing plasma muzzle
+    c.line(21, 11, 25, 4, hex_rgba("#ff3b29"), 1.3)
+    c.line(21, 11, 28, 7, hex_rgba("#ff3b29"), 1.3)
+    pulse = hex_rgba("#ffe45c") if (f % 4 < 2) else hex_rgba("#ff3b29")
+    c.diamond(25, 7, 3.8, 3.8, hex_rgba("#ffffff"), pulse)
+    c.star(25, 7, 5.2, 2.2, hex_rgba("#ffffff"), hex_rgba("#ff7a45"))
+    c.put(28 - (f % 3), 4 + (f % 3), hex_rgba("#ffe45c"))
+    c.shade_bevel()
+    c.outline(hex_rgba("#140409"))
+
+
 def draw_protagonist_token(c: Canvas, f: int) -> None:
     # Angel-Winged Golden Overdrive Star Emblem
     c.bezier((12, 16), (5, 11), (3, 4), hex_rgba("#fff099"), hex_rgba("#ff5cc8"), 2.0, 0.9)
@@ -1001,6 +1019,7 @@ ITEM_DRAWERS: dict[str, Callable[[Canvas, int], None]] = {
     "chunk_rod": draw_chunk_rod,
     "stasis_rod": draw_stasis_rod,
     "stasis_rod_cast": lambda c, f: _draw_cast_rod_overlay(c, draw_stasis_rod, f, hex_rgba("#e352ff")),
+    "orbital_stick_cannon": draw_orbital_stick_cannon,
     "protagonist_token": draw_protagonist_token,
     "cursed_lantern": draw_cursed_lantern,
     "bloodletter_blade": draw_bloodletter_blade,

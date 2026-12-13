@@ -261,6 +261,9 @@ public final class AbilityService {
         if (target.getUniqueId().equals(caster.getUniqueId())) {
             return false;
         }
+        if (target.hasMetadata("NPC")) {
+            return false;
+        }
         if (target instanceof Player victim) {
             if (!victim.getWorld().getPVP()
                     || victim.getGameMode() == GameMode.CREATIVE
@@ -306,6 +309,7 @@ public final class AbilityService {
         if (!damageWithProtectionCheck(target, caster, 0.01)) {
             return false;
         }
+        target.setNoDamageTicks(0);
         double remaining = Math.max(0.0, amount - 0.01);
         double hp = target.getHealth();
         if (hp <= remaining) {
@@ -1052,7 +1056,12 @@ public final class AbilityService {
                 dest.setYaw(player.getLocation().getYaw());
                 dest.setPitch(player.getLocation().getPitch());
             }
-            if (!dest.getBlock().isPassable()) dest.add(0, 1.0, 0);
+            if (!dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
+                dest.add(0, 1.0, 0);
+            }
+            if (!dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
+                dest = player.getLocation().clone();
+            }
             player.getWorld().spawnParticle(Particle.SMOKE, player.getLocation().add(0, 1, 0), 25, 0.4, 0.7, 0.4, 0.06);
             player.teleport(dest);
             player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 60, 0, true, false, true)); // 3s
@@ -1537,7 +1546,12 @@ public final class AbilityService {
                 Location dest = loc.clone().add(dir.clone().multiply(7.5));
                 dest.setYaw(loc.getYaw());
                 dest.setPitch(loc.getPitch());
-                if (!dest.getBlock().isPassable()) dest.add(0, 1.0, 0);
+                if (!dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
+                    dest.add(0, 1.0, 0);
+                }
+                if (!dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
+                    dest = loc.clone();
+                }
                 player.getWorld().spawnParticle(Particle.PORTAL, loc.clone().add(0, 1.0, 0), 40, 0.6, 0.8, 0.6, 0.15);
                 spawnBeamDisplay(loc.clone().add(0, 1.0, 0), dest.clone().add(0, 1.0, 0), Material.PURPLE_STAINED_GLASS, 0.25f, 16L);
                 player.teleport(dest);

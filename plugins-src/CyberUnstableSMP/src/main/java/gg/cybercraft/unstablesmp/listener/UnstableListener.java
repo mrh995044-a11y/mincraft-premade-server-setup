@@ -7,8 +7,10 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,6 +25,7 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -79,13 +82,33 @@ public final class UnstableListener implements Listener {
                 }
             } else {
                 int y = w.getHighestBlockYAt(x, z);
-                if (y >= 48 && y <= 170 && w.getBlockAt(x, y, z).getType().isSolid()) {
+                Block floor = w.getBlockAt(x, y, z);
+                Block feet = w.getBlockAt(x, y + 1, z);
+                Block head = w.getBlockAt(x, y + 2, z);
+                if (y >= 48 && y <= 170
+                        && floor.getType().isSolid() && !floor.isLiquid()
+                        && feet.isPassable() && !feet.isLiquid()
+                        && head.isPassable() && !head.isLiquid()) {
                     return new Location(w, x + 0.5, y + 1.0, z + 0.5);
                 }
             }
         }
-        int fallbackY = w.getName().equals("unstable_underworld") ? 72 : Math.max(66, w.getHighestBlockYAt(260, 260) + 1);
-        return new Location(w, 260.5, fallbackY, 260.5);
+        if (w.getName().equals("unstable_underworld")) {
+            return new Location(w, 260.5, 72, 260.5);
+        }
+        int rx = 260, rz = 260;
+        int ry = w.getHighestBlockYAt(rx, rz);
+        Block base = w.getBlockAt(rx, ry, rz);
+        if (base.isLiquid() || !base.getType().isSolid()) {
+            int padY = Math.max(64, ry);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    w.getBlockAt(rx + dx, padY, rz + dz).setType(Material.PRISMARINE_BRICKS);
+                }
+            }
+            return new Location(w, rx + 0.5, padY + 1.0, rz + 0.5);
+        }
+        return new Location(w, rx + 0.5, Math.max(65, ry + 1.0), rz + 0.5);
     }
 
     @EventHandler
@@ -146,6 +169,21 @@ public final class UnstableListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         plugin.getService().clearHud(event.getPlayer());
+        plugin.getService().clearNick(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onRespawn(PlayerRespawnEvent event) {
+        Player p = event.getPlayer();
+        World respawnWorld = event.getRespawnLocation().getWorld();
+        if (!plugin.isEnabledWorld(p.getWorld()) && (respawnWorld == null || !plugin.isEnabledWorld(respawnWorld))) return;
+        if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR) return;
+        if (plugin.getService().isEliminated(p.getUniqueId())) {
+            World lobby = Bukkit.getWorld("world");
+            if (lobby != null) {
+                event.setRespawnLocation(new Location(lobby, 0.5, 65.0, 2.5));
+            }
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -154,7 +192,7 @@ public final class UnstableListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (!event.getClickedInventory().equals(event.getView().getTopInventory())) return;
+        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(event.getView().getTopInventory())) return;
         int slot = event.getRawSlot();
         switch (slot) {
             case 10 -> { p.closeInventory(); rtpToRealm(p, "unstable_smp"); }
@@ -167,6 +205,7 @@ public final class UnstableListener implements Listener {
             case 30 -> buyItem(p, UnstableItemManager.ROD_DOGS, 12000);
             case 31 -> buyItem(p, UnstableItemManager.ROD_CHUNK, 25000);
             case 32 -> buyItem(p, UnstableItemManager.ROD_STASIS, 8000);
+            case 33 -> buyItem(p, UnstableItemManager.ORBITAL_CANNON, 40000);
             case 34 -> buyItem(p, UnstableItemManager.TOKEN_PROTAGONIST, 35000);
             default -> { }
         }
@@ -251,10 +290,18 @@ public final class UnstableListener implements Listener {
             plugin.getService().grantProtagonist(p.getUniqueId());
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
             plugin.sendPrefixed(p, "&e&l★ PROTAGONIST OVERDRIVE EQUIPPED! &7Next lethal hit is prevented (5m CD)!");
-        } else if (UnstableItemManager.ROD_CHUNK.equals(id) && event.getClickedBlock() != null) {
+        } else if (UnstableItemManager.ORBITAL_CANNON.equals(id)) {
             event.setCancelled(true);
-            consumeOne(p, main);
-            plugin.getService().triggerChunkEater(p, event.getClickedBlock().getLocation().add(0.5, 1.0, 0.5));
+            plugin.getService().fireOrbitalStickCannon(p, p.isSneaking());
+        } else if (UnstableItemManager.ROD_CHUNK.equals(id)) {
+            event.setCancelled(true);
+            Location aim = event.getClickedBlock() != null
+                    ? event.getClickedBlock().getLocation().add(0.5, 1.0, 0.5)
+                    : plugin.getService().findAimLocation(p, 45.0);
+            if (!plugin.getService().isProtectedLocation(aim)) {
+                consumeOne(p, main);
+            }
+            plugin.getService().triggerChunkEater(p, aim);
         }
     }
 

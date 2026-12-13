@@ -14,8 +14,8 @@ commands:
     aliases: [usmp]
     permission: unstablesmp.use
   orbital:
-    description: Fire quick orbital strikes (wolf, wither, tnt) in Unstable SMP
-    usage: /orbital <wolf|wither|tnt>
+    description: Fire quick orbital strikes (wolf, wither, tnt, cannon) in Unstable SMP
+    usage: /orbital <wolf|wither|tnt|cannon>
     permission: unstablesmp.use
 
 permissions:

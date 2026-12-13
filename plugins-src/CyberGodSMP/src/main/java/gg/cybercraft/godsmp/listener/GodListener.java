@@ -158,16 +158,16 @@ public final class GodListener implements Listener {
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player p = event.getPlayer();
         if (plugin.isEnabledWorld(p.getWorld())) {
-            syncHandRelic(p);
             GodPlayerData data = plugin.getDataManager().getOrCreate(p.getUniqueId());
+            if (data.getActivePower() == null) {
+                data.setActivePower(GodPower.CELESTIAL);
+            }
+            syncHandRelic(p);
             p.showTitle(Title.title(
                     plugin.color("&6&l✋ HAND OF GOD SMP"),
                     plugin.color("&e/god &7Powers Menu &8• &fRight-Click Relic to Unleash"),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(3), Duration.ofMillis(400))));
             plugin.sendPrefixed(p, "&7Entered &6God SMP&7! Use &e/god &7to unlock all 9 divine powers (30 XP levels each), &d/hog settings&7, or &b/god rtp&7!");
-            if (data.getActivePower() == null) {
-                data.setActivePower(GodPower.CELESTIAL);
-            }
         } else {
             stripHandRelic(p);
             plugin.getAbilityService().clearPlayer(p);
@@ -206,7 +206,7 @@ public final class GodListener implements Listener {
 
         if (event.getInventory().getHolder() instanceof GodGui.Holder holder) {
             event.setCancelled(true);
-            if (!event.getClickedInventory().equals(event.getView().getTopInventory())) return;
+            if (event.getClickedInventory() == null || !event.getClickedInventory().equals(event.getView().getTopInventory())) return;
             int slot = event.getRawSlot();
             GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
 

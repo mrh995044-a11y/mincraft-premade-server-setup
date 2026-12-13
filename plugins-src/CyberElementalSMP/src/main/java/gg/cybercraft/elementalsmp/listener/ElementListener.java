@@ -837,6 +837,7 @@ public final class ElementListener implements Listener {
             };
             if (smelted != null) {
                 event.setDropItems(false);
+                event.setExpToDrop(Math.max(event.getExpToDrop(), 2));
                 event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), smelted);
                 event.getBlock().getWorld().spawnParticle(Particle.FLAME,
                         event.getBlock().getLocation().add(0.5, 0.5, 0.5), 6, 0.2, 0.2, 0.2, 0.01);

@@ -389,6 +389,19 @@ def build_orbital_3d(model_id: str) -> dict:
         ]
         return _wrap(tex, e, _display_relic())
 
+    if model_id == "orbital_stick_cannon":
+        tex = {"metal": "cybercraft:item/mat_nuke", "accent": "cybercraft:item/mat_gold", "glow": "cybercraft:item/mat_fire"}
+        e = [
+            _box(7.1, -3.5, 7.1, 8.9, 19.5, 8.9, "#metal"),
+            _box(6.4, 8.0, 6.4, 9.6, 10.5, 9.6, "#accent"),
+            _box(6.4, 15.0, 6.4, 9.6, 17.5, 9.6, "#accent"),
+            _box(5.0, 19.5, 5.0, 11.0, 25.5, 11.0, "#glow", glow=True, rot=(45, "y", [8, 22.5, 8])),
+            _box(3.8, 19.0, 7.2, 5.4, 26.5, 8.8, "#accent", rot=(22.5, "z", [4.8, 19.5, 8])),
+            _box(10.6, 19.0, 7.2, 12.2, 26.5, 8.8, "#accent", rot=(-22.5, "z", [11.2, 19.5, 8])),
+            _box(6.9, 25.5, 6.9, 9.1, 30.8, 9.1, "#glow", glow=True),
+        ]
+        return _wrap(tex, e, _display_weapon())
+
     if model_id == "chunk_rod":
         tex = {"metal": "cybercraft:item/mat_obsidian", "accent": "cybercraft:item/mat_nuke", "glow": "cybercraft:item/mat_void"}
         e = [
@@ -508,7 +521,7 @@ def build_3d_model(model_id: str) -> dict:
     if (model_id in ("inferno_edge", "tidal_trident", "tectonic_hammer", "abyssal_scythe")
             or model_id.startswith("stormcaller_bow")):
         return build_weapon_3d(model_id)
-    if (model_id in ("chunk_rod", "protagonist_token")
+    if (model_id in ("chunk_rod", "protagonist_token", "orbital_stick_cannon")
             or model_id.startswith(("nuke_rod", "stab_rod", "dogs_rod", "stasis_rod"))):
         return build_orbital_3d(model_id)
     if model_id in ("cursed_lantern", "bloodletter_blade", "phantom_totem", "nightmare_crown", "sanity_elixir", "void_whispers_tome"):

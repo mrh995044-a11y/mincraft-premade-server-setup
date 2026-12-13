@@ -467,13 +467,13 @@ public final class BootstrapRunner {
         patchLegacyCitizensSaves();
         ensureMissingCitizensNpcs();
 
-        if (plugin.getStateConfig().getInt("permissionsVersion", 0) < 2
+        if (plugin.getStateConfig().getInt("permissionsVersion", 0) < 3
                 && Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
             List<String> lpCmds = loadBundledCommands("luckperms-setup.txt");
             dispatchBatch(lpCmds, 25, 2L, () -> {
-                plugin.getStateConfig().set("permissionsVersion", 2);
+                plugin.getStateConfig().set("permissionsVersion", 3);
                 plugin.saveStateConfig();
-                plugin.getLogger().info("[Maintenance] Upgraded LuckPerms permissions to v2 (Citizens, RealSkywars, Duels, Herobrine world isolation).");
+                plugin.getLogger().info("[Maintenance] Upgraded LuckPerms permissions to v3 (Citizens, RealSkywars, Duels, Staff Herobrine Horror SMP isolation).");
             });
         }
 
@@ -757,7 +757,7 @@ public final class BootstrapRunner {
             plugin.getLogger().info("Verified all " + (1 + EXTRA_WORLDS.size()) + " CyberCraft worlds loaded.");
         }
 
-        plugin.getStateConfig().set("permissionsVersion", 2);
+        plugin.getStateConfig().set("permissionsVersion", 3);
         plugin.getStateConfig().set("lobbyVersion", 5);
         plugin.getStateConfig().set("shrineVersion", 4);
         plugin.getStateConfig().set("godSmpVersion", 3);

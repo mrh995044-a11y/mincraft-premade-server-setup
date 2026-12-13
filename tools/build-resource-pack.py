@@ -77,12 +77,13 @@ CUSTOM_ITEMS: list[tuple[int, str, str, str]] = [
     (2024, "bow", "stormcaller_bow", "generated"),
     (2025, "netherite_hoe", "abyssal_scythe", "handheld"),
 
-    # --- Unstable SMP Orbital Strike Rods ---
+    # --- Unstable SMP Orbital Strike Rods & Stick Cannon ---
     (3001, "fishing_rod", "nuke_rod", "handheld"),
     (3002, "fishing_rod", "stab_rod", "handheld"),
     (3003, "fishing_rod", "dogs_rod", "handheld"),
     (3004, "armor_stand", "chunk_rod", "handheld"),
     (3005, "fishing_rod", "stasis_rod", "handheld"),
+    (3007, "stick", "orbital_stick_cannon", "handheld"),
 
     # --- Horror SMP Cursed Relics (CMD 4001-4006) ---
     (4001, "soul_lantern", "cursed_lantern", "generated"),
@@ -352,7 +353,7 @@ def main() -> int:
         "CyberCraft Custom Resource Pack (Minecraft 1.21.4 - 1.21.11)\n"
         "=============================================================\n"
         f"File: cybercraft-pack.zip\nSHA1: {sha1}\n"
-        f"Custom models: {len(CUSTOM_ITEMS)} 32x32 animated GUI icons + 36 full 3D models ({file_count} zip entries)\n\n"
+        f"Custom models: {len(CUSTOM_ITEMS)} 32x32 animated GUI icons + {len(CUSTOM_ITEMS)} full 3D models ({file_count} zip entries)\n\n"
         "Option 1 (Automatic Server Push via Host / MC-Packs / GitHub Release):\n"
         "  Upload cybercraft-pack.zip to any direct HTTPS host (e.g. https://mc-packs.net or GitHub Releases)\n"
         "  and run in-game/console:\n"

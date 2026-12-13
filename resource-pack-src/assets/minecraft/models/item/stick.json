@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/stick"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 3007
+      },
+      "model": "cybercraft:item/orbital_stick_cannon_3d"
+    }
+  ]
+}

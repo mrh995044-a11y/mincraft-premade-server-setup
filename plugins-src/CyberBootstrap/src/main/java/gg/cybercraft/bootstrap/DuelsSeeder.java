@@ -279,6 +279,9 @@ public final class DuelsSeeder {
         List<String> blacklist = new ArrayList<>(cfg.getStringList("duel.blacklisted-worlds"));
         for (String w : List.of("cyber_survival", "cyber_survival_nether", "cyber_survival_the_end",
                 "elemental_smp", "elemental_smp_nether", "elemental_smp_the_end",
+                "god_smp", "god_smp_nether", "god_smp_the_end",
+                "horror_smp", "horror_smp_nether", "horror_smp_the_end",
+                "unstable_smp", "unstable_great_sea", "unstable_farlands", "unstable_underworld",
                 "bedwars_arena1", "skywars_arena1")) {
             if (!blacklist.contains(w)) {
                 blacklist.add(w);

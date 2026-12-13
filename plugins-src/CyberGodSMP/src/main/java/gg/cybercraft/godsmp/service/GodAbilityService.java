@@ -63,6 +63,7 @@ public final class GodAbilityService {
 
     public boolean canAffectTarget(LivingEntity target, Player caster) {
         if (target.getUniqueId().equals(caster.getUniqueId())) return false;
+        if (target.hasMetadata("NPC") || isProtectedSpawnLocation(target.getLocation())) return false;
         if (target instanceof Player victim) {
             if (!victim.getWorld().getPVP()
                     || victim.getGameMode() == GameMode.CREATIVE
@@ -70,10 +71,14 @@ public final class GodAbilityService {
                 return false;
             }
         }
+        int prevNoDmg = target.getNoDamageTicks();
         damageCheckResults.put(target.getUniqueId(), Boolean.FALSE);
         try {
             target.damage(0.01, caster);
-            return Boolean.TRUE.equals(damageCheckResults.get(target.getUniqueId()));
+            boolean ok = Boolean.TRUE.equals(damageCheckResults.get(target.getUniqueId()));
+            // Reset probe invulnerability ticks so the real God power hit lands at full strength!
+            target.setNoDamageTicks(Math.min(prevNoDmg, 0));
+            return ok;
         } finally {
             damageCheckResults.remove(target.getUniqueId());
         }
@@ -251,7 +256,9 @@ public final class GodAbilityService {
         bl.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, bl.clone().add(0, 2.0, 0), 10, 0.8, 0.8, 0.8, 0.04);
         if (random.nextInt(5) == 0) {
             for (Entity near : boss.getNearbyEntities(12, 6, 12)) {
-                if (near instanceof Player target && target.getGameMode() == GameMode.SURVIVAL) {
+                if (near instanceof Player target
+                        && (target.getGameMode() == GameMode.SURVIVAL || target.getGameMode() == GameMode.ADVENTURE)
+                        && !isProtectedSpawnLocation(target.getLocation())) {
                     bl.getWorld().strikeLightningEffect(target.getLocation());
                     target.damage(5.5, boss);
                     break;
@@ -949,8 +956,8 @@ public final class GodAbilityService {
                     }.runTaskTimer(plugin, 1L, 1L);
                 }
             }
-            if (le instanceof Monster && !(le instanceof org.bukkit.entity.Boss)) {
-                le.setHealth(0.0);
+            if (le instanceof Monster && !(le instanceof org.bukkit.entity.Boss) && !isOlympusTitan(le)) {
+                le.damage(999.0, player);
                 disintegrated++;
             } else {
                 le.damage(9.5, player);

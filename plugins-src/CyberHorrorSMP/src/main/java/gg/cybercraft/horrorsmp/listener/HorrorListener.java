@@ -13,7 +13,9 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Creaking;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
@@ -28,6 +30,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -37,7 +40,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 public final class HorrorListener implements Listener {
 
@@ -91,16 +97,61 @@ public final class HorrorListener implements Listener {
     public void onEntityDeath(EntityDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (!plugin.isEnabledWorld(victim.getWorld())) return;
+        var engine = plugin.getHorrorEngine();
+
+        if (victim instanceof Player fallen) {
+            HorrorPlayerData fallenData = plugin.getDataManager().getOrCreate(fallen.getUniqueId());
+            boolean herobrineKill = fallenData.getSanity() <= 1.0;
+            Entity killerEnt = null;
+            if (fallen.getLastDamageCause() instanceof EntityDamageByEntityEvent edbe) {
+                killerEnt = edbe.getDamager();
+                if (engine.isHerobrineManifestMob(killerEnt)
+                        || (killerEnt.getName() != null && killerEnt.getName().toLowerCase().contains("herobrine"))) {
+                    herobrineKill = true;
+                }
+            }
+            if (herobrineKill) {
+                Location deathLoc = fallen.getLocation().clone();
+                deathLoc.getWorld().playSound(deathLoc, Sound.ENTITY_WITHER_DEATH, 1.0f, 0.55f);
+                deathLoc.getWorld().strikeLightningEffect(deathLoc);
+                BlockDisplay spire = deathLoc.getWorld().spawn(deathLoc.clone().add(0, 1.5, 0), BlockDisplay.class, bd -> {
+                    bd.setBlock(Material.SOUL_CAMPFIRE.createBlockData());
+                    bd.setBrightness(new Display.Brightness(15, 15));
+                    bd.setTransformation(new Transformation(
+                            new Vector3f(-0.35f, -1.5f, -0.35f),
+                            new AxisAngle4f(),
+                            new Vector3f(0.7f, 3.2f, 0.7f),
+                            new AxisAngle4f()));
+                });
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (spire.isValid()) spire.remove();
+                }, 120L);
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    if (plugin.isEnabledWorld(online.getWorld())) {
+                        plugin.sendPrefixed(online, "&4&l☠ " + fallen.getName()
+                                + " WAS HUNTED DOWN AND SLAIN BY HEROBRINE!");
+                    }
+                }
+            }
+            fallenData.addSanity(50.0);
+        }
+
         Player killer = victim.getKiller();
         if (killer == null) return;
 
         HorrorPlayerData data = plugin.getDataManager().getOrCreate(killer.getUniqueId());
-        var engine = plugin.getHorrorEngine();
 
         if (engine.isHerobrineManifestMob(victim)) {
             data.setStalkersSlain(data.getStalkersSlain() + 1);
-            data.addTokens(25);
-            plugin.sendPrefixed(killer, "&4&lHEROBRINE'S VESSEL SHATTERED! &d+25 Cursed Tokens!");
+            data.addTokens(35);
+            data.addSanity(40.0);
+            victim.getWorld().dropItemNaturally(victim.getLocation(), new ItemStack(Material.ECHO_SHARD, 2));
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (plugin.isEnabledWorld(online.getWorld())) {
+                    plugin.sendPrefixed(online, "&a&l✦ " + killer.getName()
+                            + " BANISHED &4&lHEROBRINE'S VESSEL&a&l! &d(+35 Tokens & +40% Sanity)");
+                }
+            }
             engine.advanceQuest(killer, data, 1);
         } else if (engine.isFleshHarvesterMob(victim)) {
             data.setStalkersSlain(data.getStalkersSlain() + 1);
@@ -137,6 +188,15 @@ public final class HorrorListener implements Listener {
             data.addSanity(8.0);
             killer.setHealth(Math.min(20.0, killer.getHealth() + 4.0));
             killer.getWorld().spawnParticle(Particle.CRIT, victim.getLocation().add(0, 1, 0), 18, 0.4, 0.6, 0.4, 0.08);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityTarget(EntityTargetLivingEntityEvent event) {
+        if (event.getTarget() instanceof Player target
+                && plugin.isEnabledWorld(target.getWorld())
+                && plugin.isProtectedSpawn(target.getLocation())) {
+            event.setCancelled(true);
         }
     }
 

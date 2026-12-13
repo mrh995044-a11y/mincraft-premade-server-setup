@@ -78,6 +78,7 @@ public final class UnstableGui {
         inv.setItem(30, priceIcon(UnstableItemManager.ROD_DOGS, 12000));
         inv.setItem(31, priceIcon(UnstableItemManager.ROD_CHUNK, 25000));
         inv.setItem(32, priceIcon(UnstableItemManager.ROD_STASIS, 8000));
+        inv.setItem(33, priceIcon(UnstableItemManager.ORBITAL_CANNON, 40000));
         inv.setItem(34, priceIcon(UnstableItemManager.TOKEN_PROTAGONIST, 35000));
 
         player.openInventory(inv);

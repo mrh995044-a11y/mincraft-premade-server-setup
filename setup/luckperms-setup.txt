@@ -425,6 +425,9 @@ lp group admin permission set unstablesmp.* true
 lp group admin permission set bending.* true
 lp group admin permission set magicspells.* true
 lp group admin permission set herobrine.admin true
+lp group admin permission set herobrine.bypass false world=horror_smp
+lp group admin permission set herobrine.bypass false world=horror_smp_nether
+lp group admin permission set herobrine.bypass false world=horror_smp_the_end
 
 
 # ============================================================================
@@ -435,6 +438,9 @@ lp group owner permission set * true
 # Owner also keeps explicit LuckPerms access (covered by * above, but explicit
 # so it survives if you ever narrow the wildcard)
 lp group owner permission set luckperms.* true
+lp group owner permission set herobrine.bypass false world=horror_smp
+lp group owner permission set herobrine.bypass false world=horror_smp_nether
+lp group owner permission set herobrine.bypass false world=horror_smp_the_end
 
 
 # ============================================================================

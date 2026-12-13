@@ -63,6 +63,7 @@ public final class UnstableService {
     private final Random random = new Random();
     private final Map<UUID, Long> overdriveCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> orbitalCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> cannonCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> deathBans = new ConcurrentHashMap<>();
     private final Map<UUID, String> eliminatedPlayers = new ConcurrentHashMap<>();
     private final java.io.File eliminatedFile;
@@ -366,7 +367,7 @@ public final class UnstableService {
             inv.addItem(new ItemStack(Material.GOLDEN_APPLE, 3));
             inv.addItem(new ItemStack(Material.NETHERITE_SCRAP, 1 + random.nextInt(2)));
             String[] rods = {UnstableItemManager.ROD_NUKE, UnstableItemManager.ROD_STAB,
-                    UnstableItemManager.ROD_DOGS, UnstableItemManager.ROD_STASIS};
+                    UnstableItemManager.ROD_DOGS, UnstableItemManager.ROD_STASIS, UnstableItemManager.ORBITAL_CANNON};
             inv.addItem(plugin.getItemManager().createItem(rods[random.nextInt(rods.length)]));
         }
         spawnOrbitalBeam(spot, Material.MAGENTA_STAINED_GLASS, 0.65f, 20L * 75L);
@@ -386,6 +387,10 @@ public final class UnstableService {
     }
 
     public void fireQuickOrbital(Player p, String type) {
+        if ("cannon".equalsIgnoreCase(type)) {
+            fireOrbitalStickCannon(p, p.isSneaking());
+            return;
+        }
         if (!checkOrbitalCooldown(p, type)) return;
         Location target = findAimLocation(p, 65.0);
         if (isProtectedLocation(target)) {
@@ -453,6 +458,92 @@ public final class UnstableService {
         }.runTaskTimer(plugin, 0L, 10L);
     }
 
+    public void fireOrbitalStickCannon(Player p, boolean barrage) {
+        if (isProtectedLocation(p.getLocation())) {
+            plugin.sendPrefixed(p, "&cCannot fire the Orbital Stick Cannon inside Spawn Citadel!");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Long until = cannonCooldowns.get(p.getUniqueId());
+        if (until != null && now < until) {
+            plugin.sendPrefixed(p, "&c⚡ Orbital Stick Cannon recharging: &f"
+                    + String.format("%.1fs", (until - now) / 1000.0));
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.7f);
+            return;
+        }
+        cannonCooldowns.put(p.getUniqueId(), now + (barrage ? 12_000L : 5_000L));
+
+        World w = p.getWorld();
+        Location eye = p.getEyeLocation();
+        Vector dir = eye.getDirection().normalize();
+        Location impact = null;
+        for (double d = 1.5; d <= 55.0; d += 0.8) {
+            Location step = eye.clone().add(dir.clone().multiply(d));
+            w.spawnParticle(Particle.END_ROD, step, 1, 0.02, 0.02, 0.02, 0.0);
+            w.spawnParticle(Particle.FLAME, step, 1, 0.03, 0.03, 0.03, 0.005);
+            if (!step.getBlock().isPassable()) {
+                impact = step;
+                break;
+            }
+            for (Entity hit : w.getNearbyEntities(step, 1.35, 1.35, 1.35)) {
+                if (hit instanceof LivingEntity le && !le.getUniqueId().equals(p.getUniqueId())
+                        && !hit.hasMetadata("NPC")) {
+                    impact = step;
+                    break;
+                }
+            }
+            if (impact != null) break;
+        }
+        if (impact == null) {
+            impact = eye.clone().add(dir.clone().multiply(42.0));
+        }
+        if (isProtectedLocation(impact)) {
+            plugin.sendPrefixed(p, "&cOrbital beam blocked by Safezone shield!");
+            return;
+        }
+
+        spawnOrbitalBeam(impact, barrage ? Material.RED_STAINED_GLASS : Material.ORANGE_STAINED_GLASS, barrage ? 0.9f : 0.55f, 36L);
+        spawnOrbitalReticle(impact, Material.RED_STAINED_GLASS, barrage ? 4.5f : 2.6f, 36L);
+        w.playSound(p.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.9f, 1.35f);
+        w.playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.15f, 0.85f);
+        w.spawnParticle(Particle.EXPLOSION_EMITTER, impact, 1);
+        w.spawnParticle(Particle.SOUL_FIRE_FLAME, impact, 30, 1.8, 1.0, 1.8, 0.08);
+
+        int hits = 0;
+        for (Entity e : w.getNearbyEntities(impact, 4.2, 4.2, 4.2)) {
+            if (e instanceof LivingEntity le && !le.getUniqueId().equals(p.getUniqueId())
+                    && !e.hasMetadata("NPC") && !isProtectedLocation(le.getLocation())) {
+                if (le instanceof Player vic && (vic.getGameMode() == org.bukkit.GameMode.CREATIVE
+                        || vic.getGameMode() == org.bukkit.GameMode.SPECTATOR || !w.getPVP())) {
+                    continue;
+                }
+                le.setNoDamageTicks(0);
+                le.damage(12.0, p);
+                Vector kb = le.getLocation().toVector().subtract(impact.toVector()).setY(0);
+                if (kb.lengthSquared() < 0.01) kb = dir.clone().setY(0);
+                kb.normalize().multiply(1.25).setY(0.65);
+                le.setVelocity(kb);
+                hits++;
+            }
+        }
+
+        if (barrage) {
+            Location center = impact.clone();
+            for (int i = 0; i < 3; i++) {
+                double ang = (Math.PI * 2.0 * i) / 3.0;
+                Location drop = center.clone().add(Math.cos(ang) * 3.0, 22 + i * 4, Math.sin(ang) * 3.0);
+                if (!isProtectedLocation(drop)) {
+                    TNTPrimed tnt = w.spawn(drop, TNTPrimed.class);
+                    tnt.setFuseTicks(32 + i * 5);
+                    tnt.setYield(3.2f);
+                }
+            }
+            plugin.sendPrefixed(p, "&4&l⚡ ORBITAL BARRAGE FIRED! &73 Sky TNT + Laser hit &f" + hits + " &7targets!");
+        } else {
+            plugin.sendPrefixed(p, "&c&l⚡ ORBITAL LANCE FIRED! &7Hit &f" + hits + " &7targets!");
+        }
+    }
+
     public void triggerStabStrike(Player p, Location target) {
         if (isProtectedLocation(target)) {
             plugin.sendPrefixed(p, "&cProtected spawn cannot be drilled!");
@@ -461,16 +552,22 @@ public final class UnstableService {
         plugin.sendPrefixed(p, "&6&l⚡ STAB SHOT ACTIVATED! &7Vertical orbital beam drilling toward Bedrock!");
         spawnOrbitalBeam(target, Material.YELLOW_STAINED_GLASS, 0.7f, 65L);
         spawnOrbitalReticle(target, Material.YELLOW_STAINED_GLASS, 3.5f, 65L);
+        int minSafeY = target.getWorld().getMinHeight() + 6;
         new BukkitRunnable() {
             int depth = 0;
             @Override
             public void run() {
                 if (depth >= 8) { cancel(); return; }
                 Location drop = target.clone().add(0, -depth * 6.0, 0);
-                if (drop.getY() > 8 && !isProtectedLocation(drop)) {
-                    TNTPrimed tnt = target.getWorld().spawn(drop, TNTPrimed.class);
-                    tnt.setFuseTicks(10);
-                    tnt.setYield(4.0f);
+                if (drop.getY() > minSafeY && !isProtectedLocation(drop)) {
+                    // Carve a 1x2 cavity so deep rock doesn't completely swallow the explosion
+                    Block c1 = drop.getBlock();
+                    Block c2 = drop.clone().add(0, 1, 0).getBlock();
+                    if (c1.getType() != Material.BEDROCK && !c1.getType().isAir()) c1.setType(Material.AIR);
+                    if (c2.getType() != Material.BEDROCK && !c2.getType().isAir()) c2.setType(Material.AIR);
+                    TNTPrimed tnt = target.getWorld().spawn(drop.clone().add(0, 0.4, 0), TNTPrimed.class);
+                    tnt.setFuseTicks(8);
+                    tnt.setYield(4.2f);
                 }
                 depth++;
             }
@@ -478,24 +575,48 @@ public final class UnstableService {
     }
 
     public void triggerWolfSwarm(Player p, Location target) {
-        for (int i = 0; i < 16; i++) {
+        if (isProtectedLocation(target)) {
+            plugin.sendPrefixed(p, "&cCannot unleash orbital wolves inside Spawn!");
+            return;
+        }
+        LivingEntity preferredTarget = null;
+        double bestDist2 = 625.0;
+        for (Entity near : target.getWorld().getNearbyEntities(target, 26, 12, 26)) {
+            if (near.getUniqueId().equals(p.getUniqueId()) || near.hasMetadata("NPC")) continue;
+            if (near instanceof Player rival
+                    && rival.getGameMode() != org.bukkit.GameMode.CREATIVE
+                    && rival.getGameMode() != org.bukkit.GameMode.SPECTATOR
+                    && !isProtectedLocation(rival.getLocation())) {
+                double d2 = rival.getLocation().distanceSquared(target);
+                if (d2 < bestDist2) {
+                    bestDist2 = d2;
+                    preferredTarget = rival;
+                }
+            }
+        }
+        if (preferredTarget == null) {
+            for (Entity near : target.getWorld().getNearbyEntities(target, 26, 12, 26)) {
+                if (near instanceof org.bukkit.entity.Monster mon && !isProtectedLocation(mon.getLocation())) {
+                    preferredTarget = mon;
+                    break;
+                }
+            }
+        }
+        for (int i = 0; i < 18; i++) {
             Location spawn = target.clone().add((random.nextDouble() - 0.5) * 6, 1, (random.nextDouble() - 0.5) * 6);
+            if (isProtectedLocation(spawn)) continue;
+            LivingEntity lock = preferredTarget;
             Wolf w = target.getWorld().spawn(spawn, Wolf.class, wolf -> {
                 wolf.setTamed(true);
                 wolf.setOwner(p);
                 wolf.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 1200, 1));
                 wolf.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 1200, 1));
                 wolf.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 1200, 0));
+                if (lock != null) wolf.setTarget(lock);
             });
-            for (Entity near : target.getWorld().getNearbyEntities(target, 24, 12, 24)) {
-                if (near instanceof LivingEntity le && !le.getUniqueId().equals(p.getUniqueId()) && !(le instanceof Wolf)) {
-                    w.setTarget(le);
-                    break;
-                }
-            }
             Bukkit.getScheduler().runTaskLater(plugin, w::remove, 1800L);
         }
-        plugin.sendPrefixed(p, "&b&l🐺 UNLEASHED 16 ARMORED ORBITAL WOLVES!");
+        plugin.sendPrefixed(p, "&b&l🐺 UNLEASHED 18 ARMORED ORBITAL WOLVES!");
     }
 
     public void triggerChunkEater(Player p, Location center) {
@@ -509,9 +630,11 @@ public final class UnstableService {
         center.getWorld().playSound(center, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.6f);
         for (int i = 0; i < 18; i++) {
             Location drop = center.clone().add((random.nextDouble() - 0.5) * 14, 18 + (i % 5) * 4, (random.nextDouble() - 0.5) * 14);
-            TNTPrimed tnt = center.getWorld().spawn(drop, TNTPrimed.class);
-            tnt.setFuseTicks(45 + i * 2);
-            tnt.setYield(4.5f);
+            if (!isProtectedLocation(drop)) {
+                TNTPrimed tnt = center.getWorld().spawn(drop, TNTPrimed.class);
+                tnt.setFuseTicks(45 + i * 2);
+                tnt.setYield(4.5f);
+            }
         }
     }
 

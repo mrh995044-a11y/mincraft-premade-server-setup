@@ -261,16 +261,16 @@ public final class ElementGui {
                 "&7Craftable ONCE across the entire server!",
                 "&e&l3x3 CRAFTING RECIPE:",
                 " &f[ Elem. Core] [ Dragon Egg ] [ Elem. Core]",
-                " &f[   Empty   ] [ Nether Star] [   Empty   ]",
-                " &f[ Elem. Core] [   Empty    ] [ Elem. Core]"
+                " &f[ Elem. Core] [ Nether Star] [ Elem. Core]",
+                " &f[   Empty   ] [ Echo Shard ] [   Empty   ]"
         ), true));
 
         inv.setItem(31, makeItem(Material.PRISMARINE_CRYSTALS, "&b&lMANA CRYSTAL (x2)", List.of(
                 "&7Right-click to restore &b+60 Mana&7.",
                 "&e&l3x3 CRAFTING RECIPE:",
-                " &f[   Lapis   ] [ Glowstone  ] [   Lapis   ]",
-                " &f[ Glowstone ] [  Amethyst  ] [ Glowstone ]",
-                " &f[   Lapis   ] [ Glowstone  ] [   Lapis   ]"
+                " &f[   Empty   ] [  Amethyst  ] [   Empty   ]",
+                " &f[  Amethyst ] [ Lapis Block] [  Amethyst ]",
+                " &f[   Empty   ] [  Amethyst  ] [   Empty   ]"
         ), true));
 
         inv.setItem(40, makeItem(Material.ARROW, "&c&lBACK", List.of("&7Return to Element Hub"), false));
