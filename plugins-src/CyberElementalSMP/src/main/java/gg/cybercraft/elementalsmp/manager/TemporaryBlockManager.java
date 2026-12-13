@@ -40,6 +40,11 @@ public final class TemporaryBlockManager {
     public void placeTemporaryBlocks(List<Location> locations, Material trapMaterial, long durationTicks) {
         List<Location> placed = new ArrayList<>();
         for (Location raw : locations) {
+            if (raw.getWorld() != null && "elemental_smp".equals(raw.getWorld().getName())
+                    && Math.abs(raw.getBlockX()) <= 44 && Math.abs(raw.getBlockZ()) <= 44
+                    && raw.getBlockY() >= 175 && raw.getBlockY() <= 246) {
+                continue;
+            }
             Location key = toBlockKey(raw);
             if (activeBlocks.containsKey(key)) {
                 continue;

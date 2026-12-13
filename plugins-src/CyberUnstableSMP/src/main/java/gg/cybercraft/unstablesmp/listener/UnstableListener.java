@@ -312,10 +312,16 @@ public final class UnstableListener implements Listener {
         }
     }
 
-    // Protagonist Overdrive lethal save
+    // Protagonist Overdrive lethal save + eliminated hardcore damage loop guard
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onProtagonistSave(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player p) || !plugin.isEnabledWorld(p.getWorld())) return;
+        if (plugin.getService().isEliminated(p.getUniqueId())
+                && p.getGameMode() != GameMode.CREATIVE
+                && p.getGameMode() != GameMode.SPECTATOR) {
+            event.setCancelled(true);
+            return;
+        }
         if (p.getHealth() - event.getFinalDamage() > 0.0) return;
 
         if (plugin.getService().isProtagonist(p) && plugin.getService().canTriggerOverdrive(p.getUniqueId())) {
@@ -359,8 +365,12 @@ public final class UnstableListener implements Listener {
             if (lobby != null) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (victim.isOnline()) {
-                        victim.spigot().respawn();
-                        victim.teleport(new Location(lobby, 0.5, 65.0, 2.5));
+                        if (victim.isDead()) {
+                            victim.spigot().respawn();
+                        }
+                        if (plugin.isEnabledWorld(victim.getWorld())) {
+                            victim.teleport(new Location(lobby, 0.5, 65.0, 2.5));
+                        }
                         victim.showTitle(Title.title(
                                 plugin.color("&4&l☠ ELIMINATED ☠"),
                                 plugin.color("&cYour Unstable SMP hardcore life has ended forever."),
@@ -381,8 +391,12 @@ public final class UnstableListener implements Listener {
             if (lobby != null) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (victim.isOnline()) {
-                        victim.spigot().respawn();
-                        victim.teleport(new Location(lobby, 0.5, 65.0, 2.5));
+                        if (victim.isDead()) {
+                            victim.spigot().respawn();
+                        }
+                        if (plugin.isEnabledWorld(victim.getWorld())) {
+                            victim.teleport(new Location(lobby, 0.5, 65.0, 2.5));
+                        }
                         plugin.sendPrefixed(victim, "&cEliminated! Cooldown to re-enter Unstable SMP: &f" + mins + "m&c.");
                     }
                 }, 40L);

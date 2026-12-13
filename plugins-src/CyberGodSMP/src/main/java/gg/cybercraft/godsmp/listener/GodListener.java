@@ -85,6 +85,9 @@ public final class GodListener implements Listener {
     public void syncHandRelic(Player player) {
         if (!plugin.isEnabledWorld(player.getWorld())) return;
         GodPlayerData data = plugin.getDataManager().getOrCreate(player.getUniqueId());
+        if (data.getActivePower() == null) {
+            data.setActivePower(GodPower.CELESTIAL);
+        }
         ItemStack fresh = createHandRelic(data);
         for (int i = 0; i < player.getInventory().getSize(); i++) {
             if (isHandRelic(player.getInventory().getItem(i))) {

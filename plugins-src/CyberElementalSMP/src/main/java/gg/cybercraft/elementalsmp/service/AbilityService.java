@@ -257,11 +257,23 @@ public final class AbilityService {
         return mins + "m " + String.format("%02ds", remSecs);
     }
 
+    public static boolean isSkyTempleSafezone(Location loc) {
+        if (loc == null || loc.getWorld() == null) return false;
+        if (!"elemental_smp".equals(loc.getWorld().getName())) return false;
+        return Math.abs(loc.getX()) <= 44.0
+                && Math.abs(loc.getZ()) <= 44.0
+                && loc.getY() >= 175.0
+                && loc.getY() <= 246.0;
+    }
+
     public boolean canHarm(LivingEntity target, Player caster) {
         if (target.getUniqueId().equals(caster.getUniqueId())) {
             return false;
         }
         if (target.hasMetadata("NPC")) {
+            return false;
+        }
+        if (isSkyTempleSafezone(caster.getLocation()) || isSkyTempleSafezone(target.getLocation())) {
             return false;
         }
         if (target instanceof Player victim) {
@@ -1056,6 +1068,9 @@ public final class AbilityService {
                 dest.setYaw(player.getLocation().getYaw());
                 dest.setPitch(player.getLocation().getPitch());
             }
+            if (isSkyTempleSafezone(dest) && !isSkyTempleSafezone(player.getLocation())) {
+                dest = player.getLocation().clone();
+            }
             if (!dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
                 dest.add(0, 1.0, 0);
             }
@@ -1546,6 +1561,9 @@ public final class AbilityService {
                 Location dest = loc.clone().add(dir.clone().multiply(7.5));
                 dest.setYaw(loc.getYaw());
                 dest.setPitch(loc.getPitch());
+                if (isSkyTempleSafezone(dest) && !isSkyTempleSafezone(loc)) {
+                    dest = loc.clone();
+                }
                 if (!dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
                     dest.add(0, 1.0, 0);
                 }
